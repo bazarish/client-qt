@@ -13,6 +13,7 @@
 #include <QTest>
 
 #include <cstdio>
+#include <functional>
 #include <mutex>
 #include <vector>
 
@@ -185,6 +186,47 @@ try {
         }
     }
     expect(takeWarnings() == 0, "a touch on a bubble reaches every part it can land on");
+
+    {
+        QVector<StoredMessage> album = rowsFrom(kFirstChat, kShortRows);
+        const QString head = album.last().e2eId;
+        album.last().type = QStringLiteral("image");
+        album.last().text = QStringLiteral("the post");
+        album.last().attName = QStringLiteral("one.jpg");
+        album.last().outgoing = true;
+        StoredMessage second = album.last();
+        second.id += 1;
+        second.orderKey += 1;
+        second.e2eId = QStringLiteral("e2e-second");
+        second.text.clear();
+        second.attName = QStringLiteral("two.jpg");
+        second.album = head;
+        StoredMessage file = second;
+        file.id += 1;
+        file.orderKey += 1;
+        file.e2eId = QStringLiteral("e2e-file");
+        file.type = QStringLiteral("file");
+        file.attName = QStringLiteral("notes.txt");
+        file.attSize = 12;
+        album << second << file;
+        rows.setMessages(album, {ViewLanding::eEnd, 0});
+        QTest::qWait(kSettleMs);
+        bool fileShown = false;
+        std::function<void(QQuickItem*)> walk = [&](QQuickItem* const item) {
+            const QVariant entry = item->property("entry");
+            if (entry.isValid()
+                && entry.toMap().value(QStringLiteral("attName")).toString() == file.attName
+                && item->isVisible() && item->height() > 0) {
+                fileShown = true;
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                walk(child);
+            }
+        };
+        walk(list->property("contentItem").value<QQuickItem*>());
+        expect(fileShown, "an album draws its file below the pictures");
+        expect(takeWarnings() == 0, "an album draws without a warning");
+    }
 
     rows.setMessages(rowsFrom(kThirdChat, kPageRows), {ViewLanding::eUnread, kThirdChat + kLandingRow});
     QTest::qWait(kSettleMs);

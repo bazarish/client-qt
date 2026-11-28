@@ -3,6 +3,7 @@
 
 #include "PictureStore.hpp"
 
+#include <algorithm>
 #include <utility>
 
 namespace bazarish::app {
@@ -32,11 +33,17 @@ QHash<int, QByteArray> PendingAttachments::roleNames() const
     return {{KeyRole, "key"}, {PictureRole, "picture"}, {NameRole, "name"}, {SizeRole, "size"}};
 }
 
+int PendingAttachments::pictures() const
+{
+    return static_cast<int>(
+        std::count_if(items_.cbegin(), items_.cend(), [](const auto& item) { return item.picture; }));
+}
+
 void PendingAttachments::append(PendingAttachment item)
 {
-    const int row = static_cast<int>(items_.size());
+    const int row = item.picture ? pictures() : static_cast<int>(items_.size());
     beginInsertRows({}, row, row);
-    items_.push_back(std::move(item));
+    items_.insert(row, std::move(item));
     endInsertRows();
     emit changed();
 }
@@ -53,9 +60,14 @@ void PendingAttachments::remove(const int row)
     emit changed();
 }
 
-void PendingAttachments::move(const int from, const int to)
+void PendingAttachments::move(const int from, const int wanted)
 {
-    if (from == to || from < 0 || to < 0 || from >= items_.size() || to >= items_.size()) {
+    if (from < 0 || wanted < 0 || from >= items_.size() || wanted >= items_.size()) {
+        return;
+    }
+    const int split = pictures();
+    const int to = items_.at(from).picture ? std::min(wanted, split - 1) : std::max(wanted, split);
+    if (from == to) {
         return;
     }
     // Qt names the destination as the row the moved one lands before.

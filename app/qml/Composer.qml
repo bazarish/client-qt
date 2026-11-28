@@ -51,6 +51,7 @@ Rectangle {
     readonly property int kCloseOverhang: 6
     readonly property int kInsertSpread: 8
     readonly property int kSpreadMs: 120
+    readonly property int kThumbRowsShown: 3
 
     function holdToRoom() {
         const bytes = App.utf8Bytes(input.text)
@@ -247,18 +248,20 @@ Rectangle {
             IconButton { iconName: "close"; onClicked: root.session.cancelReply() }
         }
 
-        ListView {
+        GridView {
             id: pendingStrip
             visible: count > 0
             Layout.fillWidth: true
             Layout.leftMargin: 8
             Layout.rightMargin: 8
             Layout.topMargin: 6
-            Layout.preferredHeight: root.kThumbSize + root.kCloseOverhang
-            orientation: ListView.Horizontal
-            spacing: root.kThumbGap
+            readonly property int columns: Math.max(1, Math.floor(width / cellWidth))
+            readonly property int rows: Math.ceil(count / columns)
+            Layout.preferredHeight: Math.min(rows, root.kThumbRowsShown) * cellHeight
+            cellWidth: root.kThumbSize + root.kCloseOverhang + root.kThumbGap
+            cellHeight: root.kThumbSize + root.kCloseOverhang + root.kThumbGap
             clip: true
-            interactive: !dragging
+            interactive: !dragging && rows > root.kThumbRowsShown
             property bool dragging: false
             property int dragFrom: -1
             property int dragTo: -1
@@ -269,11 +272,14 @@ Rectangle {
                 required property string key
                 required property bool picture
                 required property string name
-                property real shift: 0
+                property point shift: Qt.point(0, 0)
                 readonly property int slot: thumb.index < pendingStrip.dragFrom
                     ? thumb.index : thumb.index - 1
-                property real spread: pendingStrip.dragFrom < 0
-                    || thumb.index === pendingStrip.dragFrom ? 0
+                readonly property bool besideTarget: pendingStrip.dragFrom >= 0
+                    && thumb.index !== pendingStrip.dragFrom
+                    && Math.floor(thumb.slot / pendingStrip.columns)
+                        === Math.floor(pendingStrip.dragTo / pendingStrip.columns)
+                property real spread: !thumb.besideTarget ? 0
                     : (thumb.slot < pendingStrip.dragTo ? -root.kInsertSpread : root.kInsertSpread)
                 Behavior on spread { NumberAnimation { duration: root.kSpreadMs } }
                 width: root.kThumbSize + root.kCloseOverhang
@@ -283,8 +289,8 @@ Rectangle {
                     id: face
                     width: root.kThumbSize
                     height: root.kThumbSize
-                    x: thumbDrag.active ? thumb.shift : thumb.spread
-                    y: root.kCloseOverhang
+                    x: thumbDrag.active ? thumb.shift.x : thumb.spread
+                    y: root.kCloseOverhang + (thumbDrag.active ? thumb.shift.y : 0)
                     radius: Theme.radiusSmall
                     color: Theme.surfaceAlt
                     border.color: Theme.border
@@ -319,7 +325,7 @@ Rectangle {
                 }
                 Rectangle {
                     x: face.x + face.width - width + root.kCloseOverhang
-                    y: 0
+                    y: face.y - root.kCloseOverhang
                     width: root.kCloseSize
                     height: root.kCloseSize
                     radius: width / 2
@@ -338,14 +344,16 @@ Rectangle {
                 DragHandler {
                     id: thumbDrag
                     target: null
-                    yAxis.enabled: false
                     function target() {
-                        const step = thumb.width + root.kThumbGap
-                        return Math.max(0, Math.min(pendingStrip.count - 1,
-                            thumb.index + Math.round(thumb.shift / step)))
+                        const moved = thumb.index + Math.round(thumb.shift.x / pendingStrip.cellWidth)
+                            + Math.round(thumb.shift.y / pendingStrip.cellHeight) * pendingStrip.columns
+                        const pictures = root.session.pending.pictures
+                        const first = thumb.picture ? 0 : pictures
+                        const last = thumb.picture ? pictures - 1 : pendingStrip.count - 1
+                        return Math.max(first, Math.min(last, moved))
                     }
                     onTranslationChanged: if (active) {
-                        thumb.shift = translation.x
+                        thumb.shift = translation
                         pendingStrip.dragTo = thumbDrag.target()
                     }
                     onActiveChanged: {
@@ -356,7 +364,7 @@ Rectangle {
                             return
                         }
                         const to = thumbDrag.target()
-                        thumb.shift = 0
+                        thumb.shift = Qt.point(0, 0)
                         pendingStrip.dragFrom = -1
                         pendingStrip.dragTo = -1
                         root.session.moveAttachment(thumb.index, to)

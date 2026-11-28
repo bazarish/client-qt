@@ -19,8 +19,10 @@ struct PendingAttachment {
     QString path;
 };
 
+// Pictures come first and files after them, as an album shows them.
 class PendingAttachments : public QAbstractListModel {
     Q_OBJECT
+    Q_PROPERTY(int pictures READ pictures NOTIFY changed)
 public:
     enum Roles { KeyRole = Qt::UserRole + 1, PictureRole, NameRole, SizeRole };
     using QAbstractListModel::QAbstractListModel;
@@ -30,6 +32,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     bool isEmpty() const { return items_.isEmpty(); }
+    int pictures() const;
     qsizetype size() const { return items_.size(); }
     const PendingAttachment& first() const { return items_.front(); }
     void append(PendingAttachment item);

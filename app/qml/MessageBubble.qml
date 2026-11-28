@@ -893,7 +893,9 @@ Item {
                 visible: active
                 Layout.fillWidth: true
                 sourceComponent: ColumnLayout {
+                    id: albumColumn
                     property alias mosaic: mosaic
+                    readonly property var files: delegate.albumFiles
                     spacing: 6
                     AlbumMosaic {
                         id: mosaic
@@ -907,8 +909,8 @@ Item {
                             item.e2eId, item.attName)
                     }
                     Repeater {
-                        model: delegate.albumFiles
-                        delegate: AttachmentRow {
+                        model: albumColumn.files
+                        AttachmentRow {
                             required property var modelData
                             Layout.fillWidth: true
                             session: delegate.session
