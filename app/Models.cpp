@@ -257,7 +257,7 @@ QString albumKeyOf(const StoredMessage& m)
     if (m.e2eId.isEmpty() || m.type == QStringLiteral("audio") || isServiceMessage(m.type)) {
         return {};
     }
-    return m.album.isEmpty() ? m.e2eId : m.album;
+    return m.partOf.isEmpty() ? m.e2eId : m.partOf;
 }
 
 }  // namespace

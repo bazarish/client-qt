@@ -113,7 +113,7 @@ StoredMessage albumRow(const qint64 id, const QString& type, const QString& albu
 {
     StoredMessage message = row(id);
     message.type = type;
-    message.album = album;
+    message.partOf = album;
     return message;
 }
 

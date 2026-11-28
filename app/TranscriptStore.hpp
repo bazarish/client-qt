@@ -48,7 +48,7 @@ struct StoredMessage {
     bool contactable = false;
     bool fromHost = false;
     bool mentionsMe = false;
-    QString album;
+    QString partOf;
 };
 
 struct RemovedRow {

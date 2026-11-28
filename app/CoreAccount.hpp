@@ -136,14 +136,14 @@ private:
     QByteArray mediaOf(const StoredMessage& m) const;
     void dispatchSend(const StoredMessage& m, const QByteArray& media);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
-        const QString& e2eId, const QString& text, const QString& album);
+        const QString& e2eId, const QString& text, const QString& partOf);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
-        const QString& album);
+        const QString& partOf);
     void sendVoice(const QString& peer, const QByteArray& opus, qint64 durationMs,
         const QString& wave, const QString& replyTo, const QString& e2eId);
     void forwardMessage(const QString& fromPeer, const QString& e2eId, const QString& toPeer,
-        const QString& newE2eId, const QString& album);
+        const QString& newE2eId, const QString& partOf);
     void resend(const QString& peer, qint64 localId);
     void editMessage(
         const QString& peer, qint64 localId, const QString& e2eId, const QString& text);

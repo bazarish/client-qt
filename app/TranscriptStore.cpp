@@ -56,7 +56,7 @@ StoredMessage toQt(const client::StoredMessage& m)
     out.contactable = m.contactable;
     out.fromHost = m.fromHost;
     out.mentionsMe = m.mentionsMe;
-    out.album = qt(m.album);
+    out.partOf = qt(m.partOf);
     return out;
 }
 
@@ -90,7 +90,7 @@ client::StoredMessage toCore(const StoredMessage& m)
     out.contactable = m.contactable;
     out.fromHost = m.fromHost;
     out.mentionsMe = m.mentionsMe;
-    out.album = utf8(m.album);
+    out.partOf = utf8(m.partOf);
     return out;
 }
 

@@ -200,7 +200,7 @@ try {
         second.e2eId = QStringLiteral("e2e-second");
         second.text.clear();
         second.attName = QStringLiteral("two.jpg");
-        second.album = head;
+        second.partOf = head;
         StoredMessage file = second;
         file.id += 1;
         file.orderKey += 1;

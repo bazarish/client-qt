@@ -1932,10 +1932,10 @@ QVector<StoredMessage> SessionController::albumWith(const StoredMessage& message
     const bool voice = message.type == QStringLiteral("audio");
     QVector<StoredMessage> rows = voice || message.e2eId.isEmpty() ? QVector<StoredMessage>()
         : store_.albumMessages(
-            message.peer, message.album.isEmpty() ? message.e2eId : message.album);
+            message.peer, message.partOf.isEmpty() ? message.e2eId : message.partOf);
     rows.removeIf([](const StoredMessage& row) { return row.type == QStringLiteral("audio"); });
     std::stable_partition(rows.begin(), rows.end(),
-        [](const StoredMessage& row) { return row.album.isEmpty(); });
+        [](const StoredMessage& row) { return row.partOf.isEmpty(); });
     return rows.isEmpty() ? QVector<StoredMessage>{message} : rows;
 }
 

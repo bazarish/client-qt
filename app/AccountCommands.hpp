@@ -45,14 +45,14 @@ signals:
     void sendText(
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
-        const QString& e2eId, const QString& text, const QString& album);
+        const QString& e2eId, const QString& text, const QString& partOf);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
-        const QString& album);
+        const QString& partOf);
     void sendVoice(const QString& peer, const QByteArray& opus, qint64 durationMs,
         const QString& wave, const QString& replyTo, const QString& e2eId);
     void forwardMessage(const QString& fromPeer, const QString& e2eId, const QString& toPeer,
-        const QString& newE2eId, const QString& album);
+        const QString& newE2eId, const QString& partOf);
     void resend(const QString& peer, qint64 localId);
     void editMessage(
         const QString& peer, qint64 localId, const QString& e2eId, const QString& text);
@@ -89,13 +89,13 @@ signals:
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false);
     void requestSendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
-        const QString& text, const QString& album);
+        const QString& text, const QString& partOf);
     void requestSendFileBytes(const QString& peer, const QByteArray& bytes, const QString& name,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
-        bool forwarded, const QString& text, const QString& album);
+        bool forwarded, const QString& text, const QString& partOf);
     void requestSendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, qint64 localId, const QString& e2eId, const QString& replyTo,
-        const QString& after, bool forwarded, const QString& text, const QString& album);
+        const QString& after, bool forwarded, const QString& text, const QString& partOf);
     void requestSendVoice(const QString& peer, const QByteArray& opus, qint64 durationMs,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
         bool forwarded = false);

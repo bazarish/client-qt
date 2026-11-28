@@ -518,12 +518,12 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
             if (!contacts_.state(peer).notifications && !arrived.mentionsMe) {
                 return;
             }
-            if (arrived.album.isEmpty()) {
+            if (arrived.partOf.isEmpty()) {
                 emit messageNotification(peer, contacts_.peerName(peer),
                     chatPreviewOf({arrived.text, arrived.type, arrived.attName, arrived.author}));
                 return;
             }
-            const StoredMessage head = store_.messageByE2e(arrived.album, peer);
+            const StoredMessage head = store_.messageByE2e(arrived.partOf, peer);
             const StoredMessage& named = head.id != 0 ? head : arrived;
             emit messageNotification(peer, contacts_.peerName(peer),
                 tr("Message extended: %1")

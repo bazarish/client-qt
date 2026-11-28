@@ -1609,12 +1609,12 @@ void SessionWorker::sendText(const QString& peer, const QString& text, qint64 lo
 
 void SessionWorker::sendFile(const QString& peer, const QString& localPath, qint64 localId,
     const QString& e2eId, const QString& replyTo, const QString& after, const bool forwarded,
-    const QString& text, const QString& album)
+    const QString& text, const QString& partOf)
 {
     try {
         openSession().sendFile(peer.toStdString(), localPath.toStdString(), e2eId.toStdString(),
             watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString(), {text.toStdString(), album.toStdString()});
+            after.toStdString(), {text.toStdString(), partOf.toStdString()});
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
@@ -1638,13 +1638,13 @@ void SessionWorker::sendVoice(const QString& peer, const QByteArray& opus,
 
 void SessionWorker::sendFileBytes(const QString& peer, const QByteArray& bytes,
     const QString& name, qint64 localId, const QString& e2eId, const QString& replyTo,
-    const QString& after, const bool forwarded, const QString& text, const QString& album)
+    const QString& after, const bool forwarded, const QString& text, const QString& partOf)
 {
     try {
         openSession().sendFileBytes(peer.toStdString(), name.toStdString(),
             bazarish::Bytes(bytes.begin(), bytes.end()), e2eId.toStdString(),
             watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString(), {text.toStdString(), album.toStdString()});
+            after.toStdString(), {text.toStdString(), partOf.toStdString()});
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
@@ -1654,13 +1654,13 @@ void SessionWorker::sendFileBytes(const QString& peer, const QByteArray& bytes,
 void SessionWorker::sendPicture(const QString& peer, const QByteArray& bytes,
     const QString& name, const QString& mime, qint64 localId, const QString& e2eId,
     const QString& replyTo, const QString& after, const bool forwarded, const QString& text,
-    const QString& album)
+    const QString& partOf)
 {
     try {
         openSession().sendPicture(peer.toStdString(),
             bazarish::Bytes(bytes.begin(), bytes.end()), name.toStdString(), mime.toStdString(),
             e2eId.toStdString(), watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString(), {text.toStdString(), album.toStdString()});
+            after.toStdString(), {text.toStdString(), partOf.toStdString()});
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
