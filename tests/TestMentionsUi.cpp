@@ -241,6 +241,16 @@ try {
     expect(formatted(hello, helloEnd, helloEnd, Qt::Key_B, Qt::ControlModifier) == hello,
         "Ctrl+B without a selection writes nothing");
 
+    constexpr int kStubTextRoom = 64;
+    constexpr int kPasted = 100;
+    putText(input, QString(kPasted, QLatin1Char('x')));
+    expect(input->property("text").toString().size() == kStubTextRoom,
+        "text past the room beside the attachment is not taken");
+    expect(composer->property("roomLeft").toInt() == 0, "the room left reads zero");
+    putText(input, QString::fromUtf8("ж").repeated(kPasted));
+    expect(input->property("text").toString().toUtf8().size() == kStubTextRoom,
+        "the room is counted in bytes, not letters");
+
     putText(input, QStringLiteral("draft"));
     QTest::keyClick(window, Qt::Key_Up);
     QTest::qWait(kSettleMs);

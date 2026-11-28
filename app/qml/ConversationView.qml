@@ -648,8 +648,8 @@ Item {
                         groupActionDialog.author = author
                         groupActionDialog.open()
                     }
-                    onReactRequested: function(e2eId, anchor) {
-                        reactionPicker.openFor(e2eId, anchor, messages)
+                    onReactRequested: function(e2eId, anchor, point) {
+                        reactionPicker.openFor(e2eId, anchor, messages, point)
                     }
                     onForwardRequested: function(e2eId) { forwardSheet.openFor(e2eId) }
                     onQuoteRequested: function(localId) { root.showQuoted(localId) }

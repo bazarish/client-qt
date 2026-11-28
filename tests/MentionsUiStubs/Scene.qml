@@ -22,6 +22,8 @@ ApplicationWindow {
         property string replyingSender: ""
         property var recentEmoji: []
         property string sent: ""
+        property int textRoom: 64
+        property var pending: null
         property string activeOwnName: "Me"
         property var activeContactable: []
         property var editBegun: null

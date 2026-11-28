@@ -128,25 +128,25 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
 {
     const QString after = store_.idPlacedBefore(m);
     if (m.type == QStringLiteral("file") && !media.isEmpty()) {
-        emit commands_.requestSendFileBytes(
-            m.peer, media, m.attName, m.id, m.e2eId, m.replyTo, after, m.forwarded);
+        emit commands_.requestSendFileBytes(m.peer, media, m.attName, m.id, m.e2eId, m.replyTo,
+            after, m.forwarded, m.text, m.album);
     } else if (m.type == QStringLiteral("file")) {
-        emit commands_.requestSendFile(
-            m.peer, m.attSrcPath, m.id, m.e2eId, m.replyTo, after, m.forwarded);
+        emit commands_.requestSendFile(m.peer, m.attSrcPath, m.id, m.e2eId, m.replyTo, after,
+            m.forwarded, m.text, m.album);
     } else if (m.type == QStringLiteral("audio")) {
         emit commands_.requestSendVoice(
             m.peer, media, m.attDurationMs, m.id, m.e2eId, m.replyTo, after, m.forwarded);
     } else if (m.type == QStringLiteral("image")) {
-        emit commands_.requestSendPicture(
-            m.peer, media, m.attName, m.attMime, m.id, m.e2eId, m.replyTo, after, m.forwarded);
+        emit commands_.requestSendPicture(m.peer, media, m.attName, m.attMime, m.id, m.e2eId,
+            m.replyTo, after, m.forwarded, m.text, m.album);
     } else {
         emit commands_.requestSendText(
             m.peer, m.text, m.id, m.e2eId, m.replyTo, after, m.forwarded);
     }
 }
 
-void CoreAccount::sendFile(
-    const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId)
+void CoreAccount::sendFile(const QString& peer, const QString& path, const QString& replyTo,
+    const QString& e2eId, const QString& text, const QString& album)
 {
     const FileFacts facts = factsOf(path);
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, replyTo,
@@ -156,14 +156,18 @@ void CoreAccount::sendFile(
     m.attSize = facts.size;
     m.attMime = QMimeDatabase().mimeTypeForFile(facts.name, QMimeDatabase::MatchExtension).name();
     m.attSrcPath = path;
+    m.text = text;
+    m.album = album;
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
-        emit commands_.requestSendFile(peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m));
+        emit commands_.requestSendFile(
+            peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text, album);
     }
 }
 
 void CoreAccount::sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
-    const QString& mime, const QString& replyTo, const QString& e2eId)
+    const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
+    const QString& album)
 {
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("image"), e2eId, replyTo,
         isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Preparing,
@@ -172,6 +176,8 @@ void CoreAccount::sendPicture(const QString& peer, const QByteArray& bytes, cons
     m.attSize = bytes.size();
     m.attMime = mime;
     m.hasPicture = true;
+    m.text = text;
+    m.album = album;
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id == 0) {
         return;
@@ -179,8 +185,8 @@ void CoreAccount::sendPicture(const QString& peer, const QByteArray& bytes, cons
     if (!store_.keepMedia(mediaKeyOf(m), bytes) || !store_.setHasPicture(m.id, true)) {
         reportUnsaved();
     }
-    emit commands_.requestSendPicture(
-        peer, bytes, name, mime, m.id, e2eId, replyTo, store_.idPlacedBefore(m));
+    emit commands_.requestSendPicture(peer, bytes, name, mime, m.id, e2eId, replyTo,
+        store_.idPlacedBefore(m), false, text, album);
 }
 
 void CoreAccount::sendVoice(const QString& peer, const QByteArray& opus, const qint64 durationMs,
@@ -204,8 +210,8 @@ void CoreAccount::sendVoice(const QString& peer, const QByteArray& opus, const q
         peer, opus, durationMs, m.id, e2eId, replyTo, store_.idPlacedBefore(m));
 }
 
-void CoreAccount::forwardMessage(
-    const QString& fromPeer, const QString& e2eId, const QString& toPeer, const QString& newE2eId)
+void CoreAccount::forwardMessage(const QString& fromPeer, const QString& e2eId,
+    const QString& toPeer, const QString& newE2eId, const QString& album)
 {
     const StoredMessage source = store_.messageByE2e(e2eId, fromPeer);
     if (source.id == 0) {
@@ -215,6 +221,7 @@ void CoreAccount::forwardMessage(
         DeliveryStatus::Preparing, store_.newestOrderKey(toPeer));
     m.text = source.text;
     m.forwarded = true;
+    m.album = source.type == QStringLiteral("audio") ? QString() : album;
     QByteArray media;
     QString path;
     QString preview;

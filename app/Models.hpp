@@ -103,7 +103,8 @@ public:
         DownloadingRole, DownloadReceivedRole, DownloadTotalRole, DownloadErrorRole, SavedPathRole,
         TransferStageRole, ReplyToRole, PictureRole, CarriedRole,
         DurationRole, WaveRole, AuthorRole, ContactableRole, FromHostRole, DeviceRole,
-        ReactionsRole, FreshReactionsRole, PictureVersionRole, MentionsMeRole
+        ReactionsRole, FreshReactionsRole, PictureVersionRole, MentionsMeRole, AlbumRole,
+        FoldedRole
     };
     using QAbstractListModel::QAbstractListModel;
 
@@ -140,8 +141,13 @@ public:
 private:
     void notifyRow(int row, const QList<int>& roles);
     QVector<StoredMessage> unknownOf(const QVector<StoredMessage>& messages) const;
+    void regroup();
+    QVariantList albumItems(qint64 leader) const;
 
     QVector<StoredMessage> messages_;
+    // Messages.md, Albums: the row each album member is drawn in, and that row's members in order.
+    QHash<qint64, qint64> leaderOf_;
+    QHash<qint64, QVector<qint64>> albums_;
     QHash<qint64, LiveMessageState> live_;
     QHash<QString, RowReactions> reactions_;
     QHash<QString, int> pictureVersions_;

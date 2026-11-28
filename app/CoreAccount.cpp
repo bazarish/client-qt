@@ -515,10 +515,19 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&ingest_, &MessageIngest::messageArrived, this,
         [this](const QString& peer, const qint64 id) {
             const StoredMessage arrived = store_.messageById(id);
-            if (contacts_.state(peer).notifications || arrived.mentionsMe) {
+            if (!contacts_.state(peer).notifications && !arrived.mentionsMe) {
+                return;
+            }
+            if (arrived.album.isEmpty()) {
                 emit messageNotification(peer, contacts_.peerName(peer),
                     chatPreviewOf({arrived.text, arrived.type, arrived.attName, arrived.author}));
+                return;
             }
+            const StoredMessage head = store_.messageByE2e(arrived.album, peer);
+            const StoredMessage& named = head.id != 0 ? head : arrived;
+            emit messageNotification(peer, contacts_.peerName(peer),
+                tr("Message extended: %1")
+                    .arg(chatPreviewOf({named.text, named.type, named.attName, {}})));
         });
     connect(&ingest_, &MessageIngest::reactionArrived, this,
         [this](const QString& peer, const QString& target, const QString& emoji) {

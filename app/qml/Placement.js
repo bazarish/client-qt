@@ -24,6 +24,10 @@ function underOrOverBubble(bubble, size, area, gap, margin) {
     return Qt.point(clampX(x, size, inner), clampY(y, size, inner))
 }
 
+function atPoint(point, size, area) {
+    return Qt.point(clampX(point.x, size, area), clampY(point.y, size, area))
+}
+
 // Always on the one side; short of room it covers the bubble instead of crossing over.
 function besideBubble(bubble, size, area, gap, onLeft) {
     const x = onLeft ? bubble.x - gap - size.width : bubble.x + bubble.width + gap

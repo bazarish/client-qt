@@ -255,6 +255,9 @@ public:
     Q_INVOKABLE QString markupPlain(const QString& text) const;
     Q_INVOKABLE QString linksHtml(const QString& text) const;
     Q_INVOKABLE int emojiCount(const QString& text) const;
+    Q_INVOKABLE static int utf8Bytes(const QString& text);
+    // Whole code points only: a surrogate pair is never split.
+    Q_INVOKABLE static QString cutToUtf8Bytes(const QString& text, int bytes);
 
     bool inFront() const { return inFront_; }
     void setInFront(bool on);

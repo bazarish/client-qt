@@ -19,7 +19,8 @@ Item {
     signal deleteRequested(var msgId, string e2eId, bool outgoing)
     signal groupActionRequested(string command, string postId, string author)
     signal imageRequested(url source, string e2eId, string name)
-    signal reactRequested(string e2eId, Item anchor)
+    signal reactRequested(string e2eId, Item anchor, var point)
+    property var menuPoint: null
     signal forwardRequested(string e2eId)
     signal quoteRequested(var localId)
     signal selectTextRequested(Item text)
@@ -37,7 +38,8 @@ Item {
     signal linkRequested(string url)
     // Taken from the event: mapping through the delegate drops an own bubble's offset.
     width: ListView.view ? ListView.view.width : 0
-    height: isSystem ? (sysBlock.implicitHeight + 12) : (bubble.height + 4)
+    height: model.folded ? 0 : isSystem ? (sysBlock.implicitHeight + 12) : (bubble.height + 4)
+    visible: !model.folded
 
     readonly property string kSendScheme: "bz-send:"
     readonly property string kAliasScheme: "bz-alias:"
@@ -85,6 +87,24 @@ Item {
     readonly property string pictureUrl: (delegate.isPicture && model.hasPicture)
         ? "image://picture/" + model.e2eId + "?v=" + model.pictureVersion : ""
     readonly property bool pictureBroken: delegate.isPicture && !model.hasPicture
+    readonly property var albumItems: model.album
+    readonly property bool isAlbum: delegate.albumItems.length > 1
+    readonly property var albumPictures: delegate.albumItems.filter((item) => item.type === "image")
+    readonly property var albumFiles: delegate.albumItems.filter((item) => item.type === "file")
+    readonly property var ownEntry: ({ msgId: model.msgId, e2eId: model.e2eId,
+        outgoing: model.outgoing, attName: model.attName, attSize: model.attSize,
+        carried: model.carried, savedPath: model.savedPath, uploadProgress: model.uploadProgress,
+        downloading: model.downloading, downloadReceived: model.downloadReceived,
+        downloadTotal: model.downloadTotal, downloadError: model.downloadError,
+        transferStage: model.transferStage })
+    function saveAttachment(entry) {
+        // In SaveFile mode only currentFile pre-fills the suggested name.
+        saveDialog.peer = delegate.session.activePeer
+        saveDialog.e2eId = entry.e2eId
+        saveDialog.token = entry.msgId
+        saveDialog.currentFile = delegate.session.defaultSaveUrl(entry.attName)
+        saveDialog.open()
+    }
     readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice
         && ((model.attName && model.attName.length > 0)
             || (model.outgoing && model.type === "file"))
@@ -105,7 +125,7 @@ Item {
     readonly property int kStickerMaxEmoji: 3
     readonly property int kStickerOnePixels: 56
     readonly property int kStickerFewPixels: 40
-    readonly property int emojiCount: delegate.isSystem || delegate.isAttachment
+    readonly property int emojiCount: delegate.isSystem || model.type !== "text"
         || delegate.isContactRequest || (model.replyTo || "").length > 0
         ? 0 : App.emojiCount(model.text || "")
     readonly property bool sticker: delegate.emojiCount > 0
@@ -209,10 +229,9 @@ Item {
 
     readonly property string msgE2eId: model.e2eId
 
-    readonly property bool canEdit: model.outgoing && model.type === "text"
-        && !delegate.isAttachment
-    readonly property string fullText: delegate.isAttachment
-        ? (model.attName || "") : (model.text || "")
+    readonly property bool canEdit: model.outgoing
+        && (model.type === "text" || model.type === "image" || model.type === "file")
+    readonly property string fullText: model.text || ""
 
     // Waiting for the bot after a keyboard tap: cleared by its edited reply or a failed delivery.
     property bool busy: false
@@ -395,7 +414,7 @@ Item {
         // A touch carries no button, so a right-button handler would take every tap.
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         acceptedButtons: Qt.RightButton
-        onTapped: delegate.openMenu()
+        onTapped: function(point) { delegate.openMenu(point.scenePosition) }
     }
     TapHandler {
         id: holdHandler
@@ -405,11 +424,12 @@ Item {
             const pressed = holdHandler.point.scenePressPosition
             if (!delegate.systemsTouch(pressed) && !delegate.within(voiceTrack, pressed)) {
                 App.holdFeedback()
-                delegate.openMenu()
+                delegate.openMenu(pressed)
             }
         }
     }
-    function openMenu() {
+    function openMenu(at) {
+        delegate.menuPoint = App.mobile || at === undefined ? null : at
         contextMenu.active = true
         contextMenu.item.menu.popup()
         delegate.placeMenu()
@@ -417,9 +437,11 @@ Item {
     // Placed again as it opens: the items' width is known only once the menu lays them out.
     function placeMenu() {
         const menu = contextMenu.item.menu
-        const at = Placement.besideBubble(Placement.sceneRect(bubble),
-            Qt.size(menu.width, menu.height),
-            Placement.sceneRect(delegate.ListView.view), Theme.popupGap, model.outgoing)
+        const size = Qt.size(menu.width, menu.height)
+        const area = Placement.sceneRect(delegate.ListView.view)
+        const at = delegate.menuPoint !== null ? Placement.atPoint(delegate.menuPoint, size, area)
+            : Placement.besideBubble(Placement.sceneRect(bubble), size, area, Theme.popupGap,
+                model.outgoing)
         const local = bubble.mapFromItem(null, at.x, at.y)
         menu.x = local.x
         menu.y = local.y
@@ -454,7 +476,7 @@ Item {
                 delegate.openMenu()
             } else if (delegate.reactable && !delegate.onTappablePart(scene)) {
                 App.holdFeedback()
-                delegate.reactRequested(model.e2eId, bubble)
+                delegate.reactRequested(model.e2eId, bubble, null)
             }
         }
     }
@@ -635,211 +657,7 @@ Item {
                 }
             }
 
-            Loader {
-                active: delegate.isAttachment
-                visible: active
-                Layout.fillWidth: true
-                sourceComponent: ColumnLayout {
-                    spacing: 2
-                    Label { text: "" + model.attName; color: Theme.text; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
-                    Label { visible: model.attSize > 0; text: App.humanBytes(model.attSize); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
-                    TextMetrics {
-                        id: stageMetrics
-                        font.pixelSize: Theme.fontSmall
-                        text: qsTr("Publishing the address")
-                    }
 
-                    ColumnLayout {
-                        visible: model.outgoing && model.transferStage.length > 0
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: stageMetrics.width
-                        spacing: 2
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-                            ProgressBar {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 4
-                                from: 0
-                                to: 1
-                                indeterminate: model.uploadProgress < 0
-                                value: model.uploadProgress >= 0 ? model.uploadProgress : 0
-                            }
-                            Label {
-                                text: model.uploadProgress >= 0
-                                    ? Math.round(model.uploadProgress * 100) + "%"
-                                    : ""
-                                color: Theme.textDim
-                                font.pixelSize: Theme.fontSmall
-                            }
-                            Button {
-                                id: stopUpload
-                                focusPolicy: Theme.pressFocus
-                                implicitWidth: 18
-                                implicitHeight: 18
-                                padding: 0
-                                hoverEnabled: true
-                                Accessible.name: qsTr("Stop")
-                                onClicked: if (delegate.session) {
-                                    delegate.session.cancelTransfer(model.e2eId)
-                                }
-                                background: Rectangle {
-                                    radius: 4
-                                    color: stopUpload.hovered ? Theme.surfaceAlt : "transparent"
-                                    border.color: Theme.border
-                                }
-                                contentItem: Icon { name: "close"; color: Theme.textDim; size: 10 }
-                            }
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            text: model.transferStage.length > 0 ? model.transferStage
-                                : qsTr("Sending...")
-                            color: Theme.textDim
-                            font.pixelSize: Theme.fontSmall
-                            elide: Text.ElideRight
-                        }
-                    }
-                    ColumnLayout {
-                        visible: !model.outgoing
-                            && (model.downloading || model.transferStage.length > 0)
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: stageMetrics.width
-                        spacing: 2
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-                            ProgressBar {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 4
-                                from: 0
-                                to: 1
-                                indeterminate: model.downloadTotal <= 0
-                                value: model.downloadTotal > 0
-                                    ? model.downloadReceived / model.downloadTotal : 0
-                            }
-                            Label {
-                                text: model.downloadTotal > 0
-                                    ? Math.round(model.downloadReceived / model.downloadTotal * 100) + "%"
-                                    : ""
-                                color: Theme.textDim
-                                font.pixelSize: Theme.fontSmall
-                            }
-                            Button {
-                                id: stopDownload
-                                focusPolicy: Theme.pressFocus
-                                implicitWidth: 18
-                                implicitHeight: 18
-                                padding: 0
-                                hoverEnabled: true
-                                Accessible.name: qsTr("Stop")
-                                onClicked: if (delegate.session) {
-                                    delegate.session.cancelTransfer(model.e2eId)
-                                }
-                                background: Rectangle {
-                                    radius: 4
-                                    color: stopDownload.hovered ? Theme.surfaceAlt : "transparent"
-                                    border.color: Theme.border
-                                }
-                                contentItem: Icon { name: "close"; color: Theme.textDim; size: 10 }
-                            }
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            text: model.downloadTotal > 0
-                                ? (App.humanBytes(model.downloadReceived) + " / "
-                                    + App.humanBytes(model.downloadTotal))
-                                : (model.transferStage.length > 0
-                                    ? model.transferStage
-                                    : qsTr("Sending the request..."))
-                            color: Theme.textDim
-                            font.pixelSize: Theme.fontSmall
-                            elide: Text.ElideRight
-                        }
-                    }
-                    CopyableError {
-                        visible: model.downloadError.length > 0
-                        Layout.fillWidth: true
-                        reason: qsTr("Save failed: %1").arg(model.downloadError)
-                        session: delegate.session
-                    }
-                    Button {
-                        id: saveButton
-                        focusPolicy: Theme.pressFocus
-                        visible: !model.outgoing && !model.downloading
-                        readonly property bool savedExists: model.savedPath.length > 0
-                            && delegate.session && delegate.session.fileExists(model.savedPath)
-                        text: savedExists ? qsTr("Open") : (model.carried ? qsTr("Save") : qsTr("Request"))
-                        onClicked: {
-                            if (model.savedPath.length > 0 && delegate.session
-                                    && delegate.session.fileExists(model.savedPath)) {
-                                delegate.session.showInFolder(model.savedPath)
-                                return
-                            }
-                            // In SaveFile mode only currentFile pre-fills the suggested name.
-                            saveDialog.peer = delegate.session.activePeer
-                            saveDialog.e2eId = model.e2eId
-                            saveDialog.token = model.msgId
-                            saveDialog.currentFile = delegate.session.defaultSaveUrl(model.attName)
-                            saveDialog.open()
-                        }
-                        background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
-                        contentItem: IconLabel {
-                            name: saveButton.savedExists ? "folder" : (model.carried ? "save" : "cloud")
-                            color: Theme.accent
-                        }
-                    }
-                }
-            }
-
-            ColumnLayout {
-                visible: delegate.isPicture
-                Layout.fillWidth: true
-                spacing: 2
-
-                Rectangle {
-                    visible: model.hasPicture && preview.status !== Image.Ready
-                        && preview.status !== Image.Error
-                    Layout.preferredWidth: Math.min(preview.maxEdge, delegate.contentRoom)
-                    Layout.preferredHeight: Math.round(Layout.preferredWidth * 0.6)
-                    radius: Theme.radiusSmall
-                    color: Theme.deep
-                    border.color: Theme.border
-                }
-
-                Image {
-                    id: preview
-                    visible: model.hasPicture && status === Image.Ready
-                    source: delegate.pictureUrl
-                    asynchronous: true
-                    onStatusChanged: {
-                        if (status === Image.Error) {
-                            delegate.session.refillPicture(model.e2eId)
-                        }
-                    }
-                    fillMode: Image.PreserveAspectFit
-                    readonly property int maxEdge: 320
-                    readonly property real fit: implicitWidth > 0 && implicitHeight > 0
-                        ? Math.min(1, maxEdge / implicitWidth, maxEdge / implicitHeight,
-                            delegate.contentRoom / implicitWidth)
-                        : 0
-                    Layout.preferredWidth: implicitWidth * fit
-                    Layout.preferredHeight: implicitHeight * fit
-                    sourceSize.width: maxEdge * 2
-                    TapHandler {
-                        onTapped: delegate.imageRequested(delegate.pictureUrl,
-                            model.e2eId, model.attName)
-                    }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                }
-
-                CopyableError {
-                    visible: delegate.pictureBroken || preview.status === Image.Error
-                    reason: qsTr("Broken picture")
-                    session: delegate.session
-                }
-
-            }
 
             RowLayout {
                 visible: delegate.isVoice
@@ -948,8 +766,7 @@ Item {
 
             TextEdit {
                 id: bodyText
-                visible: !delegate.isAttachment
-                    && !delegate.isContactRequest && model.text.length > 0
+                visible: !delegate.isContactRequest && model.text.length > 0
                     && (delegate.linkPlates.length === 0
                         || delegate.session.withoutLinkPlates(model.text).length > 0)
                 text: App.markupHtml(delegate.linkPlates.length > 0
@@ -1004,6 +821,95 @@ Item {
                     when: delegate.sticker
                     value: Text.NativeRendering
                     restoreMode: Binding.RestoreBindingOrValue
+                }
+            }
+
+            Loader {
+                active: delegate.isAttachment && !delegate.isAlbum
+                visible: active
+                Layout.fillWidth: true
+                sourceComponent: AttachmentRow {
+                    session: delegate.session
+                    entry: delegate.ownEntry
+                    onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
+                }
+            }
+
+            ColumnLayout {
+                visible: delegate.isPicture && !delegate.isAlbum
+                Layout.fillWidth: true
+                spacing: 2
+
+                Rectangle {
+                    visible: model.hasPicture && preview.status !== Image.Ready
+                        && preview.status !== Image.Error
+                    Layout.preferredWidth: Math.min(preview.maxEdge, delegate.contentRoom)
+                    Layout.preferredHeight: Math.round(Layout.preferredWidth * 0.6)
+                    radius: Theme.radiusSmall
+                    color: Theme.deep
+                    border.color: Theme.border
+                }
+
+                Image {
+                    id: preview
+                    visible: model.hasPicture && status === Image.Ready
+                    source: delegate.pictureUrl
+                    asynchronous: true
+                    onStatusChanged: {
+                        if (status === Image.Error) {
+                            delegate.session.refillPicture(model.e2eId)
+                        }
+                    }
+                    fillMode: Image.PreserveAspectFit
+                    readonly property int maxEdge: 320
+                    readonly property real fit: implicitWidth > 0 && implicitHeight > 0
+                        ? Math.min(1, maxEdge / implicitWidth, maxEdge / implicitHeight,
+                            delegate.contentRoom / implicitWidth)
+                        : 0
+                    Layout.preferredWidth: implicitWidth * fit
+                    Layout.preferredHeight: implicitHeight * fit
+                    sourceSize.width: maxEdge * 2
+                    TapHandler {
+                        onTapped: delegate.imageRequested(delegate.pictureUrl,
+                            model.e2eId, model.attName)
+                    }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                }
+
+                CopyableError {
+                    visible: delegate.pictureBroken || preview.status === Image.Error
+                    reason: qsTr("Broken picture")
+                    session: delegate.session
+                }
+
+            }
+
+            Loader {
+                active: delegate.isAlbum
+                visible: active
+                Layout.fillWidth: true
+                sourceComponent: ColumnLayout {
+                    spacing: 6
+                    AlbumMosaic {
+                        visible: delegate.albumPictures.length > 0
+                        Layout.fillWidth: true
+                        session: delegate.session
+                        pictures: delegate.albumPictures
+                        room: delegate.contentRoom
+                        onPictureRequested: (item) => delegate.imageRequested(
+                            "image://picture/" + item.e2eId + "?v=" + item.pictureVersion,
+                            item.e2eId, item.attName)
+                    }
+                    Repeater {
+                        model: delegate.albumFiles
+                        delegate: AttachmentRow {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            session: delegate.session
+                            entry: modelData
+                            onSaveRequested: delegate.saveAttachment(modelData)
+                        }
+                    }
                 }
             }
 
@@ -1289,7 +1195,7 @@ Item {
                         iconName: "smile"
                         visible: delegate.reactable
                         height: visible ? implicitHeight : 0
-                        onTriggered: delegate.reactRequested(model.e2eId, bubble)
+                        onTriggered: delegate.reactRequested(model.e2eId, bubble, delegate.menuPoint)
                     }
                     ContextMenuItem {
                         text: qsTr("Copy picture")
@@ -1327,8 +1233,7 @@ Item {
                     ContextMenuItem {
                         text: qsTr("Copy all")
                         iconName: "copy"
-                        visible: !delegate.isAttachment && !delegate.isContactRequest
-                            && delegate.fullText.length > 0
+                        visible: !delegate.isContactRequest && delegate.fullText.length > 0
                         height: visible ? implicitHeight : 0
                         onTriggered: App.copyText(delegate.fullText)
                     }

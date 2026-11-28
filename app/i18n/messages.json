@@ -2729,6 +2729,36 @@
       "zh": "仍要从本设备移除",
       "ar": "أزِله من هذا الجهاز على أي حال"
     },
+    "The text does not fit beside this attachment": {
+      "ru": "Текст не помещается рядом с вложением",
+      "es": "El texto no cabe junto al adjunto",
+      "zh": "文字放不下这个附件",
+      "ar": "لا يتسع النص بجانب هذا المرفق"
+    },
+    "Attach": {
+      "ru": "Прикрепить",
+      "es": "Adjuntar",
+      "zh": "附加",
+      "ar": "إرفاق"
+    },
+    "%1 left": {
+      "ru": "осталось %1",
+      "es": "quedan %1",
+      "zh": "剩余 %1",
+      "ar": "المتبقي ⁦%1⁩"
+    },
+    "%1 over": {
+      "ru": "сверх лимита на %1",
+      "es": "%1 de más",
+      "zh": "超出 %1",
+      "ar": "زيادة ⁦%1⁩"
+    },
+    "Message extended: %1": {
+      "ru": "Сообщение дополнено: %1",
+      "es": "Mensaje ampliado: %1",
+      "zh": "消息已补充：%1",
+      "ar": "أُضيف إلى الرسالة: ⁦%1⁩"
+    },
     "Remove from this device": {
       "ru": "Удалить с этого устройства",
       "es": "Quitar de este dispositivo",

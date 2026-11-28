@@ -7,6 +7,7 @@
 #include "ContactBook.hpp"
 #include "LinkStatus.hpp"
 #include "Models.hpp"
+#include "PendingAttachments.hpp"
 #include "Picture.hpp"
 #include "TranscriptStore.hpp"
 #include "VoiceNote.hpp"
@@ -136,6 +137,8 @@ class SessionController : public QObject {
     Q_PROPERTY(int minDelegationDays READ minDelegationDays CONSTANT)
     Q_PROPERTY(int maxDelegationDays READ maxDelegationDays CONSTANT)
     Q_PROPERTY(bool editing READ editing NOTIFY editingChanged)
+    Q_PROPERTY(QObject* pending READ pending CONSTANT)
+    Q_PROPERTY(int textRoom READ textRoom NOTIFY textRoomChanged)
     Q_PROPERTY(QString editingText READ editingText NOTIFY editingChanged)
     Q_PROPERTY(bool replying READ replying NOTIFY replyingChanged)
     Q_PROPERTY(QString replyingText READ replyingText NOTIFY replyingChanged)
@@ -334,13 +337,19 @@ public:
     Q_INVOKABLE void deleteMessages(const QVariantList& localIds);
     Q_INVOKABLE void resend(qint64 localId);
     Q_INVOKABLE void sendFile(const QString& fileUrl);
-    Q_INVOKABLE void sendPictureFiles(const QStringList& fileUrls);
+    QObject* pending() { return &pending_; }
+    int textRoom() const;
+    Q_INVOKABLE void attachPictureFiles(const QStringList& fileUrls);
+    Q_INVOKABLE void attachFile(const QString& fileUrl);
+    Q_INVOKABLE void dropAttachment(int row);
+    Q_INVOKABLE void moveAttachment(int from, int to);
+    Q_INVOKABLE void sendPending(const QString& text);
     Q_INVOKABLE QVariantMap pictureBeside(const QString& e2eId, int step);
     // Brings back bytes the cache let go; a picture that comes back reloads where it is shown.
     Q_INVOKABLE void refillPicture(const QString& e2eId);
     Q_INVOKABLE bool savePictureToDownloads(const QString& e2eId, const QString& name);
-    Q_INVOKABLE void sendClipboardPicture();
-    Q_INVOKABLE void sendShot(QObject* shot);
+    Q_INVOKABLE void attachClipboardPicture();
+    Q_INVOKABLE void attachShot(QObject* shot);
     Q_INVOKABLE void savePictureAs(const QString& e2eId, const QString& fileUrl);
     Q_INVOKABLE void copyPicture(const QString& e2eId);
 
@@ -533,6 +542,7 @@ signals:
     void delegationDaysChanged();
     void contactRequestBusy(const QString& fingerprint);
     void editingChanged();
+    void textRoomChanged();
     void replyingChanged();
     void contactsRevisionChanged();
     void reactionsFlashing();
@@ -603,6 +613,7 @@ private slots:
     void onVoiceLoaded(const QString& e2eId, const QByteArray& bytes);
     void requestPicturesFor(const QList<StoredMessage>& messages);
     QVector<StoredMessage> chosenMessages(const QVariantList& localIds) const;
+    QVector<StoredMessage> albumWith(const StoredMessage& message) const;
     void onCallStateChanged(int state, const QString& peer, const QString& callId, bool muted,
         const QString& stage, qint64 connectedAtMs);
     void onCallLevels(float inputLevel, float outputLevel);
@@ -615,6 +626,8 @@ private:
     TranscriptReader store_;
     ContactListModel contacts_;
     QSortFilterProxyModel contactsProxy_;
+    PendingAttachments pending_;
+    int pendingSerial_ = 0;
     ConversationModel conversation_;
     OperationListModel operations_;
 
@@ -669,6 +682,8 @@ private:
     qint64 editingLocalId_ = 0;
     QString editingE2eId_;
     QString editingText_;
+    qint64 editingCarried_ = 0;
+    bool editingMedia_ = false;
     bool replying_ = false;
     QString replyingE2eId_;
     QString replyingText_;
@@ -680,8 +695,7 @@ private:
     void onReactionsChanged(const QString& peer, const QString& e2eId);
     void onReactionsToFlash(const QStringList& flashing);
     QString takeReply();
-    void sendPictureTo(const QString& peer, const PreparedPicture& picture, const QString& replyTo);
-    void sendPreparedPicture(const PreparedPicture& picture);
+    void attachPicture(const PreparedPicture& picture);
     void setAvatarBusy(bool busy);
     qint64 oldestLoadedId_ = 0;
     qint64 newestLoadedId_ = 0;

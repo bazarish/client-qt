@@ -221,6 +221,8 @@ QVariant ConversationModel::data(const QModelIndex& index, int role) const
     case ReactionsRole: return reactions_.value(m.e2eId).summary;
     case FreshReactionsRole: return reactions_.value(m.e2eId).fresh;
     case PictureVersionRole: return pictureVersions_.value(m.e2eId);
+    case AlbumRole: return albums_.contains(m.id) ? albumItems(m.id) : QVariantList();
+    case FoldedRole: return leaderOf_.value(m.id, m.id) != m.id;
     case DayRole:
         return m.ts > 0
             ? QDateTime::fromMSecsSinceEpoch(m.ts).date().toString(QStringLiteral("yyyy-MM-dd"))
@@ -245,7 +247,91 @@ QHash<int, QByteArray> ConversationModel::roleNames() const
         {ReplyToRole, "replyTo"}, {AuthorRole, "author"}, {ContactableRole, "contactable"},
         {FromHostRole, "fromHost"}, {DeviceRole, "device"}, {ReactionsRole, "reactions"},
         {FreshReactionsRole, "freshReactions"}, {PictureVersionRole, "pictureVersion"},
-        {MentionsMeRole, "mentionsMe"}};
+        {MentionsMeRole, "mentionsMe"}, {AlbumRole, "album"}, {FoldedRole, "folded"}};
+}
+
+namespace {
+
+QString albumKeyOf(const StoredMessage& m)
+{
+    if (m.e2eId.isEmpty() || m.type == QStringLiteral("audio") || isServiceMessage(m.type)) {
+        return {};
+    }
+    return m.album.isEmpty() ? m.e2eId : m.album;
+}
+
+}  // namespace
+
+void ConversationModel::regroup()
+{
+    QHash<QString, QVector<int>> rowsOf;
+    QStringList keys;
+    for (int row = 0; row < messages_.size(); ++row) {
+        const QString key = albumKeyOf(messages_[row]);
+        if (key.isEmpty()) {
+            continue;
+        }
+        if (!rowsOf.contains(key)) {
+            keys << key;
+        }
+        rowsOf[key].push_back(row);
+    }
+    QHash<qint64, qint64> leaderOf;
+    QHash<qint64, QVector<qint64>> albums;
+    for (const QString& key : keys) {
+        const QVector<int>& rows = rowsOf.value(key);
+        if (rows.size() < 2) {
+            continue;
+        }
+        const auto head = std::find_if(rows.cbegin(), rows.cend(),
+            [this, &key](const int row) { return messages_[row].e2eId == key; });
+        const qint64 leader = messages_[head != rows.cend() ? *head : rows.front()].id;
+        QVector<qint64>& members = albums[leader];
+        for (const int row : rows) {
+            leaderOf.insert(messages_[row].id, leader);
+            members.push_back(messages_[row].id);
+        }
+    }
+    QSet<qint64> touched;
+    for (auto it = leaderOf_.cbegin(); it != leaderOf_.cend(); ++it) {
+        touched.insert(it.key());
+    }
+    for (auto it = leaderOf.cbegin(); it != leaderOf.cend(); ++it) {
+        touched.insert(it.key());
+    }
+    leaderOf_ = std::move(leaderOf);
+    albums_ = std::move(albums);
+    for (const qint64 id : touched) {
+        notifyRow(rowForId(id), {AlbumRole, FoldedRole});
+    }
+}
+
+QVariantList ConversationModel::albumItems(const qint64 leader) const
+{
+    QVariantList items;
+    for (const qint64 id : albums_.value(leader)) {
+        const int row = rowForId(id);
+        if (row < 0) {
+            continue;
+        }
+        const StoredMessage& m = messages_[row];
+        const LiveMessageState live = live_.value(m.id);
+        items.push_back(QVariantMap{{QStringLiteral("msgId"), m.id},
+            {QStringLiteral("e2eId"), m.e2eId}, {QStringLiteral("type"), m.type},
+            {QStringLiteral("outgoing"), m.outgoing}, {QStringLiteral("attName"), m.attName},
+            {QStringLiteral("attSize"), m.attSize}, {QStringLiteral("hasPicture"), m.hasPicture},
+            {QStringLiteral("carried"), m.type == QStringLiteral("file") && m.hasPicture},
+            {QStringLiteral("savedPath"), m.savedPath},
+            {QStringLiteral("pictureVersion"), pictureVersions_.value(m.e2eId)},
+            {QStringLiteral("uploadProgress"), live.uploadProgress},
+            {QStringLiteral("downloading"), live.downloading},
+            {QStringLiteral("downloadReceived"), live.downloadReceived},
+            {QStringLiteral("downloadTotal"), live.downloadTotal},
+            {QStringLiteral("downloadError"), live.downloadError},
+            {QStringLiteral("transferStage"), live.transferStage},
+            {QStringLiteral("status"), m.status}, {QStringLiteral("error"), live.error}});
+    }
+    return items;
 }
 
 void ConversationModel::setMessages(QVector<StoredMessage> messages, const ViewLanding landing)
@@ -258,7 +344,10 @@ void ConversationModel::setMessages(QVector<StoredMessage> messages, const ViewL
     const QSet<QString> loaded(ids.cbegin(), ids.cend());
     reactions_.removeIf([&loaded](const auto& entry) { return !loaded.contains(entry.key()); });
     landing_ = landing;
+    leaderOf_.clear();
+    albums_.clear();
     endResetModel();
+    regroup();
 }
 
 void ConversationModel::setLanding(const ViewLanding landing)
@@ -358,6 +447,7 @@ int ConversationModel::appendMessage(const StoredMessage& message)
     beginInsertRows({}, row, row);
     messages_.insert(row, message);
     endInsertRows();
+    regroup();
     return row;
 }
 
@@ -382,6 +472,7 @@ void ConversationModel::prependMessages(const QVector<StoredMessage>& messages)
     merged += messages_;
     messages_ = std::move(merged);
     endInsertRows();
+    regroup();
 }
 
 void ConversationModel::appendMessages(const QVector<StoredMessage>& messages)
@@ -394,6 +485,7 @@ void ConversationModel::appendMessages(const QVector<StoredMessage>& messages)
     beginInsertRows({}, row, row + static_cast<int>(fresh.size()) - 1);
     messages_ += fresh;
     endInsertRows();
+    regroup();
 }
 
 int ConversationModel::rowForId(qint64 id) const
@@ -424,6 +516,11 @@ void ConversationModel::notifyRow(const int row, const QList<int>& roles)
     }
     const QModelIndex at = index(row);
     emit dataChanged(at, at, roles);
+    const qint64 leader = leaderOf_.value(messages_[row].id, messages_[row].id);
+    if (leader != messages_[row].id) {
+        const QModelIndex shown = index(rowForId(leader));
+        emit dataChanged(shown, shown, {AlbumRole});
+    }
 }
 
 void ConversationModel::markDeliveredThrough(qint64 uptoId)
@@ -525,6 +622,7 @@ void ConversationModel::removeById(qint64 id)
     messages_.removeAt(row);
     endRemoveRows();
     live_.remove(id);
+    regroup();
 }
 
 bool ConversationModel::lastMessageOutgoing() const

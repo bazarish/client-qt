@@ -1053,6 +1053,27 @@ QString AppController::linksHtml(const QString& text) const
     return markup::linksHtml(text);
 }
 
+int AppController::utf8Bytes(const QString& text)
+{
+    return static_cast<int>(text.toUtf8().size());
+}
+
+QString AppController::cutToUtf8Bytes(const QString& text, const int bytes)
+{
+    int used = 0;
+    qsizetype end = 0;
+    while (end < text.size()) {
+        const qsizetype step = text.at(end).isHighSurrogate() && end + 1 < text.size() ? 2 : 1;
+        const int width = static_cast<int>(text.mid(end, step).toUtf8().size());
+        if (used + width > bytes) {
+            break;
+        }
+        used += width;
+        end += step;
+    }
+    return text.left(end);
+}
+
 int AppController::emojiCount(const QString& text) const
 {
     return emojiOnlyCount(text);

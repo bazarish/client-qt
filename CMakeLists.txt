@@ -153,6 +153,8 @@ if(Qt6_FOUND)
         app/Picture.hpp
         app/Models.cpp
         app/Models.hpp
+        app/PendingAttachments.cpp
+        app/PendingAttachments.hpp
         app/DesktopEntry.cpp
         app/DesktopEntry.hpp
         app/TrayIcon.cpp
@@ -305,6 +307,8 @@ if(Qt6_FOUND)
             app/qml/ConversationView.qml
             app/qml/ImageViewer.qml
             app/qml/MessageBubble.qml
+            app/qml/AttachmentRow.qml
+            app/qml/AlbumMosaic.qml
             app/qml/SearchPopup.qml
             app/qml/ReactionPicker.qml
             app/qml/EmojiPicker.qml

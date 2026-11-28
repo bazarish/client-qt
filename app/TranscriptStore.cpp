@@ -56,6 +56,7 @@ StoredMessage toQt(const client::StoredMessage& m)
     out.contactable = m.contactable;
     out.fromHost = m.fromHost;
     out.mentionsMe = m.mentionsMe;
+    out.album = qt(m.album);
     return out;
 }
 
@@ -89,6 +90,7 @@ client::StoredMessage toCore(const StoredMessage& m)
     out.contactable = m.contactable;
     out.fromHost = m.fromHost;
     out.mentionsMe = m.mentionsMe;
+    out.album = utf8(m.album);
     return out;
 }
 
@@ -150,6 +152,11 @@ StoredMessage TranscriptReader::messageByE2e(const QString& e2eId, const QString
 StoredMessage TranscriptReader::messageById(const qint64 id) const
 {
     return toQt(core_->messageById(id));
+}
+
+QVector<StoredMessage> TranscriptReader::albumMessages(const QString& peer, const QString& album) const
+{
+    return toQt(core_->albumMessages(utf8(peer), utf8(album)));
 }
 
 QVector<StoredMessage> TranscriptReader::latestMessages(const QString& peer, const int limit) const

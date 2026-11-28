@@ -109,6 +109,65 @@ void reactionsAndPicturesChangeOneRow()
     CHECK(model.data(model.index(0), ConversationModel::PictureVersionRole).toInt() == 0);
 }
 
+StoredMessage albumRow(const qint64 id, const QString& type, const QString& album)
+{
+    StoredMessage message = row(id);
+    message.type = type;
+    message.album = album;
+    return message;
+}
+
+bool folded(const ConversationModel& model, const qint64 id)
+{
+    return model.data(model.index(model.rowForId(id)), ConversationModel::FoldedRole).toBool();
+}
+
+QVariantList albumOf(const ConversationModel& model, const qint64 id)
+{
+    return model.data(model.index(model.rowForId(id)), ConversationModel::AlbumRole).toList();
+}
+
+void albumsGatherIntoTheirHead()
+{
+    constexpr qint64 kHead = 20;
+    constexpr qint64 kSecond = 21;
+    constexpr qint64 kBetween = 22;
+    constexpr qint64 kFile = 23;
+    constexpr qint64 kEarlyMember = 30;
+    constexpr qint64 kLateHead = 31;
+    constexpr qint64 kVoice = 40;
+    constexpr qint64 kOnVoice = 41;
+    const QString head = QStringLiteral("e2e-%1").arg(kHead);
+    ConversationModel model;
+    model.setMessages({albumRow(kHead, QStringLiteral("image"), {}),
+        albumRow(kSecond, QStringLiteral("image"), head),
+        albumRow(kBetween, QStringLiteral("text"), {}),
+        albumRow(kFile, QStringLiteral("file"), head)});
+    CHECK(!folded(model, kHead) && folded(model, kSecond) && folded(model, kFile));
+    CHECK(!folded(model, kBetween) && albumOf(model, kBetween).isEmpty());
+    const QVariantList items = albumOf(model, kHead);
+    CHECK(items.size() == 3);
+    CHECK(items.at(2).toMap().value(QStringLiteral("type")).toString() == QStringLiteral("file"));
+
+    const QString late = QStringLiteral("e2e-%1").arg(kLateHead);
+    StoredMessage early = albumRow(kEarlyMember, QStringLiteral("image"), late);
+    model.appendMessage(early);
+    CHECK(!folded(model, kEarlyMember) && albumOf(model, kEarlyMember).isEmpty());
+    model.appendMessage(albumRow(kLateHead, QStringLiteral("image"), {}));
+    CHECK(folded(model, kEarlyMember) && !folded(model, kLateHead));
+    CHECK(albumOf(model, kLateHead).size() == 2);
+
+    const QString voice = QStringLiteral("e2e-%1").arg(kVoice);
+    model.appendMessage(albumRow(kVoice, QStringLiteral("audio"), {}));
+    model.appendMessage(albumRow(kOnVoice, QStringLiteral("image"), voice));
+    CHECK(!folded(model, kVoice) && !folded(model, kOnVoice));
+    CHECK(albumOf(model, kVoice).isEmpty());
+
+    model.removeById(kHead);
+    CHECK(!folded(model, kSecond) && albumOf(model, kSecond).size() == 2);
+    CHECK(folded(model, kFile));
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
@@ -157,6 +216,7 @@ try {
 
     landingTravelsWithTheReset();
     reactionsAndPicturesChangeOneRow();
+    albumsGatherIntoTheirHead();
 
     std::printf("TestConversationModel: all checks passed\n");
     return 0;

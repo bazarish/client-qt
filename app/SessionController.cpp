@@ -151,6 +151,8 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
     contactsProxy_.setSourceModel(&contacts_);
     contactsProxy_.setFilterRole(ContactListModel::NameRole);
     contactsProxy_.setFilterCaseSensitivity(Qt::CaseInsensitive);
+    connect(&pending_, &PendingAttachments::changed, this, &SessionController::textRoomChanged);
+    connect(this, &SessionController::editingChanged, this, &SessionController::textRoomChanged);
 
 
     connect(&events_, &AccountEvents::connectProgress, this, &SessionController::onConnectProgress);
@@ -480,6 +482,9 @@ QVariantMap SessionController::parseServerLink(const QString& uri) const
 void SessionController::activateConversation(const QString& peer)
 {
     emit commands_.viewConversation(peer);
+    if (peer != activePeer_) {
+        pending_.takeAll();
+    }
     activePeer_ = peer;
     refreshUnreadOtherChats();
     watchOnScreen();
@@ -1217,33 +1222,124 @@ void SessionController::sendFile(const QString& fileUrl)
         return;
     }
     unblockBeforeWriting(activePeer_);
-    emit commands_.sendFile(activePeer_, source, takeReply(), newE2eId());
+    emit commands_.sendFile(activePeer_, source, takeReply(), newE2eId(), QString(), QString());
 }
 
-void SessionController::sendPictureFiles(const QStringList& fileUrls)
+void SessionController::attachPictureFiles(const QStringList& fileUrls)
 {
     if (activePeer_.isEmpty() || fileUrls.isEmpty()) {
         return;
     }
     const QPointer<SessionController> self(this);
-    inBackground([self, peer = activePeer_, fileUrls, replyTo = takeReply()]() mutable {
+    inBackground([self, peer = activePeer_, fileUrls]() {
         for (const QString& fileUrl : fileUrls) {
             const QUrl url(fileUrl);
             const QString localPath = url.isLocalFile() ? url.toLocalFile() : fileUrl;
             const PreparedPicture picture = preparePictureFile(localPath);
-            QMetaObject::invokeMethod(qApp, [self, peer, picture, replyTo]() {
-                if (self.isNull()) {
+            QMetaObject::invokeMethod(qApp, [self, peer, picture]() {
+                if (self.isNull() || self->activePeer_ != peer) {
                     return;
                 }
                 if (picture.isEmpty()) {
                     emit self->actionFailed(tr("that file is not a picture this can send"));
                     return;
                 }
-                self->sendPictureTo(peer, picture, replyTo);
+                self->attachPicture(picture);
             }, Qt::QueuedConnection);
-            replyTo.clear();
         }
     });
+}
+
+void SessionController::attachPicture(const PreparedPicture& picture)
+{
+    PendingAttachment item;
+    item.key = QStringLiteral("pending-%1").arg(++pendingSerial_);
+    item.picture = true;
+    item.name = picture.name;
+    item.mime = picture.mime;
+    item.size = picture.bytes.size();
+    item.bytes = picture.bytes;
+    PictureStore::instance().put(item.key, item.bytes);
+    pending_.append(std::move(item));
+}
+
+void SessionController::attachFile(const QString& fileUrl)
+{
+    const QString source = dialogTarget(fileUrl);
+    if (source.isEmpty() || activePeer_.isEmpty()) {
+        return;
+    }
+    const FileFacts facts = factsOf(source);
+    if (activeIsGroup() && facts.size > static_cast<qint64>(bazarish::kMaxMediaBytes)) {
+        emit actionFailed(tr("A group takes files up to %1")
+                .arg(humanBytes(static_cast<qint64>(bazarish::kMaxMediaBytes))));
+        return;
+    }
+    PendingAttachment item;
+    item.key = QStringLiteral("pending-%1").arg(++pendingSerial_);
+    item.name = facts.name;
+    item.size = facts.size;
+    item.path = source;
+    pending_.append(std::move(item));
+}
+
+void SessionController::dropAttachment(const int row)
+{
+    pending_.remove(row);
+}
+
+void SessionController::moveAttachment(const int from, const int to)
+{
+    pending_.move(from, to);
+}
+
+int SessionController::textRoom() const
+{
+    if (editing_) {
+        return static_cast<int>(bazarish::textRoomBeside(static_cast<std::size_t>(editingCarried_)));
+    }
+    if (pending_.isEmpty()) {
+        return static_cast<int>(bazarish::kMaxMediaBytes);
+    }
+    const PendingAttachment& first = pending_.first();
+    const bool carried = first.picture || first.size <= static_cast<qint64>(bazarish::kMaxMediaBytes);
+    return static_cast<int>(
+        bazarish::textRoomBeside(carried ? static_cast<std::size_t>(first.size) : 0));
+}
+
+void SessionController::sendPending(const QString& text)
+{
+    if (activePeer_.isEmpty() || pending_.isEmpty()) {
+        return;
+    }
+    if (text.toUtf8().size() > textRoom()) {
+        emit actionFailed(tr("The text does not fit beside this attachment"));
+        return;
+    }
+    unblockBeforeWriting(activePeer_);
+    const QVector<PendingAttachment> items = pending_.takeAll();
+    QString replyTo = takeReply();
+    QString caption = text;
+    QString head;
+    for (qsizetype i = 0; i < items.size(); ++i) {
+        if (i % static_cast<qsizetype>(bazarish::kMaxAlbumItems) == 0) {
+            head.clear();
+        }
+        const PendingAttachment& item = items.at(i);
+        const QString id = newE2eId();
+        if (item.picture) {
+            PictureStore::instance().put(id, item.bytes);
+            emit commands_.sendPicture(
+                activePeer_, item.bytes, item.name, item.mime, replyTo, id, caption, head);
+        } else {
+            emit commands_.sendFile(activePeer_, item.path, replyTo, id, caption, head);
+        }
+        if (head.isEmpty()) {
+            head = id;
+        }
+        replyTo.clear();
+        caption.clear();
+    }
 }
 
 void SessionController::refillPicture(const QString& e2eId)
@@ -1277,7 +1373,7 @@ QVariantMap SessionController::pictureBeside(const QString& e2eId, const int ste
     return beside;
 }
 
-void SessionController::sendClipboardPicture()
+void SessionController::attachClipboardPicture()
 {
 #ifdef Q_OS_ANDROID
     const QString picture = AndroidWindow::clipboardPicture();
@@ -1285,7 +1381,7 @@ void SessionController::sendClipboardPicture()
         emit actionFailed(tr("there is no picture in the clipboard"));
         return;
     }
-    sendPictureFiles({picture});
+    attachPictureFiles({picture});
 #else
     const QClipboard* const clipboard = QGuiApplication::clipboard();
     const PreparedPicture picture = preparePicture(
@@ -1294,36 +1390,19 @@ void SessionController::sendClipboardPicture()
         emit actionFailed(tr("there is no picture in the clipboard"));
         return;
     }
-    sendPreparedPicture(picture);
+    attachPicture(picture);
 #endif
 }
 
-void SessionController::sendShot(QObject* const shot)
+void SessionController::attachShot(QObject* const shot)
 {
     auto* const held = qobject_cast<PhotoShot*>(shot);
     if (held == nullptr || held->picture().isEmpty()) {
         emit actionFailed(tr("there is no photograph to send"));
         return;
     }
-    sendPreparedPicture(held->picture());
+    attachPicture(held->picture());
     held->discard();
-}
-
-void SessionController::sendPreparedPicture(const PreparedPicture& picture)
-{
-    sendPictureTo(activePeer_, picture, takeReply());
-}
-
-void SessionController::sendPictureTo(
-    const QString& peer, const PreparedPicture& picture, const QString& replyTo)
-{
-    if (peer.isEmpty()) {
-        return;
-    }
-    unblockBeforeWriting(peer);
-    const QString e2eId = newE2eId();
-    PictureStore::instance().put(e2eId, picture.bytes);
-    emit commands_.sendPicture(peer, picture.bytes, picture.name, picture.mime, replyTo, e2eId);
 }
 
 void SessionController::sendCallback(
@@ -1351,6 +1430,12 @@ void SessionController::beginEdit(qint64 localId, const QString& e2eId, const QS
     editingLocalId_ = localId;
     editingE2eId_ = e2eId;
     editingText_ = text;
+    const StoredMessage edited = store_.messageById(localId);
+    const bool carried = edited.type == QStringLiteral("image")
+        || (edited.type == QStringLiteral("file")
+            && edited.attSize <= static_cast<qint64>(bazarish::kMaxMediaBytes));
+    editingCarried_ = carried ? edited.attSize : 0;
+    editingMedia_ = edited.type != QStringLiteral("text");
     emit editingChanged();
 }
 
@@ -1415,7 +1500,7 @@ void SessionController::commitEdit(const QString& newText)
         return;
     }
     const QString trimmed = newText.trimmed();
-    if (!trimmed.isEmpty() && trimmed != editingText_) {
+    if ((!trimmed.isEmpty() || editingMedia_) && trimmed != editingText_) {
         emit commands_.editMessage(activePeer_, editingLocalId_, editingE2eId_, trimmed);
     }
     cancelEdit();
@@ -1439,7 +1524,14 @@ void SessionController::deleteMessage(
     if (activePeer_.isEmpty() || localId == 0) {
         return;
     }
-    emit commands_.deleteMessage(activePeer_, localId, e2eId, outgoing, everyone);
+    const StoredMessage message = store_.messageById(localId);
+    if (message.id == 0) {
+        emit commands_.deleteMessage(activePeer_, localId, e2eId, outgoing, everyone);
+        return;
+    }
+    for (const StoredMessage& row : albumWith(message)) {
+        emit commands_.deleteMessage(activePeer_, row.id, row.e2eId, row.outgoing, everyone);
+    }
 }
 
 void SessionController::keepThisDeviceAddress()
@@ -1835,13 +1927,36 @@ QVariantList SessionController::contactDevices(const QString& peer) const
     return contactDevices_.value(peer);
 }
 
+QVector<StoredMessage> SessionController::albumWith(const StoredMessage& message) const
+{
+    const bool voice = message.type == QStringLiteral("audio");
+    QVector<StoredMessage> rows = voice || message.e2eId.isEmpty() ? QVector<StoredMessage>()
+        : store_.albumMessages(
+            message.peer, message.album.isEmpty() ? message.e2eId : message.album);
+    rows.removeIf([](const StoredMessage& row) { return row.type == QStringLiteral("audio"); });
+    std::stable_partition(rows.begin(), rows.end(),
+        [](const StoredMessage& row) { return row.album.isEmpty(); });
+    return rows.isEmpty() ? QVector<StoredMessage>{message} : rows;
+}
+
 void SessionController::forwardMessage(const QString& e2eId, const QString& toPeer)
 {
     if (e2eId.isEmpty() || toPeer.isEmpty()) {
         return;
     }
+    const StoredMessage message = store_.messageByE2e(e2eId, activePeer_);
+    if (message.id == 0) {
+        return;
+    }
     unblockBeforeWriting(toPeer);
-    emit commands_.forwardMessage(activePeer_, e2eId, toPeer, newE2eId());
+    QString head;
+    for (const StoredMessage& row : albumWith(message)) {
+        const QString id = newE2eId();
+        emit commands_.forwardMessage(activePeer_, row.e2eId, toPeer, id, head);
+        if (head.isEmpty()) {
+            head = id;
+        }
+    }
 }
 
 QVector<StoredMessage> SessionController::chosenMessages(const QVariantList& localIds) const
@@ -1887,7 +2002,14 @@ int SessionController::copyMessages(const QVariantList& localIds) const
 
 void SessionController::forwardMessages(const QVariantList& localIds, const QString& toPeer)
 {
+    QSet<qint64> sent;
     for (const StoredMessage& message : chosenMessages(localIds)) {
+        if (sent.contains(message.id)) {
+            continue;
+        }
+        for (const StoredMessage& row : albumWith(message)) {
+            sent.insert(row.id);
+        }
         forwardMessage(message.e2eId, toPeer);
     }
 }
@@ -1895,7 +2017,14 @@ void SessionController::forwardMessages(const QVariantList& localIds, const QStr
 // Own messages go for everyone as one does; in a group every one goes from this device only.
 void SessionController::deleteMessages(const QVariantList& localIds)
 {
+    QSet<qint64> gone;
     for (const StoredMessage& message : chosenMessages(localIds)) {
+        if (gone.contains(message.id)) {
+            continue;
+        }
+        for (const StoredMessage& row : albumWith(message)) {
+            gone.insert(row.id);
+        }
         deleteMessage(message.id, message.e2eId, message.outgoing,
             message.outgoing && !activeIsGroup());
     }

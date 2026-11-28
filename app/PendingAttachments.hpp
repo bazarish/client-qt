@@ -1,0 +1,47 @@
+// Bazarish project (c) 2026
+#pragma once
+
+#include <QAbstractListModel>
+#include <QByteArray>
+#include <QHash>
+#include <QString>
+#include <QVector>
+
+namespace bazarish::app {
+
+struct PendingAttachment {
+    QString key;
+    bool picture = false;
+    QString name;
+    QString mime;
+    qint64 size = 0;
+    QByteArray bytes;
+    QString path;
+};
+
+class PendingAttachments : public QAbstractListModel {
+    Q_OBJECT
+public:
+    enum Roles { KeyRole = Qt::UserRole + 1, PictureRole, NameRole, SizeRole };
+    using QAbstractListModel::QAbstractListModel;
+
+    int rowCount(const QModelIndex& parent = {}) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    bool isEmpty() const { return items_.isEmpty(); }
+    qsizetype size() const { return items_.size(); }
+    const PendingAttachment& first() const { return items_.front(); }
+    void append(PendingAttachment item);
+    void remove(int row);
+    void move(int from, int to);
+    QVector<PendingAttachment> takeAll();
+
+signals:
+    void changed();
+
+private:
+    QVector<PendingAttachment> items_;
+};
+
+}  // namespace bazarish::app

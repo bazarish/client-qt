@@ -48,6 +48,7 @@ struct StoredMessage {
     bool contactable = false;
     bool fromHost = false;
     bool mentionsMe = false;
+    QString album;
 };
 
 struct RemovedRow {
@@ -110,6 +111,7 @@ public:
     StoredMessage messageByE2e(const QString& e2eId, const QString& peer) const;
     StoredMessage messageById(qint64 id) const;
     QVector<StoredMessage> latestMessages(const QString& peer, int limit) const;
+    QVector<StoredMessage> albumMessages(const QString& peer, const QString& album) const;
     QVector<StoredMessage> olderMessages(const QString& peer, qint64 beforeId, int limit) const;
     QVector<StoredMessage> newerMessages(const QString& peer, qint64 afterId, int limit) const;
     QVector<StoredMessage> messagesAround(const QString& peer, qint64 id, int perSide) const;

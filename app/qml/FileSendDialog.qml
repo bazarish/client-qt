@@ -8,6 +8,7 @@ Dialog {
     id: root
     property var session: null
     property url fileUrl: ""
+    property bool attach: false
 
     readonly property string fileName: {
         const s = decodeURIComponent("" + root.fileUrl)
@@ -27,14 +28,18 @@ Dialog {
         showClose: false
     }
     footer: DialogButtons {
-        acceptText: qsTr("Send")
+        acceptText: root.attach ? qsTr("Attach") : qsTr("Send")
         onAccepted: root.accept()
         onRejected: root.reject()
     }
 
     onAccepted: {
         if (root.session && ("" + root.fileUrl).length > 0) {
-            root.session.sendFile(root.fileUrl)
+            if (root.attach) {
+                root.session.attachFile(root.fileUrl)
+            } else {
+                root.session.sendFile(root.fileUrl)
+            }
         }
         root.fileUrl = ""
     }

@@ -22,12 +22,14 @@ Popup {
 
     property Item anchor: null
     property Item area: null
+    property var point: null
 
-    function openFor(e2eId, bubble, chatArea) {
+    function openFor(e2eId, bubble, chatArea, point) {
         root.target = e2eId
         customField.text = ""
         root.anchor = bubble
         root.area = chatArea
+        root.point = point === undefined ? null : point
         // Left set by a tap into it last time, the window would hand the field its focus again.
         customField.focus = false
         root.open()
@@ -39,9 +41,11 @@ Popup {
         if (!root.anchor || !root.area || !root.parent) {
             return
         }
-        const at = Placement.underOrOverBubble(Placement.sceneRect(root.anchor),
-            Qt.size(root.width, root.height), Placement.sceneRect(root.area), Theme.popupGap,
-            Theme.spacing)
+        const size = Qt.size(root.width, root.height)
+        const area = Placement.sceneRect(root.area)
+        const at = root.point !== null ? Placement.atPoint(root.point, size, area)
+            : Placement.underOrOverBubble(Placement.sceneRect(root.anchor), size, area,
+                Theme.popupGap, Theme.spacing)
         const local = root.parent.mapFromItem(null, at.x, at.y)
         root.x = local.x
         root.y = local.y

@@ -36,13 +36,33 @@ Rectangle {
 
     function sendPictures(sources) {
         if (root.session) {
-            root.session.sendPictureFiles(sources)
+            root.session.attachPictureFiles(sources)
         }
+    }
+
+    readonly property int pendingCount: pendingStrip.count
+    readonly property int textRoom: root.session ? root.session.textRoom : 0
+    property int textBytes: 0
+    readonly property int roomLeft: root.textRoom - root.textBytes
+    readonly property int kRoomWarnBytes: 5 * 1024
+    readonly property int kThumbSize: 52
+    readonly property int kThumbGap: 6
+
+    function holdToRoom() {
+        const bytes = App.utf8Bytes(input.text)
+        if (bytes > root.textRoom && bytes > root.textBytes) {
+            const at = input.cursorPosition
+            const kept = App.cutToUtf8Bytes(input.text, Math.max(root.textRoom, root.textBytes))
+            input.text = kept
+            input.cursorPosition = Math.min(at, kept.length)
+            return
+        }
+        root.textBytes = bytes
     }
 
     function sendClipboardPicture() {
         if (root.session) {
-            root.session.sendClipboardPicture()
+            root.session.attachClipboardPicture()
         }
     }
 
@@ -106,11 +126,16 @@ Rectangle {
             return
         }
         const t = input.text.trim()
+        if (root.roomLeft < 0) {
+            return
+        }
         if (root.editing) {
             root.session.commitEdit(t)
             return
         }
-        if (t.length > 0) {
+        if (root.pendingCount > 0) {
+            root.session.sendPending(t)
+        } else if (t.length > 0) {
             root.session.sendText(t)
         }
         root.session.keepDraft(root.session.activePeer, "")
@@ -216,6 +241,93 @@ Rectangle {
                 }
             }
             IconButton { iconName: "close"; onClicked: root.session.cancelReply() }
+        }
+
+        ListView {
+            id: pendingStrip
+            visible: count > 0
+            Layout.fillWidth: true
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
+            Layout.topMargin: 6
+            Layout.preferredHeight: root.kThumbSize
+            orientation: ListView.Horizontal
+            spacing: root.kThumbGap
+            clip: true
+            interactive: !dragging
+            property bool dragging: false
+            model: root.session ? root.session.pending : null
+            delegate: Item {
+                id: thumb
+                required property int index
+                required property string key
+                required property bool picture
+                required property string name
+                width: root.kThumbSize
+                height: root.kThumbSize
+                z: thumbDrag.active ? 1 : 0
+                Rectangle {
+                    id: face
+                    width: parent.width
+                    height: parent.height
+                    x: thumbDrag.active ? thumbDrag.translation.x : 0
+                    radius: Theme.radiusSmall
+                    color: Theme.surfaceAlt
+                    border.color: Theme.border
+                    clip: true
+                    Image {
+                        anchors.fill: parent
+                        visible: thumb.picture
+                        source: thumb.picture ? "image://picture/" + thumb.key : ""
+                        fillMode: Image.PreserveAspectCrop
+                        sourceSize.width: root.kThumbSize * 2
+                        asynchronous: true
+                    }
+                    ColumnLayout {
+                        visible: !thumb.picture
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        spacing: 0
+                        Icon {
+                            name: "file"
+                            color: Theme.textDim
+                            Layout.alignment: Qt.AlignHCenter
+                        }
+                        Label {
+                            text: thumb.name
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall - 2
+                            elide: Text.ElideMiddle
+                            horizontalAlignment: Text.AlignHCenter
+                            Layout.fillWidth: true
+                        }
+                    }
+                    IconButton {
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        iconName: "close"
+                        iconSize: 12
+                        focusPolicy: Qt.NoFocus
+                        Accessible.name: qsTr("Remove")
+                        onClicked: root.session.dropAttachment(thumb.index)
+                    }
+                }
+                DragHandler {
+                    id: thumbDrag
+                    target: null
+                    yAxis.enabled: false
+                    onActiveChanged: {
+                        pendingStrip.dragging = active
+                        if (active) {
+                            return
+                        }
+                        const step = root.kThumbSize + root.kThumbGap
+                        const to = Math.max(0, Math.min(pendingStrip.count - 1,
+                            thumb.index + Math.round(translation.x / step)))
+                        root.session.moveAttachment(thumb.index, to)
+                    }
+                }
+            }
         }
 
         Flow {
@@ -335,6 +447,19 @@ Rectangle {
                     }
                 }
 
+                Label {
+                    visible: root.roomLeft < root.kRoomWarnBytes
+                    z: 1
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.rightMargin: 6
+                    anchors.bottomMargin: 2
+                    text: root.roomLeft >= 0 ? qsTr("%1 left").arg(App.humanBytes(root.roomLeft))
+                        : qsTr("%1 over").arg(App.humanBytes(-root.roomLeft))
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall - 1
+                }
+
                 ScrollView {
                     id: inputScroll
                     anchors.fill: parent
@@ -396,7 +521,10 @@ Rectangle {
                                 root.session.stoppedTyping()
                             }
                         }
-                        onTextChanged: input.noteTyping()
+                        onTextChanged: {
+                            root.holdToRoom()
+                            input.noteTyping()
+                        }
                         onPreeditTextChanged: input.noteTyping()
                         onActiveFocusChanged: {
                             if (!input.activeFocus && root.session) {
@@ -492,7 +620,7 @@ Rectangle {
 
             IconButton {
                 id: sendButton
-                readonly property bool records: !root.editing
+                readonly property bool records: !root.editing && root.pendingCount === 0
                     && input.length === 0 && input.preeditText.length === 0
                 iconName: root.editing ? "check" : (records ? "mic" : "send")
                 iconSize: root.kBarIconSize
@@ -544,6 +672,7 @@ Rectangle {
     FileSendDialog {
         id: sendOptions
         session: root.session
+        attach: true
     }
 
     ContextMenu {
@@ -573,7 +702,7 @@ Rectangle {
 
     PhotoCapture {
         id: photoSheet
-        onConfirmed: function(shot) { if (root.session) { root.session.sendShot(shot) } }
+        onConfirmed: function(shot) { if (root.session) { root.session.attachShot(shot) } }
     }
 
     VoiceRecorder {
