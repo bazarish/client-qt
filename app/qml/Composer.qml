@@ -49,6 +49,8 @@ Rectangle {
     readonly property int kThumbGap: 6
     readonly property int kCloseSize: 20
     readonly property int kCloseOverhang: 6
+    readonly property int kInsertSpread: 8
+    readonly property int kSpreadMs: 120
 
     function holdToRoom() {
         const bytes = App.utf8Bytes(input.text)
@@ -258,6 +260,8 @@ Rectangle {
             clip: true
             interactive: !dragging
             property bool dragging: false
+            property int dragFrom: -1
+            property int dragTo: -1
             model: root.session ? root.session.pending : null
             delegate: Item {
                 id: thumb
@@ -266,6 +270,12 @@ Rectangle {
                 required property bool picture
                 required property string name
                 property real shift: 0
+                readonly property int slot: thumb.index < pendingStrip.dragFrom
+                    ? thumb.index : thumb.index - 1
+                property real spread: pendingStrip.dragFrom < 0
+                    || thumb.index === pendingStrip.dragFrom ? 0
+                    : (thumb.slot < pendingStrip.dragTo ? -root.kInsertSpread : root.kInsertSpread)
+                Behavior on spread { NumberAnimation { duration: root.kSpreadMs } }
                 width: root.kThumbSize + root.kCloseOverhang
                 height: root.kThumbSize + root.kCloseOverhang
                 z: thumbDrag.active ? 1 : 0
@@ -273,7 +283,7 @@ Rectangle {
                     id: face
                     width: root.kThumbSize
                     height: root.kThumbSize
-                    x: thumb.shift
+                    x: thumbDrag.active ? thumb.shift : thumb.spread
                     y: root.kCloseOverhang
                     radius: Theme.radiusSmall
                     color: Theme.surfaceAlt
@@ -313,13 +323,14 @@ Rectangle {
                     width: root.kCloseSize
                     height: root.kCloseSize
                     radius: width / 2
-                    color: Theme.danger
+                    color: Theme.chipOnPhoto
+                    border.color: Theme.border
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Remove")
                     Icon {
                         anchors.centerIn: parent
                         name: "close"
-                        color: Theme.onDanger
+                        color: Theme.chipOnPhotoInk
                         size: root.kCloseSize / 2
                     }
                     TapHandler { onTapped: root.session.dropAttachment(thumb.index) }
@@ -328,16 +339,26 @@ Rectangle {
                     id: thumbDrag
                     target: null
                     yAxis.enabled: false
-                    onTranslationChanged: if (active) { thumb.shift = translation.x }
+                    function target() {
+                        const step = thumb.width + root.kThumbGap
+                        return Math.max(0, Math.min(pendingStrip.count - 1,
+                            thumb.index + Math.round(thumb.shift / step)))
+                    }
+                    onTranslationChanged: if (active) {
+                        thumb.shift = translation.x
+                        pendingStrip.dragTo = thumbDrag.target()
+                    }
                     onActiveChanged: {
                         pendingStrip.dragging = active
                         if (active) {
+                            pendingStrip.dragFrom = thumb.index
+                            pendingStrip.dragTo = thumb.index
                             return
                         }
-                        const step = thumb.width + root.kThumbGap
-                        const to = Math.max(0, Math.min(pendingStrip.count - 1,
-                            thumb.index + Math.round(thumb.shift / step)))
+                        const to = thumbDrag.target()
                         thumb.shift = 0
+                        pendingStrip.dragFrom = -1
+                        pendingStrip.dragTo = -1
                         root.session.moveAttachment(thumb.index, to)
                     }
                 }

@@ -451,6 +451,9 @@ Item {
     }
     function onTappablePart(scene) {
         const parts = [replyQuote, preview, voiceTrack, resendLink]
+        if (albumBlock.item !== null) {
+            parts.push(albumBlock.item.mosaic)
+        }
         for (let i = 0; i < reactionChips.count; ++i) {
             parts.push(reactionChips.itemAt(i))
         }
@@ -885,12 +888,15 @@ Item {
             }
 
             Loader {
+                id: albumBlock
                 active: delegate.isAlbum
                 visible: active
                 Layout.fillWidth: true
                 sourceComponent: ColumnLayout {
+                    property alias mosaic: mosaic
                     spacing: 6
                     AlbumMosaic {
+                        id: mosaic
                         visible: delegate.albumPictures.length > 0
                         Layout.fillWidth: true
                         session: delegate.session
