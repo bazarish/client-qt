@@ -2,13 +2,13 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtMultimedia
 import Bazarish
 
 WindowPopup {
     id: root
     property bool turningOn: false
     property bool fingerprintReady: false
-    property bool photoAsked: false
 
     onAboutToShow: root.fingerprintReady = App.mobile && App.fingerprintReady()
 
@@ -17,12 +17,11 @@ WindowPopup {
         App.confirmOwner()
     }
     function askCamera() {
-        if (cameraGate.granted) {
+        if (App.cameraAllowed()) {
             App.setUiLockPhoto(true)
             return
         }
-        root.photoAsked = true
-        cameraGate.request()
+        App.askForCamera()
     }
     Connections {
         target: App
@@ -43,24 +42,29 @@ WindowPopup {
             }
         }
     }
-    CameraGate {
-        id: cameraGate
-        onStatusChanged: {
-            if (!root.photoAsked || (!cameraGate.granted && !cameraGate.refused)) {
+    Connections {
+        target: App
+        function onCameraAnswered(granted) {
+            if (!root.opened) {
                 return
             }
-            root.photoAsked = false
-            App.setUiLockPhoto(cameraGate.granted)
-            if (!cameraGate.granted) {
+            App.setUiLockPhoto(granted)
+            if (!granted) {
                 window.showToast(qsTr("No access to the camera"))
             }
         }
+        function onInFrontChanged() {
+            if (App.inFront && App.uiLockPhoto && !App.cameraAllowed()) {
+                App.setUiLockPhoto(false)
+            }
+        }
     }
+    MediaDevices { id: devices }
     PinSetDialog {
         id: pinSet
         onChosen: (pin) => {
             App.enableUiLock(pin)
-            if (App.mobile && App.uiLockPhoto) {
+            if (App.uiLockPhoto) {
                 root.askCamera()
             }
         }
@@ -124,7 +128,7 @@ WindowPopup {
                     }
                 }
                 RowLayout {
-                    visible: App.uiLockEnabled && App.mobile
+                    visible: App.uiLockEnabled && (App.mobile || devices.videoInputs.length > 0)
                     Layout.fillWidth: true
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -135,7 +139,9 @@ WindowPopup {
                             Layout.fillWidth: true
                         }
                         Label {
-                            text: qsTr("After the third attempt with a wrong PIN, take a photo with the front camera")
+                            text: App.mobile
+                                ? qsTr("After the third attempt with a wrong PIN, take a photo with the front camera")
+                                : qsTr("After the third attempt with a wrong PIN, take a photo with the webcam")
                             color: Theme.textDim; font.pixelSize: Theme.fontSmall
                             wrapMode: Text.Wrap; Layout.fillWidth: true
                         }

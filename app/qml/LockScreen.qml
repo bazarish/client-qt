@@ -89,8 +89,10 @@ Popup {
     }
 
     MediaDevices { id: devices }
-    CameraPermission { id: cameraGate }
-    readonly property var frontCamera: {
+    readonly property var lockCamera: {
+        if (!App.mobile) {
+            return devices.videoInputs.length > 0 ? devices.defaultVideoInput : null
+        }
         for (const device of devices.videoInputs) {
             if (device.position === CameraDevice.FrontFace) {
                 return device
@@ -102,8 +104,7 @@ Popup {
         Qt.callLater(() => { shooter.active = false })
     }
     function shoot() {
-        if (App.mobile && root.frontCamera !== null
-                && cameraGate.status === Qt.PermissionStatus.Granted) {
+        if (root.lockCamera !== null && App.cameraAllowed()) {
             shooter.active = true
         }
     }
@@ -120,7 +121,7 @@ Popup {
                 CaptureSession {
                     camera: Camera {
                         id: camera
-                        cameraDevice: root.frontCamera
+                        cameraDevice: root.lockCamera
                         onErrorOccurred: root.stopCamera()
                         Component.onCompleted: camera.active = true
                     }

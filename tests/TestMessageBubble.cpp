@@ -2,6 +2,7 @@
 #include "Models.hpp"
 #include "TestUtil.hpp"
 
+#include <QPointer>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -13,6 +14,8 @@
 #include <QTest>
 
 #include <cstdio>
+#include <cmath>
+#include <algorithm>
 #include <functional>
 #include <mutex>
 #include <vector>
@@ -237,6 +240,71 @@ try {
     rows.setMessages(rowsFrom(kThirdChat, kShortRows), {ViewLanding::eEnd, 0});
     QTest::qWait(kSettleMs);
     expect(takeWarnings() == 0, "a switch from the middle of a chat to a shorter one warns of nothing");
+
+    {
+        constexpr int kOlderPages = 4;
+        constexpr qint64 kNewestPageFirst = kFirstChat + kOlderPages * kPageRows;
+        rows.setMessages(rowsFrom(kNewestPageFirst, kPageRows), {ViewLanding::eEnd, 0});
+        QTest::qWait(kSettleMs);
+        qint64 oldestLoaded = kNewestPageFirst;
+        constexpr double kSlowStep = 3;
+        constexpr int kFrameMs = 16;
+        constexpr double kJerkPixels = 1;
+        const auto rowAt = [list](const double y) {
+            int index = -1;
+            QMetaObject::invokeMethod(list, "indexAt", Q_RETURN_ARG(int, index),
+                Q_ARG(qreal, list->width() / 2), Q_ARG(qreal, y));
+            QQuickItem* item = nullptr;
+            QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem*, item),
+                Q_ARG(int, index));
+            return item;
+        };
+        int jerks = 0;
+        double worst = 0;
+        QPointer<QQuickItem> tracked;
+        double seenAt = 0;
+        constexpr int kMostSteps = 4000;
+        CHECK(list->setProperty("stickToBottom", false));
+        for (int step = 0; step < kMostSteps
+             && list->property("contentY").toDouble() - list->property("originY").toDouble() > kSlowStep;
+             ++step) {
+            const double top = list->property("contentY").toDouble();
+            if (tracked.isNull()) {
+                tracked = rowAt(top + list->height() / 2);
+                seenAt = tracked.isNull() ? 0 : tracked->y() - top;
+            }
+            if (top - list->property("originY").toDouble() < list->height() && oldestLoaded > kFirstChat) {
+                oldestLoaded -= kPageRows;
+                rows.prependMessages(rowsFrom(oldestLoaded, kPageRows));
+                QTest::qWait(kFrameMs);
+                if (!tracked.isNull()) {
+                    const double shifted = tracked->y() - list->property("contentY").toDouble();
+                    if (std::abs(shifted - seenAt) > kJerkPixels) {
+                        ++jerks;
+                        worst = std::max(worst, std::abs(shifted - seenAt));
+                    }
+                    seenAt = shifted;
+                }
+            }
+            list->setProperty("contentY", list->property("contentY").toDouble() - kSlowStep);
+            QTest::qWait(kFrameMs);
+            if (tracked.isNull()) {
+                continue;
+            }
+            const double now = tracked->y() - list->property("contentY").toDouble();
+            const double off = std::abs(now - seenAt - kSlowStep);
+            if (off > kJerkPixels) {
+                ++jerks;
+                worst = std::max(worst, off);
+            }
+            seenAt = now;
+            if (now > list->height()) {
+                tracked.clear();
+            }
+        }
+        std::printf("  slow scroll back over %d rows: %d jerks, the worst %.1f px\n", rows.rowCount(), jerks, worst);
+        expect(jerks == 0, "a slow scroll back moves every row by the scroll and no more");
+    }
 
     ConversationModel otherRows;
     otherRows.setMessages(rowsFrom(kSecondChat, kPageRows), {ViewLanding::eEnd, 0});

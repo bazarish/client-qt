@@ -2759,6 +2759,12 @@
       "zh": "消息已补充：%1",
       "ar": "أُضيف إلى الرسالة: ⁦%1⁩"
     },
+    "After the third attempt with a wrong PIN, take a photo with the webcam": {
+      "ru": "После третьей попытки входа с неправильным пин-кодом делать фотографию с веб-камеры",
+      "es": "Tras el tercer intento con un PIN incorrecto, tomar una foto con la webcam",
+      "zh": "第三次输错 PIN 后，用网络摄像头拍照",
+      "ar": "بعد المحاولة الثالثة برمز PIN خاطئ، التقاط صورة بكاميرا الويب"
+    },
     "Remove from this device": {
       "ru": "Удалить с этого устройства",
       "es": "Quitar de este dispositivo",

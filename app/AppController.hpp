@@ -285,6 +285,9 @@ public:
     Q_INVOKABLE void setUiLockFingerprint(bool on);
     Q_INVOKABLE void setUiLockHidesAll(bool on);
     Q_INVOKABLE void setUiLockPhoto(bool on);
+    // Read each time: a grant made in the system settings shows up only when asked again.
+    Q_INVOKABLE bool cameraAllowed() const;
+    Q_INVOKABLE void askForCamera();
     Q_INVOKABLE void keepIntruderPhoto(QObject* shot);
     Q_INVOKABLE void intruderSeen();
     Q_INVOKABLE bool fingerprintReady() const;
@@ -347,6 +350,7 @@ signals:
     void uiUnlockAnswered(bool unlocked);
     void intruderChanged();
     void intruderPhotoWanted();
+    void cameraAnswered(bool granted);
     void fingerprintAnswered(bool ok);
     void ownerConfirmed(bool ok, const QString& problem);
 

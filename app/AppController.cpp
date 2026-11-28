@@ -38,6 +38,7 @@
 #include <QGuiApplication>
 #include <QScreen>
 #include <QImage>
+#include <QPermissions>
 
 #include <algorithm>
 #include <exception>
@@ -911,6 +912,18 @@ void AppController::setUiLockFingerprint(const bool on)
 void AppController::setUiLockHidesAll(const bool on)
 {
     emit commands_.setUiLockHidesAll(on);
+}
+
+bool AppController::cameraAllowed() const
+{
+    return qApp->checkPermission(QCameraPermission{}) == Qt::PermissionStatus::Granted;
+}
+
+void AppController::askForCamera()
+{
+    qApp->requestPermission(QCameraPermission{}, this, [this](const QPermission& asked) {
+        emit cameraAnswered(asked.status() == Qt::PermissionStatus::Granted);
+    });
 }
 
 void AppController::setUiLockPhoto(const bool on)
