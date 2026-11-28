@@ -46,6 +46,7 @@ QtObject {
     readonly property color warnInk:   light ? "#16191c" : accentInk
     readonly property color dangerFill: light ? "#f6d4d1" : "#4d1e1c"
     readonly property color dangerInk: light ? "#8a1a14" : "#ffd7d4"
+    readonly property color onDanger:  light ? "#ffffff" : accentInk
 
     // Dark: bubbles stand as far above it in lightness (CIELAB L*) as they do in the light theme.
     readonly property color chatBg:    light ? bg : "#121518"

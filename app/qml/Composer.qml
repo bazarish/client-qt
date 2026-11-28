@@ -47,6 +47,8 @@ Rectangle {
     readonly property int kRoomWarnBytes: 5 * 1024
     readonly property int kThumbSize: 52
     readonly property int kThumbGap: 6
+    readonly property int kCloseSize: 20
+    readonly property int kCloseOverhang: 6
 
     function holdToRoom() {
         const bytes = App.utf8Bytes(input.text)
@@ -250,7 +252,7 @@ Rectangle {
             Layout.leftMargin: 8
             Layout.rightMargin: 8
             Layout.topMargin: 6
-            Layout.preferredHeight: root.kThumbSize
+            Layout.preferredHeight: root.kThumbSize + root.kCloseOverhang
             orientation: ListView.Horizontal
             spacing: root.kThumbGap
             clip: true
@@ -263,14 +265,16 @@ Rectangle {
                 required property string key
                 required property bool picture
                 required property string name
-                width: root.kThumbSize
-                height: root.kThumbSize
+                property real shift: 0
+                width: root.kThumbSize + root.kCloseOverhang
+                height: root.kThumbSize + root.kCloseOverhang
                 z: thumbDrag.active ? 1 : 0
                 Rectangle {
                     id: face
-                    width: parent.width
-                    height: parent.height
-                    x: thumbDrag.active ? thumbDrag.translation.x : 0
+                    width: root.kThumbSize
+                    height: root.kThumbSize
+                    x: thumb.shift
+                    y: root.kCloseOverhang
                     radius: Theme.radiusSmall
                     color: Theme.surfaceAlt
                     border.color: Theme.border
@@ -302,28 +306,38 @@ Rectangle {
                             Layout.fillWidth: true
                         }
                     }
-                    IconButton {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        iconName: "close"
-                        iconSize: 12
-                        focusPolicy: Qt.NoFocus
-                        Accessible.name: qsTr("Remove")
-                        onClicked: root.session.dropAttachment(thumb.index)
+                }
+                Rectangle {
+                    x: face.x + face.width - width + root.kCloseOverhang
+                    y: 0
+                    width: root.kCloseSize
+                    height: root.kCloseSize
+                    radius: width / 2
+                    color: Theme.danger
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Remove")
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "close"
+                        color: Theme.onDanger
+                        size: root.kCloseSize / 2
                     }
+                    TapHandler { onTapped: root.session.dropAttachment(thumb.index) }
                 }
                 DragHandler {
                     id: thumbDrag
                     target: null
                     yAxis.enabled: false
+                    onTranslationChanged: if (active) { thumb.shift = translation.x }
                     onActiveChanged: {
                         pendingStrip.dragging = active
                         if (active) {
                             return
                         }
-                        const step = root.kThumbSize + root.kThumbGap
+                        const step = thumb.width + root.kThumbGap
                         const to = Math.max(0, Math.min(pendingStrip.count - 1,
-                            thumb.index + Math.round(translation.x / step)))
+                            thumb.index + Math.round(thumb.shift / step)))
+                        thumb.shift = 0
                         root.session.moveAttachment(thumb.index, to)
                     }
                 }
