@@ -10,6 +10,7 @@
 #include <QString>
 #include <QStringList>
 #include <QPair>
+#include <QSet>
 #include <QVariant>
 #include <QVector>
 
@@ -67,6 +68,13 @@ struct SearchHit {
     QStringList pictures;
     QStringList files;
     QStringList voices;
+};
+
+// Where a search stopped; an album counts once however far apart its rows are read.
+struct SearchCursor {
+    qint64 beforeId = 0;
+    QSet<QString> seenAlbums;
+    bool done = false;
 };
 
 struct Reaction {
@@ -130,8 +138,9 @@ public:
     // As (peer, id), oldest first.
     QVector<QPair<QString, qint64>> expiredBy(qint64 nowMs) const;
     bool hasMessagesAfter(const QString& peer, qint64 id) const;
-    QVector<SearchHit> searchInPeer(const QString& peer, const QString& query,
-        SearchFilter filter = SearchFilter::eAll) const;
+    // Newest first, a page at a time; reads on from where the cursor stopped.
+    QVector<SearchHit> searchPage(const QString& peer, const QString& query, SearchFilter filter,
+        SearchCursor& cursor) const;
     struct LastMessage {
         QString text;
         QString type;

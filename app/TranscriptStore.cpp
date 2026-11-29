@@ -7,7 +7,6 @@
 #include "SessionShared.hpp"
 #include "SystemNotes.hpp"
 
-#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QStringList>
@@ -235,26 +234,13 @@ QVector<QPair<QString, qint64>> TranscriptReader::expiredBy(const qint64 nowMs) 
     return due;
 }
 
-QVector<SearchHit> TranscriptReader::searchInPeer(const QString& peer, const QString& query,
-    const SearchFilter filter) const
+QVector<SearchHit> TranscriptReader::searchPage(const QString& peer, const QString& query,
+    const SearchFilter filter, SearchCursor& cursor) const
 {
     QVector<SearchHit> hits;
     if (query.isEmpty() && filter == SearchFilter::eAll) {
+        cursor.done = true;
         return hits;
-    }
-    const std::vector<client::SearchableRow> rows = core_->searchableRows(utf8(peer));
-    std::vector<std::vector<const client::SearchableRow*>> groups;
-    QHash<QString, std::size_t> groupOf;
-    for (const client::SearchableRow& row : rows) {
-        const QString key = !row.partOf.empty() ? qt(row.partOf)
-            : !row.e2eId.empty() ? qt(row.e2eId) : QStringLiteral("#%1").arg(row.id);
-        const auto known = groupOf.constFind(key);
-        if (known == groupOf.constEnd()) {
-            groupOf.insert(key, groups.size());
-            groups.push_back({&row});
-        } else {
-            groups[*known].push_back(&row);
-        }
     }
     const auto textOf = [](const client::SearchableRow& row) {
         const QString stored = qt(row.text);
@@ -270,46 +256,67 @@ QVector<SearchHit> TranscriptReader::searchInPeer(const QString& peer, const QSt
         }
         return false;
     };
-    constexpr int kMaxHits = 500;
-    for (const auto& group : groups) {
-        if (hits.size() >= kMaxHits) {
-            break;
-        }
-        const auto fitting =
-            std::find_if(group.cbegin(), group.cend(), [&](const auto* row) { return ofKind(*row); });
-        const bool said = std::any_of(group.cbegin(), group.cend(), [&](const auto* row) {
-            return textOf(*row).contains(query, Qt::CaseInsensitive)
-                || qt(row->attName).contains(query, Qt::CaseInsensitive);
-        });
-        if (fitting == group.cend() || !said) {
-            continue;
+    const auto said = [&](const client::SearchableRow& row) {
+        return textOf(row).contains(query, Qt::CaseInsensitive)
+            || qt(row.attName).contains(query, Qt::CaseInsensitive);
+    };
+    const auto take = [&](const std::vector<client::SearchableRow>& group) {
+        const auto fitting = std::find_if(group.cbegin(), group.cend(), ofKind);
+        if (fitting == group.cend() || std::none_of(group.cbegin(), group.cend(), said)) {
+            return;
         }
         const auto head = std::find_if(group.cbegin(), group.cend(),
-            [](const auto* row) { return row->partOf.empty(); });
-        const client::SearchableRow& shown = head != group.cend() ? **head : *group.front();
+            [](const client::SearchableRow& row) { return row.partOf.empty(); });
+        const client::SearchableRow& shown = head != group.cend() ? *head : group.front();
         const auto worded = std::find_if(group.cbegin(), group.cend(),
-            [&](const auto* row) { return !textOf(*row).isEmpty(); });
-        QStringList pictures;
-        QStringList files;
-        QStringList voices;
+            [&](const client::SearchableRow& row) { return !textOf(row).isEmpty(); });
+        SearchHit hit{shown.id, shown.ts, {}, shown.outgoing, {}, {}, {}};
         for (auto row = group.crbegin(); row != group.crend(); ++row) {
-            if ((*row)->e2eId.empty()) {
+            if (row->e2eId.empty()) {
                 continue;
             }
-            const QString e2eId = qt((*row)->e2eId);
-            if ((*row)->type == "image") {
-                pictures.append(e2eId);
-            } else if ((*row)->type == "file") {
-                files.append(e2eId);
-            } else if ((*row)->type == "audio") {
-                voices.append(e2eId);
+            if (row->type == "image") {
+                hit.pictures.append(qt(row->e2eId));
+            } else if (row->type == "file") {
+                hit.files.append(qt(row->e2eId));
+            } else if (row->type == "audio") {
+                hit.voices.append(qt(row->e2eId));
             }
         }
-        const bool shownAsMedia = !pictures.isEmpty() || !files.isEmpty() || !voices.isEmpty();
-        const QString text = worded != group.cend() ? textOf(**worded)
+        const bool shownAsMedia = !hit.pictures.isEmpty() || !hit.files.isEmpty() || !hit.voices.isEmpty();
+        hit.text = worded != group.cend() ? textOf(*worded)
             : shownAsMedia ? QString()
-            : chatPreviewOf({QString(), qt((*fitting)->type), qt((*fitting)->attName), QString()});
-        hits.push_back({shown.id, shown.ts, text, shown.outgoing, pictures, files, voices});
+            : chatPreviewOf({QString(), qt(fitting->type), qt(fitting->attName), QString()});
+        hits.push_back(std::move(hit));
+    };
+    constexpr int kBatchRows = 200;
+    constexpr int kScanRows = 2000;
+    constexpr int kPageHits = 30;
+    int scanned = 0;
+    while (!cursor.done && hits.size() < kPageHits && scanned < kScanRows) {
+        const std::vector<client::SearchableRow> rows =
+            core_->searchableRows(utf8(peer), cursor.beforeId, kBatchRows);
+        if (rows.empty()) {
+            cursor.done = true;
+            break;
+        }
+        for (const client::SearchableRow& row : rows) {
+            cursor.beforeId = row.id;
+            ++scanned;
+            const std::string album = !row.partOf.empty() ? row.partOf : row.albumHead ? row.e2eId : std::string();
+            if (album.empty()) {
+                take({row});
+            } else if (!cursor.seenAlbums.contains(qt(album)) && (ofKind(row) || said(row))) {
+                cursor.seenAlbums.insert(qt(album));
+                take(core_->albumRows(utf8(peer), album));
+            }
+            if (hits.size() >= kPageHits) {
+                break;
+            }
+        }
+        if (static_cast<int>(rows.size()) < kBatchRows && cursor.beforeId == rows.back().id) {
+            cursor.done = true;
+        }
     }
     return hits;
 }

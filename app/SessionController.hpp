@@ -8,6 +8,7 @@
 #include "LinkStatus.hpp"
 #include "Models.hpp"
 #include "PendingAttachments.hpp"
+#include "SearchResults.hpp"
 #include "Picture.hpp"
 #include "TranscriptStore.hpp"
 #include "VoiceNote.hpp"
@@ -138,6 +139,8 @@ class SessionController : public QObject {
     Q_PROPERTY(int maxDelegationDays READ maxDelegationDays CONSTANT)
     Q_PROPERTY(bool editing READ editing NOTIFY editingChanged)
     Q_PROPERTY(QObject* pending READ pending CONSTANT)
+    Q_PROPERTY(QObject* searchResults READ searchResults CONSTANT)
+    Q_PROPERTY(bool searchDone READ searchDone NOTIFY searchProgressed)
     Q_PROPERTY(int textRoom READ textRoom NOTIFY textRoomChanged)
     Q_PROPERTY(QString editingText READ editingText NOTIFY editingChanged)
     Q_PROPERTY(bool replying READ replying NOTIFY replyingChanged)
@@ -327,7 +330,10 @@ public:
     Q_INVOKABLE void jumpToLatest();
     Q_INVOKABLE void saveScroll(const QString& peer, int anchorRow, bool stick);
     Q_INVOKABLE void markReadThroughRow(int row);
-    Q_INVOKABLE QVariantList searchMessages(const QString& query, int kind);
+    Q_INVOKABLE void searchMessages(const QString& query, int kind);
+    Q_INVOKABLE void searchMore();
+    QObject* searchResults() { return &searchResults_; }
+    bool searchDone() const;
     Q_INVOKABLE void sendText(const QString& text);
     Q_INVOKABLE void sendOffered(const QString& text);
     Q_INVOKABLE void forwardMessage(const QString& e2eId, const QString& toPeer);
@@ -521,6 +527,7 @@ public:
 signals:
     void recentReactionsChanged();
     void recentEmojiChanged();
+    void searchProgressed();
     void avatarChanged();
     void identityChanged();
     void ownStatusChanged();
@@ -627,6 +634,11 @@ private:
     ContactListModel contacts_;
     QSortFilterProxyModel contactsProxy_;
     PendingAttachments pending_;
+    SearchResults searchResults_;
+    SearchCursor searchCursor_;
+    QString searchPeer_;
+    QString searchQuery_;
+    SearchFilter searchFilter_ = SearchFilter::eAll;
     int pendingSerial_ = 0;
     ConversationModel conversation_;
     OperationListModel operations_;

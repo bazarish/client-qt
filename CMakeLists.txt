@@ -154,6 +154,8 @@ if(Qt6_FOUND)
         app/Models.cpp
         app/Models.hpp
         app/PendingAttachments.cpp
+        app/SearchResults.cpp
+        app/SearchResults.hpp
         app/PendingAttachments.hpp
         app/DesktopEntry.cpp
         app/DesktopEntry.hpp

@@ -10,7 +10,6 @@ Popup {
     signal jumpRequested(var localId)
     signal pictureRequested(url source, string e2eId)
 
-    property var results: []
     readonly property int kThumbSize: 56
     readonly property int kChipInset: 8
     readonly property real kDisabledOpacity: 0.5
@@ -35,15 +34,28 @@ Popup {
     onKindChanged: runSearch()
 
     function openSearch() {
-        results = []
         kindTabs.currentIndex = 0
         field.text = ""
+        runSearch()
         open()
         field.forceActiveFocus()
     }
     function runSearch() {
         // A keyboard holds the word being typed outside text until it commits it.
-        results = session ? session.searchMessages(popup.textless ? "" : field.displayText, popup.kind) : []
+        if (session) {
+            session.searchMessages(popup.textless ? "" : field.displayText, popup.kind)
+        }
+    }
+    // Reads on while the end of what is found is within a screen of the bottom.
+    function readOn() {
+        if (popup.session && !popup.session.searchDone && popup.opened
+                && list.contentY + 2 * list.height >= list.originY + list.contentHeight) {
+            popup.session.searchMore()
+        }
+    }
+    Connections {
+        target: popup.session
+        function onSearchProgressed() { Qt.callLater(popup.readOn) }
     }
 
     Timer { id: searchDebounce; interval: 200; onTriggered: popup.runSearch() }
@@ -127,9 +139,9 @@ Popup {
             Layout.leftMargin: Theme.contentInset
             Layout.rightMargin: Theme.contentInset
             visible: (field.displayText.length > 0 && !popup.textless) || popup.kind !== SearchKind.All
-            text: popup.results.length === 0
-                ? qsTr("No matches")
-                : qsTr("Matches: %1").arg(popup.results.length)
+            readonly property bool done: !!popup.session && popup.session.searchDone
+            text: list.count === 0 ? (done ? qsTr("No matches") : qsTr("Searching..."))
+                : done ? qsTr("Matches: %1").arg(list.count) : qsTr("Matches: %1+").arg(list.count)
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
         }
@@ -143,7 +155,8 @@ Popup {
             Layout.bottomMargin: Theme.contentInset
             clip: true
             spacing: 6
-            model: popup.results
+            model: popup.session ? popup.session.searchResults : null
+            onContentYChanged: Qt.callLater(popup.readOn)
             ScrollBar.vertical: ScrollBar {}
             delegate: ItemDelegate {
                 id: hitDelegate

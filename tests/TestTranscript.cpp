@@ -29,6 +29,17 @@ using namespace bazarish::app;
 
 namespace {
 constexpr int kWholeChat = 1000;
+
+QVector<SearchHit> allHits(const TranscriptStore& store, const QString& peer, const QString& query,
+    const SearchFilter filter = SearchFilter::eAll)
+{
+    SearchCursor cursor;
+    QVector<SearchHit> hits;
+    while (!cursor.done) {
+        hits += store.searchPage(peer, query, filter, cursor);
+    }
+    return hits;
+}
 }  // namespace
 
 int main(int argc, char** argv)
@@ -167,18 +178,18 @@ try {
         CHECK(store.pictureBeside("carol", pictures[0], false).id == 0);
         CHECK(store.pictureBeside("dave", pictures[0], true).id == 0);
 
-        const QVector<SearchHit> alpha = store.searchInPeer("carol", "ALPHA");
+        const QVector<SearchHit> alpha = allHits(store, "carol", "ALPHA");
         CHECK(alpha.size() == 2);
         CHECK(alpha[0].id == ids[4] && alpha[1].id == ids[0]);
-        CHECK(store.searchInPeer("carol", QString::fromUtf8("\xd0\xb4\xd0\xb5\xd0\xbb\xd1\x8c\xd1\x82\xd0\xb0")).size() == 1);
-        CHECK(store.searchInPeer("carol", QString::fromUtf8("\xd0\x94\xd0\x95\xd0\x9b\xd0\xac\xd0\xa2\xd0\x90")).size() == 1);
-        CHECK(store.searchInPeer("carol", "nomatch").isEmpty());
-        CHECK(store.searchInPeer("carol", "").isEmpty());
+        CHECK(allHits(store, "carol", QString::fromUtf8("\xd0\xb4\xd0\xb5\xd0\xbb\xd1\x8c\xd1\x82\xd0\xb0")).size() == 1);
+        CHECK(allHits(store, "carol", QString::fromUtf8("\xd0\x94\xd0\x95\xd0\x9b\xd0\xac\xd0\xa2\xd0\x90")).size() == 1);
+        CHECK(allHits(store, "carol", "nomatch").isEmpty());
+        CHECK(allHits(store, "carol", "").isEmpty());
 
-        const QVector<SearchHit> shots = store.searchInPeer("carol", "", SearchFilter::ePictures);
+        const QVector<SearchHit> shots = allHits(store, "carol", "", SearchFilter::ePictures);
         CHECK(shots.size() == static_cast<int>(pictures.size()));
         CHECK(shots[0].id == pictures[2] && shots[0].text.isEmpty() && shots[0].pictures == QStringList{"pic2"});
-        CHECK(store.searchInPeer("carol", "between", SearchFilter::ePictures).isEmpty());
+        CHECK(allHits(store, "carol", "between", SearchFilter::ePictures).isEmpty());
         StoredMessage document;
         document.peer = "carol";
         document.type = "file";
@@ -194,13 +205,13 @@ try {
         bare.type = "text";
         bare.text = "see example.org";
         CHECK(store.append(bare) > 0);
-        const QVector<SearchHit> files = store.searchInPeer("carol", "", SearchFilter::eFiles);
+        const QVector<SearchHit> files = allHits(store, "carol", "", SearchFilter::eFiles);
         CHECK(files.size() == 1 && files[0].id == documentId);
-        CHECK(store.searchInPeer("carol", "REPORT", SearchFilter::eFiles).size() == 1);
-        CHECK(store.searchInPeer("carol", "other", SearchFilter::eFiles).isEmpty());
-        const QVector<SearchHit> links = store.searchInPeer("carol", "", SearchFilter::eLinks);
+        CHECK(allHits(store, "carol", "REPORT", SearchFilter::eFiles).size() == 1);
+        CHECK(allHits(store, "carol", "other", SearchFilter::eFiles).isEmpty());
+        const QVector<SearchHit> links = allHits(store, "carol", "", SearchFilter::eLinks);
         CHECK(links.size() == 1 && links[0].id == linkedId);
-        CHECK(store.searchInPeer("carol", "see", SearchFilter::eAll).size() == 2);
+        CHECK(allHits(store, "carol", "see", SearchFilter::eAll).size() == 2);
 
         StoredMessage albumHead;
         albumHead.peer = "carol";
@@ -215,21 +226,65 @@ try {
         albumFile.attName = "notes.txt";
         albumFile.partOf = "trip";
         CHECK(store.append(albumFile) > 0);
-        const QVector<SearchHit> albumFiles = store.searchInPeer("carol", "trip", SearchFilter::eFiles);
+        const QVector<SearchHit> albumFiles = allHits(store, "carol", "trip", SearchFilter::eFiles);
         CHECK(albumFiles.size() == 1 && albumFiles[0].id == albumHeadId && albumFiles[0].text == "trip photos");
         CHECK(albumFiles[0].pictures == QStringList{"trip"});
-        CHECK(store.searchInPeer("carol", "notes", SearchFilter::ePictures).size() == 1);
-        CHECK(store.searchInPeer("carol", "", SearchFilter::eFiles).size() == 2);
+        CHECK(allHits(store, "carol", "notes", SearchFilter::ePictures).size() == 1);
+        CHECK(allHits(store, "carol", "", SearchFilter::eFiles).size() == 2);
         CHECK(albumFiles[0].files == QStringList{"trip-notes"});
         StoredMessage note;
         note.peer = "carol";
         note.type = "audio";
         note.e2eId = "note";
         const qint64 noteId = store.append(note);
-        const QVector<SearchHit> notes = store.searchInPeer("carol", "", SearchFilter::eVoice);
+        const QVector<SearchHit> notes = allHits(store, "carol", "", SearchFilter::eVoice);
         CHECK(notes.size() == 1 && notes[0].id == noteId && notes[0].voices == QStringList{"note"});
         CHECK(notes[0].text.isEmpty());
-        CHECK(store.searchInPeer("carol", "trip", SearchFilter::eAll).size() == 1);
+        CHECK(allHits(store, "carol", "trip", SearchFilter::eAll).size() == 1);
+
+        constexpr int kPagedRows = 70;
+        constexpr int kPageHits = 30;
+        QVector<qint64> paged;
+        for (int i = 0; i < kPagedRows; ++i) {
+            StoredMessage row;
+            row.peer = "erin";
+            row.type = "text";
+            row.text = QStringLiteral("hit %1").arg(i);
+            paged.push_back(store.append(row));
+        }
+        SearchCursor cursor;
+        const QVector<SearchHit> first = store.searchPage("erin", "hit", SearchFilter::eAll, cursor);
+        CHECK(first.size() == kPageHits && !cursor.done && first[0].id == paged.back());
+        const QVector<SearchHit> second = store.searchPage("erin", "hit", SearchFilter::eAll, cursor);
+        CHECK(second.size() == kPageHits && second[0].id == paged[kPagedRows - kPageHits - 1]);
+        const QVector<SearchHit> third = store.searchPage("erin", "hit", SearchFilter::eAll, cursor);
+        CHECK(third.size() == kPagedRows - 2 * kPageHits && third.back().id == paged.front());
+        CHECK(store.searchPage("erin", "hit", SearchFilter::eAll, cursor).isEmpty() && cursor.done);
+
+        constexpr int kFarApart = 250;
+        StoredMessage farHead;
+        farHead.peer = "fred";
+        farHead.type = "image";
+        farHead.e2eId = "far";
+        const qint64 farHeadId = store.append(farHead);
+        for (int i = 0; i < kFarApart; ++i) {
+            StoredMessage filler;
+            filler.peer = "fred";
+            filler.type = "text";
+            filler.text = "filler";
+            CHECK(store.append(filler) > 0);
+        }
+        StoredMessage farFile;
+        farFile.peer = "fred";
+        farFile.type = "file";
+        farFile.e2eId = "far-file";
+        farFile.attName = "far.txt";
+        farFile.partOf = "far";
+        CHECK(store.append(farFile) > 0);
+        const QVector<SearchHit> farFiles = allHits(store, "fred", "", SearchFilter::eFiles);
+        CHECK(farFiles.size() == 1 && farFiles[0].id == farHeadId);
+        CHECK(allHits(store, "fred", "", SearchFilter::ePictures).size() == 1);
+        CHECK(allHits(store, "fred", "far.txt", SearchFilter::ePictures).size() == 1);
 
         StoredMessage onItsWay;
         onItsWay.peer = "carol";

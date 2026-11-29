@@ -802,13 +802,23 @@ bool SessionController::hasMoreOlder() const
     return hasMoreOlder_;
 }
 
-QVariantList SessionController::searchMessages(const QString& query, const int kind)
+void SessionController::searchMessages(const QString& query, const int kind)
 {
-    QVariantList results;
-    if (activePeer_.isEmpty()) {
-        return results;
+    searchPeer_ = activePeer_;
+    searchQuery_ = query;
+    searchFilter_ = static_cast<SearchFilter>(kind);
+    searchCursor_ = SearchCursor{};
+    searchResults_.clear();
+    searchMore();
+}
+
+void SessionController::searchMore()
+{
+    if (searchPeer_.isEmpty() || searchCursor_.done || searchPeer_ != activePeer_) {
+        return;
     }
-    for (const SearchHit& hit : store_.searchInPeer(activePeer_, query, static_cast<SearchFilter>(kind))) {
+    QVariantList results;
+    for (const SearchHit& hit : store_.searchPage(searchPeer_, searchQuery_, searchFilter_, searchCursor_)) {
         QVariantMap row;
         row["id"] = hit.id;
         row["text"] = hit.text;
@@ -817,7 +827,7 @@ QVariantList SessionController::searchMessages(const QString& query, const int k
         row["pictures"] = hit.pictures;
         QVariantList files;
         for (const QString& e2eId : hit.files) {
-            const StoredMessage file = store_.messageByE2e(e2eId, activePeer_);
+            const StoredMessage file = store_.messageByE2e(e2eId, searchPeer_);
             files.push_back(QVariantMap{{QStringLiteral("e2eId"), e2eId},
                 {QStringLiteral("name"), file.attName}, {QStringLiteral("size"), file.attSize},
                 {QStringLiteral("savedPath"), file.savedPath}});
@@ -825,15 +835,21 @@ QVariantList SessionController::searchMessages(const QString& query, const int k
         row["files"] = files;
         QVariantList voices;
         for (const QString& e2eId : hit.voices) {
-            const StoredMessage voice = store_.messageByE2e(e2eId, activePeer_);
+            const StoredMessage voice = store_.messageByE2e(e2eId, searchPeer_);
             voices.push_back(QVariantMap{{QStringLiteral("e2eId"), e2eId},
                 {QStringLiteral("durationMs"), voice.attDurationMs}, {QStringLiteral("wave"), voice.attWave}});
         }
         row["voices"] = voices;
-        row["author"] = hit.outgoing ? tr("You") : peerName(activePeer_);
+        row["author"] = hit.outgoing ? tr("You") : peerName(searchPeer_);
         results.push_back(row);
     }
-    return results;
+    searchResults_.append(results);
+    emit searchProgressed();
+}
+
+bool SessionController::searchDone() const
+{
+    return searchCursor_.done;
 }
 
 void SessionController::rebuildChatList()
