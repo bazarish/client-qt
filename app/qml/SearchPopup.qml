@@ -71,20 +71,21 @@ Popup {
                 readonly property real spare: {
                     let taken = 0
                     for (let i = 0; i < kindTabs.count; ++i) {
-                        taken += kindTabs.itemAt(i).implicitWidth
+                        taken += kindTabs.itemAt(i).steadyWidth
                     }
-                    return Math.max(0, (kindTabs.availableWidth - taken) / Math.max(1, kindTabs.count))
+                    const gaps = kindTabs.spacing * Math.max(0, kindTabs.count - 1)
+                    return Math.max(0, (kindTabs.availableWidth - gaps - taken) / Math.max(1, kindTabs.count))
                 }
                 background: Rectangle {
                     radius: Theme.radius
                     color: Theme.surface
                     border.color: Theme.border
                 }
-                ModeTab { text: qsTr("All"); width: implicitWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Pictures"); width: implicitWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Files"); width: implicitWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Voice"); width: implicitWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Links"); width: implicitWidth + kindTabs.spare }
+                ModeTab { text: qsTr("All"); width: steadyWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Pictures"); width: steadyWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Files"); width: steadyWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Voice"); width: steadyWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Links"); width: steadyWidth + kindTabs.spare }
             }
 
             TextField {
