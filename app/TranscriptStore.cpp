@@ -7,6 +7,7 @@
 #include "SessionShared.hpp"
 #include "SystemNotes.hpp"
 
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QStringList>
@@ -241,26 +242,74 @@ QVector<SearchHit> TranscriptReader::searchInPeer(const QString& peer, const QSt
     if (query.isEmpty() && filter == SearchFilter::eAll) {
         return hits;
     }
+    const std::vector<client::SearchableRow> rows = core_->searchableRows(utf8(peer));
+    std::vector<std::vector<const client::SearchableRow*>> groups;
+    QHash<QString, std::size_t> groupOf;
+    for (const client::SearchableRow& row : rows) {
+        const QString key = !row.partOf.empty() ? qt(row.partOf)
+            : !row.e2eId.empty() ? qt(row.e2eId) : QStringLiteral("#%1").arg(row.id);
+        const auto known = groupOf.constFind(key);
+        if (known == groupOf.constEnd()) {
+            groupOf.insert(key, groups.size());
+            groups.push_back({&row});
+        } else {
+            groups[*known].push_back(&row);
+        }
+    }
+    const auto textOf = [](const client::SearchableRow& row) {
+        const QString stored = qt(row.text);
+        return isServiceMessage(qt(row.type)) ? systemNoteText(stored) : stored;
+    };
+    const auto ofKind = [filter](const client::SearchableRow& row) {
+        switch (filter) {
+        case SearchFilter::ePictures: return row.type == "image";
+        case SearchFilter::eFiles: return row.type == "file";
+        case SearchFilter::eVoice: return row.type == "audio";
+        case SearchFilter::eLinks: return hasLink(qt(row.text));
+        case SearchFilter::eAll: return true;
+        }
+        return false;
+    };
     constexpr int kMaxHits = 500;
-    for (const client::SearchableRow& row : core_->searchableRows(utf8(peer))) {
+    for (const auto& group : groups) {
         if (hits.size() >= kMaxHits) {
             break;
         }
-        const QString type = qt(row.type);
-        const QString stored = qt(row.text);
-        if ((filter == SearchFilter::ePictures && type != QStringLiteral("image"))
-            || (filter == SearchFilter::eFiles && type != QStringLiteral("file"))
-            || (filter == SearchFilter::eLinks && !hasLink(stored))) {
+        const auto fitting =
+            std::find_if(group.cbegin(), group.cend(), [&](const auto* row) { return ofKind(*row); });
+        const bool said = std::any_of(group.cbegin(), group.cend(), [&](const auto* row) {
+            return textOf(*row).contains(query, Qt::CaseInsensitive)
+                || qt(row->attName).contains(query, Qt::CaseInsensitive);
+        });
+        if (fitting == group.cend() || !said) {
             continue;
         }
-        const QString text = isServiceMessage(type) ? systemNoteText(stored) : stored;
-        const QString attName = qt(row.attName);
-        if (!text.contains(query, Qt::CaseInsensitive)
-            && !attName.contains(query, Qt::CaseInsensitive)) {
-            continue;
+        const auto head = std::find_if(group.cbegin(), group.cend(),
+            [](const auto* row) { return row->partOf.empty(); });
+        const client::SearchableRow& shown = head != group.cend() ? **head : *group.front();
+        const auto worded = std::find_if(group.cbegin(), group.cend(),
+            [&](const auto* row) { return !textOf(*row).isEmpty(); });
+        QStringList pictures;
+        QStringList files;
+        QStringList voices;
+        for (auto row = group.crbegin(); row != group.crend(); ++row) {
+            if ((*row)->e2eId.empty()) {
+                continue;
+            }
+            const QString e2eId = qt((*row)->e2eId);
+            if ((*row)->type == "image") {
+                pictures.append(e2eId);
+            } else if ((*row)->type == "file") {
+                files.append(e2eId);
+            } else if ((*row)->type == "audio") {
+                voices.append(e2eId);
+            }
         }
-        hits.push_back({row.id, row.ts,
-            !text.isEmpty() ? text : chatPreviewOf({QString(), type, attName, QString()}), row.outgoing});
+        const bool shownAsMedia = !pictures.isEmpty() || !files.isEmpty() || !voices.isEmpty();
+        const QString text = worded != group.cend() ? textOf(**worded)
+            : shownAsMedia ? QString()
+            : chatPreviewOf({QString(), qt((*fitting)->type), qt((*fitting)->attName), QString()});
+        hits.push_back({shown.id, shown.ts, text, shown.outgoing, pictures, files, voices});
     }
     return hits;
 }

@@ -814,6 +814,22 @@ QVariantList SessionController::searchMessages(const QString& query, const int k
         row["text"] = hit.text;
         row["time"] = hit.ts;
         row["outgoing"] = hit.outgoing;
+        row["pictures"] = hit.pictures;
+        QVariantList files;
+        for (const QString& e2eId : hit.files) {
+            const StoredMessage file = store_.messageByE2e(e2eId, activePeer_);
+            files.push_back(QVariantMap{{QStringLiteral("e2eId"), e2eId},
+                {QStringLiteral("name"), file.attName}, {QStringLiteral("size"), file.attSize},
+                {QStringLiteral("savedPath"), file.savedPath}});
+        }
+        row["files"] = files;
+        QVariantList voices;
+        for (const QString& e2eId : hit.voices) {
+            const StoredMessage voice = store_.messageByE2e(e2eId, activePeer_);
+            voices.push_back(QVariantMap{{QStringLiteral("e2eId"), e2eId},
+                {QStringLiteral("durationMs"), voice.attDurationMs}, {QStringLiteral("wave"), voice.attWave}});
+        }
+        row["voices"] = voices;
         row["author"] = hit.outgoing ? tr("You") : peerName(activePeer_);
         results.push_back(row);
     }

@@ -16,6 +16,7 @@ enum Value {
     All = static_cast<int>(SearchFilter::eAll),
     Pictures = static_cast<int>(SearchFilter::ePictures),
     Files = static_cast<int>(SearchFilter::eFiles),
+    Voice = static_cast<int>(SearchFilter::eVoice),
     Links = static_cast<int>(SearchFilter::eLinks),
 };
 Q_ENUM_NS(Value)

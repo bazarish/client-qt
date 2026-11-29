@@ -197,6 +197,7 @@ Item {
     SearchPopup {
         id: searchPopup
         session: root.session
+        onPictureRequested: function(source, e2eId) { imageViewer.show(source, e2eId, "") }
         onJumpRequested: function(localId) {
             close()
             if (root.session) {

@@ -57,13 +57,16 @@ struct RemovedRow {
     QString e2eId;
 };
 
-enum class SearchFilter { eAll, ePictures, eFiles, eLinks };
+enum class SearchFilter { eAll, ePictures, eFiles, eVoice, eLinks };
 
 struct SearchHit {
     qint64 id = 0;
     qint64 ts = 0;
     QString text;
     bool outgoing = false;
+    QStringList pictures;
+    QStringList files;
+    QStringList voices;
 };
 
 struct Reaction {

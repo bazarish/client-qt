@@ -177,7 +177,7 @@ try {
 
         const QVector<SearchHit> shots = store.searchInPeer("carol", "", SearchFilter::ePictures);
         CHECK(shots.size() == static_cast<int>(pictures.size()));
-        CHECK(shots[0].id == pictures[2] && !shots[0].text.isEmpty());
+        CHECK(shots[0].id == pictures[2] && shots[0].text.isEmpty() && shots[0].pictures == QStringList{"pic2"});
         CHECK(store.searchInPeer("carol", "between", SearchFilter::ePictures).isEmpty());
         StoredMessage document;
         document.peer = "carol";
@@ -201,6 +201,35 @@ try {
         const QVector<SearchHit> links = store.searchInPeer("carol", "", SearchFilter::eLinks);
         CHECK(links.size() == 1 && links[0].id == linkedId);
         CHECK(store.searchInPeer("carol", "see", SearchFilter::eAll).size() == 2);
+
+        StoredMessage albumHead;
+        albumHead.peer = "carol";
+        albumHead.type = "image";
+        albumHead.e2eId = "trip";
+        albumHead.text = "trip photos";
+        const qint64 albumHeadId = store.append(albumHead);
+        StoredMessage albumFile;
+        albumFile.peer = "carol";
+        albumFile.type = "file";
+        albumFile.e2eId = "trip-notes";
+        albumFile.attName = "notes.txt";
+        albumFile.partOf = "trip";
+        CHECK(store.append(albumFile) > 0);
+        const QVector<SearchHit> albumFiles = store.searchInPeer("carol", "trip", SearchFilter::eFiles);
+        CHECK(albumFiles.size() == 1 && albumFiles[0].id == albumHeadId && albumFiles[0].text == "trip photos");
+        CHECK(albumFiles[0].pictures == QStringList{"trip"});
+        CHECK(store.searchInPeer("carol", "notes", SearchFilter::ePictures).size() == 1);
+        CHECK(store.searchInPeer("carol", "", SearchFilter::eFiles).size() == 2);
+        CHECK(albumFiles[0].files == QStringList{"trip-notes"});
+        StoredMessage note;
+        note.peer = "carol";
+        note.type = "audio";
+        note.e2eId = "note";
+        const qint64 noteId = store.append(note);
+        const QVector<SearchHit> notes = store.searchInPeer("carol", "", SearchFilter::eVoice);
+        CHECK(notes.size() == 1 && notes[0].id == noteId && notes[0].voices == QStringList{"note"});
+        CHECK(notes[0].text.isEmpty());
+        CHECK(store.searchInPeer("carol", "trip", SearchFilter::eAll).size() == 1);
 
         StoredMessage onItsWay;
         onItsWay.peer = "carol";

@@ -8,8 +8,11 @@ Popup {
     id: popup
     property var session: null
     signal jumpRequested(var localId)
+    signal pictureRequested(url source, string e2eId)
 
     property var results: []
+    readonly property int kThumbSize: 56
+    readonly property int kChipInset: 8
 
     parent: Overlay.overlay
     modal: true
@@ -24,7 +27,8 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: DialogFrame { }
 
-    readonly property var kinds: [SearchKind.All, SearchKind.Pictures, SearchKind.Files, SearchKind.Links]
+    readonly property var kinds: [SearchKind.All, SearchKind.Pictures, SearchKind.Files, SearchKind.Voice,
+        SearchKind.Links]
     readonly property int kind: kinds[kindTabs.currentIndex]
     onKindChanged: runSearch()
 
@@ -44,45 +48,84 @@ Popup {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
         spacing: 8
 
-        TabBar {
-            id: kindTabs
-            Layout.fillWidth: true
-            background: Rectangle {
-                radius: Theme.radius
-                color: Theme.surface
-                border.color: Theme.border
-            }
-            ModeTab { text: qsTr("All") }
-            ModeTab { text: qsTr("Photos") }
-            ModeTab { text: qsTr("Files") }
-            ModeTab { text: qsTr("Links") }
+        WindowHeader {
+            title: popup.session && popup.session.activePeerName
+                ? qsTr("Search • %1").arg(popup.session.activePeerName) : qsTr("Search")
+            onCloseClicked: popup.close()
         }
 
-        RowLayout {
+        ColumnLayout {
             Layout.fillWidth: true
-            spacing: 6
+            Layout.leftMargin: Theme.contentInset
+            Layout.rightMargin: Theme.contentInset
+            spacing: 8
+
+            // Sized by the word: an equal split broke words at phone width.
+            TabBar {
+                id: kindTabs
+                Layout.fillWidth: true
+                readonly property real spare: {
+                    let taken = 0
+                    for (let i = 0; i < kindTabs.count; ++i) {
+                        taken += kindTabs.itemAt(i).implicitWidth
+                    }
+                    return Math.max(0, (kindTabs.availableWidth - taken) / Math.max(1, kindTabs.count))
+                }
+                background: Rectangle {
+                    radius: Theme.radius
+                    color: Theme.surface
+                    border.color: Theme.border
+                }
+                ModeTab { text: qsTr("All"); width: implicitWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Pictures"); width: implicitWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Files"); width: implicitWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Voice"); width: implicitWidth + kindTabs.spare }
+                ModeTab { text: qsTr("Links"); width: implicitWidth + kindTabs.spare }
+            }
+
             TextField {
                 id: field
                 Layout.fillWidth: true
                 placeholderText: qsTr("Search in conversation...")
                 color: Theme.text
                 placeholderTextColor: Theme.textDim
+                leftPadding: searchMark.x + searchMark.width + searchMark.x / 2
+                rightPadding: clearField.visible ? clearField.width : padding
                 selectByMouse: true
                 onDisplayTextChanged: searchDebounce.restart()
                 background: Rectangle {
                     radius: 8
-                    color: Theme.bg
-                    border.color: field.activeFocus ? Theme.accent : Theme.controlEdge
+                    color: Theme.control
+                    border.color: field.activeFocus ? Theme.green : Theme.controlEdge
+                }
+                Icon {
+                    id: searchMark
+                    x: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "search"
+                    color: Theme.textDim
+                }
+                IconButton {
+                    id: clearField
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height
+                    width: height
+                    visible: field.displayText.length > 0
+                    iconName: "close"
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: qsTr("Clear")
+                    onClicked: field.clear()
                 }
             }
-            IconButton { iconName: "close"; onClicked: popup.close() }
         }
 
         Label {
             Layout.fillWidth: true
+            Layout.leftMargin: Theme.contentInset
+            Layout.rightMargin: Theme.contentInset
             visible: field.displayText.length > 0 || popup.kind !== SearchKind.All
             text: popup.results.length === 0
                 ? qsTr("No matches")
@@ -95,26 +138,31 @@ Popup {
             id: list
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.leftMargin: Theme.contentInset
+            Layout.rightMargin: Theme.contentInset
+            Layout.bottomMargin: Theme.contentInset
             clip: true
-            spacing: 2
+            spacing: 6
             model: popup.results
             ScrollBar.vertical: ScrollBar {}
             delegate: ItemDelegate {
                 id: hitDelegate
                 width: list.width
                 onClicked: popup.jumpRequested(modelData.id)
+                padding: 10
                 background: Rectangle {
-                    radius: 6
-                    color: hitDelegate.hovered ? Theme.bg : "transparent"
+                    radius: 8
+                    color: hitDelegate.hovered ? Theme.surfaceAlt : Theme.surface
+                    border.color: Theme.border
                 }
                 contentItem: ColumnLayout {
-                    spacing: 2
+                    spacing: 4
                     RowLayout {
                         Layout.fillWidth: true
                         Label {
                             Layout.fillWidth: true
                             text: modelData.author
-                            color: Theme.accent
+                            color: Theme.authorName
                             font.pixelSize: Theme.fontSmall
                             font.weight: Font.Medium
                             elide: Text.ElideRight
@@ -128,8 +176,120 @@ Popup {
                             font.pixelSize: 10
                         }
                     }
+                    Flow {
+                        Layout.fillWidth: true
+                        visible: modelData.pictures.length > 0
+                        spacing: 4
+                        Repeater {
+                            model: modelData.pictures
+                            delegate: Rectangle {
+                                id: thumb
+                                required property string modelData
+                                property bool filled: false
+                                width: popup.kThumbSize
+                                height: popup.kThumbSize
+                                radius: Theme.radiusSmall
+                                color: Theme.deep
+                                clip: true
+                                Component.onCompleted: {
+                                    if (popup.session) {
+                                        popup.session.refillPicture(thumb.modelData)
+                                    }
+                                    thumb.filled = true
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: popup.pictureRequested("image://picture/" + thumb.modelData,
+                                        thumb.modelData)
+                                }
+                                Image {
+                                    anchors.fill: parent
+                                    source: thumb.filled ? "image://picture/" + thumb.modelData : ""
+                                    asynchronous: true
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize.width: popup.kThumbSize * 2
+                                    sourceSize.height: popup.kThumbSize * 2
+                                }
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: modelData.files
+                        delegate: Rectangle {
+                            id: fileChip
+                            required property var modelData
+                            readonly property bool saved: modelData.savedPath.length > 0
+                                && !!popup.session && popup.session.fileExists(modelData.savedPath)
+                            Layout.preferredWidth: fileLine.implicitWidth + 2 * popup.kChipInset
+                            Layout.maximumWidth: hitDelegate.availableWidth
+                            implicitHeight: fileLine.implicitHeight + 2 * popup.kChipInset
+                            radius: Theme.radiusSmall
+                            color: fileHover.hovered && fileChip.saved ? Theme.surfaceAlt : Theme.bg
+                            border.color: Theme.border
+                            RowLayout {
+                                id: fileLine
+                                anchors.fill: parent
+                                anchors.margins: popup.kChipInset
+                                spacing: 8
+                                Icon { name: "file"; color: Theme.accent; size: 20 }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: fileChip.modelData.name
+                                        color: Theme.text
+                                        font.weight: Font.Medium
+                                        elide: Text.ElideMiddle
+                                    }
+                                    Label {
+                                        visible: fileChip.modelData.size > 0
+                                        text: App.humanBytes(fileChip.modelData.size)
+                                        color: Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                    }
+                                }
+                            }
+                            HoverHandler {
+                                id: fileHover
+                                cursorShape: fileChip.saved ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: fileChip.saved
+                                onClicked: popup.session.showInFolder(fileChip.modelData.savedPath)
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: modelData.voices
+                        delegate: RowLayout {
+                            id: voiceLine
+                            required property var modelData
+                            readonly property bool playing: !!popup.session
+                                && popup.session.voicePlaying === modelData.e2eId
+                            readonly property bool paused: voiceLine.playing && popup.session.voicePaused
+                            Layout.fillWidth: true
+                            spacing: 8
+                            IconButton {
+                                iconName: voiceLine.playing && !voiceLine.paused ? "close" : "play"
+                                tint: Theme.accent
+                                onClicked: voiceLine.paused ? popup.session.toggleVoicePause()
+                                    : popup.session.playVoice(voiceLine.modelData.e2eId)
+                            }
+                            VoiceTrack {
+                                Layout.fillWidth: true
+                                session: popup.session
+                                e2eId: voiceLine.modelData.e2eId
+                                durationMs: voiceLine.modelData.durationMs
+                                wave: voiceLine.modelData.wave
+                            }
+                        }
+                    }
                     Label {
                         Layout.fillWidth: true
+                        visible: text.length > 0
                         text: App.markupPlain(modelData.text)
                         color: Theme.text
                         wrapMode: Text.Wrap
