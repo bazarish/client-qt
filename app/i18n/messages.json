@@ -6142,6 +6142,30 @@
       "es": "Eliminando un mensaje en sus dispositivos",
       "zh": "正在从您的设备上删除消息",
       "ar": "جارٍ حذف رسالة من أجهزتك"
+    },
+    "All": {
+      "ru": "Все",
+      "es": "Todo",
+      "zh": "全部",
+      "ar": "الكل"
+    },
+    "Photos": {
+      "ru": "Фото",
+      "es": "Fotos",
+      "zh": "照片",
+      "ar": "الصور"
+    },
+    "Files": {
+      "ru": "Файлы",
+      "es": "Archivos",
+      "zh": "文件",
+      "ar": "الملفات"
+    },
+    "Links": {
+      "ru": "Ссылки",
+      "es": "Enlaces",
+      "zh": "链接",
+      "ar": "الروابط"
     }
   }
 }

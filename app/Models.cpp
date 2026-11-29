@@ -359,10 +359,12 @@ QVariantMap ConversationModel::landing() const
 {
     const int count = static_cast<int>(messages_.size());
     int row = -1;
+    qint64 shownId = landing_.at;
     if (landing_.mode == ViewLanding::eRow && count > 0) {
         row = static_cast<int>(std::clamp<qint64>(landing_.at, 0, count - 1));
     } else if (landing_.mode != ViewLanding::eEnd) {
-        row = rowForId(landing_.at);
+        shownId = leaderOf_.value(landing_.at, landing_.at);
+        row = rowForId(shownId);
     }
     const bool found = row >= 0;
     const bool shown = landing_.mode == ViewLanding::eMessage || landing_.mode == ViewLanding::eQuote;
@@ -371,7 +373,7 @@ QVariantMap ConversationModel::landing() const
         {QStringLiteral("unreadFrom"),
             found && landing_.mode == ViewLanding::eUnread ? landing_.at : qint64(-1)},
         {QStringLiteral("highlight"),
-            found && shown ? landing_.at : qint64(-1)}};
+            found && shown ? shownId : qint64(-1)}};
 }
 
 void ConversationModel::putReactions(const QString& e2eId, const RowReactions& reactions)

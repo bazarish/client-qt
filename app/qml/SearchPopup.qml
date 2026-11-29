@@ -24,16 +24,20 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: DialogFrame { }
 
+    readonly property var kinds: [SearchKind.All, SearchKind.Pictures, SearchKind.Files, SearchKind.Links]
+    readonly property int kind: kinds[kindTabs.currentIndex]
+    onKindChanged: runSearch()
+
     function openSearch() {
         results = []
+        kindTabs.currentIndex = 0
         field.text = ""
         open()
         field.forceActiveFocus()
     }
     function runSearch() {
         // A keyboard holds the word being typed outside text until it commits it.
-        results = (session && field.displayText.length > 0)
-            ? session.searchMessages(field.displayText) : []
+        results = session ? session.searchMessages(field.displayText, popup.kind) : []
     }
 
     Timer { id: searchDebounce; interval: 200; onTriggered: popup.runSearch() }
@@ -42,6 +46,20 @@ Popup {
         anchors.fill: parent
         anchors.margins: 12
         spacing: 8
+
+        TabBar {
+            id: kindTabs
+            Layout.fillWidth: true
+            background: Rectangle {
+                radius: Theme.radius
+                color: Theme.surface
+                border.color: Theme.border
+            }
+            ModeTab { text: qsTr("All") }
+            ModeTab { text: qsTr("Photos") }
+            ModeTab { text: qsTr("Files") }
+            ModeTab { text: qsTr("Links") }
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -65,7 +83,7 @@ Popup {
 
         Label {
             Layout.fillWidth: true
-            visible: field.displayText.length > 0
+            visible: field.displayText.length > 0 || popup.kind !== SearchKind.All
             text: popup.results.length === 0
                 ? qsTr("No matches")
                 : qsTr("Matches: %1").arg(popup.results.length)

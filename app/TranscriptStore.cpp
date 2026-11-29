@@ -1,6 +1,8 @@
 // Bazarish project (c) 2026
 #include "TranscriptStore.hpp"
 
+#include "ChatPreview.hpp"
+#include "Markup.hpp"
 #include "PathText.hpp"
 #include "SessionShared.hpp"
 #include "SystemNotes.hpp"
@@ -9,12 +11,20 @@
 #include <QJsonDocument>
 #include <QStringList>
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
 namespace bazarish::app {
 
 namespace {
+
+bool hasLink(const QString& text)
+{
+    const std::vector<markup::Run> runs = markup::parse(text);
+    return std::any_of(runs.cbegin(), runs.cend(),
+        [](const markup::Run& run) { return run.action == markup::Action::eLink; });
+}
 
 std::string utf8(const QString& text)
 {
@@ -224,10 +234,11 @@ QVector<QPair<QString, qint64>> TranscriptReader::expiredBy(const qint64 nowMs) 
     return due;
 }
 
-QVector<SearchHit> TranscriptReader::searchInPeer(const QString& peer, const QString& query) const
+QVector<SearchHit> TranscriptReader::searchInPeer(const QString& peer, const QString& query,
+    const SearchFilter filter) const
 {
     QVector<SearchHit> hits;
-    if (query.isEmpty()) {
+    if (query.isEmpty() && filter == SearchFilter::eAll) {
         return hits;
     }
     constexpr int kMaxHits = 500;
@@ -235,15 +246,21 @@ QVector<SearchHit> TranscriptReader::searchInPeer(const QString& peer, const QSt
         if (hits.size() >= kMaxHits) {
             break;
         }
+        const QString type = qt(row.type);
         const QString stored = qt(row.text);
-        const QString text = isServiceMessage(qt(row.type)) ? systemNoteText(stored) : stored;
+        if ((filter == SearchFilter::ePictures && type != QStringLiteral("image"))
+            || (filter == SearchFilter::eFiles && type != QStringLiteral("file"))
+            || (filter == SearchFilter::eLinks && !hasLink(stored))) {
+            continue;
+        }
+        const QString text = isServiceMessage(type) ? systemNoteText(stored) : stored;
         const QString attName = qt(row.attName);
         if (!text.contains(query, Qt::CaseInsensitive)
             && !attName.contains(query, Qt::CaseInsensitive)) {
             continue;
         }
-        hits.push_back(
-            {row.id, row.ts, !text.isEmpty() ? text : (QStringLiteral("📎 ") + attName), row.outgoing});
+        hits.push_back({row.id, row.ts,
+            !text.isEmpty() ? text : chatPreviewOf({QString(), type, attName, QString()}), row.outgoing});
     }
     return hits;
 }

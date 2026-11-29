@@ -197,7 +197,6 @@ Item {
     SearchPopup {
         id: searchPopup
         session: root.session
-        anchors.centerIn: Overlay.overlay
         onJumpRequested: function(localId) {
             close()
             if (root.session) {

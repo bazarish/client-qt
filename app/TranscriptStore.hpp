@@ -57,6 +57,8 @@ struct RemovedRow {
     QString e2eId;
 };
 
+enum class SearchFilter { eAll, ePictures, eFiles, eLinks };
+
 struct SearchHit {
     qint64 id = 0;
     qint64 ts = 0;
@@ -125,7 +127,8 @@ public:
     // As (peer, id), oldest first.
     QVector<QPair<QString, qint64>> expiredBy(qint64 nowMs) const;
     bool hasMessagesAfter(const QString& peer, qint64 id) const;
-    QVector<SearchHit> searchInPeer(const QString& peer, const QString& query) const;
+    QVector<SearchHit> searchInPeer(const QString& peer, const QString& query,
+        SearchFilter filter = SearchFilter::eAll) const;
     struct LastMessage {
         QString text;
         QString type;

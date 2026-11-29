@@ -327,7 +327,7 @@ public:
     Q_INVOKABLE void jumpToLatest();
     Q_INVOKABLE void saveScroll(const QString& peer, int anchorRow, bool stick);
     Q_INVOKABLE void markReadThroughRow(int row);
-    Q_INVOKABLE QVariantList searchMessages(const QString& query);
+    Q_INVOKABLE QVariantList searchMessages(const QString& query, int kind);
     Q_INVOKABLE void sendText(const QString& text);
     Q_INVOKABLE void sendOffered(const QString& text);
     Q_INVOKABLE void forwardMessage(const QString& e2eId, const QString& toPeer);

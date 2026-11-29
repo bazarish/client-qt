@@ -180,6 +180,7 @@ if(Qt6_FOUND)
         app/main.cpp
         app/DeliveryStatus.hpp
         app/LinkStatus.hpp
+        app/SearchKind.hpp
         app/PhotoShot.cpp
         app/PhotoShot.hpp
         app/QrScanner.cpp
@@ -607,7 +608,7 @@ if(Qt6_FOUND)
     add_test(NAME TestLetterAvatar COMMAND TestLetterAvatar)
 
     add_executable(TestTranscript tests/TestTranscript.cpp app/TranscriptStore.cpp
-        app/SystemNotes.cpp)
+        app/SystemNotes.cpp app/ChatPreview.cpp app/Markup.cpp app/MentionText.cpp)
     target_include_directories(TestTranscript PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/app ${SQLCIPHER_INCLUDE_DIR})
     target_link_libraries(TestTranscript PRIVATE
@@ -667,7 +668,8 @@ if(Qt6_FOUND)
     add_test(NAME TestHumanBytes COMMAND TestHumanBytes)
 
     add_executable(TestIngest tests/TestIngest.cpp app/MessageIngest.cpp app/ContactBook.cpp
-        app/TranscriptStore.cpp app/SystemNotes.cpp app/SessionShared.cpp)
+        app/TranscriptStore.cpp app/SystemNotes.cpp app/SessionShared.cpp
+        app/ChatPreview.cpp app/Markup.cpp app/MentionText.cpp)
     target_include_directories(TestIngest PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/app ${SQLCIPHER_INCLUDE_DIR})
     target_link_libraries(TestIngest PRIVATE

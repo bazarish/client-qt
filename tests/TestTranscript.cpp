@@ -173,6 +173,34 @@ try {
         CHECK(store.searchInPeer("carol", QString::fromUtf8("\xd0\xb4\xd0\xb5\xd0\xbb\xd1\x8c\xd1\x82\xd0\xb0")).size() == 1);
         CHECK(store.searchInPeer("carol", QString::fromUtf8("\xd0\x94\xd0\x95\xd0\x9b\xd0\xac\xd0\xa2\xd0\x90")).size() == 1);
         CHECK(store.searchInPeer("carol", "nomatch").isEmpty());
+        CHECK(store.searchInPeer("carol", "").isEmpty());
+
+        const QVector<SearchHit> shots = store.searchInPeer("carol", "", SearchFilter::ePictures);
+        CHECK(shots.size() == static_cast<int>(pictures.size()));
+        CHECK(shots[0].id == pictures[2] && !shots[0].text.isEmpty());
+        CHECK(store.searchInPeer("carol", "between", SearchFilter::ePictures).isEmpty());
+        StoredMessage document;
+        document.peer = "carol";
+        document.type = "file";
+        document.attName = "report.pdf";
+        const qint64 documentId = store.append(document);
+        StoredMessage linked;
+        linked.peer = "carol";
+        linked.type = "text";
+        linked.text = "see https://example.org/page";
+        const qint64 linkedId = store.append(linked);
+        StoredMessage bare;
+        bare.peer = "carol";
+        bare.type = "text";
+        bare.text = "see example.org";
+        CHECK(store.append(bare) > 0);
+        const QVector<SearchHit> files = store.searchInPeer("carol", "", SearchFilter::eFiles);
+        CHECK(files.size() == 1 && files[0].id == documentId);
+        CHECK(store.searchInPeer("carol", "REPORT", SearchFilter::eFiles).size() == 1);
+        CHECK(store.searchInPeer("carol", "other", SearchFilter::eFiles).isEmpty());
+        const QVector<SearchHit> links = store.searchInPeer("carol", "", SearchFilter::eLinks);
+        CHECK(links.size() == 1 && links[0].id == linkedId);
+        CHECK(store.searchInPeer("carol", "see", SearchFilter::eAll).size() == 2);
 
         StoredMessage onItsWay;
         onItsWay.peer = "carol";

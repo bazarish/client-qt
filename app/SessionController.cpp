@@ -802,13 +802,13 @@ bool SessionController::hasMoreOlder() const
     return hasMoreOlder_;
 }
 
-QVariantList SessionController::searchMessages(const QString& query)
+QVariantList SessionController::searchMessages(const QString& query, const int kind)
 {
     QVariantList results;
     if (activePeer_.isEmpty()) {
         return results;
     }
-    for (const SearchHit& hit : store_.searchInPeer(activePeer_, query)) {
+    for (const SearchHit& hit : store_.searchInPeer(activePeer_, query, static_cast<SearchFilter>(kind))) {
         QVariantMap row;
         row["id"] = hit.id;
         row["text"] = hit.text;
