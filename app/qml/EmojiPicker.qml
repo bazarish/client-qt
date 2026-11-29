@@ -17,8 +17,13 @@ Popup {
     readonly property int kTabPixels: 18
     readonly property int kMarkHeight: 2
     property var recent: []
+    // Taken at opening: a pick moves the recent row only for the next opening.
+    property var shownRecent: []
     property int group: 0
-    onAboutToShow: root.group = root.recent.length > 0 ? 0 : 1
+    onAboutToShow: {
+        root.shownRecent = root.recent
+        root.group = root.shownRecent.length > 0 ? 0 : 1
+    }
 
     padding: 8
     margins: Theme.spacing
@@ -92,7 +97,7 @@ Popup {
             cellHeight: root.kCell
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: root.group === 0 ? root.recent : Emoji.kGroups[root.group - 1]
+            model: root.group === 0 ? root.shownRecent : Emoji.kGroups[root.group - 1]
             ScrollBar.vertical: ScrollBar { }
             delegate: Glyph {
                 required property string modelData
