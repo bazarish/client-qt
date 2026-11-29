@@ -1423,7 +1423,6 @@ void SessionWorker::maintain()
             error.what());
         sessionDutiesFailed_ = true;
     }
-    session_->expireFileRequests(nowMillis());
     const std::optional<qint64> transientAt = transientCheckAtMs(nowMillis());
     if (transientAt.has_value() && nowMillis() >= *transientAt) {
         lastTransientCheckMs_ = nowMillis();
@@ -3062,9 +3061,11 @@ void SessionWorker::saveAttachment(const QString& peer, const QString& e2eId,
         return;
     }
     try {
-        session_->requestFile(peer.toStdString(), e2eId.toStdString(),
-            announcedSha256.toStdString(),
-            fileTargetFor(destPath, QString::number(token) + QStringLiteral(".part")));
+        if (isDocumentUri(destPath)) {
+            throw std::runtime_error("a shared file is saved to a folder on this device");
+        }
+        session_->requestFile(
+            peer.toStdString(), e2eId.toStdString(), announcedSha256.toStdString(), toPath(destPath));
     } catch (const std::exception& e) {
         emit downloadFinished(token, false, QString::fromUtf8(e.what()));
     }

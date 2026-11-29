@@ -245,7 +245,7 @@ std::unique_ptr<client::FileOutput> openOutput(const QString& dest)
         return std::make_unique<DocumentOutput>(dest);
     }
 #endif
-    return client::fileTargetAt(toPath(dest)).open();
+    return client::openLocalOutput(toPath(dest));
 }
 
 QString safeSaveName(const QString& offered)
@@ -295,22 +295,6 @@ void saveIntoDownloads(
     saveIntoFolder(QDir(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)),
         fileName, bytes);
 #endif
-}
-
-client::FileTarget fileTargetFor(const QString& dest, [[maybe_unused]] const QString& partName)
-{
-#ifdef Q_OS_ANDROID
-    if (isDocumentUri(dest)) {
-        const QDir parts(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
-            + QStringLiteral("/parts"));
-        if (!parts.mkpath(QStringLiteral("."))) {
-            throw std::runtime_error("the directory for incoming files cannot be made");
-        }
-        return client::FileTarget{toPath(parts.filePath(partName)),
-            [dest]() { return openOutput(dest); }};
-    }
-#endif
-    return client::fileTargetAt(toPath(dest));
 }
 
 }  // namespace bazarish::app
