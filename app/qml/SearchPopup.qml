@@ -13,6 +13,7 @@ Popup {
     property var results: []
     readonly property int kThumbSize: 56
     readonly property int kChipInset: 8
+    readonly property real kDisabledOpacity: 0.5
 
     parent: Overlay.overlay
     modal: true
@@ -30,6 +31,7 @@ Popup {
     readonly property var kinds: [SearchKind.All, SearchKind.Pictures, SearchKind.Files, SearchKind.Voice,
         SearchKind.Links]
     readonly property int kind: kinds[kindTabs.currentIndex]
+    readonly property bool textless: popup.kind === SearchKind.Voice
     onKindChanged: runSearch()
 
     function openSearch() {
@@ -41,7 +43,7 @@ Popup {
     }
     function runSearch() {
         // A keyboard holds the word being typed outside text until it commits it.
-        results = session ? session.searchMessages(field.displayText, popup.kind) : []
+        results = session ? session.searchMessages(popup.textless ? "" : field.displayText, popup.kind) : []
     }
 
     Timer { id: searchDebounce; interval: 200; onTriggered: popup.runSearch() }
@@ -88,11 +90,13 @@ Popup {
             TextField {
                 id: field
                 Layout.fillWidth: true
+                enabled: !popup.textless
+                opacity: enabled ? 1 : popup.kDisabledOpacity
                 placeholderText: qsTr("Search in conversation...")
                 color: Theme.text
                 placeholderTextColor: Theme.textDim
-                leftPadding: searchMark.x + searchMark.width + searchMark.x / 2
-                rightPadding: clearField.visible ? clearField.width : padding
+                leftPadding: 10
+                rightPadding: clearField.width
                 selectByMouse: true
                 onDisplayTextChanged: searchDebounce.restart()
                 background: Rectangle {
@@ -100,21 +104,16 @@ Popup {
                     color: Theme.control
                     border.color: field.activeFocus ? Theme.green : Theme.controlEdge
                 }
-                Icon {
-                    id: searchMark
-                    x: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "search"
-                    color: Theme.textDim
-                }
                 IconButton {
                     id: clearField
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     height: parent.height
                     width: height
-                    visible: field.displayText.length > 0
-                    iconName: "close"
+                    readonly property bool clears: field.enabled && field.displayText.length > 0
+                    enabled: clearField.clears
+                    iconName: clearField.clears ? "close" : "search"
+                    tint: clearField.clears ? Theme.text : Theme.textDim
                     focusPolicy: Qt.NoFocus
                     Accessible.name: qsTr("Clear")
                     onClicked: field.clear()
@@ -126,7 +125,7 @@ Popup {
             Layout.fillWidth: true
             Layout.leftMargin: Theme.contentInset
             Layout.rightMargin: Theme.contentInset
-            visible: field.displayText.length > 0 || popup.kind !== SearchKind.All
+            visible: (field.displayText.length > 0 && !popup.textless) || popup.kind !== SearchKind.All
             text: popup.results.length === 0
                 ? qsTr("No matches")
                 : qsTr("Matches: %1").arg(popup.results.length)
@@ -280,6 +279,7 @@ Popup {
                             }
                             VoiceTrack {
                                 Layout.fillWidth: true
+                                stretched: true
                                 session: popup.session
                                 e2eId: voiceLine.modelData.e2eId
                                 durationMs: voiceLine.modelData.durationMs
