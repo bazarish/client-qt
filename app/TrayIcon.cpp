@@ -115,6 +115,12 @@ void TrayIcon::attachWindow(QWindow* const window)
             sinceInactive_.start();
         }
     });
+    // Qt hands the window manager only a position the app set itself; a moved window would be placed anew.
+    connect(window_, &QWindow::visibleChanged, this, [this](const bool visible) {
+        if (!visible) {
+            window_->setPosition(window_->position());
+        }
+    });
 }
 
 void TrayIcon::showWindow()
