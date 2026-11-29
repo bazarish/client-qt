@@ -52,8 +52,7 @@ Item {
             root.field.cursorPosition = root.field.positionAt(at.x, at.y)
         }
         root.caretMenu = false
-        root.caretShown = true
-        caretTimer.restart()
+        root.caretShown = false
     }
     // Qt's Android input context puts the cursor back into a word it still composes.
     function finishWord() {
