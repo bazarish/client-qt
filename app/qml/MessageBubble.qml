@@ -72,7 +72,10 @@ Item {
         && delegate.session.voicePlaying === model.e2eId
     readonly property bool showsPlayingVoice: delegate.voicePlaying && !delegate.pooled
     onShowsPlayingVoiceChanged: delegate.claimPlayer()
-    Component.onCompleted: delegate.claimPlayer()
+    Component.onCompleted: {
+        delegate.claimPlayer()
+        delegate.settleLayout()
+    }
     function claimPlayer() {
         const view = delegate.ListView.view
         if (!view) {
@@ -257,9 +260,14 @@ Item {
         pull = 0
         busy = false
     }
+    // The view places a row by the height it has now: the first pass sizes the bubble, the second wraps the text to it.
+    function settleLayout() {
+        content.ensurePolished()
+        content.ensurePolished()
+    }
     ListView.onReused: {
         pooled = false
-        content.ensurePolished()
+        delegate.settleLayout()
     }
 
     property real pull: 0

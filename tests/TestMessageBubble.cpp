@@ -12,6 +12,7 @@
 #include <QQuickView>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QWheelEvent>
 
 #include <cstdio>
 #include <cmath>
@@ -304,6 +305,67 @@ try {
         }
         std::printf("  slow scroll back over %d rows: %d jerks, the worst %.1f px\n", rows.rowCount(), jerks, worst);
         expect(jerks == 0, "a slow scroll back moves every row by the scroll and no more");
+    }
+
+    {
+        constexpr int kOlderPages = 4;
+        constexpr qint64 kNewestPageFirst = kFirstChat + kOlderPages * kPageRows;
+        rows.setMessages(rowsFrom(kNewestPageFirst, kPageRows), {ViewLanding::eEnd, 0});
+        QTest::qWait(kSettleMs);
+        qint64 oldestLoaded = kNewestPageFirst;
+        constexpr int kNotchAngle = 120;
+        constexpr int kFrameMs = 16;
+        constexpr int kFramesPerNotch = 12;
+        constexpr int kMostNotches = 300;
+        constexpr double kJerkPixels = 1;
+        const QPointF inWindow = list->mapToScene(QPointF(list->width() / 2, list->height() / 2));
+        int jerks = 0;
+        double worst = 0;
+        QPointer<QQuickItem> tracked;
+        double seenAt = 0;
+        int notches = 0;
+        for (; notches < kMostNotches
+             && list->property("contentY").toDouble() - list->property("originY").toDouble() > 1;
+             ++notches) {
+            if (tracked.isNull()) {
+                int index = -1;
+                QMetaObject::invokeMethod(list, "indexAt", Q_RETURN_ARG(int, index),
+                    Q_ARG(qreal, list->width() / 2),
+                    Q_ARG(qreal, list->property("contentY").toDouble() + list->height() / 2));
+                QQuickItem* item = nullptr;
+                QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem*, item),
+                    Q_ARG(int, index));
+                tracked = item;
+                seenAt = tracked.isNull() ? 0 : tracked->y() - list->property("contentY").toDouble();
+            }
+            QWheelEvent notch(inWindow, view.mapToGlobal(inWindow), QPoint(), QPoint(0, kNotchAngle),
+                Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(&view, &notch);
+            for (int frame = 0; frame < kFramesPerNotch; ++frame) {
+                QTest::qWait(kFrameMs);
+                const double top = list->property("contentY").toDouble();
+                if (top - list->property("originY").toDouble() < list->height()
+                    && oldestLoaded > kFirstChat) {
+                    oldestLoaded -= kPageRows;
+                    rows.prependMessages(rowsFrom(oldestLoaded, kPageRows));
+                }
+                if (tracked.isNull()) {
+                    continue;
+                }
+                const double now = tracked->y() - list->property("contentY").toDouble();
+                if (now < seenAt - kJerkPixels) {
+                    ++jerks;
+                    worst = std::max(worst, seenAt - now);
+                }
+                seenAt = now;
+                if (now > list->height()) {
+                    tracked.clear();
+                }
+            }
+        }
+        std::printf("  wheel back over %d rows in %d notches: %d jerks, the worst %.1f px\n",
+            rows.rowCount(), notches, jerks, worst);
+        expect(jerks == 0, "a wheel back through the history never jumps against the wheel");
     }
 
     ConversationModel otherRows;
