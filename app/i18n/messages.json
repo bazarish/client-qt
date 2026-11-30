@@ -6352,6 +6352,30 @@
       "es": "hasta %1",
       "zh": "至 %1",
       "ar": "حتى %1"
+    },
+    "Search downloads": {
+      "ru": "Поиск в загрузках",
+      "es": "Buscar en descargas",
+      "zh": "搜索下载",
+      "ar": "البحث في التنزيلات"
+    },
+    "Encrypted": {
+      "ru": "Зашифрованные",
+      "es": "Cifrados",
+      "zh": "已加密",
+      "ar": "مشفّرة"
+    },
+    "Plain": {
+      "ru": "Обычные",
+      "es": "Normales",
+      "zh": "普通",
+      "ar": "عادية"
+    },
+    "Nothing found": {
+      "ru": "Ничего не найдено",
+      "es": "No se encontró nada",
+      "zh": "未找到任何内容",
+      "ar": "لم يُعثر على شيء"
     }
   }
 }

@@ -11,12 +11,13 @@ ApplicationWindow {
         id: session
         objectName: "session"
         property var downloads: [
-            { id: "d-enc", name: "secret.bin", encrypted: true, own: true, size: 2048, progress: 1,
-              downloadRate: 0, uploadRate: 0, connections: 0, seedUntil: 0, phase: "seeding", error: "", path: "" },
-            { id: "d-bad", name: "broken.iso", encrypted: false, own: false, size: 4096, progress: 0.5,
+            { id: "d-enc", name: "secret.bin", encrypted: true, own: true, size: 2048, progress: 1, addedAt: 300,
+              downloadRate: 0, uploadRate: 512, connections: 1, seedUntil: 1764500000000, phase: "seeding",
+              error: "", path: "" },
+            { id: "d-bad", name: "broken.iso", encrypted: false, own: false, size: 4096, progress: 0.5, addedAt: 100,
               downloadRate: 0, uploadRate: 0, connections: 0, seedUntil: 0, phase: "failed", error: "x", path: "" },
-            { id: "d-plain", name: "public.iso", encrypted: false, own: false, size: 4096, progress: 0.25,
-              downloadRate: 10, uploadRate: 0, connections: 2, seedUntil: 0, phase: "downloading", error: "",
+            { id: "d-plain", name: "public.iso", encrypted: false, own: false, size: 734003200, progress: 0.25,
+              addedAt: 200, downloadRate: 98304, uploadRate: 0, connections: 2, seedUntil: 0, phase: "downloading", error: "",
               path: "" }
         ]
         property url downloadFolder: "file:///tmp"

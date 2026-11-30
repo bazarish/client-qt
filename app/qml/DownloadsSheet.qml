@@ -10,8 +10,13 @@ WindowPopup {
     property var session: null
     // Taken by the folder dialog once the source is chosen.
     property string pendingSource: ""
-    readonly property var rows: root.session
-        ? root.session.downloads.slice().sort((a, b) => a.name.localeCompare(b.name)) : []
+    property bool showEncrypted: true
+    property bool showPlain: true
+    readonly property var listed: root.session ? root.session.downloads : []
+    readonly property var rows: root.listed.filter(row =>
+            (row.encrypted ? root.showEncrypted : root.showPlain)
+            && row.name.toLowerCase().indexOf(search.displayText.trim().toLowerCase()) >= 0)
+        .sort((a, b) => b.addedAt - a.addedAt)
 
     height: parent ? root.room - Theme.windowTopRoom : implicitHeight
 
@@ -38,7 +43,7 @@ WindowPopup {
     function detailText(row) {
         let parts = [root.phaseText(row)]
         if (row.size > 0) {
-            parts.push(row.progress < 1 && row.phase !== "seeding"
+            parts.push(row.phase === "downloading" || row.phase === "checking"
                 ? App.humanBytes(Math.round(row.size * row.progress)) + " / " + App.humanBytes(row.size)
                 : App.humanBytes(row.size))
         }
@@ -109,11 +114,49 @@ WindowPopup {
             }
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.contentInset
+            Layout.rightMargin: Theme.contentInset
+            Layout.topMargin: Theme.contentInset
+            spacing: 4
+            TextField {
+                id: search
+                Layout.fillWidth: true
+                placeholderText: qsTr("Search downloads")
+            }
+            Repeater {
+                model: [
+                    { icon: "key", name: qsTr("Encrypted"), encrypted: true },
+                    { icon: "unlock", name: qsTr("Plain"), encrypted: false }
+                ]
+                delegate: IconButton {
+                    id: kind
+                    required property var modelData
+                    readonly property bool shown: kind.modelData.encrypted ? root.showEncrypted : root.showPlain
+                    iconName: kind.modelData.icon
+                    tint: kind.shown ? Theme.selectedInk : Theme.textFaint
+                    Accessible.name: kind.modelData.name
+                    background: Rectangle {
+                        radius: 8
+                        color: kind.shown ? Theme.selected : (kind.hovered ? Theme.surfaceAlt : "transparent")
+                    }
+                    onClicked: {
+                        if (kind.modelData.encrypted) {
+                            root.showEncrypted = !root.showEncrypted
+                        } else {
+                            root.showPlain = !root.showPlain
+                        }
+                    }
+                }
+            }
+        }
+
         Label {
             visible: root.rows.length === 0
             Layout.fillWidth: true
             Layout.margins: Theme.contentInset
-            text: qsTr("No downloads")
+            text: root.listed.length === 0 ? qsTr("No downloads") : qsTr("Nothing found")
             color: Theme.textDim
             wrapMode: Text.Wrap
         }

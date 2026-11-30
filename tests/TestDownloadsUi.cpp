@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
+#include <QImage>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -58,6 +59,39 @@ void click(QQuickWindow* window, QQuickItem* item)
     QTest::qWait(kSettleMs);
 }
 
+// Pictures of each step land in BAZARISH_SHOT_DIR when it is set.
+void shoot(QQuickWindow* window, const QString& name)
+{
+    const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+    if (!shots.isEmpty()) {
+        CHECK(window->grabWindow().save(shots + '/' + name + QStringLiteral(".png")));
+    }
+}
+
+QStringList shownNames(QQuickItem* content)
+{
+    QStringList names;
+    for (QQuickItem* const item : descendants(content)) {
+        const QString text = item->property("text").toString();
+        if (item->inherits("QQuickLabel") && item->isVisible()
+            && (text.endsWith(QStringLiteral(".bin")) || text.endsWith(QStringLiteral(".iso")))) {
+            names << text;
+        }
+    }
+    return names;
+}
+
+QQuickItem* toggle(QQuickItem* content, const QString& icon)
+{
+    for (QQuickItem* const item : descendants(content)) {
+        if (item->inherits("QQuickAbstractButton") && item->property("iconName").toString() == icon) {
+            return item;
+        }
+    }
+    CHECK(false);
+    return nullptr;
+}
+
 QQuickItem* popupContent(QObject* popup)
 {
     auto* const content = popup->property("contentItem").value<QQuickItem*>();
@@ -78,21 +112,41 @@ try {
     const QString module = dir.filePath(QStringLiteral("Bazarish"));
     CHECK(QDir().mkpath(module));
     QString qmldir = QStringLiteral("module Bazarish\n");
-    for (const QString& real : {QStringLiteral("DownloadsSheet"), QStringLiteral("ForwardSheet"),
-             QStringLiteral("components/WindowPopup")}) {
-        const QString type = real.section('/', -1);
-        CHECK(QFile::copy(qmlDir + '/' + real + QStringLiteral(".qml"),
-            module + '/' + type + QStringLiteral(".qml")));
-        qmldir += type + QStringLiteral(" 1.0 ") + type + QStringLiteral(".qml\n");
+    const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
+    QStringList reals{QStringLiteral("DownloadsSheet.qml"), QStringLiteral("ForwardSheet.qml"),
+        QStringLiteral("Theme.qml")};
+    for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
+        reals << QStringLiteral("components/") + name;
     }
-    for (const QString& name : QDir(stubDir).entryList({QStringLiteral("*.qml")})) {
+    for (const QString& real : reals) {
+        const QString name = real.section('/', -1);
+        if (stubs.contains(name)) {
+            continue;
+        }
+        CHECK(QFile::copy(qmlDir + '/' + real, module + '/' + name));
+        if (name == QStringLiteral("Icon.qml")) {
+            // Qt 6.8.2: a layered Icon under the software renderer makes window teardown read freed memory.
+            QFile icon(module + '/' + name);
+            CHECK(icon.open(QIODevice::ReadOnly));
+            QByteArray text = icon.readAll();
+            icon.close();
+            const QByteArray layered("layer.enabled: GraphicsInfo.api === GraphicsInfo.Software");
+            CHECK(text.contains(layered));
+            text.replace(layered, "layer.enabled: false");
+            CHECK(icon.open(QIODevice::WriteOnly | QIODevice::Truncate) && icon.write(text) == text.size());
+        }
+        const QString type = name.chopped(4);
+        qmldir += (type == QStringLiteral("Theme") ? QStringLiteral("singleton ") : QString()) + type
+            + QStringLiteral(" 1.0 ") + name + '\n';
+    }
+    for (const QString& name : stubs) {
         if (name == QStringLiteral("Scene.qml")) {
             CHECK(QFile::copy(stubDir + '/' + name, dir.filePath(name)));
             continue;
         }
         CHECK(QFile::copy(stubDir + '/' + name, module + '/' + name));
         const QString type = name.chopped(4);
-        const bool singleton = type == QStringLiteral("Theme") || type == QStringLiteral("App");
+        const bool singleton = type == QStringLiteral("App");
         qmldir += (singleton ? QStringLiteral("singleton ") : QString()) + type
             + QStringLiteral(" 1.0 ") + name + '\n';
     }
@@ -116,6 +170,33 @@ try {
     QTest::qWait(kSettleMs);
     CHECK(session->property("watched").toList() == QVariantList{true});
     QQuickItem* const content = popupContent(sheet);
+    shoot(window, QStringLiteral("1-list"));
+    CHECK(shownNames(content)
+        == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+    click(window, toggle(content, QStringLiteral("key")));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+    shoot(window, QStringLiteral("2-plain-only"));
+    click(window, toggle(content, QStringLiteral("key")));
+    click(window, toggle(content, QStringLiteral("unlock")));
+    CHECK(shownNames(content) == QStringList{QStringLiteral("secret.bin")});
+    click(window, toggle(content, QStringLiteral("unlock")));
+    QObject* search = nullptr;
+    for (QQuickItem* const item : descendants(content)) {
+        if (item->inherits("QQuickTextField") && item->isVisible()) {
+            search = item;
+            break;
+        }
+    }
+    CHECK(search != nullptr && search->setProperty("text", QStringLiteral("ISO")));
+    QTest::qWait(kSettleMs);
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+    shoot(window, QStringLiteral("3-search"));
+    CHECK(search->setProperty("text", QStringLiteral("nothing here")));
+    QTest::qWait(kSettleMs);
+    CHECK(shownNames(content).isEmpty());
+    shoot(window, QStringLiteral("4-nothing"));
+    CHECK(search->setProperty("text", QString()));
+    QTest::qWait(kSettleMs);
 
     CHECK(!buttonInRowOf(content, QStringLiteral("broken.iso"), QStringLiteral("Share"))->isEnabled());
     click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("Share")));
@@ -128,6 +209,7 @@ try {
         }
     }
     CHECK(shareSheet != nullptr);
+    shoot(window, QStringLiteral("5-share-with"));
     QStringList listed;
     QQuickItem* alice = nullptr;
     for (QQuickItem* const item : descendants(popupContent(shareSheet))) {

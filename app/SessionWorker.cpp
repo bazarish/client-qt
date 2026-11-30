@@ -126,6 +126,7 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item)
         {QStringLiteral("uploadRate"), static_cast<qint64>(item.state.uploadRate)},
         {QStringLiteral("connections"), item.state.connections},
         {QStringLiteral("seedUntil"), static_cast<qint64>(item.seedUntilMs)},
+        {QStringLiteral("addedAt"), static_cast<qint64>(item.addedAtMs)},
         {QStringLiteral("phase"), downloadPhase(item)},
         {QStringLiteral("error"), QString::fromStdString(item.state.error)},
         {QStringLiteral("path"), pathText(shown)},
