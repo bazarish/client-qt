@@ -1007,11 +1007,11 @@ void SessionWorker::openAccount(
                 static_cast<qint64>(event.total));
             break;
         case bazarish::client::TransferState::eDone:
-            emit servedFinished(peer, id, true, {});
+            emit servedFinished(peer, id, true, {}, pathText(event.savedTo));
             break;
         case bazarish::client::TransferState::eFailed:
             bazarish::log::info("file transfer failed: {}", event.error);
-            emit servedFinished(peer, id, false, causeText(event.cause, FarSide::eContact));
+            emit servedFinished(peer, id, false, causeText(event.cause, FarSide::eContact), {});
             break;
         case bazarish::client::TransferState::eRequested:
             break;

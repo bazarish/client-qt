@@ -116,7 +116,6 @@ void CoreAccount::sendCommand(const QString& peer, const QString& command, const
 void CoreAccount::saveAttachment(
     const QString& peer, const QString& e2eId, const QString& dest, const qint64 token)
 {
-    pendingSavePath_.insert(token, dest);
     const StoredMessage message = store_.messageById(token);
     const QString name = isDocumentUri(dest) ? message.attName : QFileInfo(dest).fileName();
     if (const QByteArray carried = mediaOf(message); !carried.isEmpty()) {
@@ -128,10 +127,10 @@ void CoreAccount::saveAttachment(
                 carried.constData(), static_cast<std::size_t>(carried.size()))));
             out->finish();
         } catch (const std::exception& error) {
-            settleCarriedSave(token, false, QString::fromUtf8(error.what()));
+            settleCarriedSave(token, false, QString::fromUtf8(error.what()), {});
             return;
         }
-        settleCarriedSave(token, true, {});
+        settleCarriedSave(token, true, {}, dest);
         return;
     }
     log_.begin(downloadOpId(token), QStringLiteral("file-down"), name,
@@ -139,9 +138,10 @@ void CoreAccount::saveAttachment(
     emit commands_.requestSaveAttachment(peer, e2eId, message.attRef, dest, token);
 }
 
-void CoreAccount::settleCarriedSave(const qint64 token, const bool ok, const QString& error)
+void CoreAccount::settleCarriedSave(
+    const qint64 token, const bool ok, const QString& error, const QString& path)
 {
-    onDownloadFinished(token, ok, error);
+    settleDownload(token, ok, error, path);
     emit events_.downloadFinished(token, ok, error);
 }
 
@@ -174,8 +174,8 @@ void CoreAccount::onServedProgress(
         fractionOf(sent, total, kProgressUnknown));
 }
 
-void CoreAccount::onServedFinished(
-    const QString& peer, const QString& e2eId, const bool ok, const QString& error)
+void CoreAccount::onServedFinished(const QString& peer, const QString& e2eId, const bool ok,
+    const QString& error, const QString& savedTo)
 {
     transferStages_.remove(e2eId);
     const StoredMessage m = store_.messageByE2e(e2eId, peer);
@@ -186,7 +186,7 @@ void CoreAccount::onServedFinished(
         return;
     }
     if (!m.outgoing) {
-        onDownloadFinished(m.id, ok, error);
+        settleDownload(m.id, ok, error, savedTo);
         return;
     }
     log_.finish(transferOpId(m), ok, ok ? tr("Transferred") : error);
@@ -194,7 +194,12 @@ void CoreAccount::onServedFinished(
 
 void CoreAccount::onDownloadFinished(const qint64 token, const bool ok, const QString& error)
 {
-    const QString path = pendingSavePath_.take(token);
+    settleDownload(token, ok, error, {});
+}
+
+void CoreAccount::settleDownload(
+    const qint64 token, const bool ok, const QString& error, const QString& path)
+{
     log_.finish(downloadOpId(token), ok, ok ? tr("Saved") : tr("Failed: %1").arg(error));
     if (!ok || path.isEmpty()) {
         return;

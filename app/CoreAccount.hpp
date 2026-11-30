@@ -217,11 +217,13 @@ private:
         const QString& label, const QString& keyRef);
     void saveAttachment(
         const QString& peer, const QString& e2eId, const QString& dest, qint64 token);
-    void settleCarriedSave(qint64 token, bool ok, const QString& error);
+    void settleCarriedSave(qint64 token, bool ok, const QString& error, const QString& path);
     void onTransferStage(const QString& peer, const QString& e2eId, const QString& stage);
     void onServedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total);
-    void onServedFinished(const QString& peer, const QString& e2eId, bool ok, const QString& error);
+    void onServedFinished(const QString& peer, const QString& e2eId, bool ok, const QString& error,
+        const QString& savedTo);
     void onDownloadFinished(qint64 token, bool ok, const QString& error);
+    void settleDownload(qint64 token, bool ok, const QString& error, const QString& path);
     void compact();
     void trim(const QString& peer, int keep);
     void keepStoreInBackground(const QString& peer, std::optional<int> keep);
@@ -312,7 +314,6 @@ private:
     CallView call_;
     bool connecting_ = false;
     int connectPercent_ = 0;
-    QHash<qint64, QString> pendingSavePath_;
     QHash<QString, QVariantMap> downloads_;
     QHash<QString, QString> transferStages_;
     QString callOpId_;

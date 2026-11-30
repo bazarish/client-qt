@@ -215,7 +215,7 @@ signals:
     void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total);
     void transferStage(const QString& peer, const QString& e2eId, const QString& stage);
     void servedFinished(const QString& peer, const QString& e2eId, bool ok,
-        const QString& error);
+        const QString& error, const QString& savedTo);
     void downloadFinished(qint64 token, bool ok, const QString& error);
     void actionOk(const QString& info);
     void actionFailed(const QString& error);
