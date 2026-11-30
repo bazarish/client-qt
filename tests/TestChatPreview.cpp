@@ -38,6 +38,9 @@ try {
     file.type = QStringLiteral("file");
     file.attachment = QStringLiteral("**draft**.txt");
     CHECK(chatPreviewOf(file).endsWith(QStringLiteral(" **draft**.txt")));
+    CHECK(chatPreviewOf(file).startsWith(QStringLiteral("[file] ")));
+    file.mime = QStringLiteral("inode/directory");
+    CHECK(chatPreviewOf(file) == QStringLiteral("[folder] **draft**.txt"));
 
     std::printf("TestChatPreview: all checks passed\n");
     return 0;

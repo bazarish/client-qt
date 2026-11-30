@@ -1324,6 +1324,7 @@ void SessionController::attachFile(const QString& fileUrl)
     item.name = facts.name;
     item.size = facts.size;
     item.path = source;
+    item.folder = QFileInfo(source).isDir();
     pending_.append(std::move(item));
 }
 
@@ -1527,7 +1528,7 @@ QVariantMap SessionController::replyPreview(const QString& e2eId) const
     }
     info[QStringLiteral("found")] = true;
     info[QStringLiteral("localId")] = m.id;
-    info[QStringLiteral("text")] = chatPreviewOf({m.text, m.type, m.attName, {}});
+    info[QStringLiteral("text")] = chatPreviewOf({m.text, m.type, m.attName, {}, m.attMime});
     if (m.outgoing) {
         info[QStringLiteral("sender")] = tr("You");
     } else if (!m.author.isEmpty()) {

@@ -12,6 +12,7 @@ namespace bazarish::app {
 struct PendingAttachment {
     QString key;
     bool picture = false;
+    bool folder = false;
     QString name;
     QString mime;
     qint64 size = 0;
@@ -24,7 +25,7 @@ class PendingAttachments : public QAbstractListModel {
     Q_OBJECT
     Q_PROPERTY(int pictures READ pictures NOTIFY changed)
 public:
-    enum Roles { KeyRole = Qt::UserRole + 1, PictureRole, NameRole, SizeRole };
+    enum Roles { KeyRole = Qt::UserRole + 1, PictureRole, FolderRole, NameRole, SizeRole };
     using QAbstractListModel::QAbstractListModel;
 
     int rowCount(const QModelIndex& parent = {}) const override;

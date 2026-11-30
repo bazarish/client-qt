@@ -146,6 +146,7 @@ public:
         QString type;
         QString attachment;
         QString author;
+        QString mime;
     };
     LastMessage lastMessage(const QString& peer) const;
     qint64 lastTime(const QString& peer) const;

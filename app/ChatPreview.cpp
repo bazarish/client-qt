@@ -3,14 +3,18 @@
 
 #include "Markup.hpp"
 #include "SystemNotes.hpp"
+#include "TorrentShelf.hpp"
 
 #include <QObject>
 
 namespace bazarish::app {
 namespace {
 
-QString attachmentLabel(const QString& type)
+QString attachmentLabel(const QString& type, const QString& mime)
 {
+    if (mime == QLatin1String(bazarish::client::kFolderMime)) {
+        return QObject::tr("[folder]");
+    }
     if (type == QStringLiteral("audio")) {
         return QObject::tr("[voice]");
     }
@@ -31,9 +35,9 @@ QString chatPreviewOf(const TranscriptStore::LastMessage& last)
     } else if (last.type.isEmpty()) {
         return {};
     } else if (last.attachment.isEmpty()) {
-        preview = attachmentLabel(last.type);
+        preview = attachmentLabel(last.type, last.mime);
     } else {
-        preview = attachmentLabel(last.type) + QLatin1Char(' ') + last.attachment;
+        preview = attachmentLabel(last.type, last.mime) + QLatin1Char(' ') + last.attachment;
     }
     return last.author.isEmpty() ? preview : QObject::tr("%1: %2").arg(last.author, preview);
 }

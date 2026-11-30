@@ -286,7 +286,7 @@ QVector<SearchHit> TranscriptReader::searchPage(const QString& peer, const QStri
         const bool shownAsMedia = !hit.pictures.isEmpty() || !hit.files.isEmpty() || !hit.voices.isEmpty();
         hit.text = worded != group.cend() ? textOf(*worded)
             : shownAsMedia ? QString()
-            : chatPreviewOf({QString(), qt(fitting->type), qt(fitting->attName), QString()});
+            : chatPreviewOf({QString(), qt(fitting->type), qt(fitting->attName), QString(), QString()});
         hits.push_back(std::move(hit));
     };
     constexpr int kBatchRows = 200;
@@ -324,7 +324,7 @@ QVector<SearchHit> TranscriptReader::searchPage(const QString& peer, const QStri
 TranscriptReader::LastMessage TranscriptReader::lastMessage(const QString& peer) const
 {
     const client::LastMessage last = core_->lastMessage(utf8(peer));
-    return {qt(last.text), qt(last.type), qt(last.attachment), qt(last.author)};
+    return {qt(last.text), qt(last.type), qt(last.attachment), qt(last.author), qt(last.mime)};
 }
 
 qint64 TranscriptReader::lastTime(const QString& peer) const

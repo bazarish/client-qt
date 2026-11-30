@@ -527,14 +527,14 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
             }
             if (arrived.partOf.isEmpty()) {
                 emit messageNotification(peer, contacts_.peerName(peer),
-                    chatPreviewOf({arrived.text, arrived.type, arrived.attName, arrived.author}));
+                    chatPreviewOf({arrived.text, arrived.type, arrived.attName, arrived.author, arrived.attMime}));
                 return;
             }
             const StoredMessage head = store_.messageByE2e(arrived.partOf, peer);
             const StoredMessage& named = head.id != 0 ? head : arrived;
             emit messageNotification(peer, contacts_.peerName(peer),
                 tr("Message extended: %1")
-                    .arg(chatPreviewOf({named.text, named.type, named.attName, {}})));
+                    .arg(chatPreviewOf({named.text, named.type, named.attName, {}, named.attMime})));
         });
     connect(&ingest_, &MessageIngest::reactionArrived, this,
         [this](const QString& peer, const QString& target, const QString& emoji) {
@@ -991,7 +991,7 @@ void CoreAccount::tellOfReaction(const QString& peer, const QString& target, con
         return;
     }
     emit reactionNotification(peer, contacts_.peerName(peer), emoji,
-        chatPreviewOf({message.text, message.type, message.attName, message.author}));
+        chatPreviewOf({message.text, message.type, message.attName, message.author, message.attMime}));
 }
 
 void CoreAccount::noteReactionToFlash(const QString& peer, const QString& target)

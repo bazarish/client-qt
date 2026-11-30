@@ -22,6 +22,7 @@ QVariant PendingAttachments::data(const QModelIndex& index, const int role) cons
     switch (role) {
     case KeyRole: return item.key;
     case PictureRole: return item.picture;
+    case FolderRole: return item.folder;
     case NameRole: return item.name;
     case SizeRole: return item.size;
     default: return {};
@@ -30,7 +31,8 @@ QVariant PendingAttachments::data(const QModelIndex& index, const int role) cons
 
 QHash<int, QByteArray> PendingAttachments::roleNames() const
 {
-    return {{KeyRole, "key"}, {PictureRole, "picture"}, {NameRole, "name"}, {SizeRole, "size"}};
+    return {{KeyRole, "key"}, {PictureRole, "picture"}, {FolderRole, "folder"}, {NameRole, "name"},
+        {SizeRole, "size"}};
 }
 
 int PendingAttachments::pictures() const

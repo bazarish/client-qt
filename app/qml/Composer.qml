@@ -271,6 +271,7 @@ Rectangle {
                 required property int index
                 required property string key
                 required property bool picture
+                required property bool folder
                 required property string name
                 property point shift: Qt.point(0, 0)
                 readonly property int slot: thumb.index < pendingStrip.dragFrom
@@ -309,7 +310,7 @@ Rectangle {
                         anchors.margins: 4
                         spacing: 0
                         Icon {
-                            name: "file"
+                            name: thumb.folder ? "folder" : "file"
                             color: Theme.textDim
                             Layout.alignment: Qt.AlignHCenter
                         }
