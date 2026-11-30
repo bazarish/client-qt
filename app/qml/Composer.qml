@@ -698,7 +698,13 @@ Rectangle {
 
     FileDialog {
         id: fileDialog
-        onAccepted: { sendOptions.fileUrl = selectedFile; sendOptions.open() }
+        onAccepted: { sendOptions.folder = false; sendOptions.fileUrl = selectedFile; sendOptions.open() }
+    }
+
+    FolderDialog {
+        id: folderDialog
+        title: qsTr("Send folder")
+        onAccepted: { sendOptions.folder = true; sendOptions.fileUrl = selectedFolder; sendOptions.open() }
     }
 
     FileDialog {
@@ -725,6 +731,15 @@ Rectangle {
             text: qsTr("File")
             iconName: "file"
             onTriggered: fileDialog.open()
+        }
+        ContextMenuItem {
+            iconSize: Theme.fontEmoji
+            text: qsTr("Folder")
+            iconName: "folder"
+            readonly property bool offered: Qt.platform.os !== "android"
+            visible: offered
+            height: offered ? implicitHeight : 0
+            onTriggered: folderDialog.open()
         }
         ContextMenuItem {
             iconSize: Theme.fontEmoji

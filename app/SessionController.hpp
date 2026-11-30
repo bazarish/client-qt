@@ -477,6 +477,9 @@ public:
     Q_INVOKABLE void saveAttachmentToFile(const QString& peer, const QString& e2eId,
         const QString& fileUrl, qint64 token);
     Q_INVOKABLE QUrl defaultSaveUrl(const QString& fileName) const;
+    // Into the chosen folder under the folder's own name, or a numbered one when that is taken.
+    Q_INVOKABLE void saveFolderInto(const QString& peer, const QString& e2eId, const QString& name,
+        const QString& folderUrl, qint64 token);
     Q_INVOKABLE bool fileExists(const QString& path) const;
     Q_INVOKABLE void showInFolder(const QString& path) const;
     Q_INVOKABLE void exportAccount(const QString& fileUrl, const QString& password, bool primary);

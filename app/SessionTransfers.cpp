@@ -31,6 +31,24 @@ void SessionController::saveAttachmentToFile(const QString& peer, const QString&
     emit commands_.saveAttachment(peer, e2eId, dest, token);
 }
 
+void SessionController::saveFolderInto(const QString& peer, const QString& e2eId,
+    const QString& name, const QString& folderUrl, qint64 token)
+{
+    const QString into = dialogTarget(folderUrl);
+    if (into.isEmpty()) {
+        conversation_.finishDownloadForId(token, false, tr("Choose where to save the folder"));
+        return;
+    }
+    const QDir parent(into);
+    const QString base = safeSaveName(name);
+    QString dest = parent.filePath(base);
+    for (int copy = 2; QFileInfo::exists(dest); ++copy) {
+        dest = parent.filePath(QStringLiteral("%1 (%2)").arg(base).arg(copy));
+    }
+    conversation_.setDownloadProgressForId(token, 0, 0);
+    emit commands_.saveAttachment(peer, e2eId, dest, token);
+}
+
 QUrl SessionController::defaultSaveUrl(const QString& fileName) const
 {
     QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);

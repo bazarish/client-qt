@@ -11,7 +11,17 @@ ColumnLayout {
     signal saveRequested()
 
     spacing: 2
-    Label { text: "" + root.entry.attName; color: Theme.text; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 6
+        Icon {
+            visible: root.entry.attMime === "inode/directory"
+            name: "folder"
+            color: Theme.textDim
+            size: Theme.iconInline
+        }
+        Label { text: "" + root.entry.attName; color: Theme.text; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
+    }
     Label { visible: root.entry.attSize > 0; text: App.humanBytes(root.entry.attSize); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
     TextMetrics {
         id: stageMetrics

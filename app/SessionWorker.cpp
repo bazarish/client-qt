@@ -107,10 +107,6 @@ QString downloadPhase(const bazarish::client::TorrentItem& item)
 
 QVariantMap downloadRow(const bazarish::client::TorrentItem& item)
 {
-    const std::vector<std::filesystem::path>& files = item.state.files;
-    const std::filesystem::path shown = files.size() == 1 ? files.front()
-        : files.empty()                                     ? std::filesystem::path()
-                                                            : files.front().parent_path();
     const double progress = item.state.length > 0
         ? static_cast<double>(item.state.length - item.state.left) / static_cast<double>(item.state.length)
         : 0.0;
@@ -129,7 +125,8 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item)
         {QStringLiteral("addedAt"), static_cast<qint64>(item.addedAtMs)},
         {QStringLiteral("phase"), downloadPhase(item)},
         {QStringLiteral("error"), QString::fromStdString(item.state.error)},
-        {QStringLiteral("path"), pathText(shown)},
+        {QStringLiteral("path"), pathText(item.path)},
+        {QStringLiteral("folder"), item.folder},
     };
 }
 

@@ -6,6 +6,7 @@
 #include <bazarish/PlainText.hpp>
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFileInfo>
 #include <QStandardPaths>
 
@@ -214,6 +215,14 @@ FileFacts factsOf(const QString& location)
     }
 #endif
     const QFileInfo info(location);
+    if (info.isDir()) {
+        qint64 size = 0;
+        for (QDirIterator it(location, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
+             it.hasNext();) {
+            size += it.nextFileInfo().size();
+        }
+        return FileFacts{info.fileName(), size};
+    }
     return FileFacts{info.fileName(), info.exists() ? info.size() : -1};
 }
 

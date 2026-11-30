@@ -171,6 +171,24 @@ try {
     CHECK(session->property("watched").toList() == QVariantList{true});
     QQuickItem* const content = popupContent(sheet);
     shoot(window, QStringLiteral("1-list"));
+    QStringList folderRows;
+    for (QQuickItem* const item : descendants(content)) {
+        if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString().endsWith(".iso")) {
+            for (QQuickItem* const sibling : item->parentItem()->childItems()) {
+                if (sibling->isVisible() && sibling->property("name").toString() == QStringLiteral("folder")) {
+                    folderRows << item->property("text").toString();
+                }
+            }
+        }
+    }
+    CHECK(folderRows == QStringList{QStringLiteral("public.iso")});
+    QStringList addItems;
+    for (QObject* const candidate : sheet->findChildren<QObject*>()) {
+        if (candidate->inherits("QQuickMenuItem")) {
+            addItems << candidate->property("text").toString();
+        }
+    }
+    CHECK(addItems.contains(QStringLiteral("Seed a folder...")));
     CHECK(shownNames(content)
         == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
     click(window, toggle(content, QStringLiteral("key")));

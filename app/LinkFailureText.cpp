@@ -161,6 +161,12 @@ QString localFailureText(const client::LocalFailure failure)
         return QObject::tr("Files over 500 KB need the built-in I2P router");
     case client::LocalFailure::eTorrentListed:
         return QObject::tr("This torrent is already in Downloads");
+    case client::LocalFailure::eFolderEmpty:
+        return QObject::tr("The folder has no files");
+    case client::LocalFailure::eFolderTooBig:
+        return QObject::tr("The folder has too many files");
+    case client::LocalFailure::eFolderNames:
+        return QObject::tr("Some file names in the folder do not fit a torrent");
     case client::LocalFailure::eInternal:
         return QObject::tr("Internal error");
     }

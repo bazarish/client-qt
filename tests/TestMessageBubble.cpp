@@ -232,6 +232,47 @@ try {
         expect(takeWarnings() == 0, "an album draws without a warning");
     }
 
+    {
+        QVector<StoredMessage> folder = rowsFrom(kFirstChat, kShortRows);
+        folder.last().type = QStringLiteral("file");
+        folder.last().outgoing = false;
+        folder.last().text.clear();
+        folder.last().attName = QStringLiteral("holiday photos");
+        folder.last().attMime = QStringLiteral("inode/directory");
+        folder.last().attSize = 123456789;
+        folder.first().type = QStringLiteral("file");
+        folder.first().outgoing = false;
+        folder.first().text.clear();
+        folder.first().attName = QStringLiteral("report.pdf");
+        folder.first().attMime = QStringLiteral("application/pdf");
+        folder.first().attSize = 1234567;
+        rows.setMessages(folder, {ViewLanding::eEnd, 0});
+        QTest::qWait(kSettleMs);
+        QStringList marked;
+        std::function<void(QQuickItem*)> walk = [&](QQuickItem* const item) {
+            const QVariant entry = item->property("entry");
+            if (entry.isValid() && item->isVisible()) {
+                for (QQuickItem* const part : item->findChildren<QQuickItem*>()) {
+                    if (part->isVisible() && part->property("name").toString() == QStringLiteral("folder")
+                        && part->parentItem() != nullptr && !part->parentItem()->inherits("QQuickAbstractButton")) {
+                        marked << entry.toMap().value(QStringLiteral("attName")).toString();
+                    }
+                }
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                walk(child);
+            }
+        };
+        walk(list->property("contentItem").value<QQuickItem*>());
+        marked.removeDuplicates();
+        expect(marked == QStringList{QStringLiteral("holiday photos")}, "a folder, and only a folder, shows the folder mark");
+        expect(takeWarnings() == 0, "a folder draws without a warning");
+        const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+        if (!shots.isEmpty()) {
+            expect(view.grabWindow().save(shots + QStringLiteral("/6-folder-bubble.png")), "the folder bubble is shot");
+        }
+    }
+
     rows.setMessages(rowsFrom(kThirdChat, kPageRows), {ViewLanding::eUnread, kThirdChat + kLandingRow});
     QTest::qWait(kSettleMs);
     rows.setMessages(rowsFrom(kFirstChat, kPageRows), {ViewLanding::eMessage, kFirstChat + kLandingRow});

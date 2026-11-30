@@ -6376,6 +6376,66 @@
       "es": "No se encontró nada",
       "zh": "未找到任何内容",
       "ar": "لم يُعثر على شيء"
+    },
+    "The folder has no files": {
+      "ru": "В папке нет файлов",
+      "es": "La carpeta no tiene archivos",
+      "zh": "文件夹中没有文件",
+      "ar": "لا توجد ملفات في المجلد"
+    },
+    "The folder has too many files": {
+      "ru": "В папке слишком много файлов",
+      "es": "La carpeta tiene demasiados archivos",
+      "zh": "文件夹中的文件太多",
+      "ar": "يحتوي المجلد على ملفات كثيرة جدًا"
+    },
+    "Some file names in the folder do not fit a torrent": {
+      "ru": "Некоторые имена файлов в папке не подходят для торрента",
+      "es": "Algunos nombres de archivo de la carpeta no sirven para un torrent",
+      "zh": "文件夹中有些文件名不适用于种子",
+      "ar": "بعض أسماء الملفات في المجلد لا تصلح للتورنت"
+    },
+    "A group takes no folders": {
+      "ru": "В группу нельзя отправить папку",
+      "es": "A un grupo no se envían carpetas",
+      "zh": "群组不能发送文件夹",
+      "ar": "لا تقبل المجموعة المجلدات"
+    },
+    "Choose where to save the folder": {
+      "ru": "Выберите, куда сохранить папку",
+      "es": "Elige dónde guardar la carpeta",
+      "zh": "请选择文件夹的保存位置",
+      "ar": "اختر مكان حفظ المجلد"
+    },
+    "Send folder": {
+      "ru": "Отправить папку",
+      "es": "Enviar una carpeta",
+      "zh": "发送文件夹",
+      "ar": "إرسال مجلد"
+    },
+    "Folder": {
+      "ru": "Папка",
+      "es": "Carpeta",
+      "zh": "文件夹",
+      "ar": "مجلد"
+    },
+    "The folder goes straight between you and your contact. Your contact asks for a one-time I2P tunnel. Your app has to be online to hand the folder over when they ask.": {
+      "ru": "Папка передаётся напрямую между вами и собеседником. Контакт запросит одноразовый туннель I2P. Ваше приложение должно быть онлайн, чтобы отдать папку в момент запроса.",
+      "es": "La carpeta va directa entre tú y tu contacto. Tu contacto pedirá un túnel I2P de un solo uso. Tu aplicación debe estar en línea para entregarla en ese momento.",
+      "zh": "文件夹在你与联系人之间直接传输。联系人会请求一条一次性 I2P 隧道。你的应用需要在线，才能在对方请求时交付文件夹。",
+      "ar": "ينتقل المجلد مباشرةً بينك وبين جهة الاتصال. تطلب جهة الاتصال نفقًا لمرة واحدة في I2P. ويجب أن يكون تطبيقك متصلًا ليسلّم المجلد عند الطلب."
+    },
+    "Seed a folder...": {
+      "ru": "Раздать папку...",
+      "es": "Distribuir una carpeta...",
+      "zh": "将文件夹做种...",
+      "ar": "مشاركة مجلد كتورنت..."
+    },
+    "Seed a folder": {
+      "ru": "Раздать папку",
+      "es": "Distribuir una carpeta",
+      "zh": "将文件夹做种",
+      "ar": "مشاركة مجلد كتورنت"
     }
   }
 }

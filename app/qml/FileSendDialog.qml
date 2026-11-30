@@ -9,6 +9,7 @@ Dialog {
     property var session: null
     property url fileUrl: ""
     property bool attach: false
+    property bool folder: false
 
     readonly property string fileName: {
         const s = decodeURIComponent("" + root.fileUrl)
@@ -24,7 +25,7 @@ Dialog {
 
     background: DialogFrame { }
     header: WindowHeader {
-        title: qsTr("Send file")
+        title: root.folder ? qsTr("Send folder") : qsTr("Send file")
         showClose: false
     }
     footer: DialogButtons {
@@ -61,9 +62,13 @@ Dialog {
             Layout.leftMargin: 16
             Layout.rightMargin: 16
             Layout.bottomMargin: 12
-            text: qsTr("The file goes straight between you and your contact. Your contact asks "
-                + "for a one-time I2P tunnel. Your app has to be online to hand the file over "
-                + "when they ask.")
+            text: root.folder
+                ? qsTr("The folder goes straight between you and your contact. Your contact asks "
+                    + "for a one-time I2P tunnel. Your app has to be online to hand the folder over "
+                    + "when they ask.")
+                : qsTr("The file goes straight between you and your contact. Your contact asks "
+                    + "for a one-time I2P tunnel. Your app has to be online to hand the file over "
+                    + "when they ask.")
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
             wrapMode: Text.Wrap

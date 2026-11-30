@@ -95,12 +95,21 @@ Item {
     readonly property var albumPictures: delegate.albumItems.filter((item) => item.type === "image")
     readonly property var albumFiles: delegate.albumItems.filter((item) => item.type === "file")
     readonly property var ownEntry: ({ msgId: model.msgId, e2eId: model.e2eId,
-        outgoing: model.outgoing, attName: model.attName, attSize: model.attSize,
+        outgoing: model.outgoing, attName: model.attName, attSize: model.attSize, attMime: model.attMime,
         carried: model.carried, savedPath: model.savedPath, uploadProgress: model.uploadProgress,
         downloading: model.downloading, downloadReceived: model.downloadReceived,
         downloadTotal: model.downloadTotal, downloadError: model.downloadError,
         transferStage: model.transferStage })
     function saveAttachment(entry) {
+        if (entry.attMime === "inode/directory") {
+            folderSaveDialog.peer = delegate.session.activePeer
+            folderSaveDialog.e2eId = entry.e2eId
+            folderSaveDialog.name = entry.attName
+            folderSaveDialog.token = entry.msgId
+            folderSaveDialog.currentFolder = delegate.session.downloadFolder
+            folderSaveDialog.open()
+            return
+        }
         // In SaveFile mode only currentFile pre-fills the suggested name.
         saveDialog.peer = delegate.session.activePeer
         saveDialog.e2eId = entry.e2eId
@@ -1365,6 +1374,21 @@ Item {
                 delegate.session.saveAttachmentToFile(
                     saveDialog.peer, saveDialog.e2eId, "" + saveDialog.selectedFile,
                     saveDialog.token)
+            }
+        }
+    }
+
+    FolderDialog {
+        id: folderSaveDialog
+        property string peer: ""
+        property string e2eId: ""
+        property string name: ""
+        property var token: 0
+        title: qsTr("Save into")
+        onAccepted: {
+            if (delegate.session) {
+                delegate.session.saveFolderInto(folderSaveDialog.peer, folderSaveDialog.e2eId,
+                    folderSaveDialog.name, "" + folderSaveDialog.selectedFolder, folderSaveDialog.token)
             }
         }
     }

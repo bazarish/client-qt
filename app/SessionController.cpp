@@ -1251,6 +1251,10 @@ void SessionController::sendFile(const QString& fileUrl)
     if (source.isEmpty() || activePeer_.isEmpty()) {
         return;
     }
+    if (activeIsGroup() && QFileInfo(source).isDir()) {
+        emit actionFailed(tr("A group takes no folders"));
+        return;
+    }
     if (activeIsGroup()
         && factsOf(source).size > static_cast<qint64>(bazarish::kMaxMediaBytes)) {
         emit actionFailed(tr("A group takes files up to %1")
@@ -1303,6 +1307,10 @@ void SessionController::attachFile(const QString& fileUrl)
 {
     const QString source = dialogTarget(fileUrl);
     if (source.isEmpty() || activePeer_.isEmpty()) {
+        return;
+    }
+    if (activeIsGroup() && QFileInfo(source).isDir()) {
+        emit actionFailed(tr("A group takes no folders"));
         return;
     }
     const FileFacts facts = factsOf(source);

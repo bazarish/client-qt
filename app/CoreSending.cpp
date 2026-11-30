@@ -6,7 +6,9 @@
 #include "MediaKeys.hpp"
 #include "OutboundCourier.hpp"
 #include "SessionShared.hpp"
+#include "TorrentShelf.hpp"
 
+#include <QFileInfo>
 #include <QMimeDatabase>
 #include <QVariantMap>
 
@@ -154,7 +156,8 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
         store_.newestOrderKey(peer));
     m.attName = facts.name;
     m.attSize = facts.size;
-    m.attMime = QMimeDatabase().mimeTypeForFile(facts.name, QMimeDatabase::MatchExtension).name();
+    m.attMime = QFileInfo(path).isDir() ? QString::fromLatin1(bazarish::client::kFolderMime)
+        : QMimeDatabase().mimeTypeForFile(facts.name, QMimeDatabase::MatchExtension).name();
     m.attSrcPath = path;
     m.text = text;
     m.partOf = partOf;
@@ -176,7 +179,8 @@ void CoreAccount::shareDownload(const QString& id, const QString& peer, const QS
         DeliveryStatus::Preparing, store_.newestOrderKey(peer));
     m.attName = found->value(QStringLiteral("name")).toString();
     m.attSize = found->value(QStringLiteral("size")).toLongLong();
-    m.attMime = QMimeDatabase().mimeTypeForFile(m.attName, QMimeDatabase::MatchExtension).name();
+    m.attMime = found->value(QStringLiteral("folder")).toBool() ? QString::fromLatin1(bazarish::client::kFolderMime)
+        : QMimeDatabase().mimeTypeForFile(m.attName, QMimeDatabase::MatchExtension).name();
     m.attSrcPath = found->value(QStringLiteral("path")).toString();
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {

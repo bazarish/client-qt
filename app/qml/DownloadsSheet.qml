@@ -86,6 +86,7 @@ WindowPopup {
                     }
                     ContextMenuItem { text: qsTr("Torrent file..."); onTriggered: torrentDialog.open() }
                     ContextMenuItem { text: qsTr("Seed a file..."); onTriggered: seedDialog.open() }
+                    ContextMenuItem { text: qsTr("Seed a folder..."); onTriggered: seedFolderDialog.open() }
                 }
             }
         }
@@ -186,6 +187,12 @@ WindowPopup {
                         color: Theme.green
                         size: Theme.iconInline
                     }
+                    Icon {
+                        visible: row.modelData.folder
+                        name: "folder"
+                        color: Theme.textDim
+                        size: Theme.iconInline
+                    }
                     Label {
                         Layout.fillWidth: true
                         text: row.modelData.name
@@ -255,6 +262,12 @@ WindowPopup {
         id: seedDialog
         title: qsTr("Seed a file")
         onAccepted: root.session.seedFile(String(selectedFile))
+    }
+
+    FolderDialog {
+        id: seedFolderDialog
+        title: qsTr("Seed a folder")
+        onAccepted: root.session.seedFile(String(selectedFolder))
     }
 
     FolderDialog {
