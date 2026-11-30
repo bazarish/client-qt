@@ -83,6 +83,8 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestStartPairing", QT_TR_NOOP("Preparing a link for a new device")},
         {"requestStopPairing", QT_TR_NOOP("Closing the link for a new device")},
         {"requestCancelTransfer", QT_TR_NOOP("Cancelling a file transfer")},
+        {"requestAddDownload", QT_TR_NOOP("Adding a download")},
+        {"requestSeedDownload", QT_TR_NOOP("Preparing a torrent of a file")},
         {"requestRetryRoutingTo", QT_TR_NOOP("Sending your address to a contact")},
         {"requestSetAcceptCalls", QT_TR_NOOP("Changing incoming calls")},
         {"requestSetSendReceipts", QT_TR_NOOP("Changing read receipts")},
@@ -237,6 +239,11 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         &SessionWorker::rebuildI2pLinks);
     connect(&commands_, &AccountCommands::requestCancelTransfer, worker_,
         &SessionWorker::cancelTransfer);
+    connect(&commands_, &AccountCommands::watchDownloads, worker_, &SessionWorker::watchDownloads);
+    connect(&commands_, &AccountCommands::requestAddDownload, worker_, &SessionWorker::addDownload);
+    connect(&commands_, &AccountCommands::requestSeedDownload, worker_, &SessionWorker::seedDownload);
+    connect(&commands_, &AccountCommands::requestShareDownload, worker_,
+        &SessionWorker::shareDownload);
     connect(&commands_, &AccountCommands::requestGeneratePersonalKey, worker_,
         &SessionWorker::generatePersonalKey);
     connect(&commands_, &AccountCommands::requestLoadPersonalKey, worker_,
@@ -573,6 +580,15 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::sendCallback, this, &CoreAccount::sendCallback);
     connect(&commands_, &AccountCommands::sendCommand, this, &CoreAccount::sendCommand);
     connect(&commands_, &AccountCommands::saveAttachment, this, &CoreAccount::saveAttachment);
+    connect(&commands_, &AccountCommands::shareDownload, this, &CoreAccount::shareDownload);
+    connect(worker_, &SessionWorker::downloadsListed, this, [this](const QVariantList& items) {
+        downloads_.clear();
+        for (const QVariant& item : items) {
+            const QVariantMap row = item.toMap();
+            downloads_.insert(row.value(QStringLiteral("id")).toString(), row);
+        }
+        emit events_.downloadsListed(items);
+    });
     connect(&commands_, &AccountCommands::trim, this, &CoreAccount::trim);
     connect(&commands_, &AccountCommands::compact, this, &CoreAccount::compact);
     connect(&commands_, &AccountCommands::requestConnect, this, &CoreAccount::onConnectRequested);

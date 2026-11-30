@@ -165,6 +165,25 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
     }
 }
 
+void CoreAccount::shareDownload(const QString& id, const QString& peer, const QString& e2eId)
+{
+    const auto found = downloads_.constFind(id);
+    if (found == downloads_.cend()) {
+        emit events_.actionFailed(tr("This download is no longer listed"));
+        return;
+    }
+    StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, {},
+        DeliveryStatus::Preparing, store_.newestOrderKey(peer));
+    m.attName = found->value(QStringLiteral("name")).toString();
+    m.attSize = found->value(QStringLiteral("size")).toLongLong();
+    m.attMime = QMimeDatabase().mimeTypeForFile(m.attName, QMimeDatabase::MatchExtension).name();
+    m.attSrcPath = found->value(QStringLiteral("path")).toString();
+    m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
+    if (m.id != 0) {
+        emit commands_.requestShareDownload(peer, id, m.id, e2eId);
+    }
+}
+
 void CoreAccount::sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
     const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
     const QString& partOf)

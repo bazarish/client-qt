@@ -4931,6 +4931,12 @@
       "zh": "超过 500 KB 的文件需要内置 I2P 路由器",
       "ar": "تحتاج الملفات الأكبر من 500 كيلوبايت إلى موجّه I2P المدمج"
     },
+    "This torrent is already in Downloads": {
+      "ru": "Эта раздача уже есть в загрузках",
+      "es": "Este torrent ya está en Descargas",
+      "zh": "此种子已在下载中",
+      "ar": "هذا التورنت موجود بالفعل في التنزيلات"
+    },
     "Internal error": {
       "ru": "Внутренняя ошибка",
       "es": "Error interno",
@@ -6202,6 +6208,150 @@
       "es": "Coincidencias: %1+",
       "zh": "匹配：%1+",
       "ar": "المطابقات: ⁦%1⁩+"
+    },
+    "%1/s": {
+      "ru": "%1/с",
+      "es": "%1/s",
+      "zh": "%1/秒",
+      "ar": "%1/ث"
+    },
+    "Peers: %1": {
+      "ru": "Пиры: %1",
+      "es": "Pares: %1",
+      "zh": "节点：%1",
+      "ar": "النظراء: %1"
+    },
+    "Add": {
+      "ru": "Добавить",
+      "es": "Añadir",
+      "zh": "添加",
+      "ar": "إضافة"
+    },
+    "Adding a download": {
+      "ru": "Добавление загрузки",
+      "es": "Añadiendo una descarga",
+      "zh": "正在添加下载",
+      "ar": "إضافة تنزيل"
+    },
+    "Checking": {
+      "ru": "Проверка",
+      "es": "Comprobando",
+      "zh": "正在检查",
+      "ar": "جارٍ التحقق"
+    },
+    "Choose a magnet link or a .torrent file and a folder": {
+      "ru": "Выберите magnet-ссылку или файл .torrent и папку",
+      "es": "Elija un enlace magnet o un archivo .torrent y una carpeta",
+      "zh": "请选择 magnet 链接或 .torrent 文件以及文件夹",
+      "ar": "اختر رابط magnet أو ملف .torrent ومجلدًا"
+    },
+    "Downloading": {
+      "ru": "Загрузка",
+      "es": "Descargando",
+      "zh": "正在下载",
+      "ar": "جارٍ التنزيل"
+    },
+    "Downloads": {
+      "ru": "Загрузки",
+      "es": "Descargas",
+      "zh": "下载",
+      "ar": "التنزيلات"
+    },
+    "Getting the details": {
+      "ru": "Получение сведений",
+      "es": "Obteniendo los detalles",
+      "zh": "正在获取详情",
+      "ar": "جارٍ جلب التفاصيل"
+    },
+    "Magnet link...": {
+      "ru": "Magnet-ссылка...",
+      "es": "Enlace magnet...",
+      "zh": "Magnet 链接...",
+      "ar": "رابط magnet..."
+    },
+    "Magnet link": {
+      "ru": "Magnet-ссылка",
+      "es": "Enlace magnet",
+      "zh": "Magnet 链接",
+      "ar": "رابط magnet"
+    },
+    "No downloads": {
+      "ru": "Загрузок нет",
+      "es": "No hay descargas",
+      "zh": "没有下载",
+      "ar": "لا توجد تنزيلات"
+    },
+    "Preparing a torrent of a file": {
+      "ru": "Подготовка раздачи файла",
+      "es": "Preparando un torrent de un archivo",
+      "zh": "正在为文件准备种子",
+      "ar": "تجهيز تورنت لملف"
+    },
+    "Save into": {
+      "ru": "Сохранить в",
+      "es": "Guardar en",
+      "zh": "保存到",
+      "ar": "حفظ في"
+    },
+    "Seed a file": {
+      "ru": "Раздать файл",
+      "es": "Distribuir un archivo",
+      "zh": "将文件做种",
+      "ar": "مشاركة ملف كتورنت"
+    },
+    "Seed a file...": {
+      "ru": "Раздать файл...",
+      "es": "Distribuir un archivo...",
+      "zh": "将文件做种...",
+      "ar": "مشاركة ملف كتورنت..."
+    },
+    "Seeding": {
+      "ru": "Раздаётся",
+      "es": "Distribuyendo",
+      "zh": "正在做种",
+      "ar": "قيد المشاركة"
+    },
+    "Share with": {
+      "ru": "Поделиться с",
+      "es": "Compartir con",
+      "zh": "分享给",
+      "ar": "مشاركة مع"
+    },
+    "Stopped": {
+      "ru": "Остановлено",
+      "es": "Detenido",
+      "zh": "已停止",
+      "ar": "متوقف"
+    },
+    "This download is no longer listed": {
+      "ru": "Этой загрузки уже нет в списке",
+      "es": "Esta descarga ya no está en la lista",
+      "zh": "此下载已不在列表中",
+      "ar": "لم يعد هذا التنزيل في القائمة"
+    },
+    "Torrent file": {
+      "ru": "Файл .torrent",
+      "es": "Archivo .torrent",
+      "zh": ".torrent 文件",
+      "ar": "ملف .torrent"
+    },
+    "Torrent file...": {
+      "ru": "Файл .torrent...",
+      "es": "Archivo .torrent...",
+      "zh": ".torrent 文件...",
+      "ar": "ملف .torrent..."
+    },
+    "Torrent files": {
+      "ru": "Файлы torrent",
+      "es": "Archivos torrent",
+      "zh": "种子文件",
+      "ar": "ملفات التورنت"
+    },
+    "until %1": {
+      "ru": "до %1",
+      "es": "hasta %1",
+      "zh": "至 %1",
+      "ar": "حتى %1"
     }
   }
 }

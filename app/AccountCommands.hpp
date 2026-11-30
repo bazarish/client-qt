@@ -21,7 +21,7 @@ inline const QSet<QByteArray> kSelfDescribingCommands = {
     "requestCloseAccountOnServer", "requestGeneratePersonalKey", "requestLoadPersonalKey",
     "requestReplacePersonalKey", "requestPublishPersonalDest", "requestSetAliasBinding",
     "requestSetAliasWord",
-    "requestSetAvatar", "requestClearAvatar", "requestSetStatus",
+    "requestSetAvatar", "requestClearAvatar", "requestSetStatus", "requestShareDownload",
 };
 
 inline bool listedWhileQueued(const QMetaMethod& command)
@@ -136,6 +136,11 @@ signals:
     void requestAcceptContact(const QString& peer);
     void requestSignLoginSig(const QString& challenge);
     void watchConnectionLog(bool on);
+    void watchDownloads(bool on);
+    void requestAddDownload(const QString& source, const QString& folder);
+    void requestSeedDownload(const QString& path);
+    void shareDownload(const QString& id, const QString& peer, const QString& e2eId);
+    void requestShareDownload(const QString& peer, const QString& id, qint64 localId, const QString& e2eId);
     void requestContactsFromDevices();
     void requestClearConnectionLog();
     void requestSaveAttachment(const QString& peer, const QString& e2eId,

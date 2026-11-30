@@ -125,6 +125,10 @@ public slots:
     void acceptContact(const QString& peer);
     void signLogin(const QString& challenge);
     void watchConnectionLog(bool on);
+    void watchDownloads(bool on);
+    void addDownload(const QString& source, const QString& folder);
+    void seedDownload(const QString& path);
+    void shareDownload(const QString& peer, const QString& id, qint64 localId, const QString& e2eId);
     void clearConnectionLog();
     void askDevicesForContacts();
     void noteCommandDone();
@@ -233,6 +237,7 @@ signals:
     void loginSigned(const QString& blob);
     void connectionLogReady(const QVariantList& lines);
     void connectionLogLine(const QVariantMap& line);
+    void downloadsListed(const QVariantList& items);
     void stopped();
     void syncReachable(
         bool ok, const QString& gatewayRefusal, bazarish::client::LinkFailure failure);
@@ -279,6 +284,8 @@ private:
     void armDayTimer();
     QTimer* dayTimer_ = nullptr;
     QTimer* connectRetry_ = nullptr;
+    QTimer* downloadsTimer_ = nullptr;
+    void emitDownloads();
     std::function<void()> retryConnect_;
     std::optional<std::chrono::steady_clock::time_point> lookupGiveUpAt_;
     void emitCallState();

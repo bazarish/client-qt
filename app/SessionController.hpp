@@ -107,6 +107,8 @@ class SessionController : public QObject {
     Q_PROPERTY(bool activeIsGroup READ activeIsGroup NOTIFY activeGroupChanged)
     Q_PROPERTY(qint64 activeChatTimer READ activeChatTimer NOTIFY activeChatTimerChanged)
     Q_PROPERTY(QVariantList activeBotMenu READ activeBotMenu NOTIFY activeBotMenuChanged)
+    Q_PROPERTY(QVariantList downloads READ downloads NOTIFY downloadsChanged)
+    Q_PROPERTY(QUrl downloadFolder READ downloadFolder CONSTANT)
     Q_PROPERTY(bool activeAliasLookup READ activeAliasLookup NOTIFY activePeerChanged)
     Q_PROPERTY(bool activeIsChannel READ activeIsChannel NOTIFY activeGroupChanged)
     Q_PROPERTY(qint64 activeGroupMembers READ activeGroupMembers NOTIFY activeGroupChanged)
@@ -266,6 +268,8 @@ public:
     bool activeIsGroup() const { return activeGroup_.has_value(); }
     qint64 activeChatTimer() const { return activeChatTimer_; }
     QVariantList activeBotMenu() const { return activeBotMenu_; }
+    QVariantList downloads() const { return downloads_; }
+    QUrl downloadFolder() const;
     bool activeAliasLookup() const;
     bool activeIsChannel() const
     {
@@ -502,6 +506,15 @@ public:
     Q_INVOKABLE QString aliasWordProblem(const QString& word) const;
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);
+    Q_INVOKABLE void watchDownloads(bool on);
+    // A magnet link, or the URL of a .torrent file; saved into the folder.
+    Q_INVOKABLE void addDownload(const QString& source, const QString& folderUrl);
+    Q_INVOKABLE void seedFile(const QString& fileUrl);
+    Q_INVOKABLE void shareDownload(const QString& id, const QString& peer);
+    Q_INVOKABLE bool takesTorrents(const QString& peer) const
+    {
+        return !isSavedChat(peer) && !store_.groupState(peer).has_value();
+    }
     Q_INVOKABLE void publishPersonalDest();
     Q_INVOKABLE void renewPersonalDest();
     Q_INVOKABLE void disablePersonalDest();
@@ -538,6 +551,7 @@ signals:
     void activeMembersChanged();
     void activeChatTimerChanged();
     void activeBotMenuChanged();
+    void downloadsChanged();
     void pagingChanged();
     void scrollToBottom();
     void facadeInfoChanged();
@@ -686,6 +700,7 @@ private:
     bool activeMemberListHeld_ = false;
     qint64 activeChatTimer_ = 0;
     QVariantList activeBotMenu_;
+    QVariantList downloads_;
     QVariantList aliasHoldings_;
     QString aliasNote_;
     bool aliasBusy_ = false;

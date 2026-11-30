@@ -124,6 +124,7 @@ Item {
                     onNewChatRequested: newChat.open()
                     onSettingsRequested: settings.open()
                     onAppSettingsRequested: appSettings.open()
+                    onDownloadsRequested: downloads.open()
                     onAccountsRequested: accountSwitcher.open()
                 }
                 Rectangle {
@@ -284,6 +285,11 @@ Item {
         id: appSettings
         onShowRouterStatus: routerStatus.openFrom(appSettings)
     }
+    DownloadsSheet {
+        id: downloads
+        session: root.session
+    }
+
     ConnectionLogPage {
         id: connectionLog
         session: root.session

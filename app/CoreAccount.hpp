@@ -137,6 +137,7 @@ private:
     void dispatchSend(const StoredMessage& m, const QByteArray& media);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
         const QString& e2eId, const QString& text, const QString& partOf);
+    void shareDownload(const QString& id, const QString& peer, const QString& e2eId);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
         const QString& partOf);
@@ -312,6 +313,7 @@ private:
     bool connecting_ = false;
     int connectPercent_ = 0;
     QHash<qint64, QString> pendingSavePath_;
+    QHash<QString, QVariantMap> downloads_;
     QHash<QString, QString> transferStages_;
     QString callOpId_;
     bool callEndedLocally_ = false;

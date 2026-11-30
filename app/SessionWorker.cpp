@@ -39,6 +39,7 @@
 #include <QByteArray>
 #include <QDateTime>
 #include <QEvent>
+#include <QFile>
 #include <QSet>
 #include <chrono>
 #include <QTimer>
@@ -79,6 +80,57 @@ using bazarish::client::Session;
 
 namespace {
 constexpr std::size_t kContactRequestIdBytes = 8;
+constexpr int kDownloadsEveryMs = 2000;
+constexpr char kMagnetScheme[] = "magnet:";
+
+QString downloadPhase(const bazarish::client::TorrentItem& item)
+{
+    if (item.preparing) {
+        return QStringLiteral("preparing");
+    }
+    switch (item.state.phase) {
+    case bazarish::i2p::TorrentPhase::eFetchingInfo:
+        return QStringLiteral("info");
+    case bazarish::i2p::TorrentPhase::eChecking:
+        return QStringLiteral("checking");
+    case bazarish::i2p::TorrentPhase::eDownloading:
+        return QStringLiteral("downloading");
+    case bazarish::i2p::TorrentPhase::eSeeding:
+        return QStringLiteral("seeding");
+    case bazarish::i2p::TorrentPhase::eStopped:
+        return QStringLiteral("stopped");
+    case bazarish::i2p::TorrentPhase::eFailed:
+        return QStringLiteral("failed");
+    }
+    return QStringLiteral("failed");
+}
+
+QVariantMap downloadRow(const bazarish::client::TorrentItem& item)
+{
+    const std::vector<std::filesystem::path>& files = item.state.files;
+    const std::filesystem::path shown = files.size() == 1 ? files.front()
+        : files.empty()                                     ? std::filesystem::path()
+                                                            : files.front().parent_path();
+    const double progress = item.state.length > 0
+        ? static_cast<double>(item.state.length - item.state.left) / static_cast<double>(item.state.length)
+        : 0.0;
+    return {
+        {QStringLiteral("id"), QString::fromStdString(item.id)},
+        {QStringLiteral("peer"), QString::fromStdString(item.peer)},
+        {QStringLiteral("name"), QString::fromStdString(item.name)},
+        {QStringLiteral("encrypted"), item.encrypted},
+        {QStringLiteral("own"), item.own},
+        {QStringLiteral("size"), static_cast<qint64>(item.size)},
+        {QStringLiteral("progress"), progress},
+        {QStringLiteral("downloadRate"), static_cast<qint64>(item.state.downloadRate)},
+        {QStringLiteral("uploadRate"), static_cast<qint64>(item.state.uploadRate)},
+        {QStringLiteral("connections"), item.state.connections},
+        {QStringLiteral("seedUntil"), static_cast<qint64>(item.seedUntilMs)},
+        {QStringLiteral("phase"), downloadPhase(item)},
+        {QStringLiteral("error"), QString::fromStdString(item.state.error)},
+        {QStringLiteral("path"), pathText(shown)},
+    };
+}
 
 QString noteForFetchStage(const bazarish::client::FetchStage stage)
 {
@@ -2283,6 +2335,9 @@ void SessionWorker::shutdown()
     if (connectRetry_ != nullptr) {
         connectRetry_->stop();
     }
+    if (downloadsTimer_ != nullptr) {
+        downloadsTimer_->stop();
+    }
     if (session_) {
         session_->onCourierNews({});
         session_->onOwnDevicesChanged({});
@@ -2348,6 +2403,73 @@ void SessionWorker::clearConnectionLog()
         session_->clearConnectionLog();
     }
     emit connectionLogReady({});
+}
+
+void SessionWorker::watchDownloads(const bool on)
+{
+    if (!on) {
+        if (downloadsTimer_ != nullptr) {
+            downloadsTimer_->stop();
+        }
+        return;
+    }
+    if (downloadsTimer_ == nullptr) {
+        downloadsTimer_ = new QTimer(this);
+        downloadsTimer_->setInterval(kDownloadsEveryMs);
+        connect(downloadsTimer_, &QTimer::timeout, this, &SessionWorker::emitDownloads);
+    }
+    downloadsTimer_->start();
+    emitDownloads();
+}
+
+void SessionWorker::emitDownloads()
+{
+    QVariantList rows;
+    if (session_) {
+        for (const bazarish::client::TorrentItem& item : session_->downloads()) {
+            rows.append(downloadRow(item));
+        }
+    }
+    emit downloadsListed(rows);
+}
+
+void SessionWorker::addDownload(const QString& source, const QString& folder)
+{
+    withSession([&] {
+        if (source.startsWith(QLatin1String(kMagnetScheme))) {
+            session_->addDownloadMagnet(source.trimmed().toStdString(), toPath(folder));
+        } else {
+            QFile file(source);
+            if (!file.open(QIODevice::ReadOnly)) {
+                throw bazarish::client::LocalError(
+                    bazarish::client::LocalFailure::eFileUnreadable, "the .torrent file cannot be read");
+            }
+            const QByteArray content = file.readAll();
+            session_->addDownloadTorrent(bazarish::Bytes(content.begin(), content.end()), toPath(folder));
+        }
+        emitDownloads();
+    });
+}
+
+void SessionWorker::seedDownload(const QString& path)
+{
+    withSession([&] {
+        session_->seedDownload(toPath(path));
+        emitDownloads();
+    });
+}
+
+void SessionWorker::shareDownload(
+    const QString& peer, const QString& id, const qint64 localId, const QString& e2eId)
+{
+    try {
+        openSession().shareDownload(peer.toStdString(), id.toStdString(), e2eId.toStdString(),
+            watchFor(*this, localId));
+        emitContacts();
+        emitDownloads();
+    } catch (const std::exception& e) {
+        emit sendResult(localId, false, QString::fromUtf8(e.what()));
+    }
 }
 
 void SessionWorker::signLogin(const QString& challenge)

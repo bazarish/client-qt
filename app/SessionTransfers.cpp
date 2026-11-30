@@ -2,6 +2,7 @@
 #include "SessionController.hpp"
 
 #include "Documents.hpp"
+#include "SessionShared.hpp"
 
 #include <QDesktopServices>
 #include <QDir>
@@ -104,6 +105,46 @@ void SessionController::onServedFinished(
 void SessionController::cancelTransfer(const QString& e2eId)
 {
     emit commands_.requestCancelTransfer(e2eId);
+}
+
+void SessionController::watchDownloads(const bool on)
+{
+    emit commands_.watchDownloads(on);
+}
+
+QUrl SessionController::downloadFolder() const
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (dir.isEmpty()) {
+        dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+    }
+    return QUrl::fromLocalFile(dir);
+}
+
+void SessionController::addDownload(const QString& source, const QString& folderUrl)
+{
+    const QString folder = dialogTarget(folderUrl);
+    const QString trimmed = source.trimmed();
+    const QString torrentFile = dialogTarget(trimmed);
+    if (folder.isEmpty() || (torrentFile.isEmpty() && !trimmed.startsWith(QStringLiteral("magnet:")))) {
+        emit actionFailed(tr("Choose a magnet link or a .torrent file and a folder"));
+        return;
+    }
+    emit commands_.requestAddDownload(torrentFile.isEmpty() ? trimmed : torrentFile, folder);
+}
+
+void SessionController::seedFile(const QString& fileUrl)
+{
+    const QString file = dialogTarget(fileUrl);
+    if (!file.isEmpty()) {
+        emit commands_.requestSeedDownload(file);
+    }
+}
+
+void SessionController::shareDownload(const QString& id, const QString& peer)
+{
+    unblockBeforeWriting(peer);
+    emit commands_.shareDownload(id, peer, newE2eId());
 }
 
 void SessionController::replayTransfersForActivePeer()

@@ -10,17 +10,27 @@ WindowPopup {
     property var session: null
     property string e2eId: ""
     property var localIds: []
+    property string downloadId: ""
     signal forwarded()
 
     function openFor(id) {
         root.e2eId = id
         root.localIds = []
+        root.downloadId = ""
         filter.text = ""
         root.open()
     }
     function openForMany(ids) {
         root.e2eId = ""
         root.localIds = ids
+        root.downloadId = ""
+        filter.text = ""
+        root.open()
+    }
+    function openForDownload(id) {
+        root.e2eId = ""
+        root.localIds = []
+        root.downloadId = id
         filter.text = ""
         root.open()
     }
@@ -29,7 +39,7 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: qsTr("Forward to")
+            title: root.downloadId.length > 0 ? qsTr("Share with") : qsTr("Forward to")
             onCloseClicked: root.close()
         }
 
@@ -54,8 +64,9 @@ WindowPopup {
             delegate: ItemDelegate {
                 width: chats.width
                 height: visible ? 56 : 0
-                visible: filter.displayText.length === 0
-                    || (model.name || "").toLowerCase().indexOf(filter.displayText.toLowerCase()) >= 0
+                visible: (root.downloadId.length === 0 || root.session.takesTorrents(model.fingerprint))
+                    && (filter.displayText.length === 0
+                        || (model.name || "").toLowerCase().indexOf(filter.displayText.toLowerCase()) >= 0)
                 background: Rectangle {
                     color: parent.hovered ? Theme.surfaceAlt : "transparent"
                 }
@@ -81,9 +92,12 @@ WindowPopup {
                     const session = root.session
                     const message = root.e2eId
                     const many = root.localIds
+                    const download = root.downloadId
                     const target = model.fingerprint
                     root.close()
-                    if (many.length > 0) {
+                    if (download.length > 0) {
+                        session.shareDownload(download, target)
+                    } else if (many.length > 0) {
                         session.forwardMessages(many, target)
                     } else {
                         session.forwardMessage(message, target)

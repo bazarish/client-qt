@@ -316,6 +316,7 @@ if(Qt6_FOUND)
             app/qml/ReactionPicker.qml
             app/qml/EmojiPicker.qml
             app/qml/ForwardSheet.qml
+            app/qml/DownloadsSheet.qml
             app/qml/BotMenuSheet.qml
             app/qml/Composer.qml
             app/qml/FileSendDialog.qml
@@ -579,6 +580,17 @@ if(Qt6_FOUND)
         target_compile_options(TestMentionsUi PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestMentionsUi COMMAND TestMentionsUi)
         set_tests_properties(TestMentionsUi PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
+
+        add_executable(TestDownloadsUi tests/TestDownloadsUi.cpp)
+        target_compile_definitions(TestDownloadsUi PRIVATE
+            BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
+            BAZARISH_DOWNLOADS_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/DownloadsUiStubs")
+        target_link_libraries(TestDownloadsUi PRIVATE bazarish_test_util
+            Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
+        target_compile_options(TestDownloadsUi PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestDownloadsUi COMMAND TestDownloadsUi)
+        set_tests_properties(TestDownloadsUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
         add_executable(TestFingerprintLine tests/TestFingerprintLine.cpp)

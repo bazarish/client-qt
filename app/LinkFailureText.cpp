@@ -159,6 +159,8 @@ QString localFailureText(const client::LocalFailure failure)
         return QObject::tr("The file cannot be saved");
     case client::LocalFailure::eNoTorrents:
         return QObject::tr("Files over 500 KB need the built-in I2P router");
+    case client::LocalFailure::eTorrentListed:
+        return QObject::tr("This torrent is already in Downloads");
     case client::LocalFailure::eInternal:
         return QObject::tr("Internal error");
     }

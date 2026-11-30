@@ -391,6 +391,10 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         });
     connect(&events_, &AccountEvents::connectionLogReady, this,
         &SessionController::connectionLogUpdated);
+    connect(&events_, &AccountEvents::downloadsListed, this, [this](const QVariantList& items) {
+        downloads_ = items;
+        emit downloadsChanged();
+    });
     connect(&events_, &AccountEvents::connectionLogLine, this,
         &SessionController::connectionLogLine);
     connect(&events_, &AccountEvents::overviewReady, this, &SessionController::onOverviewReady);

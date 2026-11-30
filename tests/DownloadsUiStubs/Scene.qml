@@ -1,0 +1,40 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import Bazarish
+
+ApplicationWindow {
+    width: 600
+    height: 700
+    visible: true
+    QtObject {
+        id: session
+        objectName: "session"
+        property var downloads: [
+            { id: "d-enc", name: "secret.bin", encrypted: true, own: true, size: 2048, progress: 1,
+              downloadRate: 0, uploadRate: 0, connections: 0, seedUntil: 0, phase: "seeding", error: "", path: "" },
+            { id: "d-bad", name: "broken.iso", encrypted: false, own: false, size: 4096, progress: 0.5,
+              downloadRate: 0, uploadRate: 0, connections: 0, seedUntil: 0, phase: "failed", error: "x", path: "" },
+            { id: "d-plain", name: "public.iso", encrypted: false, own: false, size: 4096, progress: 0.25,
+              downloadRate: 10, uploadRate: 0, connections: 2, seedUntil: 0, phase: "downloading", error: "",
+              path: "" }
+        ]
+        property url downloadFolder: "file:///tmp"
+        property var watched: []
+        property var shared: []
+        property var removed: []
+        readonly property ListModel chatList: ListModel {
+            ListElement { fingerprint: "fp-alice"; name: "Alice"; saved: false }
+            ListElement { fingerprint: "fp-group"; name: "Club"; saved: false }
+            ListElement { fingerprint: "fp-saved"; name: "Saved"; saved: true }
+        }
+        function watchDownloads(on) { watched = watched.concat([on]) }
+        function takesTorrents(fp) { return fp === "fp-alice" }
+        function shareDownload(id, fp) { shared = [id, fp] }
+        function cancelTransfer(id) { removed = removed.concat([id]) }
+        function showInFolder(path) {}
+        function seedFile(url) {}
+        function addDownload(source, folder) {}
+    }
+    DownloadsSheet { objectName: "downloads"; session: session }
+}
