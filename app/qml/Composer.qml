@@ -1,4 +1,5 @@
 // Bazarish project (c) 2026
+import QtCore
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -705,6 +706,7 @@ Rectangle {
     FolderDialog {
         id: folderDialog
         title: qsTr("Send folder")
+        currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
         onAccepted: { sendOptions.folder = true; sendOptions.fileUrl = selectedFolder; sendOptions.open() }
     }
 

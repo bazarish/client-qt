@@ -1,4 +1,5 @@
 // Bazarish project (c) 2026
+import QtCore
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
@@ -267,6 +268,7 @@ WindowPopup {
     FolderDialog {
         id: seedFolderDialog
         title: qsTr("Seed a folder")
+        currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
         onAccepted: root.session.seedFile(String(selectedFolder))
     }
 
