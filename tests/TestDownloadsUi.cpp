@@ -124,17 +124,6 @@ try {
             continue;
         }
         CHECK(QFile::copy(qmlDir + '/' + real, module + '/' + name));
-        if (name == QStringLiteral("Icon.qml")) {
-            // Qt 6.8.2: a layered Icon under the software renderer makes window teardown read freed memory.
-            QFile icon(module + '/' + name);
-            CHECK(icon.open(QIODevice::ReadOnly));
-            QByteArray text = icon.readAll();
-            icon.close();
-            const QByteArray layered("layer.enabled: GraphicsInfo.api === GraphicsInfo.Software");
-            CHECK(text.contains(layered));
-            text.replace(layered, "layer.enabled: false");
-            CHECK(icon.open(QIODevice::WriteOnly | QIODevice::Truncate) && icon.write(text) == text.size());
-        }
         const QString type = name.chopped(4);
         qmldir += (type == QStringLiteral("Theme") ? QStringLiteral("singleton ") : QString()) + type
             + QStringLiteral(" 1.0 ") + name + '\n';
@@ -260,6 +249,8 @@ try {
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
     QTest::qWait(kSettleMs);
     CHECK(session->property("watched").toList() == (QVariantList{true, false}));
+    // Qt 6.8.2: a clicked layered item outliving its window's delivery agent reads freed memory.
+    qDeleteAll(window->contentItem()->childItems());
     std::fprintf(stderr, "TestDownloadsUi passed\n");
     return 0;
 } catch (...) {
