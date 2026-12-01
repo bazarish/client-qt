@@ -207,6 +207,7 @@ QVariant ConversationModel::data(const QModelIndex& index, int role) const
     case DownloadTotalRole: return live_.value(m.id).downloadTotal;
     case DownloadErrorRole: return live_.value(m.id).downloadError;
     case TransferStageRole: return live_.value(m.id).transferStage;
+    case SeedStateRole: return live_.value(m.id).seedState;
     case SavedPathRole: return m.savedPath;
     case PictureRole: return m.hasPicture;
     case CarriedRole: return m.type == QStringLiteral("file") && m.hasPicture;
@@ -243,7 +244,7 @@ QHash<int, QByteArray> ConversationModel::roleNames() const
         {DownloadTotalRole, "downloadTotal"}, {DownloadErrorRole, "downloadError"},
         {SavedPathRole, "savedPath"}, {PictureRole, "hasPicture"}, {CarriedRole, "carried"},
         {DurationRole, "attDurationMs"}, {WaveRole, "attWave"},
-        {TransferStageRole, "transferStage"},
+        {TransferStageRole, "transferStage"}, {SeedStateRole, "seedState"},
         {ReplyToRole, "replyTo"}, {AuthorRole, "author"}, {ContactableRole, "contactable"},
         {FromHostRole, "fromHost"}, {DeviceRole, "device"}, {ReactionsRole, "reactions"},
         {FreshReactionsRole, "freshReactions"}, {PictureVersionRole, "pictureVersion"},
@@ -330,6 +331,7 @@ QVariantList ConversationModel::albumItems(const qint64 leader) const
             {QStringLiteral("downloadTotal"), live.downloadTotal},
             {QStringLiteral("downloadError"), live.downloadError},
             {QStringLiteral("transferStage"), live.transferStage},
+            {QStringLiteral("seedState"), live.seedState},
             {QStringLiteral("status"), m.status}, {QStringLiteral("error"), live.error}});
     }
     return items;
@@ -581,6 +583,12 @@ void ConversationModel::setTransferStageForId(const qint64 id, const QString& st
 {
     live_[id].transferStage = stage;
     notifyRow(rowForId(id), {TransferStageRole});
+}
+
+void ConversationModel::setSeedStateForId(const qint64 id, const QString& state)
+{
+    live_[id].seedState = state;
+    notifyRow(rowForId(id), {SeedStateRole});
 }
 
 void ConversationModel::finishDownloadForId(qint64 id, bool ok, const QString& error)

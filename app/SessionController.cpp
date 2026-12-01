@@ -171,6 +171,7 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         });
     connect(&events_, &AccountEvents::servedProgress, this, &SessionController::onServedProgress);
     connect(&events_, &AccountEvents::transferStage, this, &SessionController::onTransferStage);
+    connect(&events_, &AccountEvents::seedState, this, &SessionController::onSeedState);
     connect(&events_, &AccountEvents::servedFinished, this, &SessionController::onServedFinished);
     connect(&events_, &AccountEvents::downloadFinished, this,
         &SessionController::onDownloadFinished);

@@ -190,6 +190,9 @@ QString textForTransferStage(const bazarish::client::TransferStage stage)
     using bazarish::client::TransferStage;
     switch (stage) {
     case TransferStage::eNone:
+    case TransferStage::eSeeding:
+    case TransferStage::eNotSeeded:
+    case TransferStage::eFileMissing:
         return QString();
     case TransferStage::eAsking:
         return QObject::tr("Sending the request...");
@@ -201,8 +204,6 @@ QString textForTransferStage(const bazarish::client::TransferStage stage)
         return QObject::tr("Making an address");
     case TransferStage::ePublishing:
         return QObject::tr("Publishing the address");
-    case TransferStage::eWaiting:
-        return QObject::tr("Waiting for the recipient...");
     case TransferStage::eSending:
         return QObject::tr("Sending...");
     case TransferStage::eConnecting:
@@ -211,6 +212,21 @@ QString textForTransferStage(const bazarish::client::TransferStage stage)
         return QObject::tr("Receiving...");
     }
     throw std::logic_error("no text for this transfer stage");
+}
+
+QString seedStateOf(const bazarish::client::TransferStage stage)
+{
+    using bazarish::client::TransferStage;
+    switch (stage) {
+    case TransferStage::eSeeding:
+        return QStringLiteral("seeding");
+    case TransferStage::eNotSeeded:
+        return QStringLiteral("stopped");
+    case TransferStage::eFileMissing:
+        return QStringLiteral("missing");
+    default:
+        return QString();
+    }
 }
 
 class WorkerOp {
@@ -998,6 +1014,10 @@ void SessionWorker::openAccount(
     session_->setTransferHandler([this](const bazarish::client::TransferEvent& event) {
         const QString id = QString::fromStdString(event.e2eId);
         const QString peer = QString::fromStdString(event.peer);
+        if (const QString seed = seedStateOf(event.stage); !seed.isEmpty()) {
+            emit seedState(peer, id, seed);
+            return;
+        }
         if (event.stage != bazarish::client::TransferStage::eNone) {
             emit transferStage(peer, id, textForTransferStage(event.stage));
         }
@@ -1012,6 +1032,10 @@ void SessionWorker::openAccount(
         case bazarish::client::TransferState::eFailed:
             bazarish::log::info("file transfer failed: {}", event.error);
             emit servedFinished(peer, id, false, causeText(event.cause, FarSide::eContact), {});
+            break;
+        case bazarish::client::TransferState::eStopped:
+            emit seedState(peer, id, {});
+            emit transferStopped(peer, id);
             break;
         case bazarish::client::TransferState::eRequested:
             break;
@@ -3127,6 +3151,18 @@ void SessionWorker::cancelTransfer(const QString& e2eId)
         return;
     }
     session_->cancelTransfer(e2eId.toStdString());
+}
+
+void SessionWorker::seedAgain(const QString& e2eId)
+{
+    if (!session_) {
+        return;
+    }
+    try {
+        session_->seedAgain(e2eId.toStdString());
+    } catch (const std::exception& e) {
+        emit actionFailed(failureText(e, FarSide::eContact));
+    }
 }
 
 void SessionWorker::publishPersonalDest(const bool renew)

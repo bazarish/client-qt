@@ -99,7 +99,7 @@ Item {
         carried: model.carried, savedPath: model.savedPath, uploadProgress: model.uploadProgress,
         downloading: model.downloading, downloadReceived: model.downloadReceived,
         downloadTotal: model.downloadTotal, downloadError: model.downloadError,
-        transferStage: model.transferStage })
+        transferStage: model.transferStage, seedState: model.seedState })
     function saveAttachment(entry) {
         if (entry.attMime === "inode/directory") {
             folderSaveDialog.peer = delegate.session.activePeer

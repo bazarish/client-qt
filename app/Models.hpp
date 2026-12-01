@@ -72,6 +72,7 @@ struct LiveMessageState {
     QString error;
     QString downloadError;
     QString transferStage;
+    QString seedState;
     double uploadProgress = -1.0;
     qint64 downloadReceived = 0;
     qint64 downloadTotal = 0;
@@ -104,7 +105,7 @@ public:
         TransferStageRole, ReplyToRole, PictureRole, CarriedRole,
         DurationRole, WaveRole, AuthorRole, ContactableRole, FromHostRole, DeviceRole,
         ReactionsRole, FreshReactionsRole, PictureVersionRole, MentionsMeRole, AlbumRole,
-        FoldedRole
+        FoldedRole, SeedStateRole
     };
     using QAbstractListModel::QAbstractListModel;
 
@@ -132,6 +133,7 @@ public:
     void setUploadProgressForId(qint64 id, double fraction);
     void setDownloadProgressForId(qint64 id, qint64 received, qint64 total);
     void setTransferStageForId(qint64 id, const QString& stage);
+    void setSeedStateForId(qint64 id, const QString& state);
     void finishDownloadForId(qint64 id, bool ok, const QString& error);
     void markPictureMissingForId(qint64 id);
     void replaceById(const StoredMessage& message);

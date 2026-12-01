@@ -156,6 +156,7 @@ public slots:
     void presenceStoppedTyping(const QString& peer);
     void setDelegationDays(int days);
     void cancelTransfer(const QString& e2eId);
+    void seedAgain(const QString& e2eId);
     void publishPersonalDest(bool renew);
     void disablePersonalDest();
     void refreshI2pStatus();
@@ -214,6 +215,9 @@ signals:
     void sendPhase(qint64 localId, const QString& phase);
     void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total);
     void transferStage(const QString& peer, const QString& e2eId, const QString& stage);
+    // seedState: "seeding", "stopped", "missing", or empty for nothing to say.
+    void seedState(const QString& peer, const QString& e2eId, const QString& state);
+    void transferStopped(const QString& peer, const QString& e2eId);
     void servedFinished(const QString& peer, const QString& e2eId, bool ok,
         const QString& error, const QString& savedTo);
     void downloadFinished(qint64 token, bool ok, const QString& error);

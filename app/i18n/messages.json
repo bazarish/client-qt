@@ -605,12 +605,6 @@
       "zh": "登录请求",
       "ar": "طلب تسجيل الدخول"
     },
-    "Waiting for the recipient...": {
-      "ru": "Ожидание получателя...",
-      "es": "Esperando al destinatario...",
-      "zh": "正在等待接收方...",
-      "ar": "بانتظار المستلم..."
-    },
     "Receiving...": {
       "ru": "Приём...",
       "es": "Recibiendo...",
@@ -3707,12 +3701,6 @@
       "zh": "录音太短，无法发送",
       "ar": "التسجيل أقصر من أن يُرسل"
     },
-    "Transferred": {
-      "ru": "Передано",
-      "es": "Transferido",
-      "zh": "已传输",
-      "ar": "المنقول"
-    },
     "Trim": {
       "ru": "Подрезать",
       "es": "Recortar",
@@ -6442,6 +6430,24 @@
       "es": "Distribuir una carpeta",
       "zh": "将文件夹做种",
       "ar": "مشاركة مجلد كتورنت"
+    },
+    "File not found": {
+      "ru": "Файл не найден",
+      "es": "Archivo no encontrado",
+      "zh": "找不到文件",
+      "ar": "الملف غير موجود"
+    },
+    "Seed": {
+      "ru": "Раздать",
+      "es": "Distribuir",
+      "zh": "做种",
+      "ar": "ابدأ المشاركة"
+    },
+    "Seeding a file again": {
+      "ru": "Возобновление раздачи файла",
+      "es": "Volviendo a distribuir un archivo",
+      "zh": "重新为文件做种",
+      "ar": "استئناف مشاركة ملف"
     }
   }
 }

@@ -83,6 +83,7 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestStartPairing", QT_TR_NOOP("Preparing a link for a new device")},
         {"requestStopPairing", QT_TR_NOOP("Closing the link for a new device")},
         {"requestCancelTransfer", QT_TR_NOOP("Cancelling a file transfer")},
+        {"requestSeedAgain", QT_TR_NOOP("Seeding a file again")},
         {"requestAddDownload", QT_TR_NOOP("Adding a download")},
         {"requestSeedDownload", QT_TR_NOOP("Preparing a torrent of a file")},
         {"requestRetryRoutingTo", QT_TR_NOOP("Sending your address to a contact")},
@@ -239,6 +240,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         &SessionWorker::rebuildI2pLinks);
     connect(&commands_, &AccountCommands::requestCancelTransfer, worker_,
         &SessionWorker::cancelTransfer);
+    connect(&commands_, &AccountCommands::requestSeedAgain, worker_, &SessionWorker::seedAgain);
     connect(&commands_, &AccountCommands::watchDownloads, worker_, &SessionWorker::watchDownloads);
     connect(&commands_, &AccountCommands::requestAddDownload, worker_, &SessionWorker::addDownload);
     connect(&commands_, &AccountCommands::requestSeedDownload, worker_, &SessionWorker::seedDownload);
@@ -312,6 +314,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::addressMismatch, &events_, &AccountEvents::addressMismatch);
     connect(worker_, &SessionWorker::servedProgress, &events_, &AccountEvents::servedProgress);
     connect(worker_, &SessionWorker::transferStage, &events_, &AccountEvents::transferStage);
+    connect(worker_, &SessionWorker::seedState, &events_, &AccountEvents::seedState);
     connect(worker_, &SessionWorker::servedFinished, &events_, &AccountEvents::servedFinished);
     connect(worker_, &SessionWorker::downloadFinished, &events_, &AccountEvents::downloadFinished);
     connect(worker_, &SessionWorker::downloadFinished, this, &CoreAccount::onDownloadFinished);
@@ -614,6 +617,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::transferStage, this, &CoreAccount::onTransferStage);
     connect(worker_, &SessionWorker::servedProgress, this, &CoreAccount::onServedProgress);
     connect(worker_, &SessionWorker::servedFinished, this, &CoreAccount::onServedFinished);
+    connect(worker_, &SessionWorker::transferStopped, this, &CoreAccount::onTransferStopped);
     commandTimer_.setInterval(kCommandTickMs);
     connect(&commandTimer_, &QTimer::timeout, this, &CoreAccount::showSlowCommands);
 

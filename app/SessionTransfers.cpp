@@ -64,12 +64,29 @@ void SessionController::onTransferStage(
     TransferProgress& progress = transfers_[e2eId];
     progress.peer = peer;
     progress.stage = stage;
+    progress.finished = false;
     if (peer != activePeer_) {
         return;
     }
     const StoredMessage m = store_.messageByE2e(e2eId, peer);
     if (m.id != 0) {
         conversation_.setTransferStageForId(m.id, stage);
+    }
+}
+
+void SessionController::onSeedState(const QString& peer, const QString& e2eId, const QString& state)
+{
+    if (state.isEmpty()) {
+        seedStates_.remove(e2eId);
+    } else {
+        seedStates_[e2eId] = {peer, state};
+    }
+    if (peer != activePeer_) {
+        return;
+    }
+    const StoredMessage m = store_.messageByE2e(e2eId, peer);
+    if (m.id != 0) {
+        conversation_.setSeedStateForId(m.id, state);
     }
 }
 
@@ -123,6 +140,11 @@ void SessionController::onServedFinished(
 void SessionController::cancelTransfer(const QString& e2eId)
 {
     emit commands_.requestCancelTransfer(e2eId);
+}
+
+void SessionController::seedAgain(const QString& e2eId)
+{
+    emit commands_.requestSeedAgain(e2eId);
 }
 
 void SessionController::watchDownloads(const bool on)
@@ -201,6 +223,14 @@ void SessionController::replayTransfersForActivePeer()
     }
     for (const QString& id : settled) {
         transfers_.remove(id);
+    }
+    for (auto it = seedStates_.constBegin(); it != seedStates_.constEnd(); ++it) {
+        if (it.value().first != activePeer_) {
+            continue;
+        }
+        if (const StoredMessage m = store_.messageByE2e(it.key(), activePeer_); m.id != 0) {
+            conversation_.setSeedStateForId(m.id, it.value().second);
+        }
     }
 }
 

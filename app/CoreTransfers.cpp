@@ -189,7 +189,17 @@ void CoreAccount::onServedFinished(const QString& peer, const QString& e2eId, co
         settleDownload(m.id, ok, error, savedTo);
         return;
     }
-    log_.finish(transferOpId(m), ok, ok ? tr("Transferred") : error);
+    log_.finish(transferOpId(m), ok, ok ? tr("Done") : error);
+}
+
+void CoreAccount::onTransferStopped(const QString& peer, const QString& e2eId)
+{
+    transferStages_.remove(e2eId);
+    emit events_.servedFinished(peer, e2eId, false, {});
+    const StoredMessage m = store_.messageByE2e(e2eId, peer);
+    if (m.id != 0) {
+        log_.finish(transferOpId(m), true, tr("Stopped"));
+    }
 }
 
 void CoreAccount::onDownloadFinished(const qint64 token, const bool ok, const QString& error)

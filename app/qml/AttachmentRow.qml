@@ -137,6 +137,27 @@ ColumnLayout {
             elide: Text.ElideRight
         }
     }
+    Label {
+        visible: root.entry.outgoing && root.entry.transferStage.length === 0
+            && (root.entry.seedState === "seeding" || root.entry.seedState === "missing")
+        Layout.fillWidth: true
+        text: root.entry.seedState === "seeding" ? qsTr("Seeding") : qsTr("File not found")
+        color: Theme.textDim
+        font.pixelSize: Theme.fontSmall
+        elide: Text.ElideRight
+    }
+    Button {
+        id: seedButton
+        focusPolicy: Theme.pressFocus
+        visible: root.entry.outgoing && root.entry.transferStage.length === 0
+            && root.entry.seedState === "stopped"
+        text: qsTr("Seed")
+        onClicked: if (root.session) {
+            root.session.seedAgain(root.entry.e2eId)
+        }
+        background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
+        contentItem: IconLabel { name: "cloud"; color: Theme.accent }
+    }
     CopyableError {
         visible: root.entry.downloadError.length > 0
         Layout.fillWidth: true
@@ -149,7 +170,7 @@ ColumnLayout {
         visible: !root.entry.outgoing && !root.entry.downloading
         readonly property bool savedExists: root.entry.savedPath.length > 0
             && root.session && root.session.fileExists(root.entry.savedPath)
-        text: savedExists ? qsTr("Open") : (root.entry.carried ? qsTr("Save") : qsTr("Request"))
+        text: savedExists ? qsTr("Open") : qsTr("Save")
         onClicked: {
             if (saveButton.savedExists) {
                 root.session.showInFolder(root.entry.savedPath)
@@ -159,7 +180,7 @@ ColumnLayout {
         }
         background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
         contentItem: IconLabel {
-            name: saveButton.savedExists ? "folder" : (root.entry.carried ? "save" : "cloud")
+            name: saveButton.savedExists ? "folder" : "save"
             color: Theme.accent
         }
     }

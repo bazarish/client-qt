@@ -152,6 +152,7 @@ signals:
     void requestSetSync(bool on);
     void requestRebuildI2p();
     void requestCancelTransfer(const QString& e2eId);
+    void requestSeedAgain(const QString& e2eId);
     void requestGeneratePersonalKey();
     void requestLoadPersonalKey(const QString& path);
     void requestReplacePersonalKey();

@@ -509,6 +509,7 @@ public:
     Q_INVOKABLE QString aliasWordProblem(const QString& word) const;
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);
+    Q_INVOKABLE void seedAgain(const QString& e2eId);
     Q_INVOKABLE void watchDownloads(bool on);
     // A magnet link, or the URL of a .torrent file; saved into the folder.
     Q_INVOKABLE void addDownload(const QString& source, const QString& folderUrl);
@@ -617,6 +618,7 @@ private slots:
     void onServedProgress(const QString& peer, const QString& e2eId, qint64 sent,
         qint64 total);
     void onTransferStage(const QString& peer, const QString& e2eId, const QString& stage);
+    void onSeedState(const QString& peer, const QString& e2eId, const QString& state);
     void onServedFinished(const QString& peer, const QString& e2eId, bool ok,
         const QString& error);
     void onDownloadFinished(qint64 token, bool ok, const QString& error);
@@ -818,6 +820,8 @@ private:
         QString error;
     };
     QHash<QString, TransferProgress> transfers_;
+    // e2eId -> peer and what the chat says of its own shared file.
+    QHash<QString, std::pair<QString, QString>> seedStates_;
     void replayTransfersForActivePeer();
     qint64 i2pTransientExpires_ = 0;
     bool storageKnown_ = false;
