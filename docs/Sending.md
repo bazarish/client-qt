@@ -180,6 +180,10 @@ protocol's 512 KiB payload.
 | Picture | Scaled to a long edge of 1600 and re-encoded - JPEG at quality 85, or PNG when the image has an alpha channel. Quality and then the long edge are stepped down, to quality 45 and an edge of 640, until the result is at most 256 KiB |
 | Voice message | Opus at the call format - 48 kHz mono, 20 ms frames, each length-prefixed - at most two minutes long, and bounded by the payload limit less an 8 KiB envelope reserve |
 
+"Media" sends photos and videos, "Audio" music. A video in MP4 or MOV goes with its
+`moov` box first, so it plays while it arrives; the frames are not re-encoded, and
+music goes as it is (`docs-main/api/FileTransfer.md`, *Video and music*).
+
 A file over the payload limit travels as an encrypted torrent between the clients
 (`docs-main/api/FileTransfer.md`). The client hands it to every seeder that serves the
 account as well and shows it in that seeder's chat as sent automatically

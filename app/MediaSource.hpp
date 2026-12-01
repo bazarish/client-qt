@@ -1,0 +1,43 @@
+// Bazarish project (c) 2026
+#pragma once
+
+#include <TorrentBuild.hpp>
+
+#include <QByteArray>
+#include <QIODevice>
+
+#include <atomic>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+
+namespace bazarish::app {
+
+class MediaSource final : public QIODevice {
+    Q_OBJECT
+public:
+    MediaSource(std::filesystem::path file, const SecretBytes& key, qint64 size, QObject* parent = nullptr);
+    MediaSource(QByteArray carried, QObject* parent = nullptr);
+
+    bool isSequential() const override { return false; }
+    qint64 size() const override { return size_; }
+    qint64 bytesAvailable() const override;
+    void close() override;
+
+protected:
+    qint64 readData(char* data, qint64 maxSize) override;
+    qint64 writeData(const char* data, qint64 maxSize) override;
+
+private:
+    qint64 have() const;
+
+    const std::filesystem::path file_;
+    const qint64 size_;
+    const QByteArray carried_;
+    std::optional<client::TorrentCipher> cipher_;
+    std::filesystem::path opened_;
+    std::ifstream in_;
+    std::atomic<bool> closing_{false};
+};
+
+}  // namespace bazarish::app

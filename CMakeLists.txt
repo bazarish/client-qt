@@ -137,6 +137,8 @@ if(Qt6_FOUND)
         app/AppController.hpp
         app/I2pController.cpp
         app/I2pController.hpp
+        app/MediaSource.cpp
+        app/MediaSource.hpp
         app/SessionController.cpp
         app/SessionController.hpp
         app/SessionCalls.cpp
@@ -311,6 +313,9 @@ if(Qt6_FOUND)
             app/qml/ImageViewer.qml
             app/qml/MessageBubble.qml
             app/qml/AttachmentRow.qml
+            app/qml/MediaCard.qml
+            app/qml/MediaControls.qml
+            app/qml/VideoWindow.qml
             app/qml/AlbumMosaic.qml
             app/qml/SearchPopup.qml
             app/qml/ReactionPicker.qml

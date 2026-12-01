@@ -1857,6 +1857,29 @@ void SessionWorker::sendDelete(const QString& peer, const QString& refId)
     }
 }
 
+void SessionWorker::sendMedia(const QString& peer, const QString& localPath, const QString& type,
+    const QString& key, const qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
+    const bool forwarded)
+{
+    try {
+        openSession().sendMedia(peer.toStdString(), localPath.toStdString(), type.toStdString(),
+            SecretBytes(fromHex(key.toStdString())), e2eId.toStdString(), watchFor(*this, localId),
+            replyTo.toStdString(), forwarded, after.toStdString());
+        emitContacts();
+    } catch (const std::exception& e) {
+        emit sendResult(localId, false, QString::fromUtf8(e.what()));
+    }
+}
+
+void SessionWorker::fetchMedia(const QString& peer, const QString& e2eId)
+{
+    try {
+        openSession().requestMedia(peer.toStdString(), e2eId.toStdString());
+    } catch (const std::exception& e) {
+        emit actionFailed(QString::fromUtf8(e.what()));
+    }
+}
+
 void SessionWorker::stopSeeding(const QString& peer, const QString& infoHash)
 {
     try {

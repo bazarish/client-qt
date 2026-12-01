@@ -119,7 +119,8 @@ Item {
         saveDialog.currentFile = delegate.session.defaultSaveUrl(entry.attName)
         saveDialog.open()
     }
-    readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice
+    readonly property bool isMedia: model.type === "video" || model.type === "music"
+    readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice && !delegate.isMedia
         && ((model.attName && model.attName.length > 0)
             || (model.outgoing && model.type === "file"))
     readonly property bool isUnsupported: model.type === "unsupported"
@@ -867,6 +868,19 @@ Item {
             }
 
             Loader {
+                active: delegate.isMedia
+                visible: active
+                sourceComponent: MediaCard {
+                    session: delegate.session
+                    e2eId: model.e2eId
+                    name: model.attName
+                    size: model.attSize
+                    outgoing: model.outgoing
+                    video: model.type === "video"
+                }
+            }
+
+            Loader {
                 active: delegate.isAttachment && !delegate.isAlbum
                 visible: active
                 Layout.fillWidth: true
@@ -1214,6 +1228,13 @@ Item {
         }
 
         FileDialog {
+            id: mediaSaveDialog
+            property string e2eId
+            property real size: 0
+            fileMode: FileDialog.SaveFile
+            onAccepted: delegate.session.saveMediaAs(mediaSaveDialog.e2eId, mediaSaveDialog.size, selectedFile)
+        }
+        FileDialog {
             id: pictureSaveDialog
             property string e2eId
             fileMode: FileDialog.SaveFile
@@ -1252,6 +1273,25 @@ Item {
                         onTriggered: delegate.session.copyPicture(model.e2eId)
                     }
                     ContextMenuItem {
+                        readonly property bool whole: delegate.isMedia && delegate.session !== null
+                            && delegate.session.mediaState(model.e2eId, model.attSize).whole === true
+                        text: App.mobile ? qsTr("Save to Downloads") : qsTr("Save as")
+                        iconName: "save"
+                        visible: whole
+                        height: visible ? implicitHeight : 0
+                        onTriggered: {
+                            if (App.mobile) {
+                                delegate.session.saveMediaToDownloads(model.e2eId, model.attSize, model.attName,
+                                    model.attMime)
+                                return
+                            }
+                            mediaSaveDialog.currentFile = delegate.session.defaultSaveUrl(model.attName)
+                            mediaSaveDialog.e2eId = model.e2eId
+                            mediaSaveDialog.size = model.attSize
+                            mediaSaveDialog.open()
+                        }
+                    }
+                    ContextMenuItem {
                         text: qsTr("Save as")
                         iconName: "save"
                         visible: delegate.pictureUrl.length > 0
@@ -1266,7 +1306,7 @@ Item {
                     ContextMenuItem {
                         text: qsTr("Forward")
                         iconName: "forward"
-                        visible: delegate.actionable && !delegate.isUnsupported && !delegate.isSeed
+                        visible: delegate.actionable && !delegate.isUnsupported && !delegate.isSeed && !delegate.isMedia
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.forwardRequested(model.e2eId)
                     }

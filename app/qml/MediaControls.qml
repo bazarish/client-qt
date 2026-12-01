@@ -1,0 +1,69 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtMultimedia
+import Bazarish
+import "Format.js" as Format
+
+RowLayout {
+    id: root
+    property var player: null
+    property color ink: Theme.text
+    readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
+    readonly property int kMsPerSecond: 1000
+    readonly property int kTrackHeight: 4
+    readonly property int kHandle: 12
+    readonly property int kHeight: 18
+    readonly property int kTrackMinWidth: 96
+    signal playRequested()
+    spacing: 8
+
+    IconButton {
+        iconName: root.playing ? "pause" : "play"
+        Accessible.name: root.playing ? qsTr("Pause") : qsTr("Play")
+        onClicked: root.playing ? root.player.pause() : root.playRequested()
+    }
+    Slider {
+        id: track
+        Layout.fillWidth: true
+        Layout.minimumWidth: root.kTrackMinWidth
+        implicitHeight: root.kHeight
+        from: 0
+        to: root.player !== null && root.player.duration > 0 ? root.player.duration : 1
+        value: root.player !== null ? root.player.position : 0
+        enabled: root.player !== null && root.player.seekable
+        onMoved: root.player.position = value
+        background: Rectangle {
+            x: track.leftPadding
+            y: track.topPadding + (track.availableHeight - height) / 2
+            width: track.availableWidth
+            height: root.kTrackHeight
+            radius: height / 2
+            color: Theme.deep
+            border.color: Theme.border2
+            border.width: 1
+            Rectangle {
+                width: track.visualPosition * parent.width
+                height: parent.height
+                radius: height / 2
+                color: Theme.greenFill
+            }
+        }
+        handle: Rectangle {
+            x: track.leftPadding + track.visualPosition * (track.availableWidth - width)
+            y: track.topPadding + (track.availableHeight - height) / 2
+            implicitWidth: root.kHandle
+            implicitHeight: root.kHandle
+            radius: width / 2
+            color: Theme.greenFill
+        }
+    }
+    Label {
+        text: root.player === null ? ""
+            : Format.minutesSeconds(Math.floor(root.player.position / root.kMsPerSecond)) + " / "
+                + Format.minutesSeconds(Math.floor(Math.max(0, root.player.duration) / root.kMsPerSecond))
+        color: root.ink
+        font.pixelSize: Theme.fontSmall
+    }
+}

@@ -107,6 +107,7 @@ class SessionController : public QObject {
     Q_PROPERTY(bool activeIsGroup READ activeIsGroup NOTIFY activeGroupChanged)
     Q_PROPERTY(qint64 activeChatTimer READ activeChatTimer NOTIFY activeChatTimerChanged)
     Q_PROPERTY(QVariantList activeBotMenu READ activeBotMenu NOTIFY activeBotMenuChanged)
+    Q_PROPERTY(QString playingMedia MEMBER playingMedia_ NOTIFY playingMediaChanged)
     Q_PROPERTY(QVariantList downloads READ downloads NOTIFY downloadsChanged)
     Q_PROPERTY(QUrl downloadFolder READ downloadFolder CONSTANT)
     Q_PROPERTY(bool activeAliasLookup READ activeAliasLookup NOTIFY activePeerChanged)
@@ -268,6 +269,7 @@ public:
     bool activeIsGroup() const { return activeGroup_.has_value(); }
     qint64 activeChatTimer() const { return activeChatTimer_; }
     QVariantList activeBotMenu() const { return activeBotMenu_; }
+    QByteArray mediaBytes(const QString& e2eId, qint64 size) const;
     QVariantList downloads() const { return downloads_; }
     QUrl downloadFolder() const;
     bool activeAliasLookup() const;
@@ -347,6 +349,13 @@ public:
     Q_INVOKABLE void deleteMessages(const QVariantList& localIds);
     Q_INVOKABLE void resend(qint64 localId);
     Q_INVOKABLE void sendFile(const QString& fileUrl);
+    Q_INVOKABLE void sendMedia(const QString& fileUrl, const QString& type);
+    Q_INVOKABLE void attachMediaFiles(const QStringList& fileUrls);
+    Q_INVOKABLE void fetchMedia(const QString& e2eId);
+    Q_INVOKABLE QVariantMap mediaState(const QString& e2eId, qint64 size) const;
+    Q_INVOKABLE bool attachMedia(QObject* player, const QString& e2eId, qint64 size, const QString& name);
+    Q_INVOKABLE void saveMediaAs(const QString& e2eId, qint64 size, const QString& fileUrl);
+    Q_INVOKABLE void saveMediaToDownloads(const QString& e2eId, qint64 size, const QString& name, const QString& mime);
     QObject* pending() { return &pending_; }
     int textRoom() const;
     Q_INVOKABLE void attachPictureFiles(const QStringList& fileUrls);
@@ -556,6 +565,7 @@ signals:
     void activeMembersChanged();
     void activeChatTimerChanged();
     void activeBotMenuChanged();
+    void playingMediaChanged();
     void downloadsChanged();
     void pagingChanged();
     void scrollToBottom();
@@ -706,6 +716,7 @@ private:
     bool activeMemberListHeld_ = false;
     qint64 activeChatTimer_ = 0;
     QVariantList activeBotMenu_;
+    QString playingMedia_;
     QVariantList downloads_;
     QVariantList aliasHoldings_;
     QString aliasNote_;

@@ -5,6 +5,8 @@
 
 #include <TranscriptDb.hpp>
 
+#include <filesystem>
+
 #include <QByteArray>
 #include <QMap>
 #include <QString>
@@ -119,6 +121,8 @@ public:
     bool open(const QString& dbPath, const SecretBytes& key);
 
     QByteArray media(const QString& key) const;
+    QString mediaKey(const QString& e2eId) const;
+    std::filesystem::path mediaPath(const QString& e2eId) const;
     qint64 idForKey(const QString& peer, const QString& e2eId, bool outgoing) const;
     qint64 oldestOfType(const QString& peer, const QString& type, bool outgoing) const;
     StoredMessage messageByE2e(const QString& e2eId, const QString& peer) const;
@@ -192,6 +196,7 @@ public:
     [[nodiscard]] bool markOutgoingReadUpTo(
         const QString& peer, qint64 uptoId, int readStatus, int minStatus, int maxStatus);
     [[nodiscard]] bool setSavedPath(qint64 id, const QString& path);
+    [[nodiscard]] bool setMediaKey(const QString& e2eId, const QString& key);
     [[nodiscard]] bool setHasPicture(qint64 id, bool has);
     [[nodiscard]] bool keepMedia(const QString& key, const QByteArray& bytes);
     [[nodiscard]] bool editContent(qint64 id, const QString& text, const QString& keyboard);

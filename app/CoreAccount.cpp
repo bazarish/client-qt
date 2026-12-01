@@ -60,6 +60,7 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestSendEdit", QT_TR_NOOP("Sending an edit")},
         {"requestSendDelete", QT_TR_NOOP("Deleting a message for both sides")},
         {"requestStopSeeding", QT_TR_NOOP("Removing a file from the seeder")},
+        {"requestFetchMedia", QT_TR_NOOP("Fetching a video or music")},
         {"requestDeleteOnOwnDevices", QT_TR_NOOP("Deleting a message on your devices")},
         {"requestUnsend", QT_TR_NOOP("Withdrawing a file")},
         {"requestAcceptContact", QT_TR_NOOP("Agreeing to a contact request")},
@@ -187,6 +188,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestSendEdit, worker_, &SessionWorker::sendEdit);
     connect(&commands_, &AccountCommands::requestSendDelete, worker_, &SessionWorker::sendDelete);
     connect(&commands_, &AccountCommands::requestStopSeeding, worker_, &SessionWorker::stopSeeding);
+    connect(&commands_, &AccountCommands::requestSendMedia, worker_, &SessionWorker::sendMedia);
+    connect(&commands_, &AccountCommands::requestFetchMedia, worker_, &SessionWorker::fetchMedia);
     connect(&commands_, &AccountCommands::requestDeleteOnOwnDevices, worker_,
         &SessionWorker::deleteOnOwnDevices);
     connect(&commands_, &AccountCommands::requestUnsend, worker_, &SessionWorker::dropSentFile);
@@ -559,6 +562,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&log_, &OperationLog::removed, &events_, &AccountEvents::opRemoved);
     connect(&commands_, &AccountCommands::sendText, this, &CoreAccount::sendText);
     connect(&commands_, &AccountCommands::sendFile, this, &CoreAccount::sendFile);
+    connect(&commands_, &AccountCommands::sendMedia, this, &CoreAccount::sendMedia);
+    connect(&commands_, &AccountCommands::fetchMedia, &commands_, &AccountCommands::requestFetchMedia);
     connect(&commands_, &AccountCommands::sendPicture, this, &CoreAccount::sendPicture);
     connect(&commands_, &AccountCommands::sendVoice, this, &CoreAccount::sendVoice);
     connect(&commands_, &AccountCommands::forwardMessage, this, &CoreAccount::forwardMessage);

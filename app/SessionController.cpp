@@ -6,6 +6,7 @@
 #include "Documents.hpp"
 #include "GatewayAddress.hpp"
 #include "MailboxFill.hpp"
+#include "MediaSource.hpp"
 #include "MediaKeys.hpp"
 #include "MentionText.hpp"
 #include "SessionShared.hpp"
@@ -26,6 +27,9 @@
 #include "PhotoShot.hpp"
 #include "ResolverConfig.hpp"
 #include "Session.hpp"
+
+#include <MediaStore.hpp>
+#include <MessageTypes.hpp>
 
 #include <bazarish/Crypto.hpp>
 #include <bazarish/Limits.hpp>
@@ -50,6 +54,7 @@
 #include <QMetaMethod>
 #include <QSet>
 #include <QImage>
+#include <QMediaPlayer>
 #include <QMimeDatabase>
 #include <QQuickItemGrabResult>
 #include <chrono>
@@ -1267,6 +1272,130 @@ void SessionController::sendFile(const QString& fileUrl)
     }
     unblockBeforeWriting(activePeer_);
     emit commands_.sendFile(activePeer_, source, takeReply(), newE2eId(), QString(), QString());
+}
+
+void SessionController::sendMedia(const QString& fileUrl, const QString& type)
+{
+    const QString source = dialogTarget(fileUrl);
+    if (source.isEmpty() || activePeer_.isEmpty()) {
+        return;
+    }
+    unblockBeforeWriting(activePeer_);
+    emit commands_.sendMedia(activePeer_, source, type, takeReply(), newE2eId());
+}
+
+void SessionController::attachMediaFiles(const QStringList& fileUrls)
+{
+    QStringList pictures;
+    for (const QString& url : fileUrls) {
+        const QString mime = QMimeDatabase().mimeTypeForFile(dialogTarget(url), QMimeDatabase::MatchExtension).name();
+        if (mime.startsWith(QStringLiteral("video/"))) {
+            sendMedia(url, QString::fromLatin1(bazarish::client::kTypeVideo));
+        } else {
+            pictures << url;
+        }
+    }
+    if (!pictures.isEmpty()) {
+        attachPictureFiles(pictures);
+    }
+}
+
+void SessionController::fetchMedia(const QString& e2eId)
+{
+    if (!activePeer_.isEmpty() && !store_.mediaKey(e2eId).isEmpty()) {
+        emit commands_.fetchMedia(activePeer_, e2eId);
+    }
+}
+
+QVariantMap SessionController::mediaState(const QString& e2eId, const qint64 size) const
+{
+    const bool stored = !store_.mediaKey(e2eId).isEmpty();
+    const qint64 have = stored
+        ? std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(store_.mediaPath(e2eId))))
+        : (store_.media(QString::fromLatin1(bazarish::client::kFileKeyPrefix) + e2eId).isEmpty() ? 0 : size);
+    return {
+        {QStringLiteral("stored"), stored},
+        {QStringLiteral("have"), have},
+        {QStringLiteral("whole"), size > 0 && have >= size},
+    };
+}
+
+bool SessionController::attachMedia(QObject* player, const QString& e2eId, const qint64 size, const QString& name)
+{
+    auto* const media = qobject_cast<QMediaPlayer*>(player);
+    if (media == nullptr) {
+        return false;
+    }
+    const QString key = store_.mediaKey(e2eId);
+    const QByteArray carried
+        = key.isEmpty() ? store_.media(QString::fromLatin1(bazarish::client::kFileKeyPrefix) + e2eId) : QByteArray();
+    if (key.isEmpty() && carried.isEmpty()) {
+        return false;
+    }
+    const QUrl hint(QStringLiteral("media/") + name);
+    if (key.isEmpty()) {
+        // ownership: allowed - the player is the source's Qt parent
+        media->setSourceDevice(new MediaSource(carried, media), hint);
+        return true;
+    }
+    const SecretBytes secret(fromHex(key.toStdString()));
+    // ownership: allowed - the player is the source's Qt parent
+    media->setSourceDevice(new MediaSource(store_.mediaPath(e2eId), secret, size, media), hint);
+    return true;
+}
+
+QByteArray SessionController::mediaBytes(const QString& e2eId, const qint64 size) const
+{
+    const QString key = store_.mediaKey(e2eId);
+    if (key.isEmpty()) {
+        return store_.media(QString::fromLatin1(bazarish::client::kFileKeyPrefix) + e2eId);
+    }
+    QByteArray plain;
+    bazarish::client::readStoredMedia(store_.mediaPath(e2eId), SecretBytes(fromHex(key.toStdString())),
+        static_cast<std::uint64_t>(size), [&](const std::uint8_t* data, const std::size_t take) {
+            plain.append(reinterpret_cast<const char*>(data), static_cast<qsizetype>(take));
+        });
+    return plain;
+}
+
+void SessionController::saveMediaAs(const QString& e2eId, const qint64 size, const QString& fileUrl)
+{
+    const QString path = dialogTarget(fileUrl);
+    if (path.isEmpty()) {
+        return;
+    }
+    try {
+        const std::unique_ptr<bazarish::client::FileOutput> out = openOutput(path);
+        const QString key = store_.mediaKey(e2eId);
+        if (key.isEmpty()) {
+            const QByteArray carried = mediaBytes(e2eId, size);
+            out->write(bazarish::viewOf(std::string_view(carried.constData(), static_cast<std::size_t>(carried.size()))));
+        } else {
+            bazarish::client::readStoredMedia(store_.mediaPath(e2eId), SecretBytes(fromHex(key.toStdString())),
+                static_cast<std::uint64_t>(size), [&](const std::uint8_t* data, const std::size_t take) {
+                    out->write(bazarish::viewOf(std::string_view(reinterpret_cast<const char*>(data), take)));
+                });
+        }
+        out->finish();
+    } catch (const std::exception& error) {
+        bazarish::log::warn("media not saved: {}", error.what());
+        emit actionFailed(tr("Could not write %1").arg(path));
+        return;
+    }
+    emit actionOk(tr("Saved"));
+}
+
+void SessionController::saveMediaToDownloads(
+    const QString& e2eId, const qint64 size, const QString& name, const QString& mime)
+{
+    try {
+        saveIntoDownloads(name, mime, mediaBytes(e2eId, size));
+    } catch (const std::exception& error) {
+        bazarish::log::warn("media not saved to Downloads: {}", error.what());
+        emit actionFailed(tr("Could not save to Downloads"));
+        return;
+    }
+    emit actionOk(tr("Saved to Downloads"));
 }
 
 void SessionController::attachPictureFiles(const QStringList& fileUrls)

@@ -135,6 +135,8 @@ private:
     static QString mediaKeyOf(const StoredMessage& m);
     QByteArray mediaOf(const StoredMessage& m) const;
     void dispatchSend(const StoredMessage& m, const QByteArray& media);
+    void sendMedia(const QString& peer, const QString& path, const QString& type, const QString& replyTo,
+        const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
         const QString& e2eId, const QString& text, const QString& partOf);
     void shareDownload(const QString& id, const QString& peer, const QString& e2eId);

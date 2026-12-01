@@ -77,8 +77,12 @@ conversation by conversation, and drops old history a conversation at a time.
 **Where the bytes are.** The transcript's `messages` table holds text and
 metadata. Pictures and voice notes are kept beside it in the same file under
 `picture:<id>` and `voice:<id>`. Files sent or received stay outside the
-database: they travel directly between the two clients and land wherever the
-user saved them.
+database: they travel as torrents and land wherever the user saved them. A video
+or music too large for its message lies in the media store, the folder beside the
+database named after it with `.media` added: the torrent's ciphertext under a name
+derived from the message id, the key in the `media_keys` table. The store counts in
+the database's size, and a stored file goes when its message goes; one already gone
+is a line in the log.
 
 **What the figures mean.** A conversation's weight is what its rows and its
 pictures hold - content, not pages. The file is always larger: it also carries

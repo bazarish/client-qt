@@ -2375,12 +2375,6 @@
       "zh": "照片",
       "ar": "صورة"
     },
-    "Image": {
-      "ru": "Изображение",
-      "es": "Imagen",
-      "zh": "图片",
-      "ar": "صورة"
-    },
     "Picture copied": {
       "ru": "Картинка скопирована",
       "es": "Imagen copiada",
@@ -3028,12 +3022,6 @@
       "es": "Enviar",
       "zh": "发送",
       "ar": "إرسال"
-    },
-    "Send pictures": {
-      "ru": "Отправить картинки",
-      "es": "Enviar imágenes",
-      "zh": "发送图片",
-      "ar": "إرسال صور"
     },
     "Send file": {
       "ru": "Отправить файл",
@@ -6526,6 +6514,84 @@
       "es": "El seeder no acepta tus archivos",
       "zh": "做种者不接收你的文件",
       "ar": "لا يقبل الباذر ملفاتك"
+    },
+    "All files": {
+      "ru": "Все файлы",
+      "es": "Todos los archivos",
+      "zh": "所有文件",
+      "ar": "كل الملفات"
+    },
+    "Audio": {
+      "ru": "Аудио",
+      "es": "Audio",
+      "zh": "音频",
+      "ar": "صوت"
+    },
+    "Fetching a video or music": {
+      "ru": "Загрузка видео или музыки",
+      "es": "Descargando un vídeo o música",
+      "zh": "正在获取视频或音乐",
+      "ar": "جلب فيديو أو موسيقى"
+    },
+    "Loading %1%": {
+      "ru": "Загрузка %1%",
+      "es": "Cargando %1%",
+      "zh": "正在加载 %1%",
+      "ar": "جارٍ التحميل %1%"
+    },
+    "Media": {
+      "ru": "Медиа",
+      "es": "Multimedia",
+      "zh": "媒体",
+      "ar": "وسائط"
+    },
+    "Pause": {
+      "ru": "Пауза",
+      "es": "Pausa",
+      "zh": "暂停",
+      "ar": "إيقاف مؤقت"
+    },
+    "Photos and videos": {
+      "ru": "Фото и видео",
+      "es": "Fotos y vídeos",
+      "zh": "照片和视频",
+      "ar": "صور ومقاطع فيديو"
+    },
+    "Play": {
+      "ru": "Воспроизвести",
+      "es": "Reproducir",
+      "zh": "播放",
+      "ar": "تشغيل"
+    },
+    "Send audio": {
+      "ru": "Отправить аудио",
+      "es": "Enviar audio",
+      "zh": "发送音频",
+      "ar": "إرسال صوت"
+    },
+    "Send photos and videos": {
+      "ru": "Отправить фото и видео",
+      "es": "Enviar fotos y vídeos",
+      "zh": "发送照片和视频",
+      "ar": "إرسال صور ومقاطع فيديو"
+    },
+    "This video cannot be played here": {
+      "ru": "Это видео здесь не воспроизводится",
+      "es": "Este vídeo no se puede reproducir aquí",
+      "zh": "此视频无法在这里播放",
+      "ar": "لا يمكن تشغيل هذا الفيديو هنا"
+    },
+    "[audio]": {
+      "ru": "[аудио]",
+      "es": "[audio]",
+      "zh": "[音频]",
+      "ar": "[صوت]"
+    },
+    "[video]": {
+      "ru": "[видео]",
+      "es": "[vídeo]",
+      "zh": "[视频]",
+      "ar": "[فيديو]"
     }
   }
 }

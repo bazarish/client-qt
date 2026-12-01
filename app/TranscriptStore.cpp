@@ -145,6 +145,16 @@ QByteArray TranscriptReader::media(const QString& key) const
     return toQByteArray(core_->media(utf8(key)));
 }
 
+QString TranscriptReader::mediaKey(const QString& e2eId) const
+{
+    return QString::fromStdString(core_->mediaKey(utf8(e2eId)));
+}
+
+std::filesystem::path TranscriptReader::mediaPath(const QString& e2eId) const
+{
+    return core_->mediaPath(utf8(e2eId));
+}
+
 qint64 TranscriptReader::idForKey(const QString& peer, const QString& e2eId, const bool outgoing) const
 {
     return core_->idForKey(utf8(peer), utf8(e2eId), outgoing);
@@ -503,6 +513,11 @@ bool TranscriptStore::markOutgoingReadUpTo(const QString& peer, const qint64 upt
     const int readStatus, const int minStatus, const int maxStatus)
 {
     return store().markOutgoingReadUpTo(utf8(peer), uptoId, readStatus, minStatus, maxStatus);
+}
+
+bool TranscriptStore::setMediaKey(const QString& e2eId, const QString& key)
+{
+    return store().setMediaKey(utf8(e2eId), utf8(key));
 }
 
 bool TranscriptStore::setSavedPath(const qint64 id, const QString& path)
