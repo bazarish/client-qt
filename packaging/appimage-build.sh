@@ -26,7 +26,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
   build-essential cmake git ca-certificates wget file rsync patchelf python3-pip tcl \
   libssl-dev zlib1g-dev libsqlcipher-dev libopus-dev libqrencode-dev libbrotli-dev \
-  libboost-dev libboost-program-options-dev \
+  libboost1.81-dev libboost-program-options1.81-dev libboost-json1.81-dev libboost-url1.81-dev \
   qt6-base-dev qt6-declarative-dev qt6-multimedia-dev libgl-dev libxkbcommon-dev \
   libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
   libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
