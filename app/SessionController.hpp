@@ -517,7 +517,7 @@ public:
     Q_INVOKABLE void shareDownload(const QString& id, const QString& peer);
     Q_INVOKABLE bool takesTorrents(const QString& peer) const
     {
-        return !isSavedChat(peer) && !store_.groupState(peer).has_value();
+        return !isSavedChat(peer);
     }
     Q_INVOKABLE void publishPersonalDest();
     Q_INVOKABLE void renewPersonalDest();
