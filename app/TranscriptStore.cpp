@@ -7,6 +7,8 @@
 #include "SessionShared.hpp"
 #include "SystemNotes.hpp"
 
+#include <MessageTypes.hpp>
+
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QStringList>
@@ -243,6 +245,9 @@ QVector<SearchHit> TranscriptReader::searchPage(const QString& peer, const QStri
         return hits;
     }
     const auto textOf = [](const client::SearchableRow& row) {
+        if (row.type == client::kTypeSeed) {
+            return QString();
+        }
         const QString stored = qt(row.text);
         return isServiceMessage(qt(row.type)) ? systemNoteText(stored) : stored;
     };

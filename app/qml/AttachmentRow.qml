@@ -30,7 +30,7 @@ ColumnLayout {
     }
 
     ColumnLayout {
-        visible: root.entry.outgoing && root.entry.transferStage.length > 0
+        visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length > 0
         Layout.fillWidth: true
         Layout.minimumWidth: stageMetrics.width
         spacing: 2
@@ -137,11 +137,60 @@ ColumnLayout {
             elide: Text.ElideRight
         }
     }
+    readonly property bool seed: root.entry.type === "seed"
+    readonly property var seeder: root.seed && root.entry.seeder ? root.entry.seeder : ({})
+    readonly property string seederPhase: root.seeder.state || ""
+    readonly property bool seeding: root.entry.seedState !== undefined && root.entry.seedState.startsWith("seeding:")
     Label {
-        visible: root.entry.outgoing && root.entry.transferStage.length === 0
-            && (root.entry.seedState === "seeding" || root.entry.seedState === "missing")
+        visible: root.seed && root.seeder.encrypted === true
         Layout.fillWidth: true
-        text: root.entry.seedState === "seeding" ? qsTr("Seeding") : qsTr("File not found")
+        text: qsTr("The content is encrypted, the seeder cannot read it")
+        color: Theme.textDim
+        font.pixelSize: Theme.fontSmall
+        font.italic: true
+        wrapMode: Text.Wrap
+    }
+    RowLayout {
+        visible: root.seederPhase === "fetching"
+        Layout.fillWidth: true
+        spacing: 6
+        ProgressBar {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 4
+            from: 0
+            to: 100
+            value: root.seeder.percent || 0
+        }
+        Label {
+            text: (root.seeder.percent || 0) + "%"
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+        }
+    }
+    Label {
+        visible: root.seederPhase.length > 0 && root.seederPhase !== "fetching"
+        Layout.fillWidth: true
+        text: {
+            switch (root.seederPhase) {
+            case "connecting": return qsTr("Connecting")
+            case "seeding": return qsTr("Seeding (%1)").arg(root.seeder.peers || 0)
+            case "paused": return qsTr("Paused")
+            case "too-large": return qsTr("Larger than the quota")
+            case "refused": return qsTr("Not accepted")
+            case "evicted": return qsTr("Removed by quota")
+            }
+            return ""
+        }
+        color: Theme.textDim
+        font.pixelSize: Theme.fontSmall
+        elide: Text.ElideRight
+    }
+    Label {
+        visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
+            && (root.seeding || root.entry.seedState === "missing")
+        Layout.fillWidth: true
+        text: root.seeding ? qsTr("Seeding (%1)").arg(root.entry.seedState.split(":")[1])
+            : qsTr("File not found")
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideRight
@@ -149,7 +198,7 @@ ColumnLayout {
     Button {
         id: seedButton
         focusPolicy: Theme.pressFocus
-        visible: root.entry.outgoing && root.entry.transferStage.length === 0
+        visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
             && root.entry.seedState === "stopped"
         text: qsTr("Seed")
         onClicked: if (root.session) {

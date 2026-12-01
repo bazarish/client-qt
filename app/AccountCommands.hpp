@@ -111,6 +111,8 @@ signals:
     void requestSendEdit(const QString& peer, const QString& refId, qint64 localId,
         const QString& text);
     void requestSendDelete(const QString& peer, const QString& refId);
+    // An empty infoHash takes every file off that seeder.
+    void requestStopSeeding(const QString& peer, const QString& infoHash);
     void requestDeleteOnOwnDevices(const QString& peer, const QString& refId, bool incoming);
     void requestUnsend(const QString& refId);
     void requestSetAvatar(const QByteArray& jpeg);

@@ -59,6 +59,13 @@ public:
         return encodeSystemNote(QT_TR_NOOP("A message could not be read")).toStdString();
     }
 
+    std::string seederService(const bool accepting) const override
+    {
+        return encodeSystemNote(accepting ? QT_TR_NOOP("The seeder accepts your files")
+                                          : QT_TR_NOOP("The seeder does not accept your files"))
+            .toStdString();
+    }
+
     std::string callRecord(const bool incoming, const std::string& outcome) const override
     {
         if (outcome == client::kCallMarkAnswered) {

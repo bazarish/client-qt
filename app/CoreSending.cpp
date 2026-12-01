@@ -4,6 +4,7 @@
 #include "DeliveryStatus.hpp"
 #include "Documents.hpp"
 #include "MediaKeys.hpp"
+#include "MessageTypes.hpp"
 #include "OutboundCourier.hpp"
 #include "SessionShared.hpp"
 #include "TorrentShelf.hpp"
@@ -368,9 +369,13 @@ void CoreAccount::editMessage(
 void CoreAccount::deleteMessage(const QString& peer, const qint64 localId, const QString& e2eId,
     const bool outgoing, const bool everyone)
 {
+    const StoredMessage row = store_.messageById(localId);
     if (!store_.removeById(localId)) {
         reportUnsaved();
         return;
+    }
+    if (row.type == QLatin1String(client::kTypeSeed) && !row.attRef.isEmpty()) {
+        emit commands_.requestStopSeeding(peer, row.attRef);
     }
     log_.drop(sendOpId(localId));
     if (!e2eId.isEmpty()) {

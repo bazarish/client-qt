@@ -1093,6 +1093,19 @@ QString SessionController::contactStatus(const QString& peer) const
     return book_.state(peer).status;
 }
 
+QVariantMap SessionController::seederState(const QString& peer) const
+{
+    const ContactState state = book_.state(peer);
+    if (state.seederService.isEmpty()) {
+        return {};
+    }
+    return {
+        {QStringLiteral("service"), state.seederService},
+        {QStringLiteral("used"), state.seederUsed},
+        {QStringLiteral("quota"), state.seederQuota},
+    };
+}
+
 void SessionController::setStatus(const QString& status)
 {
     const QString trimmed = status.trimmed();

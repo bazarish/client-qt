@@ -152,7 +152,7 @@ The upkeep reads no mail. The account's worker sleeps until the soonest duty tha
 is due and wakes early for each event handed to it: news from the outbox, a
 background errand that finished, a change of the account's own devices. Its
 duties are the settled deliveries and the echoes of this device's own sends to
-the account's other devices, file requests that run out, the account's epoch keys
+the account's other devices, torrents made ready to send and asks to seed, the account's epoch keys
 and presence schedules at their deadlines, the delegation check at most once an
 hour, and the alias registry, asked when the account connects or registers and
 otherwise at most once an hour. A duty that fails is tried again on the next

@@ -4,7 +4,11 @@
 #include "DeliveryStatus.hpp"
 #include "SystemNotes.hpp"
 
+#include <MessageTypes.hpp>
+
 #include <QDateTime>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSet>
 
 #include <algorithm>
@@ -188,7 +192,14 @@ QVariant ConversationModel::data(const QModelIndex& index, int role) const
     switch (role) {
     case OutgoingRole: return m.outgoing;
     case TypeRole: return m.type;
-    case TextRole: return isServiceMessage(m.type) ? systemNoteText(m.text) : m.text;
+    case TextRole:
+        if (m.type == QLatin1String(bazarish::client::kTypeSeed)) {
+            return QString();
+        }
+        return isServiceMessage(m.type) ? systemNoteText(m.text) : m.text;
+    case SeederRole:
+        return m.type == QLatin1String(bazarish::client::kTypeSeed) ? QJsonDocument::fromJson(m.text.toUtf8()).object().toVariantMap()
+                                                  : QVariantMap();
     case AttNameRole: return m.attName;
     case AttMimeRole: return m.attMime;
     case AttSizeRole: return m.attSize;
@@ -248,7 +259,8 @@ QHash<int, QByteArray> ConversationModel::roleNames() const
         {ReplyToRole, "replyTo"}, {AuthorRole, "author"}, {ContactableRole, "contactable"},
         {FromHostRole, "fromHost"}, {DeviceRole, "device"}, {ReactionsRole, "reactions"},
         {FreshReactionsRole, "freshReactions"}, {PictureVersionRole, "pictureVersion"},
-        {MentionsMeRole, "mentionsMe"}, {AlbumRole, "album"}, {FoldedRole, "folded"}};
+        {MentionsMeRole, "mentionsMe"}, {AlbumRole, "album"}, {FoldedRole, "folded"},
+        {SeederRole, "seeder"}};
 }
 
 namespace {

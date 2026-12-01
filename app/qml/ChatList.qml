@@ -292,6 +292,8 @@ Item {
                     Avatar {
                         visible: !model.saved
                         fingerprint: model.fingerprint
+                        kind: root.session && root.session.contactsRevision >= 0
+                            ? root.session.contactKind(model.fingerprint) : ""
                         size: 44
                         Rectangle {
                             readonly property bool online: root.session !== null

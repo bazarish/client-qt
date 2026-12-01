@@ -13,6 +13,8 @@ WindowPopup {
     property string pendingSource: ""
     property bool showEncrypted: true
     property bool showPlain: true
+    readonly property int kDirectionBadge: 36
+    readonly property int kDirectionIcon: 20
     readonly property var listed: root.session ? root.session.downloads : []
     readonly property var rows: root.listed.filter(row =>
             (row.encrypted ? root.showEncrypted : root.showPlain)
@@ -54,7 +56,9 @@ WindowPopup {
         if (row.uploadRate > 0) {
             parts.push("↑ " + qsTr("%1/s").arg(App.humanBytes(row.uploadRate)))
         }
-        if (row.connections > 0) {
+        if (row.own) {
+            parts.push(qsTr("Leechers: %1").arg(row.connections))
+        } else if (row.connections > 0) {
             parts.push(qsTr("Peers: %1").arg(row.connections))
         }
         if (row.seedUntil > 0 && row.phase === "seeding") {
@@ -179,70 +183,91 @@ WindowPopup {
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.leftMargin: Theme.contentInset
-                    Layout.rightMargin: Theme.contentInset
-                    Layout.topMargin: 8
-                    spacing: 8
-                    Icon {
-                        visible: row.modelData.encrypted
-                        name: "key"
-                        color: Theme.green
-                        size: Theme.iconInline
-                    }
-                    Icon {
-                        visible: row.modelData.folder
-                        name: "folder"
-                        color: Theme.textDim
-                        size: Theme.iconInline
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: row.modelData.name
-                        color: Theme.text
-                        elide: Text.ElideMiddle
-                        TapHandler {
-                            enabled: row.modelData.path.length > 0
-                            onTapped: root.session.showInFolder(row.modelData.path)
-                        }
-                        HoverHandler {
-                            enabled: row.modelData.path.length > 0
-                            cursorShape: Qt.PointingHandCursor
-                        }
-                    }
-                    MenuButton {
-                        text: qsTr("Share")
-                        enabled: row.modelData.phase !== "failed" && row.modelData.phase !== "preparing"
-                            && row.modelData.size > 0
-                        onClicked: shareSheet.openForDownload(row.modelData.id)
-                    }
-                    IconButton {
-                        iconName: "trash"
-                        Accessible.name: qsTr("Remove")
-                        onClicked: root.session.cancelTransfer(row.modelData.id)
-                    }
-                }
-                Label {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.contentInset
-                    Layout.rightMargin: Theme.contentInset
-                    text: root.detailText(row.modelData)
-                    color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                    elide: Text.ElideRight
-                }
-                Rectangle {
-                    visible: row.modelData.progress < 1 && row.modelData.phase !== "seeding"
-                        && row.modelData.phase !== "failed" && row.modelData.phase !== "stopped"
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.contentInset
-                    Layout.rightMargin: Theme.contentInset
-                    height: 4
-                    radius: 2
-                    color: Theme.deep
+                    spacing: 10
                     Rectangle {
-                        width: parent.width * Math.max(0, Math.min(1, row.modelData.progress))
-                        height: parent.height
-                        radius: 2
-                        color: Theme.greenFill
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.topMargin: 8
+                        width: root.kDirectionBadge
+                        height: width
+                        radius: width / 2
+                        color: Theme.surfaceAlt
+                        Icon {
+                            anchors.centerIn: parent
+                            name: row.modelData.own ? "up" : "down"
+                            color: row.modelData.own ? Theme.green : Theme.accent
+                            size: root.kDirectionIcon
+                            weight: 2.5
+                        }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.rightMargin: Theme.contentInset
+                            Layout.topMargin: 8
+                            spacing: 8
+                            Icon {
+                                visible: row.modelData.encrypted
+                                name: "key"
+                                color: Theme.green
+                                size: Theme.iconInline
+                            }
+                            Icon {
+                                visible: row.modelData.folder
+                                name: "folder"
+                                color: Theme.textDim
+                                size: Theme.iconInline
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: row.modelData.name
+                                color: Theme.text
+                                elide: Text.ElideMiddle
+                                TapHandler {
+                                    enabled: row.modelData.path.length > 0
+                                    onTapped: root.session.showInFolder(row.modelData.path)
+                                }
+                                HoverHandler {
+                                    enabled: row.modelData.path.length > 0
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+                            }
+                            MenuButton {
+                                text: qsTr("Share")
+                                enabled: row.modelData.phase !== "failed" && row.modelData.phase !== "preparing"
+                                    && row.modelData.size > 0
+                                onClicked: shareSheet.openForDownload(row.modelData.id)
+                            }
+                            IconButton {
+                                iconName: "trash"
+                                Accessible.name: qsTr("Remove")
+                                onClicked: root.session.cancelTransfer(row.modelData.id)
+                            }
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            Layout.rightMargin: Theme.contentInset
+                            text: root.detailText(row.modelData)
+                            color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                            elide: Text.ElideRight
+                        }
+                        Rectangle {
+                            visible: row.modelData.progress < 1 && row.modelData.phase !== "seeding"
+                                && row.modelData.phase !== "failed" && row.modelData.phase !== "stopped"
+                            Layout.fillWidth: true
+                            Layout.rightMargin: Theme.contentInset
+                            height: 4
+                            radius: 2
+                            color: Theme.deep
+                            Rectangle {
+                                width: parent.width * Math.max(0, Math.min(1, row.modelData.progress))
+                                height: parent.height
+                                radius: 2
+                                color: Theme.greenFill
+                            }
+                        }
                     }
                 }
                 Hairline { Layout.topMargin: 4 }

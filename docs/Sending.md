@@ -58,8 +58,6 @@ starts every 30 s.
 | Outbound destination, per correspondent: closed after no delivery for | 600 s |
 | Warm destination pool | 2 destinations, 3 tunnels each |
 | Call signal worth sending for | 60 s after it was written |
-| File request worth sending for | until the request's answer time |
-| File offer worth sending for | the 30 minutes the file is served |
 
 An outbound destination is replaced at least hourly, so no long-lived set of
 tunnels carries one correspondence, and one that has carried nothing for ten
@@ -77,7 +75,7 @@ server admits one contact request per sending address a day and refuses the next
 | Final refusal (unknown pass, message too large, contact request too large) | The letter is settled with its reason |
 | Transient refusal (storage full, contact rate limit) | The letter is settled with its reason; a resend later may be accepted |
 | Signed confirmation | The letter is settled; the message is recorded as stored by the recipient's server |
-| A call signal or file letter outlived its time | The letter is settled as out of date: *The message went out of date before delivery* |
+| A call signal outlived its time | The letter is settled as out of date: *The message went out of date before delivery* |
 | The contact was removed | Its letters are settled as withdrawn: *The recipient was removed before delivery* |
 | The recipient's key does not seal the letter | The letter is settled: *The message could not be encrypted for the recipient* |
 
@@ -182,13 +180,15 @@ protocol's 512 KiB payload.
 | Picture | Scaled to a long edge of 1600 and re-encoded - JPEG at quality 85, or PNG when the image has an alpha channel. Quality and then the long edge are stepped down, to quality 45 and an edge of 640, until the result is at most 256 KiB |
 | Voice message | Opus at the call format - 48 kHz mono, 20 ms frames, each length-prefixed - at most two minutes long, and bounded by the payload limit less an 8 KiB envelope reserve |
 
-A file is transferred directly between the two clients
-(`docs-main/api/FileTransfer.md`).
+A file over the payload limit travels as an encrypted torrent between the clients
+(`docs-main/api/FileTransfer.md`). The client hands it to every seeder that serves the
+account as well and shows it in that seeder's chat as sent automatically
+(`docs-main/Seeder.md`).
 
 ## Outbound addresses
 
 One destination is held per recipient destination for the term stated above, then
 discarded; a destination that has carried one correspondent's traffic is not
 reassigned to another. Destinations are taken from the warm pool, which is
-refilled immediately. Single-use destinations are retained for file transfers and
+refilled immediately. Single-use destinations are retained for torrents and
 call media only.

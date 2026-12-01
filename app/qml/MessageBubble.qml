@@ -94,7 +94,9 @@ Item {
     readonly property bool isAlbum: delegate.albumItems.length > 1
     readonly property var albumPictures: delegate.albumItems.filter((item) => item.type === "image")
     readonly property var albumFiles: delegate.albumItems.filter((item) => item.type === "file")
-    readonly property var ownEntry: ({ msgId: model.msgId, e2eId: model.e2eId,
+    readonly property bool isSeed: model.type === "seed"
+    readonly property var ownEntry: ({ msgId: model.msgId, e2eId: model.e2eId, type: model.type,
+        seeder: model.seeder,
         outgoing: model.outgoing, attName: model.attName, attSize: model.attSize, attMime: model.attMime,
         carried: model.carried, savedPath: model.savedPath, uploadProgress: model.uploadProgress,
         downloading: model.downloading, downloadReceived: model.downloadReceived,
@@ -132,7 +134,7 @@ Item {
         ? delegate.session.replyPreview(model.replyTo) : null
     readonly property bool hasReplyQuote: delegate.replyInfo !== null && delegate.replyInfo.found
 
-    readonly property bool reactable: !delegate.isSystem && !delegate.isContactRequest
+    readonly property bool reactable: !delegate.isSystem && !delegate.isContactRequest && !delegate.isSeed
         && model.e2eId && model.e2eId.length > 0
     readonly property int kStickerMaxEmoji: 3
     readonly property int kStickerOnePixels: 56
@@ -582,6 +584,26 @@ Item {
                     font.pixelSize: Theme.fontSmall
                     Layout.fillWidth: true
                 }
+            }
+
+            RowLayout {
+                visible: delegate.isSeed
+                Layout.fillWidth: true
+                Layout.bottomMargin: 2
+                spacing: 5
+                Icon { name: "cloud"; color: Theme.textDim; size: 13 }
+                Label {
+                    text: qsTr("Sent automatically")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+                Icon {
+                    visible: delegate.isSeed && model.seeder.encrypted === true
+                    name: "lock"
+                    color: Theme.green
+                    size: 13
+                }
+                Item { Layout.fillWidth: true }
             }
 
             Rectangle {
@@ -1244,14 +1266,14 @@ Item {
                     ContextMenuItem {
                         text: qsTr("Forward")
                         iconName: "forward"
-                        visible: delegate.actionable && !delegate.isUnsupported
+                        visible: delegate.actionable && !delegate.isUnsupported && !delegate.isSeed
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.forwardRequested(model.e2eId)
                     }
                     ContextMenuItem {
                         text: qsTr("Reply")
                         iconName: "reply"
-                        visible: delegate.actionable
+                        visible: delegate.actionable && !delegate.isSeed
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.reply()
                     }

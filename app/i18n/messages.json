@@ -6436,6 +6436,96 @@
       "es": "Un archivo pequeño va dentro del mensaje. Uno más grande se queda en este dispositivo y se comparte durante una hora tras el envío y de nuevo cada vez que alguien lo guarda. La aplicación tiene que estar en línea entonces.",
       "zh": "小文件随消息一起发送。较大的文件保留在本设备上，发送后共享一小时，每当有人保存时会再次共享。届时应用需要在线。",
       "ar": "يُرسَل الملف الصغير داخل الرسالة. أما الأكبر فيبقى على هذا الجهاز ويُشارَك لمدة ساعة بعد الإرسال ومن جديد كلما حفظه أحد. يجب أن يكون التطبيق متصلًا حينها."
+    },
+    "Accepts files": {
+      "ru": "Принимает файлы",
+      "es": "Acepta archivos",
+      "zh": "接收文件",
+      "ar": "يقبل الملفات"
+    },
+    "Connecting": {
+      "ru": "Подключение",
+      "es": "Conectando",
+      "zh": "正在连接",
+      "ar": "جارٍ الاتصال"
+    },
+    "Does not accept files": {
+      "ru": "Не принимает файлы",
+      "es": "No acepta archivos",
+      "zh": "不接收文件",
+      "ar": "لا يقبل الملفات"
+    },
+    "Larger than the quota": {
+      "ru": "Больше квоты",
+      "es": "Supera la cuota",
+      "zh": "超出配额",
+      "ar": "أكبر من الحصة"
+    },
+    "Leechers: %1": {
+      "ru": "Личеры: %1",
+      "es": "Leechers: %1",
+      "zh": "下载者：%1",
+      "ar": "المنزّلون: %1"
+    },
+    "Not accepted": {
+      "ru": "Не принято",
+      "es": "No aceptado",
+      "zh": "未被接收",
+      "ar": "لم يُقبل"
+    },
+    "Paused": {
+      "ru": "Приостановлено",
+      "es": "En pausa",
+      "zh": "已暂停",
+      "ar": "متوقف مؤقتًا"
+    },
+    "Removed by quota": {
+      "ru": "Удалено по квоте",
+      "es": "Eliminado por la cuota",
+      "zh": "因配额已删除",
+      "ar": "حُذف بسبب الحصة"
+    },
+    "Removing a file from the seeder": {
+      "ru": "Удаление файла с сидера",
+      "es": "Quitando un archivo del seeder",
+      "zh": "正在从做种者移除文件",
+      "ar": "إزالة ملف من الباذر"
+    },
+    "Seeder": {
+      "ru": "Сидер",
+      "es": "Seeder",
+      "zh": "做种者",
+      "ar": "الباذر"
+    },
+    "Seeding (%1)": {
+      "ru": "Раздаётся (%1)",
+      "es": "Distribuyendo (%1)",
+      "zh": "正在做种（%1）",
+      "ar": "قيد المشاركة (%1)"
+    },
+    "Sent automatically": {
+      "ru": "Автоматическая отправка",
+      "es": "Envío automático",
+      "zh": "自动发送",
+      "ar": "إرسال تلقائي"
+    },
+    "The content is encrypted, the seeder cannot read it": {
+      "ru": "Содержимое зашифрованное, сидер не может его прочитать",
+      "es": "El contenido está cifrado, el seeder no puede leerlo",
+      "zh": "内容已加密，做种者无法读取",
+      "ar": "المحتوى مشفّر ولا يستطيع الباذر قراءته"
+    },
+    "The seeder accepts your files": {
+      "ru": "Сидер принимает ваши файлы",
+      "es": "El seeder acepta tus archivos",
+      "zh": "做种者接收你的文件",
+      "ar": "يقبل الباذر ملفاتك"
+    },
+    "The seeder does not accept your files": {
+      "ru": "Сидер не принимает ваши файлы",
+      "es": "El seeder no acepta tus archivos",
+      "zh": "做种者不接收你的文件",
+      "ar": "لا يقبل الباذر ملفاتك"
     }
   }
 }

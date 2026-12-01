@@ -415,6 +415,7 @@ public:
     Q_INVOKABLE void setStatus(const QString& status);
     Q_INVOKABLE bool statusFits(const QString& status) const;
     Q_INVOKABLE QString contactStatus(const QString& peer) const;
+    Q_INVOKABLE QVariantMap seederState(const QString& peer) const;
     Q_INVOKABLE void react(const QString& e2eId, const QString& emoji);
     Q_PROPERTY(QStringList standardReactions READ standardReactions CONSTANT)
     QStringList standardReactions() const;

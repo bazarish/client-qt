@@ -31,6 +31,7 @@ QtObject {
     }
     function isSavedChat(peer) { return false }
     function contactKind(peer) { return "user" }
+    function seederState(peer) { return ({}) }
     function peerTyping(peer) { return false }
     function peerOnline(peer) { return false }
     function saveScroll(peer, anchor, stick) { saved += 1 }

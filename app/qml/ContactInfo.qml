@@ -13,7 +13,7 @@ WindowPopup {
     readonly property bool saved: session !== null && session.isSavedChat(session.activePeer)
     readonly property bool inGroup: session !== null && session.activeIsGroup
     readonly property bool bot: session !== null && session.contactsRevision >= 0
-        && session.contactKind(session.activePeer) === "bot"
+        && (session.contactKind(session.activePeer) === "bot" || session.contactKind(session.activePeer) === "seeder")
     readonly property bool blocked: session !== null && session.contactsRevision >= 0
         && session.isBlocked(session.activePeer)
     readonly property bool switchedOn: session !== null && session.online
@@ -100,6 +100,8 @@ WindowPopup {
                 visible: !root.saved
                 Layout.alignment: Qt.AlignHCenter
                 fingerprint: root.session ? root.session.activePeer : ""
+                kind: root.session && root.session.contactsRevision >= 0
+                    ? root.session.contactKind(root.session.activePeer) : ""
                 size: 88
                 enlargeable: true
             }

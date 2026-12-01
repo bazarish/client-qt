@@ -7,6 +7,13 @@ Item {
     property string fingerprint: ""
     property int size: Theme.avatar
     property bool enlargeable: false
+    property string kind: ""
+    readonly property string kindIcon: root.kind === "seeder" ? "cloud"
+        : root.kind === "bot" ? "robot" : root.kind === "chat" ? "people" : ""
+    readonly property real kBadgeShare: 0.5
+    readonly property real kBadgeIconShare: 0.72
+    readonly property int kBadgeMin: 20
+    readonly property int kBadgeRing: 2
     width: size
     height: size
 
@@ -32,6 +39,26 @@ Item {
         color: "transparent"
         border.color: Theme.border2
         border.width: 1
+    }
+
+    Rectangle {
+        visible: root.kindIcon.length > 0
+        width: Math.max(root.kBadgeMin, Math.round(root.size * root.kBadgeShare))
+        height: width
+        radius: width / 2
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: -root.kBadgeRing
+        anchors.bottomMargin: -root.kBadgeRing
+        color: Theme.text
+        border.width: root.kBadgeRing
+        border.color: Theme.bg
+        Icon {
+            anchors.centerIn: parent
+            name: root.kindIcon
+            color: Theme.bg
+            size: Math.round(parent.width * root.kBadgeIconShare)
+        }
     }
 
     TapHandler {

@@ -368,6 +368,7 @@ Item {
                 Avatar {
                     visible: !root.savedChat
                     fingerprint: root.session ? root.session.activePeer : ""
+                    kind: peerLine.kind
                     size: 38
                     enlargeable: true
                 }
@@ -452,7 +453,7 @@ Item {
                         id: peerLine
                         readonly property string peer: root.session ? root.session.activePeer : ""
                         readonly property string kind: root.session && peer.length > 0
-                            ? root.session.contactKind(peer) : ""
+                            && root.session.contactsRevision >= 0 ? root.session.contactKind(peer) : ""
                         readonly property bool typing: root.session !== null && root.session.presenceRevision >= 0
                             && root.session.peerTyping(peer)
                         readonly property bool online: root.session !== null && root.session.presenceRevision >= 0
@@ -461,18 +462,53 @@ Item {
                             && peer.length > 0 && kind === "user"
                             ? root.session.contactStatus(peer).replace(/\n/g, " ") : ""
                         visible: root.session !== null && !root.session.activeIsGroup && !root.savedChat
-                            && (kind === "bot" || status.length > 0)
+                            && (kind === "bot" || kind === "seeder" || status.length > 0)
                         spacing: 6
                         Layout.fillWidth: true
                         Label {
-                            visible: peerLine.kind === "bot"
-                            text: qsTr("bot")
+                            visible: peerLine.kind === "bot" || peerLine.kind === "seeder"
+                            text: peerLine.kind === "seeder" ? qsTr("Seeder") : qsTr("bot")
                             color: Theme.textFaint
                             font.pixelSize: Theme.fontSmall
                         }
                         Label {
                             visible: peerLine.status.length > 0
                             text: peerLine.status
+                            color: Theme.textFaint
+                            font.pixelSize: Theme.fontSmall
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                    }
+                    RowLayout {
+                        id: seederLine
+                        readonly property var state: root.session && root.session.contactsRevision >= 0
+                            && peerLine.kind === "seeder" ? root.session.seederState(peerLine.peer) : ({})
+                        readonly property bool serving: seederLine.state.service === "active"
+                        readonly property real kQuotaBarWidth: 96
+                        visible: peerLine.kind === "seeder" && seederLine.state.service !== undefined
+                        spacing: 6
+                        Layout.fillWidth: true
+                        Rectangle {
+                            width: Theme.presenceDot
+                            height: width
+                            radius: width / 2
+                            color: seederLine.serving ? Theme.greenFill : Theme.danger
+                        }
+                        Label {
+                            text: seederLine.serving ? qsTr("Accepts files") : qsTr("Does not accept files")
+                            color: Theme.textFaint
+                            font.pixelSize: Theme.fontSmall
+                        }
+                        ProgressBar {
+                            Layout.preferredWidth: seederLine.kQuotaBarWidth
+                            Layout.preferredHeight: 4
+                            from: 0
+                            to: Math.max(1, seederLine.state.quota || 0)
+                            value: seederLine.state.used || 0
+                        }
+                        Label {
+                            text: App.humanBytes(seederLine.state.used || 0) + "/" + App.humanBytes(seederLine.state.quota || 0)
                             color: Theme.textFaint
                             font.pixelSize: Theme.fontSmall
                             elide: Text.ElideRight

@@ -32,6 +32,9 @@ struct ContactState {
     QString kind;
     QString status;
     Request request = eAnswered;
+    QString seederService;
+    qint64 seederUsed = 0;
+    qint64 seederQuota = 0;
 
     friend bool operator==(const ContactState&, const ContactState&) = default;
 };
@@ -53,14 +56,16 @@ inline QDataStream& operator<<(QDataStream& out, const ContactState& contact)
 {
     return out << contact.fingerprint << contact.name << contact.invite << contact.writable
                << contact.notifications << contact.calls << contact.kind << contact.status
-               << static_cast<qint32>(contact.request);
+               << static_cast<qint32>(contact.request) << contact.seederService << contact.seederUsed
+               << contact.seederQuota;
 }
 
 inline QDataStream& operator>>(QDataStream& in, ContactState& contact)
 {
     qint32 request = 0;
     in >> contact.fingerprint >> contact.name >> contact.invite >> contact.writable
-        >> contact.notifications >> contact.calls >> contact.kind >> contact.status >> request;
+        >> contact.notifications >> contact.calls >> contact.kind >> contact.status >> request
+        >> contact.seederService >> contact.seederUsed >> contact.seederQuota;
     contact.request = static_cast<ContactState::Request>(request);
     return in;
 }

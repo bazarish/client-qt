@@ -100,6 +100,7 @@ public slots:
         const QString& opId, const QString& peer, const QString& command, const QString& args);
     void sendEdit(const QString& peer, const QString& refId, qint64 localId, const QString& text);
     void sendDelete(const QString& peer, const QString& refId);
+    void stopSeeding(const QString& peer, const QString& infoHash);
     void deleteOnOwnDevices(const QString& peer, const QString& refId, bool incoming);
     void dropSentFile(const QString& refId);
     void setAvatar(const QByteArray& bytes);
@@ -215,7 +216,7 @@ signals:
     void sendPhase(qint64 localId, const QString& phase);
     void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total);
     void transferStage(const QString& peer, const QString& e2eId, const QString& stage);
-    // seedState: "seeding", "stopped", "missing", or empty for nothing to say.
+    // seedState: "seeding:<peers connected>", "stopped", "missing", or empty for nothing to say.
     void seedState(const QString& peer, const QString& e2eId, const QString& state);
     void transferStopped(const QString& peer, const QString& e2eId);
     void servedFinished(const QString& peer, const QString& e2eId, bool ok,

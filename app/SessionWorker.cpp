@@ -214,12 +214,12 @@ QString textForTransferStage(const bazarish::client::TransferStage stage)
     throw std::logic_error("no text for this transfer stage");
 }
 
-QString seedStateOf(const bazarish::client::TransferStage stage)
+QString seedStateOf(const bazarish::client::TransferStage stage, const int peers)
 {
     using bazarish::client::TransferStage;
     switch (stage) {
     case TransferStage::eSeeding:
-        return QStringLiteral("seeding");
+        return QStringLiteral("seeding:%1").arg(peers);
     case TransferStage::eNotSeeded:
         return QStringLiteral("stopped");
     case TransferStage::eFileMissing:
@@ -968,6 +968,7 @@ void SessionWorker::openAccount(
         [self]() { QMetaObject::invokeMethod(self, "takeCourierNews", Qt::QueuedConnection); });
     session_->onOwnDevicesChanged(
         [this]() { QMetaObject::invokeMethod(this, "emitDeviceState", Qt::QueuedConnection); });
+    session_->onLocalEcho([this](const IncomingMessage& message) { emit messageReceived(message); });
     if (session_->isPrimary()) {
         emit loginSignerReady(session_->loginSigner());
     } else {
@@ -1014,7 +1015,7 @@ void SessionWorker::openAccount(
     session_->setTransferHandler([this](const bazarish::client::TransferEvent& event) {
         const QString id = QString::fromStdString(event.e2eId);
         const QString peer = QString::fromStdString(event.peer);
-        if (const QString seed = seedStateOf(event.stage); !seed.isEmpty()) {
+        if (const QString seed = seedStateOf(event.stage, event.peers); !seed.isEmpty()) {
             emit seedState(peer, id, seed);
             return;
         }
@@ -1183,6 +1184,11 @@ void SessionWorker::emitContacts()
         contact.calls = session_->contactCalls(fp);
         contact.kind = QString::fromUtf8(bazarish::accountKindName(session_->contactKind(fp)));
         contact.status = QString::fromStdString(session_->contactStatus(fp));
+        if (const std::optional<bazarish::client::SeederState> seeder = session_->seederState(fp)) {
+            contact.seederService = QString::fromStdString(bazarish::client::seederServiceName(seeder->service));
+            contact.seederUsed = static_cast<qint64>(seeder->used);
+            contact.seederQuota = static_cast<qint64>(seeder->quota);
+        }
         contacts.push_back(contact);
     }
     QStringList blocked;
@@ -1851,6 +1857,15 @@ void SessionWorker::sendDelete(const QString& peer, const QString& refId)
     }
 }
 
+void SessionWorker::stopSeeding(const QString& peer, const QString& infoHash)
+{
+    try {
+        openSession().stopSeeding(peer.toStdString(), infoHash.toStdString());
+    } catch (const std::exception& e) {
+        emit actionFailed(QString::fromUtf8(e.what()));
+    }
+}
+
 void SessionWorker::deleteOnOwnDevices(const QString& peer, const QString& refId, const bool incoming)
 {
     try {
@@ -2363,6 +2378,7 @@ void SessionWorker::shutdown()
     if (session_) {
         session_->onCourierNews({});
         session_->onOwnDevicesChanged({});
+        session_->onLocalEcho({});
         session_->unwatchConnectionLog();
     }
     {

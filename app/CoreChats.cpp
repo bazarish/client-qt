@@ -97,6 +97,9 @@ void CoreAccount::clearChat(const QString& peer, const bool forEveryone)
         reportUnsaved();
         return;
     }
+    if (contacts_.state(peer).kind == QLatin1String("seeder")) {
+        emit commands_.requestStopSeeding(peer, {});
+    }
     if (!forEveryone) {
         emit commands_.requestSyncChatClear(peer);
         emit events_.peerReset(peer);
