@@ -1252,16 +1252,6 @@ void SessionController::sendFile(const QString& fileUrl)
     if (source.isEmpty() || activePeer_.isEmpty()) {
         return;
     }
-    if (activeIsGroup() && QFileInfo(source).isDir()) {
-        emit actionFailed(tr("A group takes no folders"));
-        return;
-    }
-    if (activeIsGroup()
-        && factsOf(source).size > static_cast<qint64>(bazarish::kMaxMediaBytes)) {
-        emit actionFailed(tr("A group takes files up to %1")
-                .arg(humanBytes(static_cast<qint64>(bazarish::kMaxMediaBytes))));
-        return;
-    }
     unblockBeforeWriting(activePeer_);
     emit commands_.sendFile(activePeer_, source, takeReply(), newE2eId(), QString(), QString());
 }
@@ -1310,16 +1300,7 @@ void SessionController::attachFile(const QString& fileUrl)
     if (source.isEmpty() || activePeer_.isEmpty()) {
         return;
     }
-    if (activeIsGroup() && QFileInfo(source).isDir()) {
-        emit actionFailed(tr("A group takes no folders"));
-        return;
-    }
     const FileFacts facts = factsOf(source);
-    if (activeIsGroup() && facts.size > static_cast<qint64>(bazarish::kMaxMediaBytes)) {
-        emit actionFailed(tr("A group takes files up to %1")
-                .arg(humanBytes(static_cast<qint64>(bazarish::kMaxMediaBytes))));
-        return;
-    }
     PendingAttachment item;
     item.key = QStringLiteral("pending-%1").arg(++pendingSerial_);
     item.name = facts.name;
