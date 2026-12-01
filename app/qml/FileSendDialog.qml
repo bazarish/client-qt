@@ -63,12 +63,11 @@ Dialog {
             Layout.rightMargin: 16
             Layout.bottomMargin: 12
             text: root.folder
-                ? qsTr("The folder goes straight between you and your contact. Your contact asks "
-                    + "for a one-time I2P tunnel. Your app has to be online to hand the folder over "
-                    + "when they ask.")
-                : qsTr("The file goes straight between you and your contact. Your contact asks "
-                    + "for a one-time I2P tunnel. Your app has to be online to hand the file over "
-                    + "when they ask.")
+                ? qsTr("The folder stays on this device and is shared for an hour after sending "
+                    + "and again whenever someone saves it. Your app has to be online then.")
+                : qsTr("A small file goes inside the message. A larger one stays on this device "
+                    + "and is shared for an hour after sending and again whenever someone saves it. "
+                    + "Your app has to be online then.")
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
             wrapMode: Text.Wrap

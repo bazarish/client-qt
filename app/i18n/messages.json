@@ -3419,12 +3419,6 @@
       "zh": "数据库未被压缩：%1",
       "ar": "لم تُضغط قاعدة البيانات: ⁦%1⁩"
     },
-    "The file goes straight between you and your contact. Your contact asks for a one-time I2P tunnel. Your app has to be online to hand the file over when they ask.": {
-      "ru": "Файл передаётся напрямую между вами и собеседником. Контакт запросит одноразовый туннель I2P. Ваше приложение должно быть онлайн, чтобы отдать файл в момент запроса.",
-      "es": "El archivo va directo entre tú y tu contacto. Tu contacto pedirá un túnel I2P de un solo uso. Tu aplicación debe estar en línea para entregarlo en ese momento.",
-      "zh": "文件在你与联系人之间直接传输。联系人会请求一条一次性 I2P 隧道。你的应用需要在线，才能在对方请求时交付文件。",
-      "ar": "ينتقل الملف مباشرةً بينك وبين جهة الاتصال. تطلب جهة الاتصال نفقًا لمرة واحدة في I2P. ويجب أن يكون تطبيقك متصلًا ليسلّم الملف عند الطلب."
-    },
     "The first connection over I2P can take several minutes. Do not close the app.": {
       "ru": "Первое соединение через I2P может занять несколько минут. Не закрывайте приложение.",
       "es": "La primera conexión por I2P puede tardar varios minutos. No cierres la aplicación.",
@@ -6413,12 +6407,6 @@
       "zh": "文件夹",
       "ar": "مجلد"
     },
-    "The folder goes straight between you and your contact. Your contact asks for a one-time I2P tunnel. Your app has to be online to hand the folder over when they ask.": {
-      "ru": "Папка передаётся напрямую между вами и собеседником. Контакт запросит одноразовый туннель I2P. Ваше приложение должно быть онлайн, чтобы отдать папку в момент запроса.",
-      "es": "La carpeta va directa entre tú y tu contacto. Tu contacto pedirá un túnel I2P de un solo uso. Tu aplicación debe estar en línea para entregarla en ese momento.",
-      "zh": "文件夹在你与联系人之间直接传输。联系人会请求一条一次性 I2P 隧道。你的应用需要在线，才能在对方请求时交付文件夹。",
-      "ar": "ينتقل المجلد مباشرةً بينك وبين جهة الاتصال. تطلب جهة الاتصال نفقًا لمرة واحدة في I2P. ويجب أن يكون تطبيقك متصلًا ليسلّم المجلد عند الطلب."
-    },
     "Seed a folder...": {
       "ru": "Раздать папку...",
       "es": "Distribuir una carpeta...",
@@ -6448,6 +6436,18 @@
       "es": "Volviendo a distribuir un archivo",
       "zh": "重新为文件做种",
       "ar": "استئناف مشاركة ملف"
+    },
+    "The folder stays on this device and is shared for an hour after sending and again whenever someone saves it. Your app has to be online then.": {
+      "ru": "Папка остаётся на этом устройстве и раздаётся час после отправки и снова, когда её сохраняют. Приложение должно быть в это время онлайн.",
+      "es": "La carpeta se queda en este dispositivo y se comparte durante una hora tras el envío y de nuevo cada vez que alguien la guarda. La aplicación tiene que estar en línea entonces.",
+      "zh": "文件夹保留在本设备上，发送后共享一小时，每当有人保存时会再次共享。届时应用需要在线。",
+      "ar": "يبقى المجلد على هذا الجهاز ويُشارَك لمدة ساعة بعد الإرسال ومن جديد كلما حفظه أحد. يجب أن يكون التطبيق متصلًا حينها."
+    },
+    "A small file goes inside the message. A larger one stays on this device and is shared for an hour after sending and again whenever someone saves it. Your app has to be online then.": {
+      "ru": "Небольшой файл уходит внутри сообщения. Больший остаётся на этом устройстве и раздаётся час после отправки и снова, когда его сохраняют. Приложение должно быть в это время онлайн.",
+      "es": "Un archivo pequeño va dentro del mensaje. Uno más grande se queda en este dispositivo y se comparte durante una hora tras el envío y de nuevo cada vez que alguien lo guarda. La aplicación tiene que estar en línea entonces.",
+      "zh": "小文件随消息一起发送。较大的文件保留在本设备上，发送后共享一小时，每当有人保存时会再次共享。届时应用需要在线。",
+      "ar": "يُرسَل الملف الصغير داخل الرسالة. أما الأكبر فيبقى على هذا الجهاز ويُشارَك لمدة ساعة بعد الإرسال ومن جديد كلما حفظه أحد. يجب أن يكون التطبيق متصلًا حينها."
     }
   }
 }
