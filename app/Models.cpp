@@ -331,7 +331,8 @@ QVariantList ConversationModel::albumItems(const qint64 leader) const
         const LiveMessageState live = live_.value(m.id);
         items.push_back(QVariantMap{{QStringLiteral("msgId"), m.id},
             {QStringLiteral("e2eId"), m.e2eId}, {QStringLiteral("type"), m.type},
-            {QStringLiteral("outgoing"), m.outgoing}, {QStringLiteral("attName"), m.attName},
+            {QStringLiteral("outgoing"), m.outgoing}, {QStringLiteral("device"), m.device},
+            {QStringLiteral("attName"), m.attName},
             {QStringLiteral("attSize"), m.attSize}, {QStringLiteral("attMime"), m.attMime},
             {QStringLiteral("hasPicture"), m.hasPicture},
             {QStringLiteral("carried"), m.type == QStringLiteral("file") && m.hasPicture},

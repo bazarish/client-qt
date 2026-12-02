@@ -401,6 +401,11 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         downloads_ = items;
         emit downloadsChanged();
     });
+    connect(&events_, &AccountEvents::transferActivity, this, [this](const bool uploading, const bool downloading) {
+        uploading_ = uploading;
+        downloading_ = downloading;
+        emit transferActivityChanged();
+    });
     connect(&events_, &AccountEvents::connectionLogLine, this,
         &SessionController::connectionLogLine);
     connect(&events_, &AccountEvents::overviewReady, this, &SessionController::onOverviewReady);
@@ -1450,6 +1455,13 @@ void SessionController::attachFile(const QString& fileUrl)
     item.path = source;
     item.folder = QFileInfo(source).isDir();
     pending_.append(std::move(item));
+}
+
+bool SessionController::carriedInMessage(const QString& fileUrl) const
+{
+    const QString source = dialogTarget(fileUrl);
+    return !source.isEmpty() && !QFileInfo(source).isDir()
+        && factsOf(source).size <= static_cast<qint64>(bazarish::kMaxMediaBytes);
 }
 
 void SessionController::dropAttachment(const int row)

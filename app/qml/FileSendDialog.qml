@@ -11,6 +11,9 @@ Dialog {
     property bool attach: false
     property bool folder: false
 
+    readonly property bool carried: !root.folder && root.session !== null
+        && root.session.carriedInMessage("" + root.fileUrl)
+
     readonly property string fileName: {
         const s = decodeURIComponent("" + root.fileUrl)
         const i = s.lastIndexOf("/")
@@ -63,11 +66,14 @@ Dialog {
             Layout.rightMargin: 16
             Layout.bottomMargin: 12
             text: root.folder
-                ? qsTr("The folder stays on this device and is shared for an hour after sending "
-                    + "and again whenever someone saves it. Your app has to be online then.")
-                : qsTr("A small file goes inside the message. A larger one stays on this device "
-                    + "and is shared for an hour after sending and again whenever someone saves it. "
-                    + "Your app has to be online then.")
+                ? qsTr("This device will seed the folder for an hour. Seeding resumes automatically "
+                    + "if the recipient asks. The app has to be online while seeding. If the folder "
+                    + "is deleted, this device can no longer seed it.")
+                : root.carried
+                ? qsTr("This is a small file, it goes inside the message. No direct seeding is needed.")
+                : qsTr("This device will seed the file for an hour. Seeding resumes automatically "
+                    + "if the recipient asks. The app has to be online while seeding. If the file "
+                    + "is deleted, this device can no longer seed it.")
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
             wrapMode: Text.Wrap

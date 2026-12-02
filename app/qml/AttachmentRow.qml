@@ -10,6 +10,11 @@ ColumnLayout {
     property var entry: ({})
     signal saveRequested()
 
+    // The account's own file, sent from another of its devices: fetched here as an incoming one is.
+    readonly property bool elsewhere: root.entry.outgoing && root.session !== null
+        && root.session.deviceId.length > 0 && root.entry.device !== root.session.deviceId
+    readonly property bool fetchable: !root.entry.outgoing || root.elsewhere
+
     spacing: 2
     RowLayout {
         Layout.fillWidth: true
@@ -30,7 +35,8 @@ ColumnLayout {
     }
 
     ColumnLayout {
-        visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length > 0
+        visible: !root.seed && root.entry.outgoing && !root.entry.downloading
+            && root.entry.transferStage.length > 0
         Layout.fillWidth: true
         Layout.minimumWidth: stageMetrics.width
         spacing: 2
@@ -81,8 +87,7 @@ ColumnLayout {
         }
     }
     ColumnLayout {
-        visible: !root.entry.outgoing
-            && (root.entry.downloading || root.entry.transferStage.length > 0)
+        visible: root.entry.downloading || (!root.entry.outgoing && root.entry.transferStage.length > 0)
         Layout.fillWidth: true
         Layout.minimumWidth: stageMetrics.width
         spacing: 2
@@ -187,10 +192,11 @@ ColumnLayout {
     }
     Label {
         visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
-            && (root.seeding || root.entry.seedState === "missing")
+            && (root.seeding || root.entry.seedState === "missing" || root.entry.seedState === "changed")
         Layout.fillWidth: true
         text: root.seeding ? qsTr("Seeding (%1)").arg(root.entry.seedState.split(":")[1])
-            : qsTr("File not found")
+            : root.entry.seedState === "missing" ? qsTr("File moved or deleted")
+            : qsTr("File changed or damaged")
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideRight
@@ -216,7 +222,7 @@ ColumnLayout {
     Button {
         id: saveButton
         focusPolicy: Theme.pressFocus
-        visible: !root.entry.outgoing && !root.entry.downloading
+        visible: root.fetchable && !root.entry.downloading
         readonly property bool savedExists: root.entry.savedPath.length > 0
             && root.session && root.session.fileExists(root.entry.savedPath)
         text: savedExists ? qsTr("Open") : qsTr("Save")

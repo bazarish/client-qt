@@ -86,6 +86,8 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestStopPairing", QT_TR_NOOP("Closing the link for a new device")},
         {"requestCancelTransfer", QT_TR_NOOP("Cancelling a file transfer")},
         {"requestSeedAgain", QT_TR_NOOP("Seeding a file again")},
+        {"requestStopSharing", QT_TR_NOOP("Stopping seeding")},
+        {"requestRelocateDownload", QT_TR_NOOP("Checking the file at its new place")},
         {"requestAddDownload", QT_TR_NOOP("Adding a download")},
         {"requestSeedDownload", QT_TR_NOOP("Preparing a torrent of a file")},
         {"requestRetryRoutingTo", QT_TR_NOOP("Sending your address to a contact")},
@@ -246,6 +248,9 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestCancelTransfer, worker_,
         &SessionWorker::cancelTransfer);
     connect(&commands_, &AccountCommands::requestSeedAgain, worker_, &SessionWorker::seedAgain);
+    connect(&commands_, &AccountCommands::requestStopSharing, worker_, &SessionWorker::stopSharing);
+    connect(&commands_, &AccountCommands::requestRelocateDownload, worker_, &SessionWorker::relocateDownload);
+    connect(worker_, &SessionWorker::transferActivity, &events_, &AccountEvents::transferActivity);
     connect(&commands_, &AccountCommands::watchDownloads, worker_, &SessionWorker::watchDownloads);
     connect(&commands_, &AccountCommands::requestAddDownload, worker_, &SessionWorker::addDownload);
     connect(&commands_, &AccountCommands::requestSeedDownload, worker_, &SessionWorker::seedDownload);

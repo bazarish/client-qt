@@ -161,6 +161,8 @@ public slots:
     void setDelegationDays(int days);
     void cancelTransfer(const QString& e2eId);
     void seedAgain(const QString& e2eId);
+    void stopSharing(const QString& e2eId);
+    void relocateDownload(const QString& id, const QString& path);
     void publishPersonalDest(bool renew);
     void disablePersonalDest();
     void refreshI2pStatus();
@@ -246,6 +248,7 @@ signals:
     void connectionLogReady(const QVariantList& lines);
     void connectionLogLine(const QVariantMap& line);
     void downloadsListed(const QVariantList& items);
+    void transferActivity(bool uploading, bool downloading);
     void stopped();
     void syncReachable(
         bool ok, const QString& gatewayRefusal, bazarish::client::LinkFailure failure);
@@ -293,6 +296,9 @@ private:
     QTimer* dayTimer_ = nullptr;
     QTimer* connectRetry_ = nullptr;
     QTimer* downloadsTimer_ = nullptr;
+    bool watchingDownloads_ = false;
+    bool uploading_ = false;
+    bool downloading_ = false;
     void emitDownloads();
     std::function<void()> retryConnect_;
     std::optional<std::chrono::steady_clock::time_point> lookupGiveUpAt_;

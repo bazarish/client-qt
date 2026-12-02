@@ -161,6 +161,8 @@ signals:
     void requestRebuildI2p();
     void requestCancelTransfer(const QString& e2eId);
     void requestSeedAgain(const QString& e2eId);
+    void requestStopSharing(const QString& e2eId);
+    void requestRelocateDownload(const QString& id, const QString& path);
     void requestGeneratePersonalKey();
     void requestLoadPersonalKey(const QString& path);
     void requestReplacePersonalKey();

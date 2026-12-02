@@ -21,6 +21,25 @@ Item {
     readonly property int kSyncSideMargin: 12
     readonly property int kSyncBarHeight: 4
     readonly property int kBadgeRing: 2
+    readonly property int kActivityArrow: 10
+    readonly property real kActivityArrowWeight: 3
+    readonly property int kActivityArrowInset: 3
+    readonly property real kActivityArrowDim: 0.25
+    readonly property int kActivityBlinkMs: 600
+
+    component ActivityArrow: Icon {
+        property bool shown: false
+        visible: shown
+        color: Theme.green
+        size: root.kActivityArrow
+        weight: root.kActivityArrowWeight
+        SequentialAnimation on opacity {
+            running: visible
+            loops: Animation.Infinite
+            NumberAnimation { from: 1; to: root.kActivityArrowDim; duration: root.kActivityBlinkMs }
+            NumberAnimation { from: root.kActivityArrowDim; to: 1; duration: root.kActivityBlinkMs }
+        }
+    }
     readonly property int kSelectedMark: 3
     readonly property int kSelectedMarkInset: 12
     readonly property int kVisibleSettleMs: 300
@@ -112,6 +131,20 @@ Item {
                     iconName: "save"
                     Accessible.name: qsTr("Downloads")
                     onClicked: root.downloadsRequested()
+                    ActivityArrow {
+                        anchors.left: parent.left
+                        anchors.bottom: parent.bottom
+                        anchors.margins: root.kActivityArrowInset
+                        name: "up"
+                        shown: root.session !== null && root.session.uploading
+                    }
+                    ActivityArrow {
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.margins: root.kActivityArrowInset
+                        name: "down"
+                        shown: root.session !== null && root.session.downloading
+                    }
                 }
                 IconButton {
                     visible: !root.narrow

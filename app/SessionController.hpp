@@ -109,6 +109,8 @@ class SessionController : public QObject {
     Q_PROPERTY(QVariantList activeBotMenu READ activeBotMenu NOTIFY activeBotMenuChanged)
     Q_PROPERTY(QString playingMedia MEMBER playingMedia_ NOTIFY playingMediaChanged)
     Q_PROPERTY(QVariantList downloads READ downloads NOTIFY downloadsChanged)
+    Q_PROPERTY(bool uploading MEMBER uploading_ NOTIFY transferActivityChanged)
+    Q_PROPERTY(bool downloading MEMBER downloading_ NOTIFY transferActivityChanged)
     Q_PROPERTY(QUrl downloadFolder READ downloadFolder CONSTANT)
     Q_PROPERTY(bool activeAliasLookup READ activeAliasLookup NOTIFY activePeerChanged)
     Q_PROPERTY(bool activeIsChannel READ activeIsChannel NOTIFY activeGroupChanged)
@@ -360,6 +362,7 @@ public:
     int textRoom() const;
     Q_INVOKABLE void attachPictureFiles(const QStringList& fileUrls);
     Q_INVOKABLE void attachFile(const QString& fileUrl);
+    Q_INVOKABLE bool carriedInMessage(const QString& fileUrl) const;
     Q_INVOKABLE void dropAttachment(int row);
     Q_INVOKABLE void moveAttachment(int from, int to);
     Q_INVOKABLE void sendPending(const QString& text);
@@ -520,6 +523,8 @@ public:
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);
     Q_INVOKABLE void seedAgain(const QString& e2eId);
+    Q_INVOKABLE void stopSharing(const QString& e2eId);
+    Q_INVOKABLE void relocateDownload(const QString& id, const QString& url);
     Q_INVOKABLE void watchDownloads(bool on);
     // A magnet link, or the URL of a .torrent file; saved into the folder.
     Q_INVOKABLE void addDownload(const QString& source, const QString& folderUrl);
@@ -567,6 +572,7 @@ signals:
     void activeBotMenuChanged();
     void playingMediaChanged();
     void downloadsChanged();
+    void transferActivityChanged();
     void pagingChanged();
     void scrollToBottom();
     void facadeInfoChanged();
@@ -718,6 +724,8 @@ private:
     QVariantList activeBotMenu_;
     QString playingMedia_;
     QVariantList downloads_;
+    bool uploading_ = false;
+    bool downloading_ = false;
     QVariantList aliasHoldings_;
     QString aliasNote_;
     bool aliasBusy_ = false;

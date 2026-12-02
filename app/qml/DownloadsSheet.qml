@@ -11,6 +11,7 @@ WindowPopup {
     property var session: null
     // Taken by the folder dialog once the source is chosen.
     property string pendingSource: ""
+    property string relocating: ""
     property bool showEncrypted: true
     property bool showPlain: true
     readonly property int kDirectionBadge: 36
@@ -44,7 +45,9 @@ WindowPopup {
     }
 
     function detailText(row) {
-        let parts = [root.phaseText(row)]
+        let parts = [row.lost === "missing" ? qsTr("File moved or deleted")
+            : row.lost === "changed" ? qsTr("File changed or damaged")
+            : root.phaseText(row)]
         if (row.size > 0) {
             parts.push(row.phase === "downloading" || row.phase === "checking"
                 ? App.humanBytes(Math.round(row.size * row.progress)) + " / " + App.humanBytes(row.size)
@@ -133,8 +136,8 @@ WindowPopup {
             }
             Repeater {
                 model: [
-                    { icon: "key", name: qsTr("Encrypted"), encrypted: true },
-                    { icon: "unlock", name: qsTr("Plain"), encrypted: false }
+                    { icon: "lock", name: qsTr("Encrypted"), encrypted: true },
+                    { icon: "file", name: qsTr("Plain"), encrypted: false }
                 ]
                 delegate: IconButton {
                     id: kind
@@ -209,13 +212,13 @@ WindowPopup {
                             spacing: 8
                             Icon {
                                 visible: row.modelData.encrypted
-                                name: "key"
+                                name: "lock"
                                 color: Theme.green
                                 size: Theme.iconInline
                             }
                             Icon {
-                                visible: row.modelData.folder
-                                name: "folder"
+                                visible: row.modelData.folder || !row.modelData.encrypted
+                                name: row.modelData.folder ? "folder" : "file"
                                 color: Theme.textDim
                                 size: Theme.iconInline
                             }
@@ -232,6 +235,24 @@ WindowPopup {
                                     enabled: row.modelData.path.length > 0
                                     cursorShape: Qt.PointingHandCursor
                                 }
+                            }
+                            MenuButton {
+                                visible: row.modelData.lost.length > 0
+                                text: qsTr("Specify new location")
+                                onClicked: {
+                                    root.relocating = row.modelData.id
+                                    if (row.modelData.folder) {
+                                        relocateFolderDialog.open()
+                                    } else {
+                                        relocateFileDialog.open()
+                                    }
+                                }
+                            }
+                            IconButton {
+                                visible: row.modelData.phase === "seeding" && row.modelData.peer.length > 0
+                                iconName: "stop"
+                                Accessible.name: qsTr("Stop seeding")
+                                onClicked: root.session.stopSharing(row.modelData.id)
                             }
                             MenuButton {
                                 text: qsTr("Share")
@@ -295,6 +316,19 @@ WindowPopup {
         title: qsTr("Seed a folder")
         currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
         onAccepted: root.session.seedFile(String(selectedFolder))
+    }
+
+    FileDialog {
+        id: relocateFileDialog
+        title: qsTr("Specify new location")
+        onAccepted: root.session.relocateDownload(root.relocating, String(selectedFile))
+    }
+
+    FolderDialog {
+        id: relocateFolderDialog
+        title: qsTr("Specify new location")
+        currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+        onAccepted: root.session.relocateDownload(root.relocating, String(selectedFolder))
     }
 
     FolderDialog {

@@ -147,6 +147,19 @@ void SessionController::seedAgain(const QString& e2eId)
     emit commands_.requestSeedAgain(e2eId);
 }
 
+void SessionController::stopSharing(const QString& e2eId)
+{
+    emit commands_.requestStopSharing(e2eId);
+}
+
+void SessionController::relocateDownload(const QString& id, const QString& url)
+{
+    const QString path = dialogTarget(url);
+    if (!path.isEmpty()) {
+        emit commands_.requestRelocateDownload(id, path);
+    }
+}
+
 void SessionController::watchDownloads(const bool on)
 {
     emit commands_.watchDownloads(on);

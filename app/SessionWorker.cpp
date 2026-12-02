@@ -127,6 +127,9 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item)
         {QStringLiteral("error"), QString::fromStdString(item.state.error)},
         {QStringLiteral("path"), pathText(item.path)},
         {QStringLiteral("folder"), item.folder},
+        {QStringLiteral("lost"), item.lost == bazarish::client::DataLoss::eMissing ? QStringLiteral("missing")
+                : item.lost == bazarish::client::DataLoss::eChanged              ? QStringLiteral("changed")
+                                                                                 : QString()},
     };
 }
 
@@ -193,6 +196,7 @@ QString textForTransferStage(const bazarish::client::TransferStage stage)
     case TransferStage::eSeeding:
     case TransferStage::eNotSeeded:
     case TransferStage::eFileMissing:
+    case TransferStage::eFileChanged:
         return QString();
     case TransferStage::eAsking:
         return QObject::tr("Sending the request...");
@@ -224,6 +228,8 @@ QString seedStateOf(const bazarish::client::TransferStage stage, const int peers
         return QStringLiteral("stopped");
     case TransferStage::eFileMissing:
         return QStringLiteral("missing");
+    case TransferStage::eFileChanged:
+        return QStringLiteral("changed");
     default:
         return QString();
     }
@@ -1012,6 +1018,12 @@ void SessionWorker::openAccount(
         }
     }
     emitFacadeInfo();
+    if (downloadsTimer_ == nullptr) {
+        downloadsTimer_ = new QTimer(this);
+        downloadsTimer_->setInterval(kDownloadsEveryMs);
+        connect(downloadsTimer_, &QTimer::timeout, this, &SessionWorker::emitDownloads);
+    }
+    downloadsTimer_->start();
     session_->setTransferHandler([this](const bazarish::client::TransferEvent& event) {
         const QString id = QString::fromStdString(event.e2eId);
         const QString peer = QString::fromStdString(event.peer);
@@ -2468,30 +2480,34 @@ void SessionWorker::clearConnectionLog()
 
 void SessionWorker::watchDownloads(const bool on)
 {
-    if (!on) {
-        if (downloadsTimer_ != nullptr) {
-            downloadsTimer_->stop();
-        }
-        return;
+    watchingDownloads_ = on;
+    if (on) {
+        emitDownloads();
     }
-    if (downloadsTimer_ == nullptr) {
-        downloadsTimer_ = new QTimer(this);
-        downloadsTimer_->setInterval(kDownloadsEveryMs);
-        connect(downloadsTimer_, &QTimer::timeout, this, &SessionWorker::emitDownloads);
-    }
-    downloadsTimer_->start();
-    emitDownloads();
 }
 
 void SessionWorker::emitDownloads()
 {
     QVariantList rows;
+    bool uploading = false;
+    bool downloading = false;
     if (session_) {
         for (const bazarish::client::TorrentItem& item : session_->downloads()) {
-            rows.append(downloadRow(item));
+            uploading = uploading || item.state.uploadRate > 0;
+            downloading = downloading || item.state.downloadRate > 0;
+            if (watchingDownloads_) {
+                rows.append(downloadRow(item));
+            }
         }
     }
-    emit downloadsListed(rows);
+    if (uploading != uploading_ || downloading != downloading_) {
+        uploading_ = uploading;
+        downloading_ = downloading;
+        emit transferActivity(uploading, downloading);
+    }
+    if (watchingDownloads_) {
+        emit downloadsListed(rows);
+    }
 }
 
 void SessionWorker::addDownload(const QString& source, const QString& folder)
@@ -3190,6 +3206,22 @@ void SessionWorker::cancelTransfer(const QString& e2eId)
         return;
     }
     session_->cancelTransfer(e2eId.toStdString());
+}
+
+void SessionWorker::stopSharing(const QString& e2eId)
+{
+    withSession([&] {
+        session_->stopSharing(e2eId.toStdString());
+        emitDownloads();
+    });
+}
+
+void SessionWorker::relocateDownload(const QString& id, const QString& path)
+{
+    withSession([&] {
+        session_->relocateDownload(id.toStdString(), toPath(path));
+        emitDownloads();
+    });
 }
 
 void SessionWorker::seedAgain(const QString& e2eId)

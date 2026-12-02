@@ -97,7 +97,7 @@ Item {
     readonly property bool isSeed: model.type === "seed"
     readonly property var ownEntry: ({ msgId: model.msgId, e2eId: model.e2eId, type: model.type,
         seeder: model.seeder,
-        outgoing: model.outgoing, attName: model.attName, attSize: model.attSize, attMime: model.attMime,
+        outgoing: model.outgoing, device: model.device, attName: model.attName, attSize: model.attSize, attMime: model.attMime,
         carried: model.carried, savedPath: model.savedPath, uploadProgress: model.uploadProgress,
         downloading: model.downloading, downloadReceived: model.downloadReceived,
         downloadTotal: model.downloadTotal, downloadError: model.downloadError,
@@ -1302,6 +1302,14 @@ Item {
                             pictureSaveDialog.e2eId = model.e2eId
                             pictureSaveDialog.open()
                         }
+                    }
+                    ContextMenuItem {
+                        text: qsTr("Stop seeding")
+                        iconName: "stop"
+                        visible: model.outgoing && model.seedState !== undefined
+                            && model.seedState.startsWith("seeding:")
+                        height: visible ? implicitHeight : 0
+                        onTriggered: delegate.session.stopSharing(model.e2eId)
                     }
                     ContextMenuItem {
                         text: qsTr("Forward")

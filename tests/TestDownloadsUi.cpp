@@ -180,13 +180,13 @@ try {
     CHECK(addItems.contains(QStringLiteral("Seed a folder...")));
     CHECK(shownNames(content)
         == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
-    click(window, toggle(content, QStringLiteral("key")));
+    click(window, toggle(content, QStringLiteral("lock")));
     CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
     shoot(window, QStringLiteral("2-plain-only"));
-    click(window, toggle(content, QStringLiteral("key")));
-    click(window, toggle(content, QStringLiteral("unlock")));
+    click(window, toggle(content, QStringLiteral("lock")));
+    click(window, toggle(content, QStringLiteral("file")));
     CHECK(shownNames(content) == QStringList{QStringLiteral("secret.bin")});
-    click(window, toggle(content, QStringLiteral("unlock")));
+    click(window, toggle(content, QStringLiteral("file")));
     QObject* search = nullptr;
     for (QQuickItem* const item : descendants(content)) {
         if (item->inherits("QQuickTextField") && item->isVisible()) {
