@@ -633,11 +633,11 @@ private slots:
     void dropChat(const QString& peer);
     void onContactAccepted(const QString& peer, bool ok, const QString& reason);
     void onServedProgress(const QString& peer, const QString& e2eId, qint64 sent,
-        qint64 total);
+        qint64 total, bool fetching);
     void onTransferStage(const QString& peer, const QString& e2eId, const QString& stage);
     void onSeedState(const QString& peer, const QString& e2eId, const QString& state);
     void onServedFinished(const QString& peer, const QString& e2eId, bool ok,
-        const QString& error);
+        const QString& error, bool fetching);
     void onDownloadFinished(qint64 token, bool ok, const QString& error);
     void onPairOfferReady(const QString& uri, const QString& code);
     void onPairStage(const QString& status, double progress);
@@ -837,6 +837,7 @@ private:
         qint64 total = 0;
         bool finished = false;
         bool ok = false;
+        bool fetching = false;
         QString error;
     };
     QHash<QString, TransferProgress> transfers_;

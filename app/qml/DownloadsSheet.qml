@@ -236,18 +236,6 @@ WindowPopup {
                                     cursorShape: Qt.PointingHandCursor
                                 }
                             }
-                            MenuButton {
-                                visible: row.modelData.lost.length > 0
-                                text: qsTr("Specify new location")
-                                onClicked: {
-                                    root.relocating = row.modelData.id
-                                    if (row.modelData.folder) {
-                                        relocateFolderDialog.open()
-                                    } else {
-                                        relocateFileDialog.open()
-                                    }
-                                }
-                            }
                             IconButton {
                                 visible: row.modelData.phase === "seeding" && row.modelData.peer.length > 0
                                 iconName: "stop"
@@ -273,6 +261,18 @@ WindowPopup {
                             color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
                             font.pixelSize: Theme.fontSmall
                             elide: Text.ElideRight
+                        }
+                        MenuButton {
+                            visible: row.modelData.lost.length > 0
+                            text: qsTr("Specify new location")
+                            onClicked: {
+                                root.relocating = row.modelData.id
+                                if (row.modelData.folder) {
+                                    relocateFolderDialog.open()
+                                } else {
+                                    relocateFileDialog.open()
+                                }
+                            }
                         }
                         Rectangle {
                             visible: row.modelData.progress < 1 && row.modelData.phase !== "seeding"

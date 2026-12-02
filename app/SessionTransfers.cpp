@@ -91,12 +91,13 @@ void SessionController::onSeedState(const QString& peer, const QString& e2eId, c
 }
 
 void SessionController::onServedProgress(
-    const QString& peer, const QString& e2eId, qint64 sent, qint64 total)
+    const QString& peer, const QString& e2eId, qint64 sent, qint64 total, const bool fetching)
 {
     TransferProgress& progress = transfers_[e2eId];
     progress.peer = peer;
     progress.sent = sent;
     progress.total = total;
+    progress.fetching = fetching;
     if (peer != activePeer_) {
         return;
     }
@@ -104,16 +105,16 @@ void SessionController::onServedProgress(
     if (m.id == 0) {
         return;
     }
-    if (m.outgoing) {
+    if (fetching) {
+        conversation_.setDownloadProgressForId(m.id, sent, total);
+    } else {
         conversation_.setUploadProgressForId(
             m.id, total > 0 ? static_cast<double>(sent) / static_cast<double>(total) : -1.0);
-    } else {
-        conversation_.setDownloadProgressForId(m.id, sent, total);
     }
 }
 
 void SessionController::onServedFinished(
-    const QString& peer, const QString& e2eId, const bool ok, const QString& error)
+    const QString& peer, const QString& e2eId, const bool ok, const QString& error, const bool fetching)
 {
     const StoredMessage m = store_.messageByE2e(e2eId, peer);
     if (m.id == 0 || peer != activePeer_) {
@@ -122,12 +123,13 @@ void SessionController::onServedFinished(
         kept.stage.clear();
         kept.finished = true;
         kept.ok = ok;
+        kept.fetching = fetching;
         kept.error = error;
         return;
     }
     transfers_.remove(e2eId);
     conversation_.setTransferStageForId(m.id, {});
-    if (!m.outgoing) {
+    if (fetching) {
         conversation_.finishDownloadForId(m.id, ok, error);
         return;
     }
@@ -213,24 +215,24 @@ void SessionController::replayTransfersForActivePeer()
         }
         if (it.value().finished) {
             conversation_.setTransferStageForId(m.id, {});
-            if (m.outgoing) {
+            if (it.value().fetching) {
+                conversation_.finishDownloadForId(m.id, it.value().ok, it.value().error);
+            } else {
                 conversation_.setUploadProgressForId(m.id, -1.0);
                 if (!it.value().ok) {
                     conversation_.setErrorForId(m.id, it.value().error);
                 }
-            } else {
-                conversation_.finishDownloadForId(m.id, it.value().ok, it.value().error);
             }
             settled << it.key();
             continue;
         }
         conversation_.setTransferStageForId(m.id, it.value().stage);
         if (it.value().total > 0) {
-            if (m.outgoing) {
+            if (it.value().fetching) {
+                conversation_.setDownloadProgressForId(m.id, it.value().sent, it.value().total);
+            } else {
                 conversation_.setUploadProgressForId(m.id,
                     static_cast<double>(it.value().sent) / static_cast<double>(it.value().total));
-            } else {
-                conversation_.setDownloadProgressForId(m.id, it.value().sent, it.value().total);
             }
         }
     }

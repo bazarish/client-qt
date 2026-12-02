@@ -142,10 +142,10 @@ signals:
     void syncProgress(bool syncing, bool shown, qint64 takenBytes, qint64 totalBytes);
     void contactsRefreshed(const QVector<ContactState>& contacts, const QStringList& blocked);
     void avatarReady(const QString& fingerprint, const QByteArray& data);
-    void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total);
+    void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total, bool fetching);
     void transferStage(const QString& peer, const QString& e2eId, const QString& stage);
     void seedState(const QString& peer, const QString& e2eId, const QString& state);
-    void servedFinished(const QString& peer, const QString& e2eId, bool ok, const QString& error);
+    void servedFinished(const QString& peer, const QString& e2eId, bool ok, const QString& error, bool fetching);
     void downloadFinished(qint64 token, bool ok, const QString& error);
     void actionOk(const QString& info);
     void botKeySettled(const QString& messageId, bool delivered);

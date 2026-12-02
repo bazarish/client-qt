@@ -219,13 +219,13 @@ signals:
     void sendProgress(qint64 localId, int state);
     void sendResult(qint64 localId, bool ok, const QString& error);
     void sendPhase(qint64 localId, const QString& phase);
-    void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total);
+    void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total, bool fetching);
     void transferStage(const QString& peer, const QString& e2eId, const QString& stage);
-    // seedState: "seeding:<peers connected>", "stopped", "missing", or empty for nothing to say.
+    // seedState: "seeding:<peers connected>", "stopped", "missing", "changed", or empty for nothing to say.
     void seedState(const QString& peer, const QString& e2eId, const QString& state);
     void transferStopped(const QString& peer, const QString& e2eId);
     void servedFinished(const QString& peer, const QString& e2eId, bool ok,
-        const QString& error, const QString& savedTo);
+        const QString& error, bool fetching, const QString& savedTo);
     void downloadFinished(qint64 token, bool ok, const QString& error);
     void actionOk(const QString& info);
     void actionFailed(const QString& error);

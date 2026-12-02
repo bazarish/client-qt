@@ -175,7 +175,7 @@ void CoreAccount::onServedProgress(
 }
 
 void CoreAccount::onServedFinished(const QString& peer, const QString& e2eId, const bool ok,
-    const QString& error, const QString& savedTo)
+    const QString& error, const bool fetching, const QString& savedTo)
 {
     transferStages_.remove(e2eId);
     const StoredMessage m = store_.messageByE2e(e2eId, peer);
@@ -185,7 +185,7 @@ void CoreAccount::onServedFinished(const QString& peer, const QString& e2eId, co
     if (m.id == 0) {
         return;
     }
-    if (!m.outgoing) {
+    if (fetching) {
         settleDownload(m.id, ok, error, savedTo);
         return;
     }
@@ -195,8 +195,8 @@ void CoreAccount::onServedFinished(const QString& peer, const QString& e2eId, co
 void CoreAccount::onTransferStopped(const QString& peer, const QString& e2eId)
 {
     transferStages_.remove(e2eId);
-    emit events_.servedFinished(peer, e2eId, false, {});
     const StoredMessage m = store_.messageByE2e(e2eId, peer);
+    emit events_.servedFinished(peer, e2eId, false, {}, !m.outgoing || log_.has(downloadOpId(m.id)));
     if (m.id != 0) {
         log_.finish(transferOpId(m), true, tr("Stopped"));
     }

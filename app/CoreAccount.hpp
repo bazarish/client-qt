@@ -224,7 +224,7 @@ private:
     void onTransferStopped(const QString& peer, const QString& e2eId);
     void onServedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total);
     void onServedFinished(const QString& peer, const QString& e2eId, bool ok, const QString& error,
-        const QString& savedTo);
+        bool fetching, const QString& savedTo);
     void onDownloadFinished(qint64 token, bool ok, const QString& error);
     void settleDownload(qint64 token, bool ok, const QString& error, const QString& path);
     void compact();
