@@ -4895,11 +4895,11 @@
       "zh": "无法保存文件",
       "ar": "يتعذر حفظ الملف"
     },
-    "Files over 500 KB need the built-in I2P router": {
-      "ru": "Для файлов больше 500 КБ нужен встроенный I2P-роутер",
-      "es": "Los archivos de más de 500 KB necesitan el router I2P integrado",
-      "zh": "超过 500 KB 的文件需要内置 I2P 路由器",
-      "ar": "تحتاج الملفات الأكبر من 500 كيلوبايت إلى موجّه I2P المدمج"
+    "Files over 500 KB need the built-in I2P router or a gateway": {
+      "ru": "Для файлов больше 500 КБ нужен встроенный I2P-роутер или шлюз",
+      "es": "Los archivos de más de 500 KB necesitan el router I2P integrado o una pasarela",
+      "zh": "超过 500 KB 的文件需要内置 I2P 路由器或网关",
+      "ar": "تحتاج الملفات الأكبر من 500 كيلوبايت إلى موجّه I2P المدمج أو بوابة"
     },
     "This torrent is already in Downloads": {
       "ru": "Эта раздача уже есть в загрузках",
