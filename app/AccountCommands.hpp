@@ -146,7 +146,8 @@ signals:
     void watchConnectionLog(bool on);
     void watchDownloads(bool on);
     void requestAddDownload(const QString& source, const QString& folder);
-    void requestSeedDownload(const QString& path);
+    void requestSeedDownload(const QString& path, bool encrypted);
+    void requestSaveTorrentFile(const QString& id, const QString& path);
     void shareDownload(const QString& id, const QString& peer, const QString& e2eId);
     void requestShareDownload(const QString& peer, const QString& id, qint64 localId, const QString& e2eId);
     void requestContactsFromDevices();

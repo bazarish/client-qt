@@ -541,7 +541,8 @@ public:
     Q_INVOKABLE void watchDownloads(bool on);
     // A magnet link, or the URL of a .torrent file; saved into the folder.
     Q_INVOKABLE void addDownload(const QString& source, const QString& folderUrl);
-    Q_INVOKABLE void seedFile(const QString& fileUrl);
+    Q_INVOKABLE void seedFile(const QString& fileUrl, bool encrypted);
+    Q_INVOKABLE void saveTorrentFile(const QString& id, const QString& fileUrl);
     Q_INVOKABLE void shareDownload(const QString& id, const QString& peer);
     Q_INVOKABLE bool takesTorrents(const QString& peer) const
     {

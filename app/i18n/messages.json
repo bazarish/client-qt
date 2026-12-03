@@ -6281,6 +6281,42 @@
       "zh": "在磁盘上显示",
       "ar": "إظهار على القرص"
     },
+    "Encrypted torrent": {
+      "ru": "Зашифрованная",
+      "es": "Torrent cifrado",
+      "zh": "加密种子",
+      "ar": "تورنت مشفّر"
+    },
+    "Plain torrent": {
+      "ru": "Обычная",
+      "es": "Torrent normal",
+      "zh": "普通种子",
+      "ar": "تورنت عادي"
+    },
+    "A plain torrent is fetched by any torrent client in I2P, an encrypted one only through Bazarish": {
+      "ru": "Обычную раздачу скачает любой торрент-клиент в I2P, зашифрованную только через Bazarish",
+      "es": "Un torrent normal lo descarga cualquier cliente de torrents en I2P; uno cifrado, solo a través de Bazarish",
+      "zh": "普通种子可由 I2P 中任何种子客户端下载，加密种子只能通过 Bazarish 下载",
+      "ar": "يمكن لأي عميل تورنت في I2P تنزيل التورنت العادي، أما المشفّر فعبر Bazarish فقط"
+    },
+    "Save .torrent": {
+      "ru": "Сохранить .torrent",
+      "es": "Guardar .torrent",
+      "zh": "保存 .torrent",
+      "ar": "حفظ .torrent"
+    },
+    "Copy magnet": {
+      "ru": "Скопировать magnet",
+      "es": "Copiar magnet",
+      "zh": "复制 magnet",
+      "ar": "نسخ magnet"
+    },
+    "Saving a torrent file": {
+      "ru": "Сохранение торрент-файла",
+      "es": "Guardando un archivo torrent",
+      "zh": "正在保存种子文件",
+      "ar": "جارٍ حفظ ملف تورنت"
+    },
     "indefinitely": {
       "ru": "бессрочно",
       "es": "indefinidamente",

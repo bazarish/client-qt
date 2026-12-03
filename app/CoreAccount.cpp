@@ -94,6 +94,7 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestRelocateDownload", QT_TR_NOOP("Checking the file at its new place")},
         {"requestAddDownload", QT_TR_NOOP("Adding a download")},
         {"requestSeedDownload", QT_TR_NOOP("Preparing a torrent of a file")},
+        {"requestSaveTorrentFile", QT_TR_NOOP("Saving a torrent file")},
         {"requestRetryRoutingTo", QT_TR_NOOP("Sending your address to a contact")},
         {"requestSetAcceptCalls", QT_TR_NOOP("Changing incoming calls")},
         {"requestSetSendReceipts", QT_TR_NOOP("Changing read receipts")},
@@ -265,6 +266,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::watchDownloads, worker_, &SessionWorker::watchDownloads);
     connect(&commands_, &AccountCommands::requestAddDownload, worker_, &SessionWorker::addDownload);
     connect(&commands_, &AccountCommands::requestSeedDownload, worker_, &SessionWorker::seedDownload);
+    connect(&commands_, &AccountCommands::requestSaveTorrentFile, worker_, &SessionWorker::saveTorrentFile);
     connect(&commands_, &AccountCommands::requestShareDownload, worker_,
         &SessionWorker::shareDownload);
     connect(&commands_, &AccountCommands::requestGeneratePersonalKey, worker_,

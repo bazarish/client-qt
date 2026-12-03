@@ -25,7 +25,13 @@ ColumnLayout {
             color: Theme.textDim
             size: Theme.iconInline
         }
-        Label { text: "" + root.entry.attName; color: Theme.text; font.weight: Font.Medium; elide: Text.ElideRight; Layout.fillWidth: true }
+        Label {
+            Layout.fillWidth: true
+            text: "" + root.entry.attName
+            color: Theme.text
+            font.weight: Font.Medium
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        }
     }
     Label { visible: root.entry.attSize > 0; text: App.humanBytes(root.entry.attSize); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
     TextMetrics {

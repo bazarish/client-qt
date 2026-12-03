@@ -213,11 +213,19 @@ void SessionController::addDownload(const QString& source, const QString& folder
     emit commands_.requestAddDownload(torrentFile.isEmpty() ? trimmed : torrentFile, folder);
 }
 
-void SessionController::seedFile(const QString& fileUrl)
+void SessionController::seedFile(const QString& fileUrl, const bool encrypted)
 {
     const QString file = dialogTarget(fileUrl);
     if (!file.isEmpty()) {
-        emit commands_.requestSeedDownload(file);
+        emit commands_.requestSeedDownload(file, encrypted);
+    }
+}
+
+void SessionController::saveTorrentFile(const QString& id, const QString& fileUrl)
+{
+    const QString file = dialogTarget(fileUrl);
+    if (!file.isEmpty()) {
+        emit commands_.requestSaveTorrentFile(id, file);
     }
 }
 

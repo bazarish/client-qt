@@ -127,6 +127,7 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
         {QStringLiteral("uploaded"), static_cast<qint64>(item.state.uploaded)},
         {QStringLiteral("downloaded"), static_cast<qint64>(item.state.downloaded)},
         {QStringLiteral("onDisk"), item.onDisk},
+        {QStringLiteral("magnet"), QString::fromStdString(item.magnet)},
         {QStringLiteral("verifiable"), item.verifiable},
         {QStringLiteral("matchedAt"), static_cast<qint64>(item.matchedAtMs)},
         {QStringLiteral("name"), QString::fromStdString(item.name)},
@@ -2554,12 +2555,17 @@ void SessionWorker::addDownload(const QString& source, const QString& folder)
     });
 }
 
-void SessionWorker::seedDownload(const QString& path)
+void SessionWorker::seedDownload(const QString& path, const bool encrypted)
 {
     withSession([&] {
-        session_->seedDownload(toPath(path));
+        session_->seedDownload(toPath(path), encrypted);
         emitDownloads();
     });
+}
+
+void SessionWorker::saveTorrentFile(const QString& id, const QString& path)
+{
+    withSession([&] { session_->saveTorrentFile(id.toStdString(), toPath(path)); });
 }
 
 void SessionWorker::shareDownload(

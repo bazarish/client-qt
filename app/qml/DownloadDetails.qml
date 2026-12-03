@@ -223,7 +223,7 @@ ListView {
                         text: modelData.host
                         color: Theme.textDim
                         font.pixelSize: Theme.fontSmall
-                        elide: Text.ElideMiddle
+                        wrapMode: Text.WrapAnywhere
                     }
                     Rectangle {
                         Layout.preferredWidth: root.kHaveBarWidth
@@ -285,6 +285,29 @@ ListView {
                 visible: root.row.infoHash.length > 0
                 label: qsTr("Info hash")
                 value: root.row.infoHash
+            }
+            RowLayout {
+                visible: root.row.magnet.length > 0
+                Layout.fillWidth: true
+                spacing: 8
+                MenuButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    iconName: "link"
+                    text: qsTr("Copy magnet")
+                    onClicked: {
+                        App.copyText(root.row.magnet)
+                        window.showToast(qsTr("Copied to clipboard"))
+                    }
+                }
+                MenuButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    iconName: "save"
+                    enabled: root.row.phase !== "info"
+                    text: qsTr("Save .torrent")
+                    onClicked: root.sheet.saveTorrent(root.row)
+                }
             }
             Label {
                 readonly property bool checking: root.row.phase === "checking"

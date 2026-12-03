@@ -264,6 +264,7 @@ try {
     }
     CHECK(shows(content, "title", QStringLiteral("Folder")));
     CHECK(shows(content, "text", QStringLiteral("disc/readme.txt")));
+    CHECK(shows(content, "text", QStringLiteral("Copy magnet")) && shows(content, "text", QStringLiteral("Save .torrent")));
     CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("/tmp/public.iso")}));
     shoot(window, QStringLiteral("6-details"));
     QTest::keyClick(window, Qt::Key_Escape);

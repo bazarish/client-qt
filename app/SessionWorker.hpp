@@ -131,7 +131,8 @@ public slots:
     void watchConnectionLog(bool on);
     void watchDownloads(bool on);
     void addDownload(const QString& source, const QString& folder);
-    void seedDownload(const QString& path);
+    void seedDownload(const QString& path, bool encrypted);
+    void saveTorrentFile(const QString& id, const QString& path);
     void shareDownload(const QString& peer, const QString& id, qint64 localId, const QString& e2eId);
     void clearConnectionLog();
     void askDevicesForContacts();

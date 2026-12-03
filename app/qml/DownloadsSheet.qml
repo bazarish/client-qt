@@ -402,7 +402,7 @@ WindowPopup {
                                             Layout.fillWidth: true
                                             text: row.modelData.name
                                             color: Theme.text
-                                            elide: Text.ElideMiddle
+                                            elide: Text.ElideRight
                                         }
                                         Label {
                                             visible: text.length > 0
@@ -569,6 +569,57 @@ WindowPopup {
         }
     }
 
+    Dialog {
+        id: seedKind
+        property string source: ""
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
+        function ask(source) {
+            seedKind.source = source
+            seedKind.open()
+        }
+        function seed(encrypted) {
+            root.session.seedFile(seedKind.source, encrypted)
+            seedKind.close()
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("Encrypted torrent")
+            rejectText: qsTr("Plain torrent")
+            showCancel: true
+            cancelOnOwnLine: true
+            onAccepted: seedKind.seed(true)
+            onRejected: seedKind.seed(false)
+            onCancelled: seedKind.close()
+        }
+        background: DialogFrame { }
+        header: WindowHeader {
+            title: qsTr("Seed")
+            showClose: false
+        }
+        contentItem: Label {
+            text: qsTr("A plain torrent is fetched by any torrent client in I2P, an encrypted one only through Bazarish")
+            color: Theme.text
+            wrapMode: Text.Wrap
+        }
+    }
+
+    FileDialog {
+        id: torrentSaveDialog
+        property string id: ""
+        title: qsTr("Save .torrent")
+        fileMode: FileDialog.SaveFile
+        onAccepted: root.session.saveTorrentFile(torrentSaveDialog.id, String(selectedFile))
+    }
+
+    function saveTorrent(row) {
+        torrentSaveDialog.id = row.id
+        torrentSaveDialog.currentFile = root.session.defaultSaveUrl(row.name + ".torrent")
+        torrentSaveDialog.open()
+    }
+
     ForwardSheet { id: shareSheet; session: root.session }
 
     FileDialog {
@@ -581,14 +632,14 @@ WindowPopup {
     FileDialog {
         id: seedDialog
         title: qsTr("Seed a file")
-        onAccepted: root.session.seedFile(String(selectedFile))
+        onAccepted: seedKind.ask(String(selectedFile))
     }
 
     FolderDialog {
         id: seedFolderDialog
         title: qsTr("Seed a folder")
         currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
-        onAccepted: root.session.seedFile(String(selectedFolder))
+        onAccepted: seedKind.ask(String(selectedFolder))
     }
 
     FileDialog {
