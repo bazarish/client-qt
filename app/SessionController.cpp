@@ -1393,14 +1393,14 @@ bool SessionController::playTrack(
         });
     }
     if (trackPlaying_ != e2eId) {
-        QIODevice* const previous = track_->sourceDevice();
+        const QList<MediaSource*> previous = track_->findChildren<MediaSource*>(Qt::FindDirectChildrenOnly);
         const bool attached
             = stored ? attachMedia(track_, e2eId, size, name) : attachFile(track_, e2eId, size, name, localPath);
         if (!attached) {
             return false;
         }
-        if (previous != nullptr) {
-            previous->deleteLater();
+        for (MediaSource* const source : previous) {
+            source->deleteLater();
         }
         trackPlaying_ = e2eId;
         trackPlayingPeer_ = activePeer_;
