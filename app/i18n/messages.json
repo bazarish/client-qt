@@ -6197,12 +6197,6 @@
       "zh": "正在添加下载",
       "ar": "إضافة تنزيل"
     },
-    "Checking": {
-      "ru": "Проверка",
-      "es": "Comprobando",
-      "zh": "正在检查",
-      "ar": "جارٍ التحقق"
-    },
     "Choose a magnet link or a .torrent file and a folder": {
       "ru": "Выберите magnet-ссылку или файл .torrent и папку",
       "es": "Elija un enlace magnet o un archivo .torrent y una carpeta",
@@ -6346,6 +6340,24 @@
       "es": "Comprobar la integridad",
       "zh": "检查完整性",
       "ar": "التحقق من السلامة"
+    },
+    "Checking integrity": {
+      "ru": "Проверка целостности",
+      "es": "Comprobando la integridad",
+      "zh": "正在检查完整性",
+      "ar": "جارٍ التحقق من السلامة"
+    },
+    "Shared": {
+      "ru": "Мои раздачи",
+      "es": "Compartidos",
+      "zh": "我分享的",
+      "ar": "مشاركاتي"
+    },
+    "Downloaded": {
+      "ru": "Скачанные",
+      "es": "Descargados",
+      "zh": "已下载",
+      "ar": "المنزَّلة"
     },
     "Intact, checked %1": {
       "ru": "Целостность в порядке, проверено в %1",

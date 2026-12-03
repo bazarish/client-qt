@@ -287,15 +287,18 @@ ListView {
                 value: root.row.infoHash
             }
             Label {
-                visible: root.row.verifiable && root.row.phase !== "checking"
-                text: qsTr("Check integrity")
-                color: Theme.green
-                font.underline: verifyHover.hovered
+                readonly property bool checking: root.row.phase === "checking"
+                visible: root.row.verifiable || checking
+                text: checking ? qsTr("Checking integrity") : qsTr("Check integrity")
+                color: checking ? Theme.textFaint : Theme.green
+                font.underline: !checking && verifyHover.hovered
                 HoverHandler {
                     id: verifyHover
+                    enabled: !parent.checking
                     cursorShape: Qt.PointingHandCursor
                 }
                 TapHandler {
+                    enabled: !parent.checking
                     onTapped: root.sheet.session.verifyDownload(root.row.id)
                 }
             }

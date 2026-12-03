@@ -44,7 +44,7 @@ QQuickItem* buttonInRowOf(QQuickItem* root, const QString& name, const QString& 
 {
     for (QQuickItem* const item : descendants(root)) {
         if (item->inherits("QQuickLabel") && item->property("text").toString() == name) {
-            const QList<QQuickItem*> buttons = shownButtons(item->parentItem()->parentItem(), icon);
+            const QList<QQuickItem*> buttons = shownButtons(item->parentItem()->parentItem()->parentItem(), icon);
             CHECK(buttons.size() == 1);
             return buttons.first();
         }
@@ -176,7 +176,7 @@ try {
     QStringList folderRows;
     for (QQuickItem* const item : descendants(content)) {
         if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString().endsWith(".iso")) {
-            for (QQuickItem* const sibling : item->parentItem()->childItems()) {
+            for (QQuickItem* const sibling : item->parentItem()->parentItem()->childItems()) {
                 if (sibling->isVisible() && sibling->property("name").toString() == QStringLiteral("folder")) {
                     folderRows << item->property("text").toString();
                 }
@@ -201,6 +201,12 @@ try {
     click(window, toggle(content, QStringLiteral("file")));
     CHECK(shownNames(content) == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("moved.bin")}));
     click(window, toggle(content, QStringLiteral("file")));
+    click(window, toggle(content, QStringLiteral("up")));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+    click(window, toggle(content, QStringLiteral("up")));
+    click(window, toggle(content, QStringLiteral("down")));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("moved.bin")}));
+    click(window, toggle(content, QStringLiteral("down")));
     QObject* search = nullptr;
     for (QQuickItem* const item : descendants(content)) {
         if (item->inherits("QQuickTextField") && item->isVisible()) {

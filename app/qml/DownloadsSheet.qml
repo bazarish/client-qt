@@ -15,6 +15,10 @@ WindowPopup {
     property bool showEncrypted: true
     property bool showPlain: true
     readonly property int kDirectionBadge: 36
+    readonly property int kDirectionGap: 10
+    readonly property int kFilterIcon: 12
+    property bool showOwn: true
+    property bool showFetched: true
     readonly property int kDirectionIcon: 20
     readonly property int kTermButton: 24
     readonly property var listed: root.session ? root.session.downloads : []
@@ -22,7 +26,7 @@ WindowPopup {
     readonly property var detail: root.listed.find(row => row.id === root.detailId) || null
     property var detailFiles: null
     readonly property var rows: root.listed.filter(row =>
-            (row.encrypted ? root.showEncrypted : root.showPlain)
+            (row.encrypted ? root.showEncrypted : root.showPlain) && (row.own ? root.showOwn : root.showFetched)
             && row.name.toLowerCase().indexOf(search.displayText.trim().toLowerCase()) >= 0)
         .sort((a, b) => b.addedAt - a.addedAt)
 
@@ -49,7 +53,7 @@ WindowPopup {
         switch (row.phase) {
         case "preparing": return qsTr("Preparing")
         case "info": return qsTr("Getting the details")
-        case "checking": return qsTr("Checking")
+        case "checking": return qsTr("Checking integrity")
         case "downloading": return qsTr("Downloading")
         case "seeding": return qsTr("Seeding")
         case "stopped": return qsTr("Stopped")
@@ -89,10 +93,10 @@ WindowPopup {
     }
 
     function sizeText(row) {
-        if (row.lost.length > 0 || row.size <= 0) {
+        if (row.size <= 0) {
             return ""
         }
-        return row.phase === "downloading" || row.phase === "checking"
+        return row.phase === "downloading"
             ? App.humanBytes(Math.round(row.size * row.progress)) + " / " + App.humanBytes(row.size)
             : App.humanBytes(row.size)
     }
@@ -254,6 +258,41 @@ WindowPopup {
                 Layout.rightMargin: Theme.contentInset
                 Layout.topMargin: Theme.contentInset
                 spacing: 4
+                ColumnLayout {
+                    Layout.preferredWidth: root.kDirectionIcon
+                    Layout.rightMargin: root.kDirectionGap - parent.spacing
+                    spacing: 2
+                    Repeater {
+                        model: [
+                            { icon: "up", name: qsTr("Shared"), own: true },
+                            { icon: "down", name: qsTr("Downloaded"), own: false }
+                        ]
+                        delegate: IconButton {
+                            id: side
+                            required property var modelData
+                            readonly property bool shown: side.modelData.own ? root.showOwn : root.showFetched
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitWidth: root.kDirectionIcon
+                            implicitHeight: root.kDirectionIcon
+                            iconName: side.modelData.icon
+                            iconSize: root.kFilterIcon
+                            iconWeight: 2.5
+                            tint: side.shown ? Theme.selectedInk : Theme.textFaint
+                            Accessible.name: side.modelData.name
+                            background: Rectangle {
+                                radius: Theme.radiusSmall
+                                color: side.shown ? Theme.selected : (side.hovered ? Theme.surfaceAlt : "transparent")
+                            }
+                            onClicked: {
+                                if (side.modelData.own) {
+                                    root.showOwn = !root.showOwn
+                                } else {
+                                    root.showFetched = !root.showFetched
+                                }
+                            }
+                        }
+                    }
+                }
                 TextField {
                     id: search
                     Layout.fillWidth: true
@@ -327,21 +366,14 @@ WindowPopup {
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.leftMargin: Theme.contentInset
-                            spacing: 10
-                            Rectangle {
+                            spacing: root.kDirectionGap
+                            Icon {
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.topMargin: 8
-                                width: root.kDirectionBadge
-                                height: width
-                                radius: width / 2
-                                color: Theme.surfaceAlt
-                                Icon {
-                                    anchors.centerIn: parent
-                                    name: row.modelData.own ? "up" : "down"
-                                    color: row.modelData.own ? Theme.green : Theme.accent
-                                    size: root.kDirectionIcon
-                                    weight: 2.5
-                                }
+                                name: row.modelData.own ? "up" : "down"
+                                color: row.modelData.own ? Theme.green : Theme.accent
+                                size: root.kDirectionIcon
+                                weight: 2.5
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -363,11 +395,21 @@ WindowPopup {
                                         color: Theme.textDim
                                         size: Theme.iconInline
                                     }
-                                    Label {
+                                    ColumnLayout {
                                         Layout.fillWidth: true
-                                        text: row.modelData.name
-                                        color: Theme.text
-                                        elide: Text.ElideMiddle
+                                        spacing: 0
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: row.modelData.name
+                                            color: Theme.text
+                                            elide: Text.ElideMiddle
+                                        }
+                                        Label {
+                                            visible: text.length > 0
+                                            text: root.sizeText(row.modelData)
+                                            color: Theme.textFaint
+                                            font.pixelSize: Theme.fontSmall
+                                        }
                                     }
                                     IconButton {
                                         readonly property bool running: root.canPause(row.modelData)
@@ -389,33 +431,22 @@ WindowPopup {
                                         onClicked: root.remove(row.modelData)
                                     }
                                 }
-                                Flow {
-                                    id: statusRow
+                                Label {
+                                    id: statusLine
                                     Layout.fillWidth: true
                                     Layout.rightMargin: Theme.contentInset
-                                    RowLayout {
-                                        width: Math.min(implicitWidth, statusRow.width)
-                                        spacing: 2
-                                        Label {
-                                            Layout.fillWidth: true
-                                            rightPadding: term.visible ? 0 : 16
-                                            text: root.statusText(row.modelData)
-                                            color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
-                                            font.pixelSize: Theme.fontSmall
-                                            elide: Text.ElideRight
-                                        }
-                                        SeedTermButton {
-                                            id: term
-                                            Layout.rightMargin: 12
-                                            sheet: root
-                                            row: row.modelData
-                                        }
-                                    }
-                                    Label {
-                                        visible: text.length > 0
-                                        text: root.sizeText(row.modelData)
-                                        color: Theme.textDim
-                                        font.pixelSize: Theme.fontSmall
+                                    rightPadding: term.visible ? term.width : 0
+                                    text: root.statusText(row.modelData)
+                                    color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
+                                    font.pixelSize: Theme.fontSmall
+                                    wrapMode: Text.Wrap
+                                    SeedTermButton {
+                                        id: term
+                                        x: Math.min(statusLine.contentWidth, statusLine.width - width)
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: (Theme.fontSmall - height) / 2
+                                        sheet: root
+                                        row: row.modelData
                                     }
                                 }
                                 RowLayout {
