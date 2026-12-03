@@ -127,6 +127,7 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
         {QStringLiteral("uploaded"), static_cast<qint64>(item.state.uploaded)},
         {QStringLiteral("downloaded"), static_cast<qint64>(item.state.downloaded)},
         {QStringLiteral("onDisk"), item.onDisk},
+        {QStringLiteral("key"), QString::fromStdString(item.key)},
         {QStringLiteral("stored"), item.stored},
         {QStringLiteral("magnet"), QString::fromStdString(item.magnet)},
         {QStringLiteral("verifiable"), item.verifiable},
@@ -997,9 +998,6 @@ void SessionWorker::openAccount(
     session_->onOwnDevicesChanged(
         [this]() { QMetaObject::invokeMethod(this, "emitDeviceState", Qt::QueuedConnection); });
     session_->onLocalEcho([this](const IncomingMessage& message) { emit messageReceived(message); });
-    session_->onFileKey([this](const std::string& e2eId, const std::string& key) {
-        emit fileKeyKnown(QString::fromStdString(e2eId), QString::fromStdString(key));
-    });
     if (session_->isPrimary()) {
         emit loginSignerReady(session_->loginSigner());
     } else {
@@ -1725,12 +1723,12 @@ void SessionWorker::sendText(const QString& peer, const QString& text, qint64 lo
 
 void SessionWorker::sendFile(const QString& peer, const QString& localPath, qint64 localId,
     const QString& e2eId, const QString& replyTo, const QString& after, const bool forwarded,
-    const QString& text, const QString& partOf)
+    const QString& text, const QString& partOf, const QString& key)
 {
     try {
         openSession().sendFile(peer.toStdString(), localPath.toStdString(), e2eId.toStdString(),
             watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString(), {text.toStdString(), partOf.toStdString()});
+            after.toStdString(), {text.toStdString(), partOf.toStdString()}, key.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
@@ -2439,7 +2437,6 @@ void SessionWorker::shutdown()
         session_->onCourierNews({});
         session_->onOwnDevicesChanged({});
         session_->onLocalEcho({});
-        session_->onFileKey({});
         session_->unwatchConnectionLog();
     }
     {

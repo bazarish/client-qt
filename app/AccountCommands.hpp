@@ -92,7 +92,7 @@ signals:
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false);
     void requestSendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
-        const QString& text, const QString& partOf);
+        const QString& text, const QString& partOf, const QString& key);
     void requestSendMedia(const QString& peer, const QString& localPath, const QString& type, const QString& key,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded);
     void requestFetchMedia(const QString& peer, const QString& e2eId);

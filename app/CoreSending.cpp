@@ -138,7 +138,7 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
             after, m.forwarded, m.text, m.partOf);
     } else if (m.type == QStringLiteral("file")) {
         emit commands_.requestSendFile(m.peer, m.attSrcPath, m.id, m.e2eId, m.replyTo, after,
-            m.forwarded, m.text, m.partOf);
+            m.forwarded, m.text, m.partOf, store_.mediaKey(m.e2eId));
     } else if (m.type == QLatin1String(client::kTypeVideo)) {
         emit commands_.requestSendMedia(m.peer, m.attSrcPath, m.type, store_.mediaKey(m.e2eId), m.id, m.e2eId,
             m.replyTo, after, m.forwarded);
@@ -168,10 +168,18 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
     m.attSrcPath = path;
     m.text = text;
     m.partOf = partOf;
+    // Over the message limit it goes as an encrypted torrent, whose key this device keeps from the start.
+    const bool torrent = QFileInfo(path).isDir() || facts.size > static_cast<qint64>(bazarish::kMaxMediaBytes)
+        || facts.name.toUtf8().size() > static_cast<qsizetype>(bazarish::kMaxMediaNameBytes);
+    const QString key = torrent ? QString::fromStdString(toHex(randomBytes(client::kTorrentKeyBytes))) : QString();
+    if (torrent && !store_.setMediaKey(e2eId, key)) {
+        reportUnsaved();
+        return;
+    }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
         emit commands_.requestSendFile(
-            peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text, partOf);
+            peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text, partOf, key);
     }
 }
 
@@ -211,6 +219,11 @@ void CoreAccount::shareDownload(const QString& id, const QString& peer, const QS
     m.attMime = found->value(QStringLiteral("folder")).toBool() ? QString::fromLatin1(bazarish::client::kFolderMime)
         : QMimeDatabase().mimeTypeForFile(m.attName, QMimeDatabase::MatchExtension).name();
     m.attSrcPath = found->value(QStringLiteral("path")).toString();
+    const QString key = found->value(QStringLiteral("key")).toString();
+    if (!key.isEmpty() && !store_.setMediaKey(e2eId, key)) {
+        reportUnsaved();
+        return;
+    }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
         emit commands_.requestShareDownload(peer, id, m.id, e2eId);

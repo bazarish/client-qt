@@ -50,20 +50,7 @@ ColumnLayout {
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
     }
-    RowLayout {
-        visible: !root.seed && !root.entry.carried && (root.keyed || root.entry.transferStage.length === 0)
-        spacing: 4
-        Icon {
-            name: root.keyed ? "lock" : "unlock"
-            color: root.keyed ? Theme.green : Theme.textDim
-            size: Theme.iconInline
-        }
-        Label {
-            text: root.keyed ? qsTr("Encrypted share") : qsTr("Plain share")
-            color: Theme.textDim
-            font.pixelSize: Theme.fontSmall
-        }
-    }
+
     TextMetrics {
         id: stageMetrics
         font.pixelSize: Theme.fontSmall

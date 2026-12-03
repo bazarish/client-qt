@@ -355,11 +355,6 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::connectionChanged, &events_,
         &AccountEvents::connectionChanged);
     connect(worker_, &SessionWorker::messageReceived, this, &CoreAccount::onMessageReceived);
-    connect(worker_, &SessionWorker::fileKeyKnown, this, [this](const QString& e2eId, const QString& key) {
-        if (!store_.setMediaKey(e2eId, key)) {
-            reportUnsaved();
-        }
-    });
     connect(worker_, &SessionWorker::contactsRefreshed, &events_,
         &AccountEvents::contactsRefreshed);
     connect(worker_, &SessionWorker::avatarReady, &events_, &AccountEvents::avatarReady);

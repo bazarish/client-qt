@@ -81,7 +81,7 @@ public slots:
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false);
     void sendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
-        const QString& text, const QString& partOf);
+        const QString& text, const QString& partOf, const QString& key);
     void sendFileBytes(const QString& peer, const QByteArray& bytes, const QString& name,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
         bool forwarded, const QString& text, const QString& partOf);
@@ -219,7 +219,6 @@ signals:
     void connectionChanged(bool connected, const QString& connectionNote);
     void connectProgress(int percent, const QString& phase);
     void messageReceived(const bazarish::client::IncomingMessage& message);
-    void fileKeyKnown(const QString& e2eId, const QString& key);
     void contactsRefreshed(const QVector<ContactState>& contacts,
         const QStringList& blocked);
     void avatarReady(const QString& fingerprint, const QByteArray& data);

@@ -1321,8 +1321,12 @@ void SessionController::fetchMedia(const QString& e2eId)
 QVariantMap SessionController::mediaState(const QString& e2eId, const qint64 size) const
 {
     const bool stored = !store_.mediaKey(e2eId).isEmpty();
+    const std::filesystem::path kept = store_.mediaPath(e2eId);
+    // A note outliving its data says nothing: the file is fetched again from nothing.
     const qint64 have = stored
-        ? std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(store_.mediaPath(e2eId))))
+        ? (bazarish::client::storedMediaData(kept).has_value()
+                ? std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(kept)))
+                : 0)
         : (store_.media(QString::fromLatin1(bazarish::client::kFileKeyPrefix) + e2eId).isEmpty() ? 0 : size);
     return {
         {QStringLiteral("stored"), stored},

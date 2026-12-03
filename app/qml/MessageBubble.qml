@@ -603,6 +603,25 @@ Item {
             }
 
             RowLayout {
+                readonly property bool keyed: delegate.session !== null && delegate.session.fileKeyed(model.e2eId)
+                visible: model.type === "file" && !model.carried
+                Layout.fillWidth: true
+                Layout.bottomMargin: 2
+                spacing: 5
+                Icon {
+                    name: parent.keyed ? "lock" : "unlock"
+                    color: parent.keyed ? Theme.green : Theme.textDim
+                    size: 13
+                }
+                Label {
+                    text: parent.keyed ? qsTr("Encrypted share") : qsTr("Plain share")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    Layout.fillWidth: true
+                }
+            }
+
+            RowLayout {
                 visible: delegate.isSeed
                 Layout.fillWidth: true
                 Layout.bottomMargin: 2
