@@ -4,16 +4,22 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Bazarish
 
-ScrollView {
+ListView {
     id: root
     required property var sheet
     required property var row
+    // A folder's files once they are listed; null while they are.
+    property var files: null
 
     readonly property bool swarm: root.sheet.swarmPhases.indexOf(root.row.phase) >= 0
     readonly property string dateFormat: "d MMM yyyy hh:mm"
+    readonly property int kToggleSize: 36
+    readonly property int kHaveBarWidth: 60
+    readonly property int kHaveTextWidth: 40
 
-    contentWidth: availableWidth
     clip: true
+    model: root.files || []
+    ScrollBar.vertical: ScrollBar {}
 
     component Fact: RowLayout {
         property string label: ""
@@ -59,8 +65,8 @@ ScrollView {
         }
     }
 
-    ColumnLayout {
-        width: root.availableWidth
+    header: ColumnLayout {
+        width: root.width
         spacing: 0
 
         ColumnLayout {
@@ -85,6 +91,22 @@ ScrollView {
                         weight: 2.5
                     }
                 }
+                IconButton {
+                    id: toggle
+                    readonly property bool running: root.sheet.canPause(root.row)
+                    visible: toggle.running || root.sheet.canResume(root.row)
+                    Layout.alignment: Qt.AlignTop
+                    implicitWidth: root.kToggleSize
+                    implicitHeight: root.kToggleSize
+                    iconName: toggle.running ? "stop" : "play"
+                    Accessible.name: toggle.running ? qsTr("Stop") : qsTr("Resume")
+                    background: Rectangle {
+                        radius: Theme.radiusSmall
+                        color: toggle.down ? Theme.pressed : (toggle.hovered ? Theme.controlHover : Theme.control)
+                        border.color: Theme.controlEdge
+                    }
+                    onClicked: root.sheet.toggle(root.row)
+                }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
@@ -95,11 +117,19 @@ ScrollView {
                         font.weight: Font.Medium
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     }
-                    Label {
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: root.sheet.stateText(root.row)
-                        color: root.row.phase === "failed" || root.row.lost.length > 0 ? Theme.danger : Theme.textDim
-                        wrapMode: Text.Wrap
+                        spacing: 2
+                        Label {
+                            Layout.fillWidth: true
+                            text: root.sheet.statusText(root.row)
+                            color: root.row.phase === "failed" || root.row.lost.length > 0 ? Theme.danger : Theme.textDim
+                            wrapMode: Text.Wrap
+                        }
+                        SeedTermButton {
+                            sheet: root.sheet
+                            row: root.row
+                        }
                     }
                 }
             }
@@ -127,37 +157,37 @@ ScrollView {
                 }
             }
 
-            Flow {
+            MenuButton {
+                visible: root.row.path.length > 0 && root.row.lost.length === 0
+                Layout.fillWidth: true
+                iconName: "folder"
+                text: qsTr("Show on disk")
+                onClicked: root.sheet.session.showInFolder(root.row.path)
+            }
+            MenuButton {
+                visible: root.row.lost.length > 0
+                Layout.fillWidth: true
+                text: qsTr("Specify new location")
+                onClicked: root.sheet.relocate(root.row)
+            }
+            RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
                 MenuButton {
-                    visible: root.row.path.length > 0 && root.row.lost.length === 0
-                    iconName: "folder"
-                    text: qsTr("Show in folder")
-                    onClicked: root.sheet.session.showInFolder(root.row.path)
-                }
-                MenuButton {
-                    visible: root.row.lost.length > 0
-                    text: qsTr("Specify new location")
-                    onClicked: root.sheet.relocate(root.row)
-                }
-                MenuButton {
-                    enabled: root.sheet.canShare(root.row)
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     iconName: "share"
+                    enabled: root.sheet.canShare(root.row)
                     text: qsTr("Share")
                     onClicked: root.sheet.share(root.row)
                 }
                 MenuButton {
-                    visible: root.sheet.canStop(root.row)
-                    iconName: "stop"
-                    text: qsTr("Stop seeding")
-                    onClicked: root.sheet.session.stopSharing(root.row.id)
-                }
-                MenuButton {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
                     iconName: "trash"
                     danger: true
-                    text: qsTr("Remove")
-                    onClicked: root.sheet.session.cancelTransfer(root.row.id)
+                    text: qsTr("Delete")
+                    onClicked: root.sheet.remove(root.row)
                 }
             }
         }
@@ -178,25 +208,50 @@ ScrollView {
                 visible: root.swarm
                 icon: "up"
                 iconColor: Theme.green
-                label: qsTr("Seeders")
-                value: root.row.seeders
+                label: qsTr("Leechers")
+                value: root.sheet.countAndRate(root.row.leechers.length, root.row.uploadRate)
+            }
+            Repeater {
+                model: root.swarm ? root.row.leechers : []
+                delegate: RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Theme.iconInline + 6
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: modelData.host
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                        elide: Text.ElideMiddle
+                    }
+                    Rectangle {
+                        Layout.preferredWidth: root.kHaveBarWidth
+                        height: 4
+                        radius: 2
+                        color: Theme.deep
+                        Rectangle {
+                            width: parent.width * modelData.have
+                            height: parent.height
+                            radius: 2
+                            color: Theme.greenFill
+                        }
+                    }
+                    Label {
+                        Layout.preferredWidth: root.kHaveTextWidth
+                        horizontalAlignment: Text.AlignRight
+                        text: Math.floor(modelData.have * 100) + "%"
+                        color: Theme.text
+                        font.pixelSize: Theme.fontSmall
+                    }
+                }
             }
             Fact {
                 visible: root.swarm
                 icon: "down"
-                iconColor: Theme.danger
-                label: qsTr("Leechers")
-                value: root.row.leechers
-            }
-            Fact {
-                visible: root.swarm && !root.row.own
-                label: qsTr("Download speed")
-                value: root.sheet.perSecond(root.row.downloadRate)
-            }
-            Fact {
-                visible: root.swarm
-                label: qsTr("Upload speed")
-                value: root.sheet.perSecond(root.row.uploadRate)
+                iconColor: Theme.accent
+                label: qsTr("Seeders")
+                value: root.sheet.countAndRate(root.row.seeders, root.row.downloadRate)
             }
             Fact {
                 visible: !root.row.own
@@ -210,11 +265,6 @@ ScrollView {
             Fact {
                 label: qsTr("Added")
                 value: Qt.formatDateTime(new Date(root.row.addedAt), root.dateFormat)
-            }
-            Fact {
-                visible: root.row.seedUntil > 0 && root.row.phase === "seeding"
-                label: qsTr("Seeding until")
-                value: Qt.formatDateTime(new Date(root.row.seedUntil), root.dateFormat)
             }
             Fact {
                 visible: root.row.chat.length > 0
@@ -236,48 +286,75 @@ ScrollView {
                 label: qsTr("Info hash")
                 value: root.row.infoHash
             }
+            Label {
+                visible: root.row.verifiable && root.row.phase !== "checking"
+                text: qsTr("Check integrity")
+                color: Theme.green
+                font.underline: verifyHover.hovered
+                HoverHandler {
+                    id: verifyHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+                TapHandler {
+                    onTapped: root.sheet.session.verifyDownload(root.row.id)
+                }
+            }
+            Label {
+                visible: root.row.matchedAt > 0 && root.row.lost.length === 0
+                Layout.fillWidth: true
+                text: qsTr("Intact, checked %1").arg(Qt.formatDateTime(new Date(root.row.matchedAt), "hh:mm"))
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
+            }
         }
 
         ColumnLayout {
-            visible: root.row.files.length > 0
+            visible: root.row.folder
             Layout.fillWidth: true
             spacing: 0
             Hairline { }
             Fact {
                 Layout.margins: Theme.contentInset
                 label: qsTr("Files")
-                value: root.row.files.length
+                value: root.files === null ? "" : root.files.length
             }
-            Repeater {
-                model: root.row.files
-                delegate: RowLayout {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.contentInset
-                    Layout.rightMargin: Theme.contentInset
-                    Layout.bottomMargin: 8
-                    spacing: 8
-                    Icon {
-                        Layout.alignment: Qt.AlignTop
-                        name: "file"
-                        color: Theme.textDim
-                        size: Theme.iconInline
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: modelData.path
-                        color: Theme.text
-                        font.pixelSize: Theme.fontSmall
-                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                    }
-                    Label {
-                        Layout.alignment: Qt.AlignTop
-                        text: App.humanBytes(modelData.size)
-                        color: Theme.textDim
-                        font.pixelSize: Theme.fontSmall
-                    }
-                }
+            BusyIndicator {
+                visible: root.files === null
+                running: visible
+                Layout.alignment: Qt.AlignHCenter
+                Layout.bottomMargin: Theme.contentInset
             }
+        }
+    }
+
+    delegate: RowLayout {
+        required property var modelData
+        width: root.width
+        spacing: 8
+        Icon {
+            Layout.alignment: Qt.AlignTop
+            Layout.leftMargin: Theme.contentInset
+            Layout.bottomMargin: 8
+            name: "file"
+            color: Theme.textDim
+            size: Theme.iconInline
+        }
+        Label {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 8
+            text: modelData.path
+            color: Theme.text
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        }
+        Label {
+            Layout.alignment: Qt.AlignTop
+            Layout.rightMargin: Theme.contentInset
+            Layout.bottomMargin: 8
+            text: App.humanBytes(modelData.size)
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
         }
     }
 }

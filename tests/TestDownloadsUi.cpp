@@ -44,7 +44,7 @@ QQuickItem* buttonInRowOf(QQuickItem* root, const QString& name, const QString& 
 {
     for (QQuickItem* const item : descendants(root)) {
         if (item->inherits("QQuickLabel") && item->property("text").toString() == name) {
-            const QList<QQuickItem*> buttons = shownButtons(item->parentItem(), icon);
+            const QList<QQuickItem*> buttons = shownButtons(item->parentItem()->parentItem(), icon);
             CHECK(buttons.size() == 1);
             return buttons.first();
         }
@@ -123,6 +123,7 @@ try {
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
     QStringList reals{QStringLiteral("DownloadsSheet.qml"), QStringLiteral("DownloadDetails.qml"),
+        QStringLiteral("SeedTermButton.qml"),
         QStringLiteral("ForwardSheet.qml"),
         QStringLiteral("Theme.qml")};
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
@@ -170,8 +171,8 @@ try {
     CHECK(session->property("watched").toList() == QVariantList{true});
     QQuickItem* const content = popupContent(sheet);
     shoot(window, QStringLiteral("1-list"));
-    CHECK(shows(content, "text", QStringLiteral("1  ·  514 KB/s")));
-    CHECK(shows(content, "text", QStringLiteral("1  ·  96 KB/s")));
+    CHECK(shows(content, "text", QStringLiteral("1 (514 KB/s)")));
+    CHECK(shows(content, "text", QStringLiteral("1 (96 KB/s)")));
     QStringList folderRows;
     for (QQuickItem* const item : descendants(content)) {
         if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString().endsWith(".iso")) {
@@ -265,8 +266,26 @@ try {
     CHECK(shows(content, "title", QStringLiteral("Downloads")));
     CHECK(shownNames(content).size() == 4);
 
+    QQuickItem* const term = buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("infinity"));
+    click(window, term);
+    CHECK(session->property("forever").toStringList() == QStringList{QStringLiteral("d-enc:on")});
+    click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("stop")));
+    CHECK(session->property("paused").toStringList() == QStringList{QStringLiteral("d-enc")});
+    click(window, buttonInRowOf(content, QStringLiteral("broken.iso"), QStringLiteral("trash")));
+    CHECK(session->property("removed").toStringList() == QStringList{QStringLiteral("d-bad:app")});
     click(window, buttonInRowOf(content, QStringLiteral("public.iso"), QStringLiteral("trash")));
-    CHECK(session->property("removed").toStringList() == QStringList{QStringLiteral("d-plain")});
+    shoot(window, QStringLiteral("7-delete"));
+    QQuickItem* appOnly = nullptr;
+    for (QQuickItem* const item : descendants(window->contentItem())) {
+        if (item->inherits("QQuickAbstractButton") && item->isVisible()
+            && item->property("text").toString() == QStringLiteral("In the app only")) {
+            appOnly = item;
+        }
+    }
+    CHECK(appOnly != nullptr);
+    click(window, appOnly);
+    CHECK(session->property("removed").toStringList()
+        == (QStringList{QStringLiteral("d-bad:app"), QStringLiteral("d-plain:app")}));
 
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
     QTest::qWait(kSettleMs);

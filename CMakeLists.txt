@@ -323,6 +323,7 @@ if(Qt6_FOUND)
             app/qml/ForwardSheet.qml
             app/qml/DownloadDetails.qml
             app/qml/DownloadsSheet.qml
+            app/qml/SeedTermButton.qml
             app/qml/BotMenuSheet.qml
             app/qml/Composer.qml
             app/qml/FileSendDialog.qml

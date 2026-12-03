@@ -164,6 +164,7 @@ Item {
                             onMembersRequested: memberList.open()
                             onCallRequested: callMicrophone.whenGranted(() => root.session.startCall(""))
                             onAddByNameRequested: function(alias) { newChat.openAlias(alias) }
+                            onDownloadInfoRequested: function(id) { downloads.openDetail(id) }
                         }
                     }
                     Label {

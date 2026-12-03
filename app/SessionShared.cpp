@@ -12,6 +12,7 @@
 #pragma pop_macro("emit")
 
 #include <QChar>
+#include <QObject>
 #include <QStringList>
 
 #include <cstdint>
@@ -28,9 +29,9 @@ constexpr double kDecimalBelow = 10.0;
 QString humanBytes(const qint64 bytes)
 {
     if (bytes < kBytesPerUnit) {
-        return QString::number(bytes) + QStringLiteral(" B");
+        return QString::number(bytes) + QChar(' ') + QObject::tr("B");
     }
-    constexpr const char* kUnits[] = {"KB", "MB", "GB", "TB"};
+    constexpr const char* kUnits[] = {QT_TR_NOOP("KB"), QT_TR_NOOP("MB"), QT_TR_NOOP("GB"), QT_TR_NOOP("TB")};
     double value = static_cast<double>(bytes) / kBytesPerUnit;
     int unit = 0;
     while (value >= kBytesPerUnit && unit < kLargestUnit) {
@@ -38,7 +39,7 @@ QString humanBytes(const qint64 bytes)
         ++unit;
     }
     return QString::number(value, 'f', value < kDecimalBelow ? 1 : 0) + QChar(' ')
-        + QString::fromLatin1(kUnits[unit]);
+        + QObject::tr(kUnits[unit]);
 }
 
 QString waveformHex(const Bytes& opus)

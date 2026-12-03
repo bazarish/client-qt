@@ -109,6 +109,7 @@ class SessionController : public QObject {
     Q_PROPERTY(QVariantList activeBotMenu READ activeBotMenu NOTIFY activeBotMenuChanged)
     Q_PROPERTY(QString playingMedia MEMBER playingMedia_ NOTIFY playingMediaChanged)
     Q_PROPERTY(QVariantList downloads READ downloads NOTIFY downloadsChanged)
+    Q_PROPERTY(QStringList downloadIds MEMBER downloadIds_ NOTIFY downloadIdsChanged)
     Q_PROPERTY(bool uploading MEMBER uploading_ NOTIFY transferActivityChanged)
     Q_PROPERTY(bool downloading MEMBER downloading_ NOTIFY transferActivityChanged)
     Q_PROPERTY(QUrl downloadFolder READ downloadFolder CONSTANT)
@@ -523,7 +524,13 @@ public:
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);
     Q_INVOKABLE void seedAgain(const QString& e2eId);
-    Q_INVOKABLE void stopSharing(const QString& e2eId);
+    Q_INVOKABLE void pauseDownload(const QString& id);
+    Q_INVOKABLE void resumeDownload(const QString& id);
+    Q_INVOKABLE void seedForever(const QString& id, bool on);
+    Q_INVOKABLE void verifyDownload(const QString& id);
+    Q_INVOKABLE void removeDownload(const QString& id, bool withData);
+    // Answered by downloadFilesListed, off the GUI thread.
+    Q_INVOKABLE void listDownloadFiles(const QString& id);
     Q_INVOKABLE void relocateDownload(const QString& id, const QString& url);
     Q_INVOKABLE void watchDownloads(bool on);
     // A magnet link, or the URL of a .torrent file; saved into the folder.
@@ -572,6 +579,8 @@ signals:
     void activeBotMenuChanged();
     void playingMediaChanged();
     void downloadsChanged();
+    void downloadIdsChanged();
+    void downloadFilesListed(const QString& id, const QVariantList& files);
     void transferActivityChanged();
     void pagingChanged();
     void scrollToBottom();
@@ -686,6 +695,7 @@ private:
     QString fingerprint_;
     QString displayName_;
     QString ownStatus_;
+    QStringList downloadIds_;
     bool connected_ = false;
     bool online_ = false;
     bool reachable_ = false;

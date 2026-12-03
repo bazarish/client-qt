@@ -22,6 +22,7 @@ Item {
     signal reactRequested(string e2eId, Item anchor, var point)
     property var menuPoint: null
     signal forwardRequested(string e2eId)
+    signal downloadInfoRequested(string e2eId)
     signal quoteRequested(var localId)
     signal selectTextRequested(Item text)
     property bool choosing: false
@@ -1259,6 +1260,13 @@ Item {
                     onWidthChanged: if (visible) { menuHost.place() }
                     onHeightChanged: if (visible) { menuHost.place() }
                     ContextMenuItem {
+                        text: qsTr("Information")
+                        iconName: "info"
+                        visible: delegate.session !== null && delegate.session.downloadIds.indexOf(model.e2eId) >= 0
+                        height: visible ? implicitHeight : 0
+                        onTriggered: delegate.downloadInfoRequested(model.e2eId)
+                    }
+                    ContextMenuItem {
                         text: qsTr("React")
                         iconName: "smile"
                         visible: delegate.reactable
@@ -1309,7 +1317,7 @@ Item {
                         visible: model.outgoing && model.seedState !== undefined
                             && model.seedState.startsWith("seeding:")
                         height: visible ? implicitHeight : 0
-                        onTriggered: delegate.session.stopSharing(model.e2eId)
+                        onTriggered: delegate.session.pauseDownload(model.e2eId)
                     }
                     ContextMenuItem {
                         text: qsTr("Forward")

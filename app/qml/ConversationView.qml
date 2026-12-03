@@ -16,6 +16,7 @@ Item {
         && root.session.isSavedChat(root.session.activePeer)
     readonly property bool lookingUp: root.session !== null && root.session.activeAliasLookup
     signal addByNameRequested(string alias)
+    signal downloadInfoRequested(string id)
 
     property var pendingDeleteId: null
     property string pendingDeleteProtocol: ""
@@ -688,6 +689,7 @@ Item {
                         reactionPicker.openFor(e2eId, anchor, messages, point)
                     }
                     onForwardRequested: function(e2eId) { forwardSheet.openFor(e2eId) }
+                    onDownloadInfoRequested: function(e2eId) { root.downloadInfoRequested(e2eId) }
                     onQuoteRequested: function(localId) { root.showQuoted(localId) }
                     onSelectTextRequested: function(text) {
                         messages.selectingText = text

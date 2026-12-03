@@ -190,13 +190,31 @@ ColumnLayout {
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideRight
     }
+    RowLayout {
+        readonly property var told: root.seeding ? root.entry.seedState.split(":") : []
+        visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0 && root.seeding
+        Layout.fillWidth: true
+        spacing: 4
+        Icon {
+            name: "up"
+            color: Theme.green
+            size: Theme.iconInline
+            weight: 2.5
+        }
+        Label {
+            Layout.fillWidth: true
+            text: parent.told.length > 2
+                ? parent.told[1] + " (" + qsTr("%1/s").arg(App.humanBytes(Number(parent.told[2]))) + ")" : ""
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+            elide: Text.ElideRight
+        }
+    }
     Label {
         visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
-            && (root.seeding || root.entry.seedState === "missing" || root.entry.seedState === "changed")
+            && (root.entry.seedState === "missing" || root.entry.seedState === "changed")
         Layout.fillWidth: true
-        text: root.seeding ? qsTr("Seeding (%1)").arg(root.entry.seedState.split(":")[1])
-            : root.entry.seedState === "missing" ? qsTr("File moved or deleted")
-            : qsTr("File changed or damaged")
+        text: root.entry.seedState === "missing" ? qsTr("File moved or deleted") : qsTr("File changed or damaged")
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideRight

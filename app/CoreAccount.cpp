@@ -86,7 +86,11 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestStopPairing", QT_TR_NOOP("Closing the link for a new device")},
         {"requestCancelTransfer", QT_TR_NOOP("Cancelling a file transfer")},
         {"requestSeedAgain", QT_TR_NOOP("Seeding a file again")},
-        {"requestStopSharing", QT_TR_NOOP("Stopping seeding")},
+        {"requestPauseDownload", QT_TR_NOOP("Stopping a transfer")},
+        {"requestResumeDownload", QT_TR_NOOP("Resuming a transfer")},
+        {"requestSeedForever", QT_TR_NOOP("Changing how long a file is seeded")},
+        {"requestVerifyDownload", QT_TR_NOOP("Checking a file's integrity")},
+        {"requestRemoveDownload", QT_TR_NOOP("Removing a download")},
         {"requestRelocateDownload", QT_TR_NOOP("Checking the file at its new place")},
         {"requestAddDownload", QT_TR_NOOP("Adding a download")},
         {"requestSeedDownload", QT_TR_NOOP("Preparing a torrent of a file")},
@@ -248,7 +252,14 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestCancelTransfer, worker_,
         &SessionWorker::cancelTransfer);
     connect(&commands_, &AccountCommands::requestSeedAgain, worker_, &SessionWorker::seedAgain);
-    connect(&commands_, &AccountCommands::requestStopSharing, worker_, &SessionWorker::stopSharing);
+    connect(&commands_, &AccountCommands::requestPauseDownload, worker_, &SessionWorker::pauseDownload);
+    connect(&commands_, &AccountCommands::requestResumeDownload, worker_, &SessionWorker::resumeDownload);
+    connect(&commands_, &AccountCommands::requestSeedForever, worker_, &SessionWorker::seedForever);
+    connect(&commands_, &AccountCommands::requestVerifyDownload, worker_, &SessionWorker::verifyDownload);
+    connect(&commands_, &AccountCommands::requestRemoveDownload, worker_, &SessionWorker::removeDownload);
+    connect(&commands_, &AccountCommands::listDownloadFiles, worker_, &SessionWorker::listDownloadFiles);
+    connect(worker_, &SessionWorker::downloadIdsListed, &events_, &AccountEvents::downloadIdsListed);
+    connect(worker_, &SessionWorker::downloadFilesListed, &events_, &AccountEvents::downloadFilesListed);
     connect(&commands_, &AccountCommands::requestRelocateDownload, worker_, &SessionWorker::relocateDownload);
     connect(worker_, &SessionWorker::transferActivity, &events_, &AccountEvents::transferActivity);
     connect(&commands_, &AccountCommands::watchDownloads, worker_, &SessionWorker::watchDownloads);

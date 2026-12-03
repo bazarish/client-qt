@@ -88,6 +88,9 @@ QString downloadPhase(const bazarish::client::TorrentItem& item)
     if (item.preparing) {
         return QStringLiteral("preparing");
     }
+    if (item.checking) {
+        return QStringLiteral("checking");
+    }
     switch (item.state.phase) {
     case bazarish::i2p::TorrentPhase::eFetchingInfo:
         return QStringLiteral("info");
@@ -107,10 +110,10 @@ QString downloadPhase(const bazarish::client::TorrentItem& item)
 
 QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString& chat)
 {
-    QVariantList files;
-    for (const bazarish::client::FolderFile& file : item.files) {
-        files.append(QVariantMap{{QStringLiteral("path"), QString::fromStdString(file.path)},
-            {QStringLiteral("size"), static_cast<qint64>(file.size)}});
+    QVariantList leechers;
+    for (const bazarish::i2p::TorrentPeer& peer : item.leechers) {
+        leechers.append(QVariantMap{{QStringLiteral("host"), QString::fromStdString(peer.host)},
+            {QStringLiteral("have"), peer.of > 0 ? static_cast<double>(peer.pieces) / peer.of : 0.0}});
     }
     const double progress = item.state.length > 0
         ? static_cast<double>(item.state.length - item.state.left) / static_cast<double>(item.state.length)
@@ -123,7 +126,9 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
                 : QString::fromStdString(bazarish::i2p::torrentHashText(item.state.infoHash))},
         {QStringLiteral("uploaded"), static_cast<qint64>(item.state.uploaded)},
         {QStringLiteral("downloaded"), static_cast<qint64>(item.state.downloaded)},
-        {QStringLiteral("files"), files},
+        {QStringLiteral("onDisk"), item.onDisk},
+        {QStringLiteral("verifiable"), item.verifiable},
+        {QStringLiteral("matchedAt"), static_cast<qint64>(item.matchedAtMs)},
         {QStringLiteral("name"), QString::fromStdString(item.name)},
         {QStringLiteral("encrypted"), item.encrypted},
         {QStringLiteral("own"), item.own},
@@ -132,8 +137,9 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
         {QStringLiteral("downloadRate"), static_cast<qint64>(item.state.downloadRate)},
         {QStringLiteral("uploadRate"), static_cast<qint64>(item.state.uploadRate)},
         {QStringLiteral("seeders"), item.seeders},
-        {QStringLiteral("leechers"), item.leechers},
+        {QStringLiteral("leechers"), leechers},
         {QStringLiteral("seedUntil"), static_cast<qint64>(item.seedUntilMs)},
+        {QStringLiteral("forever"), item.endless},
         {QStringLiteral("addedAt"), static_cast<qint64>(item.addedAtMs)},
         {QStringLiteral("phase"), downloadPhase(item)},
         {QStringLiteral("error"), QString::fromStdString(item.state.error)},
@@ -226,16 +232,18 @@ QString textForTransferStage(const bazarish::client::TransferStage stage)
         return QObject::tr("Connecting...");
     case TransferStage::eReceiving:
         return QObject::tr("Receiving...");
+    case TransferStage::ePaused:
+        return QObject::tr("Stopped");
     }
     throw std::logic_error("no text for this transfer stage");
 }
 
-QString seedStateOf(const bazarish::client::TransferStage stage, const int peers)
+QString seedStateOf(const bazarish::client::TransferStage stage, const int peers, const std::uint64_t rate)
 {
     using bazarish::client::TransferStage;
     switch (stage) {
     case TransferStage::eSeeding:
-        return QStringLiteral("seeding:%1").arg(peers);
+        return QStringLiteral("seeding:%1:%2").arg(peers).arg(rate);
     case TransferStage::eNotSeeded:
         return QStringLiteral("stopped");
     case TransferStage::eFileMissing:
@@ -1039,7 +1047,7 @@ void SessionWorker::openAccount(
     session_->setTransferHandler([this](const bazarish::client::TransferEvent& event) {
         const QString id = QString::fromStdString(event.e2eId);
         const QString peer = QString::fromStdString(event.peer);
-        if (const QString seed = seedStateOf(event.stage, event.peers); !seed.isEmpty()) {
+        if (const QString seed = seedStateOf(event.stage, event.peers, event.rate); !seed.isEmpty()) {
             emit seedState(peer, id, seed);
             return;
         }
@@ -2503,8 +2511,10 @@ void SessionWorker::emitDownloads()
     QVariantList rows;
     bool uploading = false;
     bool downloading = false;
+    QStringList ids;
     if (session_) {
         for (const bazarish::client::TorrentItem& item : session_->downloads()) {
+            ids.append(QString::fromStdString(item.id));
             uploading = uploading || item.state.uploadRate > 0;
             downloading = downloading || item.state.downloadRate > 0;
             if (watchingDownloads_) {
@@ -2516,6 +2526,10 @@ void SessionWorker::emitDownloads()
         uploading_ = uploading;
         downloading_ = downloading;
         emit transferActivity(uploading, downloading);
+    }
+    if (ids != downloadIds_) {
+        downloadIds_ = ids;
+        emit downloadIdsListed(ids);
     }
     if (watchingDownloads_) {
         emit downloadsListed(rows);
@@ -3220,12 +3234,56 @@ void SessionWorker::cancelTransfer(const QString& e2eId)
     session_->cancelTransfer(e2eId.toStdString());
 }
 
-void SessionWorker::stopSharing(const QString& e2eId)
+void SessionWorker::pauseDownload(const QString& id)
 {
     withSession([&] {
-        session_->stopSharing(e2eId.toStdString());
+        session_->pauseDownload(id.toStdString());
         emitDownloads();
     });
+}
+
+void SessionWorker::resumeDownload(const QString& id)
+{
+    withSession([&] {
+        session_->resumeDownload(id.toStdString());
+        emitDownloads();
+    });
+}
+
+void SessionWorker::seedForever(const QString& id, const bool on)
+{
+    withSession([&] {
+        session_->seedForever(id.toStdString(), on);
+        emitDownloads();
+    });
+}
+
+void SessionWorker::verifyDownload(const QString& id)
+{
+    withSession([&] {
+        session_->verifyDownload(id.toStdString());
+        emitDownloads();
+    });
+}
+
+void SessionWorker::removeDownload(const QString& id, const bool withData)
+{
+    withSession([&] {
+        session_->removeDownload(id.toStdString(), withData);
+        emitDownloads();
+    });
+}
+
+void SessionWorker::listDownloadFiles(const QString& id)
+{
+    QVariantList files;
+    if (session_) {
+        for (const bazarish::client::FolderFile& file : session_->downloadFiles(id.toStdString())) {
+            files.append(QVariantMap{{QStringLiteral("path"), QString::fromStdString(file.path)},
+                {QStringLiteral("size"), static_cast<qint64>(file.size)}});
+        }
+    }
+    emit downloadFilesListed(id, files);
 }
 
 void SessionWorker::relocateDownload(const QString& id, const QString& path)

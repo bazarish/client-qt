@@ -6233,18 +6233,6 @@
       "zh": "下载者",
       "ar": "المنزّلون"
     },
-    "Download speed": {
-      "ru": "Скорость загрузки",
-      "es": "Velocidad de descarga",
-      "zh": "下载速度",
-      "ar": "سرعة التنزيل"
-    },
-    "Upload speed": {
-      "ru": "Скорость отдачи",
-      "es": "Velocidad de subida",
-      "zh": "上传速度",
-      "ar": "سرعة الرفع"
-    },
     "Downloaded since start": {
       "ru": "Получено с запуска",
       "es": "Descargado desde el inicio",
@@ -6262,12 +6250,6 @@
       "es": "Añadido",
       "zh": "添加时间",
       "ar": "أُضيف"
-    },
-    "Seeding until": {
-      "ru": "Раздаётся до",
-      "es": "Distribuyendo hasta",
-      "zh": "做种至",
-      "ar": "قيد المشاركة حتى"
     },
     "Chat": {
       "ru": "Чат",
@@ -6299,11 +6281,137 @@
       "zh": "信息哈希",
       "ar": "بصمة المعلومات"
     },
-    "Show in folder": {
-      "ru": "Показать в папке",
-      "es": "Mostrar en la carpeta",
-      "zh": "在文件夹中显示",
-      "ar": "إظهار في المجلد"
+    "Show on disk": {
+      "ru": "Показать на диске",
+      "es": "Mostrar en el disco",
+      "zh": "在磁盘上显示",
+      "ar": "إظهار على القرص"
+    },
+    "indefinitely": {
+      "ru": "бессрочно",
+      "es": "indefinidamente",
+      "zh": "无限期",
+      "ar": "بلا مدة"
+    },
+    "Seed for an hour": {
+      "ru": "Раздавать час",
+      "es": "Distribuir una hora",
+      "zh": "做种一小时",
+      "ar": "المشاركة لمدة ساعة"
+    },
+    "Seed while the file is there": {
+      "ru": "Раздавать, пока есть файл",
+      "es": "Distribuir mientras exista el archivo",
+      "zh": "文件存在期间一直做种",
+      "ar": "المشاركة ما دام الملف موجوداً"
+    },
+    "Changing how long a file is seeded": {
+      "ru": "Изменение срока раздачи",
+      "es": "Cambiando cuánto tiempo se distribuye un archivo",
+      "zh": "正在更改做种时长",
+      "ar": "جارٍ تغيير مدة مشاركة ملف"
+    },
+    "Resume": {
+      "ru": "Продолжить",
+      "es": "Reanudar",
+      "zh": "继续",
+      "ar": "استئناف"
+    },
+    "With the files": {
+      "ru": "Вместе с файлами",
+      "es": "Con los archivos",
+      "zh": "连同文件",
+      "ar": "مع الملفات"
+    },
+    "In the app only": {
+      "ru": "Только в приложении",
+      "es": "Solo en la aplicación",
+      "zh": "仅在应用中",
+      "ar": "في التطبيق فقط"
+    },
+    "Delete download": {
+      "ru": "Удалить загрузку",
+      "es": "Eliminar la descarga",
+      "zh": "删除下载",
+      "ar": "حذف التنزيل"
+    },
+    "Delete it only in the app, or its files on the disk too?": {
+      "ru": "Удалить только в приложении или вместе с файлами на диске?",
+      "es": "¿Eliminarla solo en la aplicación o también sus archivos del disco?",
+      "zh": "仅在应用中删除，还是连同磁盘上的文件一起删除？",
+      "ar": "هل تحذفه من التطبيق فقط أم مع ملفاته على القرص أيضاً؟"
+    },
+    "Check integrity": {
+      "ru": "Проверить целостность",
+      "es": "Comprobar la integridad",
+      "zh": "检查完整性",
+      "ar": "التحقق من السلامة"
+    },
+    "Intact, checked %1": {
+      "ru": "Целостность в порядке, проверено в %1",
+      "es": "Íntegro, comprobado a las %1",
+      "zh": "完整，检查于 %1",
+      "ar": "سليم، تم التحقق عند %1"
+    },
+    "Information": {
+      "ru": "Информация",
+      "es": "Información",
+      "zh": "信息",
+      "ar": "معلومات"
+    },
+    "B": {
+      "ru": "Б",
+      "es": "B",
+      "zh": "B",
+      "ar": "بايت"
+    },
+    "KB": {
+      "ru": "КБ",
+      "es": "KB",
+      "zh": "KB",
+      "ar": "ك.ب"
+    },
+    "MB": {
+      "ru": "МБ",
+      "es": "MB",
+      "zh": "MB",
+      "ar": "م.ب"
+    },
+    "GB": {
+      "ru": "ГБ",
+      "es": "GB",
+      "zh": "GB",
+      "ar": "ج.ب"
+    },
+    "TB": {
+      "ru": "ТБ",
+      "es": "TB",
+      "zh": "TB",
+      "ar": "ت.ب"
+    },
+    "Stopping a transfer": {
+      "ru": "Остановка передачи",
+      "es": "Deteniendo una transferencia",
+      "zh": "正在停止传输",
+      "ar": "جارٍ إيقاف النقل"
+    },
+    "Resuming a transfer": {
+      "ru": "Возобновление передачи",
+      "es": "Reanudando una transferencia",
+      "zh": "正在恢复传输",
+      "ar": "جارٍ استئناف النقل"
+    },
+    "Checking a file's integrity": {
+      "ru": "Проверка целостности файла",
+      "es": "Comprobando la integridad de un archivo",
+      "zh": "正在检查文件完整性",
+      "ar": "جارٍ التحقق من سلامة ملف"
+    },
+    "Removing a download": {
+      "ru": "Удаление загрузки",
+      "es": "Quitando una descarga",
+      "zh": "正在移除下载",
+      "ar": "جارٍ إزالة تنزيل"
     },
     "Downloads": {
       "ru": "Загрузки",
@@ -6688,12 +6796,6 @@
       "es": "Indicar la nueva ubicación",
       "zh": "指定新位置",
       "ar": "تحديد الموقع الجديد"
-    },
-    "Stopping seeding": {
-      "ru": "Остановка раздачи",
-      "es": "Dejando de compartir",
-      "zh": "正在停止分享",
-      "ar": "جارٍ إيقاف المشاركة"
     },
     "Checking the file at its new place": {
       "ru": "Проверка файла на новом месте",

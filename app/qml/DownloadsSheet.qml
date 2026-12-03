@@ -16,9 +16,11 @@ WindowPopup {
     property bool showPlain: true
     readonly property int kDirectionBadge: 36
     readonly property int kDirectionIcon: 20
+    readonly property int kTermButton: 24
     readonly property var listed: root.session ? root.session.downloads : []
     property string detailId: ""
     readonly property var detail: root.listed.find(row => row.id === root.detailId) || null
+    property var detailFiles: null
     readonly property var rows: root.listed.filter(row =>
             (row.encrypted ? root.showEncrypted : root.showPlain)
             && row.name.toLowerCase().indexOf(search.displayText.trim().toLowerCase()) >= 0)
@@ -28,6 +30,12 @@ WindowPopup {
 
     onOpened: if (root.session) { root.session.watchDownloads(true) }
     onDetailChanged: if (root.detail === null) { root.detailId = "" }
+    onDetailIdChanged: {
+        root.detailFiles = null
+        if (root.detailId.length > 0) {
+            root.session.listDownloadFiles(root.detailId)
+        }
+    }
     closePolicy: root.detail !== null ? Popup.CloseOnPressOutside : Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onClosed: {
         root.detailId = ""
@@ -51,6 +59,7 @@ WindowPopup {
 
     readonly property var swarmPhases: ["info", "checking", "downloading", "seeding"]
     readonly property var fetchPhases: ["info", "downloading"]
+    readonly property var pausePhases: ["info", "downloading", "seeding"]
     readonly property int seedingCount: root.listed.filter(row => row.phase === "seeding").length
     readonly property int fetchingCount: root.listed.filter(row => root.fetchPhases.indexOf(row.phase) >= 0).length
     readonly property real uploadRate: root.listed.reduce((sum, row) => sum + row.uploadRate, 0)
@@ -68,11 +77,15 @@ WindowPopup {
     }
 
     function statusText(row) {
-        if (row.lost.length === 0 && row.seedUntil > 0 && row.phase === "seeding") {
-            return root.stateText(row) + " "
-                + qsTr("until %1").arg(Qt.formatDateTime(new Date(row.seedUntil), "d MMM hh:mm"))
+        if (!root.hasTerm(row)) {
+            return root.stateText(row)
         }
-        return root.stateText(row)
+        return root.stateText(row) + " " + (row.forever ? qsTr("indefinitely")
+            : qsTr("until %1").arg(Qt.formatDateTime(new Date(row.seedUntil), "d MMM hh:mm")))
+    }
+
+    function hasTerm(row) {
+        return row.lost.length === 0 && row.phase === "seeding" && (row.seedUntil > 0 || row.forever)
     }
 
     function sizeText(row) {
@@ -84,17 +97,42 @@ WindowPopup {
             : App.humanBytes(row.size)
     }
 
-    function rateText(row) {
-        const bytes = row.phase === "downloading" ? row.downloadRate : row.phase === "seeding" ? row.uploadRate : 0
-        return bytes > 0 ? root.perSecond(bytes) : ""
+    function countAndRate(count, bytes) {
+        return count + " (" + root.perSecond(bytes) + ")"
     }
 
     function showsProgress(row) {
         return row.progress < 1 && row.phase !== "seeding" && row.phase !== "failed" && row.phase !== "stopped"
     }
 
-    function canStop(row) {
-        return row.phase === "seeding" && row.peer.length > 0
+    function canPause(row) {
+        return root.pausePhases.indexOf(row.phase) >= 0
+    }
+
+    function canResume(row) {
+        return row.phase === "stopped" && row.lost.length === 0
+    }
+
+    function toggle(row) {
+        if (root.canPause(row)) {
+            root.session.pauseDownload(row.id)
+        } else {
+            root.session.resumeDownload(row.id)
+        }
+    }
+
+    function remove(row) {
+        if (row.onDisk) {
+            removeDialog.row = row
+            removeDialog.open()
+        } else {
+            root.session.removeDownload(row.id, false)
+        }
+    }
+
+    function openDetail(id) {
+        root.open()
+        root.detailId = id
     }
 
     function canShare(row) {
@@ -166,7 +204,7 @@ WindowPopup {
                     weight: 2.5
                 }
                 Label {
-                    text: root.seedingCount + "  ·  " + root.perSecond(root.uploadRate)
+                    text: root.countAndRate(root.seedingCount, root.uploadRate)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                 }
@@ -179,7 +217,7 @@ WindowPopup {
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: root.fetchingCount + "  ·  " + root.perSecond(root.downloadRate)
+                    text: root.countAndRate(root.fetchingCount, root.downloadRate)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                     elide: Text.ElideRight
@@ -332,10 +370,11 @@ WindowPopup {
                                         elide: Text.ElideMiddle
                                     }
                                     IconButton {
-                                        visible: root.canStop(row.modelData)
-                                        iconName: "stop"
-                                        Accessible.name: qsTr("Stop seeding")
-                                        onClicked: root.session.stopSharing(row.modelData.id)
+                                        readonly property bool running: root.canPause(row.modelData)
+                                        visible: running || root.canResume(row.modelData)
+                                        iconName: running ? "stop" : "play"
+                                        Accessible.name: running ? qsTr("Stop") : qsTr("Resume")
+                                        onClicked: root.toggle(row.modelData)
                                     }
                                     IconButton {
                                         iconName: "share"
@@ -347,20 +386,30 @@ WindowPopup {
                                     IconButton {
                                         iconName: "trash"
                                         Accessible.name: qsTr("Remove")
-                                        onClicked: root.session.cancelTransfer(row.modelData.id)
+                                        onClicked: root.remove(row.modelData)
                                     }
                                 }
                                 Flow {
                                     id: statusRow
                                     Layout.fillWidth: true
                                     Layout.rightMargin: Theme.contentInset
-                                    Label {
+                                    RowLayout {
                                         width: Math.min(implicitWidth, statusRow.width)
-                                        rightPadding: 16
-                                        text: root.statusText(row.modelData)
-                                        color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
-                                        font.pixelSize: Theme.fontSmall
-                                        elide: Text.ElideRight
+                                        spacing: 2
+                                        Label {
+                                            Layout.fillWidth: true
+                                            rightPadding: term.visible ? 0 : 16
+                                            text: root.statusText(row.modelData)
+                                            color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
+                                            font.pixelSize: Theme.fontSmall
+                                            elide: Text.ElideRight
+                                        }
+                                        SeedTermButton {
+                                            id: term
+                                            Layout.rightMargin: 12
+                                            sheet: root
+                                            row: row.modelData
+                                        }
                                     }
                                     Label {
                                         visible: text.length > 0
@@ -381,26 +430,20 @@ WindowPopup {
                                         weight: 2.5
                                     }
                                     Label {
-                                        text: row.modelData.seeders
+                                        text: root.countAndRate(row.modelData.leechers.length, row.modelData.uploadRate)
                                         color: Theme.textDim
                                         font.pixelSize: Theme.fontSmall
                                     }
                                     Icon {
-                                        Layout.leftMargin: 6
+                                        Layout.leftMargin: 12
                                         name: "down"
-                                        color: Theme.danger
+                                        color: Theme.accent
                                         size: Theme.iconInline
                                         weight: 2.5
                                     }
                                     Label {
-                                        text: row.modelData.leechers
-                                        color: Theme.textDim
-                                        font.pixelSize: Theme.fontSmall
-                                    }
-                                    Label {
                                         Layout.fillWidth: true
-                                        Layout.leftMargin: 10
-                                        text: root.rateText(row.modelData)
+                                        text: root.countAndRate(row.modelData.seeders, row.modelData.downloadRate)
                                         color: Theme.textDim
                                         font.pixelSize: Theme.fontSmall
                                         elide: Text.ElideRight
@@ -441,14 +484,58 @@ WindowPopup {
             sourceComponent: DownloadDetails {
                 sheet: root
                 row: root.detail
+                files: root.detailFiles
             }
         }
     }
 
     Shortcut {
         sequences: [StandardKey.Cancel, "Back"]
-        enabled: root.opened && root.detail !== null && !shareSheet.opened
+        enabled: root.opened && root.detail !== null && !shareSheet.opened && !removeDialog.opened
         onActivated: root.detailId = ""
+    }
+
+    Connections {
+        target: root.session
+        function onDownloadFilesListed(id, files) {
+            if (id === root.detailId) {
+                root.detailFiles = files
+            }
+        }
+    }
+
+    Dialog {
+        id: removeDialog
+        property var row: null
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
+        function removeWith(withData) {
+            root.session.removeDownload(removeDialog.row.id, withData)
+            removeDialog.close()
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("With the files")
+            danger: true
+            rejectText: qsTr("In the app only")
+            showCancel: true
+            cancelOnOwnLine: true
+            onAccepted: removeDialog.removeWith(true)
+            onRejected: removeDialog.removeWith(false)
+            onCancelled: removeDialog.close()
+        }
+        background: DialogFrame { destructive: true }
+        header: WindowHeader {
+            title: qsTr("Delete download")
+            showClose: false
+        }
+        contentItem: Label {
+            text: qsTr("Delete it only in the app, or its files on the disk too?")
+            color: Theme.text
+            wrapMode: Text.Wrap
+        }
     }
 
     ForwardSheet { id: shareSheet; session: root.session }

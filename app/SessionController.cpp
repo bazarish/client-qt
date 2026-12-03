@@ -401,6 +401,11 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         downloads_ = items;
         emit downloadsChanged();
     });
+    connect(&events_, &AccountEvents::downloadIdsListed, this, [this](const QStringList& ids) {
+        downloadIds_ = ids;
+        emit downloadIdsChanged();
+    });
+    connect(&events_, &AccountEvents::downloadFilesListed, this, &SessionController::downloadFilesListed);
     connect(&events_, &AccountEvents::transferActivity, this, [this](const bool uploading, const bool downloading) {
         uploading_ = uploading;
         downloading_ = downloading;

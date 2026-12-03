@@ -149,9 +149,34 @@ void SessionController::seedAgain(const QString& e2eId)
     emit commands_.requestSeedAgain(e2eId);
 }
 
-void SessionController::stopSharing(const QString& e2eId)
+void SessionController::pauseDownload(const QString& id)
 {
-    emit commands_.requestStopSharing(e2eId);
+    emit commands_.requestPauseDownload(id);
+}
+
+void SessionController::resumeDownload(const QString& id)
+{
+    emit commands_.requestResumeDownload(id);
+}
+
+void SessionController::seedForever(const QString& id, const bool on)
+{
+    emit commands_.requestSeedForever(id, on);
+}
+
+void SessionController::verifyDownload(const QString& id)
+{
+    emit commands_.requestVerifyDownload(id);
+}
+
+void SessionController::removeDownload(const QString& id, const bool withData)
+{
+    emit commands_.requestRemoveDownload(id, withData);
+}
+
+void SessionController::listDownloadFiles(const QString& id)
+{
+    emit commands_.listDownloadFiles(id);
 }
 
 void SessionController::relocateDownload(const QString& id, const QString& url)

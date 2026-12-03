@@ -161,7 +161,12 @@ public slots:
     void setDelegationDays(int days);
     void cancelTransfer(const QString& e2eId);
     void seedAgain(const QString& e2eId);
-    void stopSharing(const QString& e2eId);
+    void pauseDownload(const QString& id);
+    void resumeDownload(const QString& id);
+    void seedForever(const QString& id, bool on);
+    void verifyDownload(const QString& id);
+    void removeDownload(const QString& id, bool withData);
+    void listDownloadFiles(const QString& id);
     void relocateDownload(const QString& id, const QString& path);
     void publishPersonalDest(bool renew);
     void disablePersonalDest();
@@ -221,7 +226,7 @@ signals:
     void sendPhase(qint64 localId, const QString& phase);
     void servedProgress(const QString& peer, const QString& e2eId, qint64 sent, qint64 total, bool fetching);
     void transferStage(const QString& peer, const QString& e2eId, const QString& stage);
-    // seedState: "seeding:<peers connected>", "stopped", "missing", "changed", or empty for nothing to say.
+    // seedState: "seeding:<peers fetching>:<bytes a second>", "stopped", "missing", "changed", or empty.
     void seedState(const QString& peer, const QString& e2eId, const QString& state);
     void transferStopped(const QString& peer, const QString& e2eId);
     void servedFinished(const QString& peer, const QString& e2eId, bool ok,
@@ -248,6 +253,8 @@ signals:
     void connectionLogReady(const QVariantList& lines);
     void connectionLogLine(const QVariantMap& line);
     void downloadsListed(const QVariantList& items);
+    void downloadIdsListed(const QStringList& ids);
+    void downloadFilesListed(const QString& id, const QVariantList& files);
     void transferActivity(bool uploading, bool downloading);
     void stopped();
     void syncReachable(
@@ -296,6 +303,7 @@ private:
     QTimer* dayTimer_ = nullptr;
     QTimer* connectRetry_ = nullptr;
     QTimer* downloadsTimer_ = nullptr;
+    QStringList downloadIds_;
     bool watchingDownloads_ = false;
     bool uploading_ = false;
     bool downloading_ = false;

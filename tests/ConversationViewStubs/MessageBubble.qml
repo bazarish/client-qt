@@ -15,6 +15,7 @@ Item {
     signal groupActionRequested(string command, string postId, string author)
     signal reactRequested(string e2eId, var anchor, bool leftFirst)
     signal forwardRequested(string e2eId)
+    signal downloadInfoRequested(string e2eId)
     signal quoteRequested(var localId)
     signal selectTextRequested(var text)
     signal imageRequested(string url, var localId, string name)

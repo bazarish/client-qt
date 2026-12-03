@@ -3,6 +3,7 @@ import QtQuick
 
 QtObject {
     property string accountId: "account"
+    property var downloadIds: []
     property string deviceId: "device"
     property string activePeer: "peer"
     property string activePeerName: "Peer"
