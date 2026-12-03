@@ -10,6 +10,7 @@ Item {
     property var session: App.session
     // The open chat, set from inside the page component, whose ids this scope cannot see.
     property ConversationView conversation: null
+    property string heldServerLink: ""
 
     function goBack() {
         if (root.conversation && root.conversation.choosing) {
@@ -77,10 +78,18 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        sourceComponent: (root.session && root.session.connected) ? chatComponent : connectComponent
+        // Nothing until the account is open: before that it is not known whether it has a server.
+        sourceComponent: !root.session || root.session.fingerprint.length === 0 ? null
+            : root.session.connected ? chatComponent : connectComponent
+        onLoaded: if (root.heldServerLink.length > 0) {
+            const link = root.heldServerLink
+            root.heldServerLink = ""
+            appLinks.onServerLinkOpened(link)
+        }
     }
 
     Connections {
+        id: appLinks
         target: App
         function onInviteLinkOpened(link) { newChat.openInvite(link) }
         function onSignLinkOpened(link) {
@@ -91,6 +100,10 @@ Item {
             signWithKeySheet.openWith(link)
         }
         function onServerLinkOpened(link) {
+            if (!pageLoader.item) {
+                root.heldServerLink = link
+                return
+            }
             if (root.session && root.session.connected) {
                 window.showToast(qsTr("This account already has a server"))
                 return

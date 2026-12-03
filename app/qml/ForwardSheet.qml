@@ -39,7 +39,7 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: root.downloadId.length > 0 ? qsTr("Share with") : qsTr("Forward to")
+            title: root.downloadId.length > 0 ? qsTr("Share") : qsTr("Forward to")
             onCloseClicked: root.close()
         }
 

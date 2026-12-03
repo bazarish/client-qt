@@ -105,14 +105,25 @@ QString downloadPhase(const bazarish::client::TorrentItem& item)
     return QStringLiteral("failed");
 }
 
-QVariantMap downloadRow(const bazarish::client::TorrentItem& item)
+QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString& chat)
 {
+    QVariantList files;
+    for (const bazarish::client::FolderFile& file : item.files) {
+        files.append(QVariantMap{{QStringLiteral("path"), QString::fromStdString(file.path)},
+            {QStringLiteral("size"), static_cast<qint64>(file.size)}});
+    }
     const double progress = item.state.length > 0
         ? static_cast<double>(item.state.length - item.state.left) / static_cast<double>(item.state.length)
         : 0.0;
     return {
         {QStringLiteral("id"), QString::fromStdString(item.id)},
         {QStringLiteral("peer"), QString::fromStdString(item.peer)},
+        {QStringLiteral("chat"), chat},
+        {QStringLiteral("infoHash"), item.state.infoHash == bazarish::i2p::TorrentHash{} ? QString()
+                : QString::fromStdString(bazarish::i2p::torrentHashText(item.state.infoHash))},
+        {QStringLiteral("uploaded"), static_cast<qint64>(item.state.uploaded)},
+        {QStringLiteral("downloaded"), static_cast<qint64>(item.state.downloaded)},
+        {QStringLiteral("files"), files},
         {QStringLiteral("name"), QString::fromStdString(item.name)},
         {QStringLiteral("encrypted"), item.encrypted},
         {QStringLiteral("own"), item.own},
@@ -120,7 +131,8 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item)
         {QStringLiteral("progress"), progress},
         {QStringLiteral("downloadRate"), static_cast<qint64>(item.state.downloadRate)},
         {QStringLiteral("uploadRate"), static_cast<qint64>(item.state.uploadRate)},
-        {QStringLiteral("connections"), item.state.connections},
+        {QStringLiteral("seeders"), item.seeders},
+        {QStringLiteral("leechers"), item.leechers},
         {QStringLiteral("seedUntil"), static_cast<qint64>(item.seedUntilMs)},
         {QStringLiteral("addedAt"), static_cast<qint64>(item.addedAtMs)},
         {QStringLiteral("phase"), downloadPhase(item)},
@@ -2496,7 +2508,7 @@ void SessionWorker::emitDownloads()
             uploading = uploading || item.state.uploadRate > 0;
             downloading = downloading || item.state.downloadRate > 0;
             if (watchingDownloads_) {
-                rows.append(downloadRow(item));
+                rows.append(downloadRow(item, QString::fromStdString(session_->contactDisplayName(item.peer))));
             }
         }
     }

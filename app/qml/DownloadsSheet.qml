@@ -17,6 +17,8 @@ WindowPopup {
     readonly property int kDirectionBadge: 36
     readonly property int kDirectionIcon: 20
     readonly property var listed: root.session ? root.session.downloads : []
+    property string detailId: ""
+    readonly property var detail: root.listed.find(row => row.id === root.detailId) || null
     readonly property var rows: root.listed.filter(row =>
             (row.encrypted ? root.showEncrypted : root.showPlain)
             && row.name.toLowerCase().indexOf(search.displayText.trim().toLowerCase()) >= 0)
@@ -25,7 +27,10 @@ WindowPopup {
     height: parent ? root.room - Theme.windowTopRoom : implicitHeight
 
     onOpened: if (root.session) { root.session.watchDownloads(true) }
+    onDetailChanged: if (root.detail === null) { root.detailId = "" }
+    closePolicy: root.detail !== null ? Popup.CloseOnPressOutside : Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onClosed: {
+        root.detailId = ""
         magnetRow.visible = false
         if (root.session) {
             root.session.watchDownloads(false)
@@ -44,30 +49,69 @@ WindowPopup {
         return qsTr("Failed")
     }
 
-    function detailText(row) {
-        let parts = [row.lost === "missing" ? qsTr("File moved or deleted")
-            : row.lost === "changed" ? qsTr("File changed or damaged")
-            : root.phaseText(row)]
-        if (row.size > 0) {
-            parts.push(row.phase === "downloading" || row.phase === "checking"
-                ? App.humanBytes(Math.round(row.size * row.progress)) + " / " + App.humanBytes(row.size)
-                : App.humanBytes(row.size))
+    readonly property var swarmPhases: ["info", "checking", "downloading", "seeding"]
+    readonly property var fetchPhases: ["info", "downloading"]
+    readonly property int seedingCount: root.listed.filter(row => row.phase === "seeding").length
+    readonly property int fetchingCount: root.listed.filter(row => root.fetchPhases.indexOf(row.phase) >= 0).length
+    readonly property real uploadRate: root.listed.reduce((sum, row) => sum + row.uploadRate, 0)
+    readonly property real downloadRate: root.listed.reduce((sum, row) => sum + row.downloadRate, 0)
+
+    function perSecond(bytes) {
+        return qsTr("%1/s").arg(App.humanBytes(bytes))
+    }
+
+    function stateText(row) {
+        if (row.lost.length > 0) {
+            return row.lost === "missing" ? qsTr("File moved or deleted") : qsTr("File changed or damaged")
         }
-        if (row.downloadRate > 0) {
-            parts.push("↓ " + qsTr("%1/s").arg(App.humanBytes(row.downloadRate)))
+        return root.phaseText(row)
+    }
+
+    function statusText(row) {
+        if (row.lost.length === 0 && row.seedUntil > 0 && row.phase === "seeding") {
+            return root.stateText(row) + " "
+                + qsTr("until %1").arg(Qt.formatDateTime(new Date(row.seedUntil), "d MMM hh:mm"))
         }
-        if (row.uploadRate > 0) {
-            parts.push("↑ " + qsTr("%1/s").arg(App.humanBytes(row.uploadRate)))
+        return root.stateText(row)
+    }
+
+    function sizeText(row) {
+        if (row.lost.length > 0 || row.size <= 0) {
+            return ""
         }
-        if (row.own) {
-            parts.push(qsTr("Leechers: %1").arg(row.connections))
-        } else if (row.connections > 0) {
-            parts.push(qsTr("Peers: %1").arg(row.connections))
+        return row.phase === "downloading" || row.phase === "checking"
+            ? App.humanBytes(Math.round(row.size * row.progress)) + " / " + App.humanBytes(row.size)
+            : App.humanBytes(row.size)
+    }
+
+    function rateText(row) {
+        const bytes = row.phase === "downloading" ? row.downloadRate : row.phase === "seeding" ? row.uploadRate : 0
+        return bytes > 0 ? root.perSecond(bytes) : ""
+    }
+
+    function showsProgress(row) {
+        return row.progress < 1 && row.phase !== "seeding" && row.phase !== "failed" && row.phase !== "stopped"
+    }
+
+    function canStop(row) {
+        return row.phase === "seeding" && row.peer.length > 0
+    }
+
+    function canShare(row) {
+        return row.phase !== "failed" && row.phase !== "preparing" && row.size > 0
+    }
+
+    function share(row) {
+        shareSheet.openForDownload(row.id)
+    }
+
+    function relocate(row) {
+        root.relocating = row.id
+        if (row.folder) {
+            relocateFolderDialog.open()
+        } else {
+            relocateFileDialog.open()
         }
-        if (row.seedUntil > 0 && row.phase === "seeding") {
-            parts.push(qsTr("until %1").arg(Qt.formatDateTime(new Date(row.seedUntil), "d MMM hh:mm")))
-        }
-        return parts.join("  ·  ")
     }
 
     function askFolder(source) {
@@ -79,9 +123,12 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: qsTr("Downloads")
+            title: root.detail === null ? qsTr("Downloads") : root.detail.folder ? qsTr("Folder") : qsTr("File")
+            showBack: root.detail !== null
+            onBackClicked: root.detailId = ""
             onCloseClicked: root.close()
             IconButton {
+                visible: root.detail === null
                 iconName: "plus"
                 Accessible.name: qsTr("Add")
                 onClicked: addMenu.open()
@@ -99,201 +146,309 @@ WindowPopup {
             }
         }
 
-        RowLayout {
-            id: magnetRow
-            visible: false
-            Layout.fillWidth: true
-            Layout.margins: Theme.contentInset
-            spacing: 8
-            FormField {
-                id: magnetField
-                Layout.fillWidth: true
-                placeholder: qsTr("Magnet link")
-            }
-            MenuButton {
-                id: addMagnet
-                text: qsTr("Add")
-                enabled: magnetField.text.trim().startsWith("magnet:")
-                onClicked: {
-                    const magnet = magnetField.text.trim()
-                    magnetField.text = ""
-                    magnetRow.visible = false
-                    root.askFolder(magnet)
-                }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.contentInset
-            Layout.rightMargin: Theme.contentInset
-            Layout.topMargin: Theme.contentInset
-            spacing: 4
-            TextField {
-                id: search
-                Layout.fillWidth: true
-                placeholderText: qsTr("Search downloads")
-            }
-            Repeater {
-                model: [
-                    { icon: "lock", name: qsTr("Encrypted"), encrypted: true },
-                    { icon: "file", name: qsTr("Plain"), encrypted: false }
-                ]
-                delegate: IconButton {
-                    id: kind
-                    required property var modelData
-                    readonly property bool shown: kind.modelData.encrypted ? root.showEncrypted : root.showPlain
-                    iconName: kind.modelData.icon
-                    tint: kind.shown ? Theme.selectedInk : Theme.textFaint
-                    Accessible.name: kind.modelData.name
-                    background: Rectangle {
-                        radius: 8
-                        color: kind.shown ? Theme.selected : (kind.hovered ? Theme.surfaceAlt : "transparent")
-                    }
-                    onClicked: {
-                        if (kind.modelData.encrypted) {
-                            root.showEncrypted = !root.showEncrypted
-                        } else {
-                            root.showPlain = !root.showPlain
-                        }
-                    }
-                }
-            }
-        }
-
-        Label {
-            visible: root.rows.length === 0
-            Layout.fillWidth: true
-            Layout.margins: Theme.contentInset
-            text: root.listed.length === 0 ? qsTr("No downloads") : qsTr("Nothing found")
-            color: Theme.textDim
-            wrapMode: Text.Wrap
-        }
-
-        ListView {
-            id: list
+        ColumnLayout {
+            visible: root.detail === null
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            model: root.rows
-            ScrollBar.vertical: ScrollBar {}
-            delegate: ColumnLayout {
-                id: row
-                required property var modelData
-                width: list.width
-                spacing: 4
+            spacing: 0
 
-                RowLayout {
+            RowLayout {
+                visible: root.listed.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.contentInset
+                Layout.rightMargin: Theme.contentInset
+                Layout.topMargin: Theme.contentInset
+                spacing: 6
+                Icon {
+                    name: "up"
+                    color: Theme.green
+                    size: Theme.iconInline
+                    weight: 2.5
+                }
+                Label {
+                    text: root.seedingCount + "  ·  " + root.perSecond(root.uploadRate)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+                Icon {
+                    Layout.leftMargin: 18
+                    name: "down"
+                    color: Theme.accent
+                    size: Theme.iconInline
+                    weight: 2.5
+                }
+                Label {
                     Layout.fillWidth: true
-                    Layout.leftMargin: Theme.contentInset
-                    spacing: 10
-                    Rectangle {
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.topMargin: 8
-                        width: root.kDirectionBadge
-                        height: width
-                        radius: width / 2
-                        color: Theme.surfaceAlt
-                        Icon {
-                            anchors.centerIn: parent
-                            name: row.modelData.own ? "up" : "down"
-                            color: row.modelData.own ? Theme.green : Theme.accent
-                            size: root.kDirectionIcon
-                            weight: 2.5
-                        }
+                    text: root.fetchingCount + "  ·  " + root.perSecond(root.downloadRate)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    elide: Text.ElideRight
+                }
+            }
+
+            RowLayout {
+                id: magnetRow
+                visible: false
+                Layout.fillWidth: true
+                Layout.margins: Theme.contentInset
+                spacing: 8
+                FormField {
+                    id: magnetField
+                    Layout.fillWidth: true
+                    placeholder: qsTr("Magnet link")
+                }
+                MenuButton {
+                    id: addMagnet
+                    text: qsTr("Add")
+                    enabled: magnetField.text.trim().startsWith("magnet:")
+                    onClicked: {
+                        const magnet = magnetField.text.trim()
+                        magnetField.text = ""
+                        magnetRow.visible = false
+                        root.askFolder(magnet)
                     }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 4
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Layout.rightMargin: Theme.contentInset
-                            Layout.topMargin: 8
-                            spacing: 8
-                            Icon {
-                                visible: row.modelData.encrypted
-                                name: "lock"
-                                color: Theme.green
-                                size: Theme.iconInline
-                            }
-                            Icon {
-                                visible: row.modelData.folder || !row.modelData.encrypted
-                                name: row.modelData.folder ? "folder" : "file"
-                                color: Theme.textDim
-                                size: Theme.iconInline
-                            }
-                            Label {
-                                Layout.fillWidth: true
-                                text: row.modelData.name
-                                color: Theme.text
-                                elide: Text.ElideMiddle
-                                TapHandler {
-                                    enabled: row.modelData.path.length > 0
-                                    onTapped: root.session.showInFolder(row.modelData.path)
-                                }
-                                HoverHandler {
-                                    enabled: row.modelData.path.length > 0
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-                            }
-                            IconButton {
-                                visible: row.modelData.phase === "seeding" && row.modelData.peer.length > 0
-                                iconName: "stop"
-                                Accessible.name: qsTr("Stop seeding")
-                                onClicked: root.session.stopSharing(row.modelData.id)
-                            }
-                            MenuButton {
-                                text: qsTr("Share")
-                                enabled: row.modelData.phase !== "failed" && row.modelData.phase !== "preparing"
-                                    && row.modelData.size > 0
-                                onClicked: shareSheet.openForDownload(row.modelData.id)
-                            }
-                            IconButton {
-                                iconName: "trash"
-                                Accessible.name: qsTr("Remove")
-                                onClicked: root.session.cancelTransfer(row.modelData.id)
-                            }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.contentInset
+                Layout.rightMargin: Theme.contentInset
+                Layout.topMargin: Theme.contentInset
+                spacing: 4
+                TextField {
+                    id: search
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Search downloads")
+                }
+                Repeater {
+                    model: [
+                        { icon: "lock", name: qsTr("Encrypted"), encrypted: true },
+                        { icon: "file", name: qsTr("Plain"), encrypted: false }
+                    ]
+                    delegate: IconButton {
+                        id: kind
+                        required property var modelData
+                        readonly property bool shown: kind.modelData.encrypted ? root.showEncrypted : root.showPlain
+                        iconName: kind.modelData.icon
+                        tint: kind.shown ? Theme.selectedInk : Theme.textFaint
+                        Accessible.name: kind.modelData.name
+                        background: Rectangle {
+                            radius: 8
+                            color: kind.shown ? Theme.selected : (kind.hovered ? Theme.surfaceAlt : "transparent")
                         }
-                        Label {
-                            Layout.fillWidth: true
-                            Layout.rightMargin: Theme.contentInset
-                            text: root.detailText(row.modelData)
-                            color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
-                            font.pixelSize: Theme.fontSmall
-                            elide: Text.ElideRight
-                        }
-                        MenuButton {
-                            visible: row.modelData.lost.length > 0
-                            text: qsTr("Specify new location")
-                            onClicked: {
-                                root.relocating = row.modelData.id
-                                if (row.modelData.folder) {
-                                    relocateFolderDialog.open()
-                                } else {
-                                    relocateFileDialog.open()
-                                }
-                            }
-                        }
-                        Rectangle {
-                            visible: row.modelData.progress < 1 && row.modelData.phase !== "seeding"
-                                && row.modelData.phase !== "failed" && row.modelData.phase !== "stopped"
-                            Layout.fillWidth: true
-                            Layout.rightMargin: Theme.contentInset
-                            height: 4
-                            radius: 2
-                            color: Theme.deep
-                            Rectangle {
-                                width: parent.width * Math.max(0, Math.min(1, row.modelData.progress))
-                                height: parent.height
-                                radius: 2
-                                color: Theme.greenFill
+                        onClicked: {
+                            if (kind.modelData.encrypted) {
+                                root.showEncrypted = !root.showEncrypted
+                            } else {
+                                root.showPlain = !root.showPlain
                             }
                         }
                     }
                 }
-                Hairline { Layout.topMargin: 4 }
+            }
+
+            Label {
+                visible: root.rows.length === 0
+                Layout.fillWidth: true
+                Layout.margins: Theme.contentInset
+                text: root.listed.length === 0 ? qsTr("No downloads") : qsTr("Nothing found")
+                color: Theme.textDim
+                wrapMode: Text.Wrap
+            }
+
+            ListView {
+                id: list
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                model: root.rows
+                ScrollBar.vertical: ScrollBar {}
+                delegate: Item {
+                    id: row
+                    required property var modelData
+                    width: list.width
+                    height: rowBody.implicitHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: open.containsMouse ? Theme.surfaceAlt : "transparent"
+                    }
+                    MouseArea {
+                        id: open
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.detailId = row.modelData.id
+                    }
+                    ColumnLayout {
+                        id: rowBody
+                        width: parent.width
+                        spacing: 4
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Theme.contentInset
+                            spacing: 10
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.topMargin: 8
+                                width: root.kDirectionBadge
+                                height: width
+                                radius: width / 2
+                                color: Theme.surfaceAlt
+                                Icon {
+                                    anchors.centerIn: parent
+                                    name: row.modelData.own ? "up" : "down"
+                                    color: row.modelData.own ? Theme.green : Theme.accent
+                                    size: root.kDirectionIcon
+                                    weight: 2.5
+                                }
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 4
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.rightMargin: Theme.contentInset
+                                    Layout.topMargin: 8
+                                    spacing: 8
+                                    Icon {
+                                        visible: row.modelData.encrypted
+                                        name: "lock"
+                                        color: Theme.green
+                                        size: Theme.iconInline
+                                    }
+                                    Icon {
+                                        visible: row.modelData.folder || !row.modelData.encrypted
+                                        name: row.modelData.folder ? "folder" : "file"
+                                        color: Theme.textDim
+                                        size: Theme.iconInline
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: row.modelData.name
+                                        color: Theme.text
+                                        elide: Text.ElideMiddle
+                                    }
+                                    IconButton {
+                                        visible: root.canStop(row.modelData)
+                                        iconName: "stop"
+                                        Accessible.name: qsTr("Stop seeding")
+                                        onClicked: root.session.stopSharing(row.modelData.id)
+                                    }
+                                    IconButton {
+                                        iconName: "share"
+                                        tint: enabled ? Theme.text : Theme.textFaint
+                                        Accessible.name: qsTr("Share")
+                                        enabled: root.canShare(row.modelData)
+                                        onClicked: root.share(row.modelData)
+                                    }
+                                    IconButton {
+                                        iconName: "trash"
+                                        Accessible.name: qsTr("Remove")
+                                        onClicked: root.session.cancelTransfer(row.modelData.id)
+                                    }
+                                }
+                                Flow {
+                                    id: statusRow
+                                    Layout.fillWidth: true
+                                    Layout.rightMargin: Theme.contentInset
+                                    Label {
+                                        width: Math.min(implicitWidth, statusRow.width)
+                                        rightPadding: 16
+                                        text: root.statusText(row.modelData)
+                                        color: row.modelData.phase === "failed" ? Theme.danger : Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                        elide: Text.ElideRight
+                                    }
+                                    Label {
+                                        visible: text.length > 0
+                                        text: root.sizeText(row.modelData)
+                                        color: Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                    }
+                                }
+                                RowLayout {
+                                    visible: root.swarmPhases.indexOf(row.modelData.phase) >= 0
+                                    Layout.fillWidth: true
+                                    Layout.rightMargin: Theme.contentInset
+                                    spacing: 4
+                                    Icon {
+                                        name: "up"
+                                        color: Theme.green
+                                        size: Theme.iconInline
+                                        weight: 2.5
+                                    }
+                                    Label {
+                                        text: row.modelData.seeders
+                                        color: Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                    }
+                                    Icon {
+                                        Layout.leftMargin: 6
+                                        name: "down"
+                                        color: Theme.danger
+                                        size: Theme.iconInline
+                                        weight: 2.5
+                                    }
+                                    Label {
+                                        text: row.modelData.leechers
+                                        color: Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: 10
+                                        text: root.rateText(row.modelData)
+                                        color: Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                                MenuButton {
+                                    visible: row.modelData.lost.length > 0
+                                    text: qsTr("Specify new location")
+                                    onClicked: root.relocate(row.modelData)
+                                }
+                                Rectangle {
+                                    visible: root.showsProgress(row.modelData)
+                                    Layout.fillWidth: true
+                                    Layout.rightMargin: Theme.contentInset
+                                    height: 4
+                                    radius: 2
+                                    color: Theme.deep
+                                    Rectangle {
+                                        width: parent.width * Math.max(0, Math.min(1, row.modelData.progress))
+                                        height: parent.height
+                                        radius: 2
+                                        color: Theme.greenFill
+                                    }
+                                }
+                            }
+                        }
+                        Hairline { Layout.topMargin: 4 }
+                    }
+                }
             }
         }
+
+        Loader {
+            active: root.detail !== null
+            visible: active
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            sourceComponent: DownloadDetails {
+                sheet: root
+                row: root.detail
+            }
+        }
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Cancel, "Back"]
+        enabled: root.opened && root.detail !== null && !shareSheet.opened
+        onActivated: root.detailId = ""
     }
 
     ForwardSheet { id: shareSheet; session: root.session }

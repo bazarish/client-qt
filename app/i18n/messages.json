@@ -6185,12 +6185,6 @@
       "zh": "%1/秒",
       "ar": "%1/ث"
     },
-    "Peers: %1": {
-      "ru": "Пиры: %1",
-      "es": "Pares: %1",
-      "zh": "节点：%1",
-      "ar": "النظراء: %1"
-    },
     "Add": {
       "ru": "Добавить",
       "es": "Añadir",
@@ -6220,6 +6214,96 @@
       "es": "Descargando",
       "zh": "正在下载",
       "ar": "جارٍ التنزيل"
+    },
+    "Size": {
+      "ru": "Размер",
+      "es": "Tamaño",
+      "zh": "大小",
+      "ar": "الحجم"
+    },
+    "Seeders": {
+      "ru": "Сидеры",
+      "es": "Seeders",
+      "zh": "做种者",
+      "ar": "الموزّعون"
+    },
+    "Leechers": {
+      "ru": "Личеры",
+      "es": "Leechers",
+      "zh": "下载者",
+      "ar": "المنزّلون"
+    },
+    "Download speed": {
+      "ru": "Скорость загрузки",
+      "es": "Velocidad de descarga",
+      "zh": "下载速度",
+      "ar": "سرعة التنزيل"
+    },
+    "Upload speed": {
+      "ru": "Скорость отдачи",
+      "es": "Velocidad de subida",
+      "zh": "上传速度",
+      "ar": "سرعة الرفع"
+    },
+    "Downloaded since start": {
+      "ru": "Получено с запуска",
+      "es": "Descargado desde el inicio",
+      "zh": "本次启动后已下载",
+      "ar": "المنزَّل منذ التشغيل"
+    },
+    "Uploaded since start": {
+      "ru": "Отдано с запуска",
+      "es": "Subido desde el inicio",
+      "zh": "本次启动后已上传",
+      "ar": "المرفوع منذ التشغيل"
+    },
+    "Added": {
+      "ru": "Добавлено",
+      "es": "Añadido",
+      "zh": "添加时间",
+      "ar": "أُضيف"
+    },
+    "Seeding until": {
+      "ru": "Раздаётся до",
+      "es": "Distribuyendo hasta",
+      "zh": "做种至",
+      "ar": "قيد المشاركة حتى"
+    },
+    "Chat": {
+      "ru": "Чат",
+      "es": "Chat",
+      "zh": "聊天",
+      "ar": "الدردشة"
+    },
+    "The content is encrypted": {
+      "ru": "Содержимое зашифровано",
+      "es": "El contenido está cifrado",
+      "zh": "内容已加密",
+      "ar": "المحتوى مشفّر"
+    },
+    "The content is not encrypted": {
+      "ru": "Содержимое не зашифровано",
+      "es": "El contenido no está cifrado",
+      "zh": "内容未加密",
+      "ar": "المحتوى غير مشفّر"
+    },
+    "Location": {
+      "ru": "Расположение",
+      "es": "Ubicación",
+      "zh": "位置",
+      "ar": "الموقع"
+    },
+    "Info hash": {
+      "ru": "Инфо-хеш",
+      "es": "Hash de información",
+      "zh": "信息哈希",
+      "ar": "بصمة المعلومات"
+    },
+    "Show in folder": {
+      "ru": "Показать в папке",
+      "es": "Mostrar en la carpeta",
+      "zh": "在文件夹中显示",
+      "ar": "إظهار في المجلد"
     },
     "Downloads": {
       "ru": "Загрузки",
@@ -6280,12 +6364,6 @@
       "es": "Distribuyendo",
       "zh": "正在做种",
       "ar": "قيد المشاركة"
-    },
-    "Share with": {
-      "ru": "Поделиться с",
-      "es": "Compartir con",
-      "zh": "分享给",
-      "ar": "مشاركة مع"
     },
     "Stopped": {
       "ru": "Остановлено",
@@ -6448,12 +6526,6 @@
       "es": "Supera la cuota",
       "zh": "超出配额",
       "ar": "أكبر من الحصة"
-    },
-    "Leechers: %1": {
-      "ru": "Личеры: %1",
-      "es": "Leechers: %1",
-      "zh": "下载者：%1",
-      "ar": "المنزّلون: %1"
     },
     "Not accepted": {
       "ru": "Не принято",

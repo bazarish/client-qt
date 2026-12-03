@@ -11,6 +11,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <algorithm>
 #include <cstdio>
 
 namespace {
@@ -27,23 +28,23 @@ QList<QQuickItem*> descendants(QQuickItem* root)
     return found;
 }
 
-QList<QQuickItem*> shownButtons(QQuickItem* root, const QString& text)
+QList<QQuickItem*> shownButtons(QQuickItem* root, const QString& icon)
 {
     QList<QQuickItem*> found;
     for (QQuickItem* const item : descendants(root)) {
         if (item->inherits("QQuickAbstractButton") && item->isVisible()
-            && item->property("text").toString() == text) {
+            && item->property("iconName").toString() == icon) {
             found << item;
         }
     }
     return found;
 }
 
-QQuickItem* buttonInRowOf(QQuickItem* root, const QString& name, const QString& text)
+QQuickItem* buttonInRowOf(QQuickItem* root, const QString& name, const QString& icon)
 {
     for (QQuickItem* const item : descendants(root)) {
         if (item->inherits("QQuickLabel") && item->property("text").toString() == name) {
-            const QList<QQuickItem*> buttons = shownButtons(item->parentItem(), text);
+            const QList<QQuickItem*> buttons = shownButtons(item->parentItem(), icon);
             CHECK(buttons.size() == 1);
             return buttons.first();
         }
@@ -66,6 +67,14 @@ void shoot(QQuickWindow* window, const QString& name)
     if (!shots.isEmpty()) {
         CHECK(window->grabWindow().save(shots + '/' + name + QStringLiteral(".png")));
     }
+}
+
+bool shows(QQuickItem* root, const char* property, const QString& text)
+{
+    const QList<QQuickItem*> items = descendants(root);
+    return std::any_of(items.begin(), items.end(), [&](QQuickItem* const item) {
+        return item->isVisible() && item->property(property).toString() == text;
+    });
 }
 
 QStringList shownNames(QQuickItem* content)
@@ -113,7 +122,8 @@ try {
     CHECK(QDir().mkpath(module));
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
-    QStringList reals{QStringLiteral("DownloadsSheet.qml"), QStringLiteral("ForwardSheet.qml"),
+    QStringList reals{QStringLiteral("DownloadsSheet.qml"), QStringLiteral("DownloadDetails.qml"),
+        QStringLiteral("ForwardSheet.qml"),
         QStringLiteral("Theme.qml")};
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
         reals << QStringLiteral("components/") + name;
@@ -160,6 +170,8 @@ try {
     CHECK(session->property("watched").toList() == QVariantList{true});
     QQuickItem* const content = popupContent(sheet);
     shoot(window, QStringLiteral("1-list"));
+    CHECK(shows(content, "text", QStringLiteral("1  ·  514 KB/s")));
+    CHECK(shows(content, "text", QStringLiteral("1  ·  96 KB/s")));
     QStringList folderRows;
     for (QQuickItem* const item : descendants(content)) {
         if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString().endsWith(".iso")) {
@@ -179,13 +191,14 @@ try {
     }
     CHECK(addItems.contains(QStringLiteral("Seed a folder...")));
     CHECK(shownNames(content)
-        == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+        == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("public.iso"), QStringLiteral("broken.iso"),
+            QStringLiteral("moved.bin")}));
     click(window, toggle(content, QStringLiteral("lock")));
     CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
     shoot(window, QStringLiteral("2-plain-only"));
     click(window, toggle(content, QStringLiteral("lock")));
     click(window, toggle(content, QStringLiteral("file")));
-    CHECK(shownNames(content) == QStringList{QStringLiteral("secret.bin")});
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("moved.bin")}));
     click(window, toggle(content, QStringLiteral("file")));
     QObject* search = nullptr;
     for (QQuickItem* const item : descendants(content)) {
@@ -205,8 +218,8 @@ try {
     CHECK(search->setProperty("text", QString()));
     QTest::qWait(kSettleMs);
 
-    CHECK(!buttonInRowOf(content, QStringLiteral("broken.iso"), QStringLiteral("Share"))->isEnabled());
-    click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("Share")));
+    CHECK(!buttonInRowOf(content, QStringLiteral("broken.iso"), QStringLiteral("share"))->isEnabled());
+    click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("share")));
 
     QObject* shareSheet = nullptr;
     for (QObject* const candidate : sheet->findChildren<QObject*>()) {
@@ -216,7 +229,8 @@ try {
         }
     }
     CHECK(shareSheet != nullptr);
-    shoot(window, QStringLiteral("5-share-with"));
+    shoot(window, QStringLiteral("5-share"));
+    CHECK(shows(popupContent(shareSheet), "title", QStringLiteral("Share")));
     QStringList listed;
     QQuickItem* alice = nullptr;
     for (QQuickItem* const item : descendants(popupContent(shareSheet))) {
@@ -236,14 +250,22 @@ try {
     CHECK(!shareSheet->property("visible").toBool());
 
     for (QQuickItem* const item : descendants(content)) {
-        if (item->inherits("QQuickLabel") && item->property("text").toString() == QStringLiteral("public.iso")) {
-            for (QQuickItem* const sibling : item->parentItem()->childItems()) {
-                if (sibling->inherits("QQuickAbstractButton") && sibling->property("text").toString().isEmpty()) {
-                    click(window, sibling);
-                }
-            }
+        if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString() == "public.iso") {
+            click(window, item);
+            break;
         }
     }
+    CHECK(shows(content, "title", QStringLiteral("Folder")));
+    CHECK(shows(content, "text", QStringLiteral("disc/readme.txt")));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("/tmp/public.iso")}));
+    shoot(window, QStringLiteral("6-details"));
+    QTest::keyClick(window, Qt::Key_Escape);
+    QTest::qWait(kSettleMs);
+    CHECK(sheet->property("visible").toBool());
+    CHECK(shows(content, "title", QStringLiteral("Downloads")));
+    CHECK(shownNames(content).size() == 4);
+
+    click(window, buttonInRowOf(content, QStringLiteral("public.iso"), QStringLiteral("trash")));
     CHECK(session->property("removed").toStringList() == QStringList{QStringLiteral("d-plain")});
 
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
