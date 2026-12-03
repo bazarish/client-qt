@@ -296,6 +296,30 @@ try {
     click(window, buttonInRowOf(content, QStringLiteral("moved.bin"), QStringLiteral("trash")));
     CHECK(session->property("removed").toStringList().last() == QStringLiteral("d-lost:app"));
 
+    for (QObject* const candidate : sheet->findChildren<QObject*>()) {
+        if (candidate->inherits("QQuickMenuItem") && candidate->property("text").toString() == "Seed a file...") {
+            CHECK(QMetaObject::invokeMethod(candidate, "triggered"));
+        }
+    }
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("8-seed-kind"));
+    QQuickItem* plainChoice = nullptr;
+    QQuickItem* encryptedChoice = nullptr;
+    for (QQuickItem* const item : descendants(window->contentItem())) {
+        if (item->inherits("QQuickAbstractButton") && item->isVisible()) {
+            if (item->property("text").toString() == QStringLiteral("Plain torrent")) {
+                plainChoice = item;
+            }
+            if (item->property("text").toString() == QStringLiteral("Encrypted torrent")) {
+                encryptedChoice = item;
+            }
+        }
+    }
+    CHECK(plainChoice != nullptr && encryptedChoice != nullptr);
+    CHECK(encryptedChoice->property("positive").toBool() && !plainChoice->property("positive").toBool());
+    QTest::keyClick(window, Qt::Key_Escape);
+    QTest::qWait(kSettleMs);
+
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
     QTest::qWait(kSettleMs);
     CHECK(session->property("watched").toList() == (QVariantList{true, false}));

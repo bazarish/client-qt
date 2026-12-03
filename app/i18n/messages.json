@@ -6251,18 +6251,6 @@
       "zh": "聊天",
       "ar": "الدردشة"
     },
-    "The content is encrypted": {
-      "ru": "Содержимое зашифровано",
-      "es": "El contenido está cifrado",
-      "zh": "内容已加密",
-      "ar": "المحتوى مشفّر"
-    },
-    "The content is not encrypted": {
-      "ru": "Содержимое не зашифровано",
-      "es": "El contenido no está cifrado",
-      "zh": "内容未加密",
-      "ar": "المحتوى غير مشفّر"
-    },
     "Location": {
       "ru": "Расположение",
       "es": "Ubicación",
@@ -6298,24 +6286,6 @@
       "es": "Descargar",
       "zh": "下载",
       "ar": "تنزيل"
-    },
-    "Encrypted torrent": {
-      "ru": "Зашифрованная",
-      "es": "Torrent cifrado",
-      "zh": "加密种子",
-      "ar": "تورنت مشفّر"
-    },
-    "Plain torrent": {
-      "ru": "Обычная",
-      "es": "Torrent normal",
-      "zh": "普通种子",
-      "ar": "تورنت عادي"
-    },
-    "A plain torrent is fetched by any torrent client in I2P, an encrypted one only through Bazarish": {
-      "ru": "Обычную раздачу скачает любой торрент-клиент в I2P, зашифрованную только через Bazarish",
-      "es": "Un torrent normal lo descarga cualquier cliente de torrents en I2P; uno cifrado, solo a través de Bazarish",
-      "zh": "普通种子可由 I2P 中任何种子客户端下载，加密种子只能通过 Bazarish 下载",
-      "ar": "يمكن لأي عميل تورنت في I2P تنزيل التورنت العادي، أما المشفّر فعبر Bazarish فقط"
     },
     "Save .torrent": {
       "ru": "Сохранить .torrent",
@@ -6862,6 +6832,30 @@
       "es": "Comprobando el archivo en su nueva ubicación",
       "zh": "正在检查新位置的文件",
       "ar": "جارٍ فحص الملف في موقعه الجديد"
+    },
+    "New share": {
+      "ru": "Создание раздачи",
+      "es": "Nuevo compartido",
+      "zh": "新建分享",
+      "ar": "مشاركة جديدة"
+    },
+    "An encrypted share suits exchange inside the messenger, its content is unavailable to outside observers. A plain share suits public files, such files can be fetched with third-party torrent clients that support I2P.": {
+      "ru": "Зашифрованная раздача подходит для обмена внутри мессенджера, контент недоступен внешним наблюдателям. Обычная раздача подходит для публичных файлов, такие файлы можно будет скачать через сторонние торрент-клиенты, поддерживающие I2P.",
+      "es": "Un compartido cifrado sirve para intercambiar dentro del mensajero, su contenido no está al alcance de observadores externos. Un compartido sin cifrar sirve para archivos públicos, que se pueden descargar con clientes de torrent de terceros compatibles con I2P.",
+      "zh": "加密分享适合在消息应用内交换，外部观察者无法获取其内容。普通分享适合公开文件，这些文件可以通过支持 I2P 的第三方种子客户端下载。",
+      "ar": "المشاركة المشفّرة مناسبة للتبادل داخل المراسل، ومحتواها غير متاح للمراقبين الخارجيين. المشاركة العادية مناسبة للملفات العامة، ويمكن تنزيل هذه الملفات عبر عملاء تورنت من جهات أخرى تدعم I2P."
+    },
+    "Encrypted torrent": {
+      "ru": "Зашифрованная",
+      "es": "Torrent cifrado",
+      "zh": "加密种子",
+      "ar": "تورنت مشفّر"
+    },
+    "Plain torrent": {
+      "ru": "Обычная",
+      "es": "Torrent normal",
+      "zh": "普通种子",
+      "ar": "تورنت عادي"
     }
   }
 }

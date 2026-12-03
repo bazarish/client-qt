@@ -609,7 +609,7 @@ Item {
                 Layout.bottomMargin: 2
                 spacing: 5
                 Icon {
-                    name: parent.keyed ? "lock" : "unlock"
+                    name: parent.keyed ? "lock" : "file"
                     color: parent.keyed ? Theme.green : Theme.textDim
                     size: 13
                 }

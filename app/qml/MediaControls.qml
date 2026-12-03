@@ -14,19 +14,35 @@ RowLayout {
     property real buffered: 1
     // Shown instead of play until there is something to play.
     property string startIcon: "play"
+    property bool busy: false
     readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
     readonly property int kMsPerSecond: 1000
     readonly property int kTrackHeight: 4
     readonly property int kHandle: 12
     readonly property int kHeight: 18
     readonly property int kTrackMinWidth: 96
+    readonly property int kButton: 40
+    readonly property int kBusySize: 28
     signal playRequested()
     spacing: 8
 
-    IconButton {
-        iconName: root.playing ? "pause" : root.startIcon
-        Accessible.name: root.playing ? qsTr("Pause") : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
-        onClicked: root.playing ? root.player.pause() : root.playRequested()
+    Item {
+        implicitWidth: root.kButton
+        implicitHeight: root.kButton
+        IconButton {
+            anchors.fill: parent
+            visible: root.playing || !root.busy
+            iconName: root.playing ? "pause" : root.startIcon
+            Accessible.name: root.playing ? qsTr("Pause") : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
+            onClicked: root.playing ? root.player.pause() : root.playRequested()
+        }
+        BusyIndicator {
+            anchors.centerIn: parent
+            visible: !root.playing && root.busy
+            running: visible
+            implicitWidth: root.kBusySize
+            implicitHeight: root.kBusySize
+        }
     }
     Slider {
         id: track

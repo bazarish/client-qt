@@ -16,6 +16,7 @@ Item {
     property bool cancelOnOwnLine: false
     property bool rejectBelow: false
     property bool danger: false
+    property bool positive: false
     property bool acceptEnabled: true
     signal accepted()
     signal rejected()
@@ -64,6 +65,7 @@ Item {
                 Layout.preferredWidth: Math.max(root.kMinButtonWidth, implicitWidth)
                 text: root.acceptText
                 danger: root.danger
+                positive: root.positive
                 enabled: root.acceptEnabled
                 onClicked: root.accepted()
             }

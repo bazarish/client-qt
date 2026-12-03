@@ -55,6 +55,7 @@ ApplicationWindow {
         function seedForever(id, on) { forever = forever.concat([id + (on ? ":on" : ":off")]) }
         function verifyDownload(id) {}
         function showInFolder(path) {}
+        function playableKind(name) { return "" }
         function seedFile(url, encrypted) {}
         function saveTorrentFile(id, url) {}
         function saveMediaAs(id, size, url) {}

@@ -24,7 +24,6 @@ WindowPopup {
     }
 
     preferredWidth: root.kWindowWidth
-    height: parent ? root.room - Theme.windowTopRoom : implicitHeight
 
     Connections {
         target: root.session

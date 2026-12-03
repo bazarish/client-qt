@@ -17,6 +17,7 @@ WindowPopup {
     readonly property int kDirectionBadge: 36
     readonly property int kDirectionGap: 10
     readonly property int kFilterIcon: 12
+    readonly property int kKindIcon: 16
     property bool showOwn: true
     property bool showFetched: true
     readonly property int kDirectionIcon: 20
@@ -30,7 +31,6 @@ WindowPopup {
             && row.name.toLowerCase().indexOf(search.displayText.trim().toLowerCase()) >= 0)
         .sort((a, b) => b.addedAt - a.addedAt)
 
-    height: parent ? root.room - Theme.windowTopRoom : implicitHeight
 
     onOpened: if (root.session) { root.session.watchDownloads(true) }
     onDetailChanged: if (root.detail === null) { root.detailId = "" }
@@ -182,8 +182,8 @@ WindowPopup {
                         onTriggered: { magnetRow.visible = true; magnetField.forceActiveFocus() }
                     }
                     ContextMenuItem { text: qsTr("Torrent file..."); onTriggered: torrentDialog.open() }
-                    ContextMenuItem { text: qsTr("Seed a file..."); onTriggered: seedDialog.open() }
-                    ContextMenuItem { text: qsTr("Seed a folder..."); onTriggered: seedFolderDialog.open() }
+                    ContextMenuItem { text: qsTr("Seed a file..."); onTriggered: seedKind.ask(false) }
+                    ContextMenuItem { text: qsTr("Seed a folder..."); onTriggered: seedKind.ask(true) }
                 }
             }
         }
@@ -273,7 +273,7 @@ WindowPopup {
                             readonly property bool shown: side.modelData.own ? root.showOwn : root.showFetched
                             Layout.alignment: Qt.AlignHCenter
                             implicitWidth: root.kDirectionIcon
-                            implicitHeight: root.kDirectionIcon
+                            implicitHeight: Math.floor((search.implicitHeight - parent.spacing) / 2)
                             iconName: side.modelData.icon
                             iconSize: root.kFilterIcon
                             iconWeight: 2.5
@@ -307,6 +307,9 @@ WindowPopup {
                         id: kind
                         required property var modelData
                         readonly property bool shown: kind.modelData.encrypted ? root.showEncrypted : root.showPlain
+                        implicitWidth: search.implicitHeight
+                        implicitHeight: search.implicitHeight
+                        iconSize: root.kKindIcon
                         iconName: kind.modelData.icon
                         tint: kind.shown ? Theme.selectedInk : Theme.textFaint
                         Accessible.name: kind.modelData.name
@@ -571,36 +574,43 @@ WindowPopup {
 
     Dialog {
         id: seedKind
-        property string source: ""
+        property bool folder: false
+        property bool encrypted: true
         parent: Overlay.overlay
         anchors.centerIn: parent
         modal: true
         focus: true
         width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
-        function ask(source) {
-            seedKind.source = source
+        function ask(folder) {
+            seedKind.folder = folder
             seedKind.open()
         }
-        function seed(encrypted) {
-            root.session.seedFile(seedKind.source, encrypted)
+        function choose(encrypted) {
+            seedKind.encrypted = encrypted
             seedKind.close()
+            if (seedKind.folder) {
+                seedFolderDialog.open()
+            } else {
+                seedDialog.open()
+            }
         }
         footer: DialogButtons {
             acceptText: qsTr("Encrypted torrent")
             rejectText: qsTr("Plain torrent")
+            positive: true
             showCancel: true
             cancelOnOwnLine: true
-            onAccepted: seedKind.seed(true)
-            onRejected: seedKind.seed(false)
+            onAccepted: seedKind.choose(true)
+            onRejected: seedKind.choose(false)
             onCancelled: seedKind.close()
         }
         background: DialogFrame { }
         header: WindowHeader {
-            title: qsTr("Seed")
+            title: qsTr("New share")
             showClose: false
         }
         contentItem: Label {
-            text: qsTr("A plain torrent is fetched by any torrent client in I2P, an encrypted one only through Bazarish")
+            text: qsTr("An encrypted share suits exchange inside the messenger, its content is unavailable to outside observers. A plain share suits public files, such files can be fetched with third-party torrent clients that support I2P.")
             color: Theme.text
             wrapMode: Text.Wrap
         }
@@ -646,14 +656,14 @@ WindowPopup {
     FileDialog {
         id: seedDialog
         title: qsTr("Seed a file")
-        onAccepted: seedKind.ask(String(selectedFile))
+        onAccepted: root.session.seedFile(String(selectedFile), seedKind.encrypted)
     }
 
     FolderDialog {
         id: seedFolderDialog
         title: qsTr("Seed a folder")
         currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
-        onAccepted: seedKind.ask(String(selectedFolder))
+        onAccepted: root.session.seedFile(String(selectedFolder), seedKind.encrypted)
     }
 
     FileDialog {

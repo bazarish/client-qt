@@ -11,6 +11,7 @@ WindowPopup {
 
     preferredWidth: Math.max(Theme.windowWidth, actions.implicitWidth + 2 * Theme.contentInset)
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    height: Math.min(parent ? root.room - Theme.windowTopRoom : implicitHeight, implicitHeight)
 
     readonly property bool recording: root.session ? root.session.voiceRecording : false
     readonly property bool takeReady: root.session ? root.session.voiceTakeReady : false

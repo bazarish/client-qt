@@ -413,6 +413,7 @@ ApplicationWindow {
     WindowPopup {
         id: errorDialog
         z: 1000
+        height: Math.min(parent ? errorDialog.room - Theme.windowTopRoom : implicitHeight, implicitHeight)
         closePolicy: Popup.CloseOnEscape
         contentItem: ColumnLayout {
             spacing: 0

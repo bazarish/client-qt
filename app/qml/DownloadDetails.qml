@@ -11,7 +11,7 @@ ListView {
     // A folder's files once they are listed; null while they are.
     property var files: null
 
-    readonly property bool swarm: root.sheet.swarmPhases.indexOf(root.row.phase) >= 0
+    readonly property bool checking: root.row.phase === "checking"
     readonly property string dateFormat: "d MMM yyyy hh:mm"
     readonly property int kToggleSize: 36
     readonly property int kHaveBarWidth: 60
@@ -94,7 +94,8 @@ ListView {
                 IconButton {
                     id: toggle
                     readonly property bool running: root.sheet.canPause(root.row)
-                    visible: toggle.running || root.sheet.canResume(root.row)
+                    visible: toggle.running || root.sheet.canResume(root.row) || root.checking
+                    enabled: !root.checking
                     Layout.alignment: Qt.AlignTop
                     implicitWidth: root.kToggleSize
                     implicitHeight: root.kToggleSize
@@ -141,6 +142,26 @@ ListView {
                 color: Theme.danger
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            }
+
+            Loader {
+                active: !root.row.folder && root.sheet.session.playableKind(root.row.name).length > 0
+                visible: active
+                Layout.fillWidth: true
+                sourceComponent: FilePlayer {
+                    session: root.sheet.session
+                    stored: root.row.stored
+                    video: root.sheet.session.playableKind(root.row.name) === "video"
+                    entry: ({
+                        e2eId: root.row.id,
+                        attName: root.row.name,
+                        attSize: root.row.size,
+                        outgoing: root.row.own,
+                        localPath: root.row.stored ? "" : root.row.path,
+                        downloading: root.row.phase === "downloading" || root.row.phase === "info",
+                        transferStage: ""
+                    })
+                }
             }
 
             Rectangle {
@@ -213,14 +234,13 @@ ListView {
                 value: root.sheet.sizeText(root.row)
             }
             Fact {
-                visible: root.swarm
                 icon: "up"
                 iconColor: Theme.green
                 label: qsTr("Leechers")
                 value: root.sheet.countAndRate(root.row.leechers.length, root.row.uploadRate)
             }
             Repeater {
-                model: root.swarm ? root.row.leechers : []
+                model: root.row.leechers
                 delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
@@ -255,7 +275,6 @@ ListView {
                 }
             }
             Fact {
-                visible: root.swarm
                 icon: "down"
                 iconColor: Theme.accent
                 label: qsTr("Seeders")
@@ -282,7 +301,7 @@ ListView {
             Fact {
                 icon: root.row.encrypted ? "lock" : "file"
                 iconColor: root.row.encrypted ? Theme.green : Theme.textDim
-                label: root.row.encrypted ? qsTr("The content is encrypted") : qsTr("The content is not encrypted")
+                label: root.row.encrypted ? qsTr("Encrypted share") : qsTr("Plain share")
             }
             LongFact {
                 visible: !root.row.stored && root.row.path.length > 0
@@ -318,18 +337,17 @@ ListView {
                 }
             }
             Label {
-                readonly property bool checking: root.row.phase === "checking"
-                visible: root.row.verifiable || checking
-                text: checking ? qsTr("Checking integrity") : qsTr("Check integrity")
-                color: checking ? Theme.textFaint : Theme.green
-                font.underline: !checking && verifyHover.hovered
+                visible: root.row.verifiable || root.checking
+                text: root.checking ? qsTr("Checking integrity") : qsTr("Check integrity")
+                color: root.checking ? Theme.textFaint : Theme.green
+                font.underline: !root.checking && verifyHover.hovered
                 HoverHandler {
                     id: verifyHover
-                    enabled: !parent.checking
+                    enabled: !root.checking
                     cursorShape: Qt.PointingHandCursor
                 }
                 TapHandler {
-                    enabled: !parent.checking
+                    enabled: !root.checking
                     onTapped: root.sheet.session.verifyDownload(root.row.id)
                 }
             }
@@ -344,7 +362,6 @@ ListView {
         }
 
         ColumnLayout {
-            visible: root.row.folder
             Layout.fillWidth: true
             spacing: 0
             Hairline { }

@@ -18,15 +18,20 @@ ColumnLayout {
     // Played once this much is in from the start, or the whole of a smaller file.
     readonly property real kStartBytes: 1048576
     readonly property int kPollMs: 500
+    readonly property int kBusySize: 28
     readonly property real size: root.entry.attSize || 0
     property var stream: ({path: "", have: 0, whole: false})
     property bool waiting: false
+    property bool asked: false
     property bool attached: false
     property bool refusalShown: false
     readonly property real buffered: root.size > 0 ? root.stream.have / root.size : 0
+    readonly property bool fetching: !root.entry.outgoing
+        && (root.entry.downloading === true || (root.entry.transferStage || "").length > 0)
     // Nothing of it here yet and nothing asked for: the button fetches instead of playing.
-    readonly property bool idle: !root.entry.outgoing && !root.entry.downloading && !root.stream.whole
+    readonly property bool idle: !root.entry.outgoing && !root.fetching && !root.asked && !root.stream.whole
         && root.stream.have === 0 && (root.stored || root.stream.path.length === 0)
+    readonly property bool busy: !root.stream.whole && !root.ready() && (root.asked || root.fetching || root.waiting)
     spacing: 4
 
     function refresh() {
@@ -46,11 +51,11 @@ ColumnLayout {
     }
     function fetch() {
         if (root.stored) {
+            root.asked = true
             root.session.fetchMedia(root.entry.e2eId)
         } else {
             root.saveRequested()
         }
-        poll.start()
     }
     function begin() {
         root.refresh()
@@ -62,9 +67,6 @@ ColumnLayout {
             root.play()
         } else {
             root.waiting = true
-        }
-        if (!root.stream.whole) {
-            poll.start()
         }
     }
     function play() {
@@ -93,19 +95,17 @@ ColumnLayout {
     }
 
     Component.onCompleted: root.refresh()
+    onFetchingChanged: root.refresh()
 
     Timer {
-        id: poll
         interval: root.kPollMs
         repeat: true
+        running: !root.stream.whole && (root.asked || root.fetching || root.waiting)
         onTriggered: {
             root.refresh()
             if (root.waiting && root.ready()) {
                 root.waiting = false
                 root.play()
-            }
-            if (root.stream.whole) {
-                stop()
             }
         }
     }
@@ -147,10 +147,17 @@ ColumnLayout {
         player: player
         buffered: root.stream.whole ? 1 : root.buffered
         startIcon: root.idle ? "save" : "play"
+        busy: root.busy
         onPlayRequested: root.begin()
     }
+    BusyIndicator {
+        visible: root.video && root.busy
+        running: visible
+        implicitWidth: root.kBusySize
+        implicitHeight: root.kBusySize
+    }
     Button {
-        visible: root.video
+        visible: root.video && !root.busy
         focusPolicy: Theme.pressFocus
         text: root.idle ? qsTr("Download") : qsTr("Play")
         onClicked: root.begin()
