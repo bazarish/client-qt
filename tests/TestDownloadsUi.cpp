@@ -225,19 +225,45 @@ try {
     CHECK(search->setProperty("text", QString()));
     QTest::qWait(kSettleMs);
 
-    CHECK(!buttonInRowOf(content, QStringLiteral("broken.iso"), QStringLiteral("share"))->isEnabled());
-    click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("share")));
-
+    for (QQuickItem* const item : descendants(content)) {
+        if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString() == "public.iso") {
+            click(window, item);
+            break;
+        }
+    }
+    CHECK(shows(content, "title", QStringLiteral("Folder")));
+    CHECK(shows(content, "text", QStringLiteral("disc/readme.txt")));
+    CHECK(shows(content, "text", QStringLiteral("Copy magnet")) && shows(content, "text", QStringLiteral("Save .torrent")));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("/tmp/public.iso")}));
+    shoot(window, QStringLiteral("6-details"));
+    const auto buttonIn = [](QQuickItem* const root, const char* property, const QString& value) {
+        for (QQuickItem* const item : descendants(root)) {
+            if (item->inherits("QQuickAbstractButton") && item->isVisible()
+                && item->property(property).toString() == value) {
+                return item;
+            }
+        }
+        return static_cast<QQuickItem*>(nullptr);
+    };
+    QQuickItem* const shareButton = buttonIn(content, "text", QStringLiteral("Share"));
+    CHECK(shareButton != nullptr);
+    click(window, shareButton);
     QObject* shareSheet = nullptr;
     for (QObject* const candidate : sheet->findChildren<QObject*>()) {
         if (candidate->inherits("QQuickPopup") && candidate->property("visible").toBool()
-            && candidate->property("downloadId").toString() == QStringLiteral("d-enc")) {
+            && candidate->property("downloadId").toString() == QStringLiteral("d-plain")) {
             shareSheet = candidate;
         }
     }
     CHECK(shareSheet != nullptr);
     shoot(window, QStringLiteral("5-share"));
     CHECK(shows(popupContent(shareSheet), "title", QStringLiteral("Share")));
+    QQuickItem* const back = buttonIn(popupContent(shareSheet), "iconName", QStringLiteral("back"));
+    CHECK(back != nullptr);
+    click(window, back);
+    CHECK(!shareSheet->property("visible").toBool() && sheet->property("visible").toBool());
+    CHECK(shows(content, "title", QStringLiteral("Folder")));
+    click(window, shareButton);
     QStringList listed;
     QQuickItem* alice = nullptr;
     for (QQuickItem* const item : descendants(popupContent(shareSheet))) {
@@ -253,20 +279,8 @@ try {
     CHECK(listed == QStringList{QStringLiteral("Alice")});
     click(window, alice);
     CHECK(session->property("shared").toStringList()
-        == (QStringList{QStringLiteral("d-enc"), QStringLiteral("fp-alice")}));
+        == (QStringList{QStringLiteral("d-plain"), QStringLiteral("fp-alice")}));
     CHECK(!shareSheet->property("visible").toBool());
-
-    for (QQuickItem* const item : descendants(content)) {
-        if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString() == "public.iso") {
-            click(window, item);
-            break;
-        }
-    }
-    CHECK(shows(content, "title", QStringLiteral("Folder")));
-    CHECK(shows(content, "text", QStringLiteral("disc/readme.txt")));
-    CHECK(shows(content, "text", QStringLiteral("Copy magnet")) && shows(content, "text", QStringLiteral("Save .torrent")));
-    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("/tmp/public.iso")}));
-    shoot(window, QStringLiteral("6-details"));
     QTest::keyClick(window, Qt::Key_Escape);
     QTest::qWait(kSettleMs);
     CHECK(sheet->property("visible").toBool());
@@ -320,6 +334,12 @@ try {
     QTest::keyClick(window, Qt::Key_Escape);
     QTest::qWait(kSettleMs);
 
+    CHECK(QMetaObject::invokeMethod(shareSheet, "openForDownload", Q_ARG(QVariant, QStringLiteral("d-enc"))));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const closeAll = buttonIn(popupContent(shareSheet), "iconName", QStringLiteral("close"));
+    CHECK(closeAll != nullptr);
+    click(window, closeAll);
+    CHECK(!shareSheet->property("visible").toBool() && !sheet->property("visible").toBool());
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
     QTest::qWait(kSettleMs);
     CHECK(session->property("watched").toList() == (QVariantList{true, false}));

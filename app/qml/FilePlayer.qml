@@ -2,7 +2,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtMultimedia
 import Bazarish
 
 // A sound or video sent as a file, played where it is kept, while it still comes in.
@@ -23,7 +22,6 @@ ColumnLayout {
     property var stream: ({path: "", have: 0, whole: false})
     property bool waiting: false
     property bool asked: false
-    property bool attached: false
     property bool refusalShown: false
     readonly property real buffered: root.size > 0 ? root.stream.have / root.size : 0
     readonly property bool fetching: !root.entry.outgoing
@@ -74,16 +72,8 @@ ColumnLayout {
             videoLoader.active = true
             return
         }
-        if (!root.attached) {
-            root.attached = root.stored
-                ? root.session.attachMedia(player, root.entry.e2eId, root.size, root.entry.attName)
-                : root.session.attachFile(player, root.entry.e2eId, root.size, root.entry.attName,
-                    root.entry.localPath || "")
-        }
-        if (root.attached) {
-            root.session.playingMedia = root.entry.e2eId
-            player.play()
-        }
+        root.session.playTrack(root.entry.e2eId, root.size, root.entry.attName, root.stored,
+            root.entry.localPath || "")
     }
     function refuse() {
         if (root.refusalShown || root.stream.whole) {
@@ -110,16 +100,11 @@ ColumnLayout {
         }
     }
 
-    MediaPlayer {
-        id: player
-        audioOutput: AudioOutput {}
-        onErrorOccurred: root.refuse()
-    }
     Connections {
         target: root.session
-        function onPlayingMediaChanged() {
-            if (root.session.playingMedia !== root.entry.e2eId && player.playbackState === MediaPlayer.PlayingState) {
-                player.pause()
+        function onTrackRefused(e2eId) {
+            if (e2eId === root.entry.e2eId) {
+                root.refuse()
             }
         }
     }
@@ -144,7 +129,7 @@ ColumnLayout {
     MediaControls {
         visible: !root.video
         Layout.fillWidth: true
-        player: player
+        player: root.session && root.session.trackPlaying === root.entry.e2eId ? root.session.track : null
         buffered: root.stream.whole ? 1 : root.buffered
         startIcon: root.idle ? "save" : "play"
         busy: root.busy

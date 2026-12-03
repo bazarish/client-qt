@@ -164,6 +164,7 @@ AppController::AppController(Translations& translations, Relay& relay, QObject* 
             if (locked && !uiLocked_) {
                 for (SessionController* const session : std::as_const(sessions_)) {
                     session->stopVoice();
+                    session->stopTrack();
                     session->stopVoiceTake();
                 }
             }
@@ -300,6 +301,7 @@ void AppController::endSession(const QString& id)
         return;
     }
     ctrl->stopVoice();
+    ctrl->stopTrack();
     ctrl->stopVoiceTake();
     relay_.forget(id);
     sessions_.removeAll(ctrl);

@@ -27,6 +27,7 @@ QtObject {
     property string acceptingContact: ""
     property bool online: true
     property string voicePlaying: ""
+    property string trackPlaying: ""
     property int voicePositionMs: 0
     property real voiceSpeed: 1
     signal contactRequestBusy(string fingerprint)

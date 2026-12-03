@@ -6856,6 +6856,12 @@
       "es": "Torrent normal",
       "zh": "普通种子",
       "ar": "تورنت عادي"
+    },
+    "Show the file in its chat": {
+      "ru": "Показать файл в чате",
+      "es": "Mostrar el archivo en su chat",
+      "zh": "在聊天中显示该文件",
+      "ar": "إظهار الملف في محادثته"
     }
   }
 }

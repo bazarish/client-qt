@@ -71,7 +71,9 @@ Item {
     readonly property bool isVoice: model.type === "audio"
     readonly property bool voicePlaying: delegate.isVoice && delegate.session
         && delegate.session.voicePlaying === model.e2eId
-    readonly property bool showsPlayingVoice: delegate.voicePlaying && !delegate.pooled
+    readonly property bool trackPlaying: delegate.session !== null && delegate.session.trackPlaying.length > 0
+        && delegate.session.trackPlaying === model.e2eId
+    readonly property bool showsPlayingVoice: (delegate.voicePlaying || delegate.trackPlaying) && !delegate.pooled
     onShowsPlayingVoiceChanged: delegate.claimPlayer()
     Component.onCompleted: {
         delegate.claimPlayer()

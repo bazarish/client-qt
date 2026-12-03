@@ -115,6 +115,13 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
         leechers.append(QVariantMap{{QStringLiteral("host"), QString::fromStdString(peer.host)},
             {QStringLiteral("have"), peer.of > 0 ? static_cast<double>(peer.pieces) / peer.of : 0.0}});
     }
+    QVariantList seederPeers;
+    for (const bazarish::i2p::TorrentPeer& peer : item.state.peers) {
+        if (peer.whole()) {
+            seederPeers.append(QVariantMap{{QStringLiteral("host"), QString::fromStdString(peer.host)},
+                {QStringLiteral("have"), 1.0}});
+        }
+    }
     const double progress = item.state.length > 0
         ? static_cast<double>(item.state.length - item.state.left) / static_cast<double>(item.state.length)
         : 0.0;
@@ -141,6 +148,7 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
         {QStringLiteral("uploadRate"), static_cast<qint64>(item.state.uploadRate)},
         {QStringLiteral("seeders"), item.seeders},
         {QStringLiteral("leechers"), leechers},
+        {QStringLiteral("seederPeers"), seederPeers},
         {QStringLiteral("seedUntil"), static_cast<qint64>(item.seedUntilMs)},
         {QStringLiteral("forever"), item.endless},
         {QStringLiteral("addedAt"), static_cast<qint64>(item.addedAtMs)},

@@ -12,6 +12,7 @@ WindowPopup {
     property var localIds: []
     property string downloadId: ""
     signal forwarded()
+    signal closedAll()
 
     function openFor(id) {
         root.e2eId = id
@@ -40,7 +41,15 @@ WindowPopup {
 
         WindowHeader {
             title: root.downloadId.length > 0 ? qsTr("Share") : qsTr("Forward to")
-            onCloseClicked: root.close()
+            showBack: root.downloadId.length > 0
+            onBackClicked: root.close()
+            onCloseClicked: {
+                const fromDownloads = root.downloadId.length > 0
+                root.close()
+                if (fromDownloads) {
+                    root.closedAll()
+                }
+            }
         }
 
         FormField {

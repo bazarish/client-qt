@@ -227,6 +227,7 @@ void SessionController::playVoice(const QString& e2eId, const qint64 fromMs)
         return;
     }
     stopVoiceTake();
+    stopTrack();
     voiceNote();
     voicePaused_ = false;
     if (voicePlaying_ != e2eId) {

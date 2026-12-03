@@ -422,13 +422,6 @@ WindowPopup {
                                         onClicked: root.toggle(row.modelData)
                                     }
                                     IconButton {
-                                        iconName: "share"
-                                        tint: enabled ? Theme.text : Theme.textFaint
-                                        Accessible.name: qsTr("Share")
-                                        enabled: root.canShare(row.modelData)
-                                        onClicked: root.share(row.modelData)
-                                    }
-                                    IconButton {
                                         iconName: "trash"
                                         Accessible.name: qsTr("Remove")
                                         onClicked: root.remove(row.modelData)
@@ -644,7 +637,7 @@ WindowPopup {
         torrentSaveDialog.open()
     }
 
-    ForwardSheet { id: shareSheet; session: root.session }
+    ForwardSheet { id: shareSheet; session: root.session; onClosedAll: root.close() }
 
     FileDialog {
         id: torrentDialog

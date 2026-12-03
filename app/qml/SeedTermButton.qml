@@ -2,7 +2,7 @@
 import QtQuick
 import Bazarish
 
-// A chat's file seeds for an hour at a time or for as long as its data is there.
+// A file seeds for an hour at a time or for as long as its data is there.
 IconButton {
     id: root
     required property var sheet

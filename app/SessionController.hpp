@@ -26,6 +26,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+class QMediaPlayer;
+
 #include <functional>
 #include <memory>
 #include <optional>
@@ -107,7 +109,11 @@ class SessionController : public QObject {
     Q_PROPERTY(bool activeIsGroup READ activeIsGroup NOTIFY activeGroupChanged)
     Q_PROPERTY(qint64 activeChatTimer READ activeChatTimer NOTIFY activeChatTimerChanged)
     Q_PROPERTY(QVariantList activeBotMenu READ activeBotMenu NOTIFY activeBotMenuChanged)
-    Q_PROPERTY(QString playingMedia MEMBER playingMedia_ NOTIFY playingMediaChanged)
+    Q_PROPERTY(QString playingMedia READ playingMedia WRITE setPlayingMedia NOTIFY playingMediaChanged)
+    Q_PROPERTY(QObject* track READ track NOTIFY trackChanged)
+    Q_PROPERTY(QString trackPlaying READ trackPlaying NOTIFY trackChanged)
+    Q_PROPERTY(QString trackPlayingPeer READ trackPlayingPeer NOTIFY trackChanged)
+    Q_PROPERTY(QString trackPlayingName READ trackPlayingName NOTIFY trackChanged)
     Q_PROPERTY(QVariantList downloads READ downloads NOTIFY downloadsChanged)
     Q_PROPERTY(QStringList downloadIds MEMBER downloadIds_ NOTIFY downloadIdsChanged)
     Q_PROPERTY(bool uploading MEMBER uploading_ NOTIFY transferActivityChanged)
@@ -210,6 +216,12 @@ public:
     QString voiceError() const { return voiceError_; }
     qreal voiceSpeed() const;
     QString voicePlaying() const { return voicePlaying_; }
+    QString playingMedia() const { return playingMedia_; }
+    void setPlayingMedia(const QString& e2eId);
+    QObject* track() const;
+    QString trackPlaying() const { return trackPlaying_; }
+    QString trackPlayingPeer() const { return trackPlayingPeer_; }
+    QString trackPlayingName() const { return trackPlayingName_; }
     QString voicePlayingPeer() const { return voicePlayingPeer_; }
     qint64 voicePlayingDurationMs() const { return voicePlayingDurationMs_; }
     QString voicePlayingWave() const { return voicePlayingWave_; }
@@ -394,6 +406,11 @@ public:
     Q_INVOKABLE void stopVoice();
     Q_INVOKABLE void toggleVoicePause();
     Q_INVOKABLE void openPlayingVoice();
+    // A sound sent as a file, played by the account so it outlives its bubble.
+    Q_INVOKABLE bool playTrack(const QString& e2eId, qint64 size, const QString& name, bool stored,
+        const QString& localPath);
+    Q_INVOKABLE void stopTrack();
+    Q_INVOKABLE void openPlayingTrack();
     Q_INVOKABLE void cycleVoiceSpeed();
     Q_INVOKABLE QUrl defaultPictureSaveUrl(const QString& e2eId, const QString& name) const;
     Q_INVOKABLE QString peerName(const QString& id) const;
@@ -586,6 +603,8 @@ signals:
     void activeChatTimerChanged();
     void activeBotMenuChanged();
     void playingMediaChanged();
+    void trackChanged();
+    void trackRefused(const QString& e2eId);
     void downloadsChanged();
     void downloadIdsChanged();
     void downloadFilesListed(const QString& id, const QVariantList& files);
@@ -741,6 +760,10 @@ private:
     qint64 activeChatTimer_ = 0;
     QVariantList activeBotMenu_;
     QString playingMedia_;
+    QMediaPlayer* track_ = nullptr;
+    QString trackPlaying_;
+    QString trackPlayingPeer_;
+    QString trackPlayingName_;
     QVariantList downloads_;
     bool uploading_ = false;
     bool downloading_ = false;

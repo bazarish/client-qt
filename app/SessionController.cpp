@@ -55,6 +55,7 @@
 #include <QMetaMethod>
 #include <QSet>
 #include <QImage>
+#include <QAudioOutput>
 #include <QMediaPlayer>
 #include <QMimeDatabase>
 #include <QQuickItemGrabResult>
@@ -1357,6 +1358,77 @@ bool SessionController::attachMedia(QObject* player, const QString& e2eId, const
     // ownership: allowed - the player is the source's Qt parent
     media->setSourceDevice(new MediaSource(store_.mediaPath(e2eId), secret, size, media), hint);
     return true;
+}
+
+void SessionController::setPlayingMedia(const QString& e2eId)
+{
+    if (playingMedia_ == e2eId) {
+        return;
+    }
+    playingMedia_ = e2eId;
+    emit playingMediaChanged();
+    if (!trackPlaying_.isEmpty() && trackPlaying_ != e2eId) {
+        stopTrack();
+    }
+}
+
+QObject* SessionController::track() const
+{
+    return track_;
+}
+
+bool SessionController::playTrack(
+    const QString& e2eId, const qint64 size, const QString& name, const bool stored, const QString& localPath)
+{
+    if (track_ == nullptr) {
+        // ownership: allowed - this controller is the player's Qt parent
+        track_ = new QMediaPlayer(this);
+        // ownership: allowed - the player is the output's Qt parent
+        track_->setAudioOutput(new QAudioOutput(track_));
+        connect(track_, &QMediaPlayer::errorOccurred, this, [this]() { emit trackRefused(trackPlaying_); });
+        connect(track_, &QMediaPlayer::mediaStatusChanged, this, [this](const QMediaPlayer::MediaStatus status) {
+            if (status == QMediaPlayer::EndOfMedia) {
+                stopTrack();
+            }
+        });
+    }
+    if (trackPlaying_ != e2eId) {
+        QIODevice* const previous = track_->sourceDevice();
+        const bool attached
+            = stored ? attachMedia(track_, e2eId, size, name) : attachFile(track_, e2eId, size, name, localPath);
+        if (!attached) {
+            return false;
+        }
+        if (previous != nullptr) {
+            previous->deleteLater();
+        }
+        trackPlaying_ = e2eId;
+        trackPlayingPeer_ = activePeer_;
+        trackPlayingName_ = name;
+    }
+    stopVoice();
+    setPlayingMedia(e2eId);
+    track_->play();
+    emit trackChanged();
+    return true;
+}
+
+void SessionController::stopTrack()
+{
+    if (trackPlaying_.isEmpty()) {
+        return;
+    }
+    track_->stop();
+    trackPlaying_.clear();
+    emit trackChanged();
+}
+
+void SessionController::openPlayingTrack()
+{
+    const qint64 localId = store_.messageByE2e(trackPlaying_, trackPlayingPeer_).id;
+    if (localId != 0) {
+        openConversationAtMessage(trackPlayingPeer_, localId);
+    }
 }
 
 bool SessionController::fileKeyed(const QString& e2eId) const

@@ -16,6 +16,11 @@ ListView {
     readonly property int kToggleSize: 36
     readonly property int kHaveBarWidth: 60
     readonly property int kHaveTextWidth: 40
+    readonly property int kPeersShown: 5
+
+    function topPeers(peers) {
+        return peers.slice().sort((a, b) => b.have - a.have).slice(0, root.kPeersShown)
+    }
 
     clip: true
     model: root.files || []
@@ -45,6 +50,39 @@ ListView {
             color: Theme.text
             horizontalAlignment: Text.AlignRight
             wrapMode: Text.Wrap
+        }
+    }
+
+    component PeerRow: RowLayout {
+        required property var modelData
+        Layout.fillWidth: true
+        Layout.leftMargin: Theme.iconInline + 6
+        spacing: 8
+        Label {
+            Layout.fillWidth: true
+            text: modelData.host
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+            elide: Text.ElideRight
+        }
+        Rectangle {
+            Layout.preferredWidth: root.kHaveBarWidth
+            height: 4
+            radius: 2
+            color: Theme.deep
+            Rectangle {
+                width: parent.width * modelData.have
+                height: parent.height
+                radius: 2
+                color: Theme.greenFill
+            }
+        }
+        Label {
+            Layout.preferredWidth: root.kHaveTextWidth
+            horizontalAlignment: Text.AlignRight
+            text: Math.floor(modelData.have * 100) + "%"
+            color: Theme.text
+            font.pixelSize: Theme.fontSmall
         }
     }
 
@@ -240,45 +278,18 @@ ListView {
                 value: root.sheet.countAndRate(root.row.leechers.length, root.row.uploadRate)
             }
             Repeater {
-                model: root.row.leechers
-                delegate: RowLayout {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.iconInline + 6
-                    spacing: 8
-                    Label {
-                        Layout.fillWidth: true
-                        text: modelData.host
-                        color: Theme.textDim
-                        font.pixelSize: Theme.fontSmall
-                        wrapMode: Text.WrapAnywhere
-                    }
-                    Rectangle {
-                        Layout.preferredWidth: root.kHaveBarWidth
-                        height: 4
-                        radius: 2
-                        color: Theme.deep
-                        Rectangle {
-                            width: parent.width * modelData.have
-                            height: parent.height
-                            radius: 2
-                            color: Theme.greenFill
-                        }
-                    }
-                    Label {
-                        Layout.preferredWidth: root.kHaveTextWidth
-                        horizontalAlignment: Text.AlignRight
-                        text: Math.floor(modelData.have * 100) + "%"
-                        color: Theme.text
-                        font.pixelSize: Theme.fontSmall
-                    }
-                }
+                model: root.topPeers(root.row.leechers)
+                delegate: PeerRow { }
             }
             Fact {
                 icon: "down"
                 iconColor: Theme.accent
                 label: qsTr("Seeders")
                 value: root.sheet.countAndRate(root.row.seeders, root.row.downloadRate)
+            }
+            Repeater {
+                model: root.topPeers(root.row.seederPeers)
+                delegate: PeerRow { }
             }
             Fact {
                 visible: !root.row.own

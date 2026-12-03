@@ -45,6 +45,9 @@ void SessionController::onRowRemoved(const QString& peer, const qint64 id, const
         if (voicePlaying_ == e2eId) {
             stopVoice();
         }
+        if (trackPlaying_ == e2eId) {
+            stopTrack();
+        }
     }
     refreshChatRow(peer);
 }
@@ -64,6 +67,9 @@ void SessionController::dropShownMediaOf(const QString& peer)
     PictureStore::instance().clear();
     if (peer == activePeer_ && !voicePlaying_.isEmpty()) {
         stopVoice();
+    }
+    if (peer == trackPlayingPeer_) {
+        stopTrack();
     }
 }
 
