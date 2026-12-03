@@ -11,7 +11,12 @@ Popup {
     property string e2eId: ""
     property real size: 0
     property string name: ""
+    // A file sent as a file: played from path, its order of bytes not known to suit streaming.
+    property bool asFile: false
+    property string path: ""
+    property real buffered: 1
     readonly property int kBarHeight: 56
+    signal refused()
     parent: Overlay.overlay
     x: 0
     y: 0
@@ -21,7 +26,9 @@ Popup {
     padding: 0
     background: Rectangle { color: "black" }
 
-    onOpened: if (root.session && root.session.attachMedia(player, root.e2eId, root.size, root.name)) {
+    onOpened: if (root.session && (root.asFile
+            ? root.session.attachFile(player, root.e2eId, root.size, root.name, root.path)
+            : root.session.attachMedia(player, root.e2eId, root.size, root.name))) {
         root.session.playingMedia = root.e2eId
         player.play()
     }
@@ -31,6 +38,9 @@ Popup {
         id: player
         videoOutput: video
         audioOutput: AudioOutput {}
+        onErrorOccurred: if (root.asFile && root.buffered < 1) {
+            root.refused()
+        }
     }
 
     contentItem: ColumnLayout {
@@ -48,7 +58,8 @@ Popup {
             Label {
                 anchors.centerIn: parent
                 visible: player.error !== MediaPlayer.NoError
-                text: qsTr("This video cannot be played here")
+                text: root.asFile && root.buffered < 1 ? qsTr("The video format does not suit streaming")
+                    : qsTr("This video cannot be played here")
                 color: "white"
             }
         }
@@ -64,6 +75,7 @@ Popup {
                 MediaControls {
                     Layout.fillWidth: true
                     player: player
+                    buffered: root.buffered
                     onPlayRequested: player.play()
                 }
                 IconButton {

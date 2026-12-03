@@ -99,7 +99,8 @@ Item {
     readonly property var ownEntry: ({ msgId: model.msgId, e2eId: model.e2eId, type: model.type,
         seeder: model.seeder,
         outgoing: model.outgoing, device: model.device, attName: model.attName, attSize: model.attSize, attMime: model.attMime,
-        carried: model.carried, savedPath: model.savedPath, uploadProgress: model.uploadProgress,
+        carried: model.carried, savedPath: model.savedPath, localPath: model.localPath,
+        uploadProgress: model.uploadProgress,
         downloading: model.downloading, downloadReceived: model.downloadReceived,
         downloadTotal: model.downloadTotal, downloadError: model.downloadError,
         transferStage: model.transferStage, seedState: model.seedState })
@@ -120,7 +121,7 @@ Item {
         saveDialog.currentFile = delegate.session.defaultSaveUrl(entry.attName)
         saveDialog.open()
     }
-    readonly property bool isMedia: model.type === "video" || model.type === "music"
+    readonly property bool isMedia: model.type === "video"
     readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice && !delegate.isMedia
         && ((model.attName && model.attName.length > 0)
             || (model.outgoing && model.type === "file"))
@@ -878,6 +879,21 @@ Item {
                     size: model.attSize
                     outgoing: model.outgoing
                     video: model.type === "video"
+                }
+            }
+
+            Loader {
+                readonly property bool playable: delegate.isAttachment && !delegate.isAlbum
+                    && model.attMime !== "inode/directory" && delegate.session !== null
+                    && delegate.session.playableKind(model.attName).length > 0
+                active: playable
+                visible: active
+                Layout.fillWidth: true
+                sourceComponent: FilePlayer {
+                    session: delegate.session
+                    entry: delegate.ownEntry
+                    video: delegate.session.playableKind(model.attName) === "video"
+                    onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
                 }
             }
 

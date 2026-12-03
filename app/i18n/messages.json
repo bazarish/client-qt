@@ -6713,12 +6713,6 @@
       "zh": "所有文件",
       "ar": "كل الملفات"
     },
-    "Audio": {
-      "ru": "Аудио",
-      "es": "Audio",
-      "zh": "音频",
-      "ar": "صوت"
-    },
     "Fetching a video or music": {
       "ru": "Загрузка видео или музыки",
       "es": "Descargando un vídeo o música",
@@ -6755,12 +6749,6 @@
       "zh": "播放",
       "ar": "تشغيل"
     },
-    "Send audio": {
-      "ru": "Отправить аудио",
-      "es": "Enviar audio",
-      "zh": "发送音频",
-      "ar": "إرسال صوت"
-    },
     "Send photos and videos": {
       "ru": "Отправить фото и видео",
       "es": "Enviar fotos y vídeos",
@@ -6773,11 +6761,17 @@
       "zh": "此视频无法在这里播放",
       "ar": "لا يمكن تشغيل هذا الفيديو هنا"
     },
-    "[audio]": {
-      "ru": "[аудио]",
-      "es": "[audio]",
-      "zh": "[音频]",
-      "ar": "[صوت]"
+    "The video format does not suit streaming": {
+      "ru": "Формат видео не подходит для потокового воспроизведения",
+      "es": "El formato del vídeo no permite reproducirlo en streaming",
+      "zh": "该视频格式不支持流式播放",
+      "ar": "صيغة الفيديو لا تناسب التشغيل أثناء التنزيل"
+    },
+    "The audio format does not suit streaming": {
+      "ru": "Формат аудио не подходит для потокового воспроизведения",
+      "es": "El formato del audio no permite reproducirlo en streaming",
+      "zh": "该音频格式不支持流式播放",
+      "ar": "صيغة الصوت لا تناسب التشغيل أثناء التنزيل"
     },
     "[video]": {
       "ru": "[видео]",

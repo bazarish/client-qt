@@ -24,9 +24,6 @@ QString attachmentLabel(const QString& type, const QString& mime)
     if (type == QStringLiteral("video")) {
         return QObject::tr("[video]");
     }
-    if (type == QStringLiteral("music")) {
-        return QObject::tr("[audio]");
-    }
     return QObject::tr("[file]");
 }
 

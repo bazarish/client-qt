@@ -719,18 +719,6 @@ Rectangle {
         onAccepted: if (root.session) { root.session.attachMediaFiles(selectedFiles.map(String)) }
     }
 
-    FileDialog {
-        id: audioDialog
-        title: qsTr("Send audio")
-        fileMode: FileDialog.OpenFiles
-        nameFilters: [qsTr("Audio") + " (*.mp3 *.m4a *.aac *.flac *.ogg *.opus *.wav *.wma)",
-            qsTr("All files") + " (*)"]
-        onAccepted: if (root.session) {
-            for (const file of selectedFiles) {
-                root.session.sendMedia(String(file), "music")
-            }
-        }
-    }
     Connections {
         target: App
         function onPicturesPicked(uris) { root.sendPictures(uris) }
@@ -766,15 +754,6 @@ Rectangle {
             visible: offered
             height: offered ? implicitHeight : 0
             onTriggered: App.mobile ? App.pickPictures() : mediaDialog.open()
-        }
-        ContextMenuItem {
-            iconSize: Theme.fontEmoji
-            text: qsTr("Audio")
-            iconName: "speaker"
-            readonly property bool offered: !App.mobile
-            visible: offered
-            height: offered ? implicitHeight : 0
-            onTriggered: audioDialog.open()
         }
         ContextMenuItem {
             iconSize: Theme.fontEmoji

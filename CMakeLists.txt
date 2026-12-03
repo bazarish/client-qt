@@ -326,6 +326,7 @@ if(Qt6_FOUND)
             app/qml/SeedTermButton.qml
             app/qml/BotMenuSheet.qml
             app/qml/Composer.qml
+            app/qml/FilePlayer.qml
             app/qml/FileSendDialog.qml
             app/qml/VoiceRecorder.qml
             app/qml/PhotoCapture.qml
@@ -687,6 +688,12 @@ if(Qt6_FOUND)
     target_link_libraries(TestHumanBytes PRIVATE bazarish_test_util bazarish_client Qt6::Core)
     target_compile_options(TestHumanBytes PRIVATE -Wall -Wextra -Werror)
     add_test(NAME TestHumanBytes COMMAND TestHumanBytes)
+
+    add_executable(TestMediaSource tests/TestMediaSource.cpp app/MediaSource.cpp)
+    target_include_directories(TestMediaSource PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+    target_link_libraries(TestMediaSource PRIVATE bazarish_test_util bazarish_client Qt6::Core)
+    target_compile_options(TestMediaSource PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestMediaSource COMMAND TestMediaSource)
 
     add_executable(TestIngest tests/TestIngest.cpp app/MessageIngest.cpp app/ContactBook.cpp
         app/TranscriptStore.cpp app/SystemNotes.cpp app/SessionShared.cpp

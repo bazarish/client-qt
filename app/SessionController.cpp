@@ -9,6 +9,7 @@
 #include "MediaSource.hpp"
 #include "MediaKeys.hpp"
 #include "MentionText.hpp"
+#include "PathText.hpp"
 #include "SessionShared.hpp"
 #include "SystemNotes.hpp"
 #ifdef Q_OS_ANDROID
@@ -1351,6 +1352,50 @@ bool SessionController::attachMedia(QObject* player, const QString& e2eId, const
     const SecretBytes secret(fromHex(key.toStdString()));
     // ownership: allowed - the player is the source's Qt parent
     media->setSourceDevice(new MediaSource(store_.mediaPath(e2eId), secret, size, media), hint);
+    return true;
+}
+
+QString SessionController::playableKind(const QString& name) const
+{
+    switch (bazarish::client::playableKind(name.toStdString())) {
+    case bazarish::client::Playable::eAudio:
+        return QStringLiteral("audio");
+    case bazarish::client::Playable::eVideo:
+        return QStringLiteral("video");
+    case bazarish::client::Playable::eNone:
+        break;
+    }
+    return {};
+}
+
+QVariantMap SessionController::fileStream(const QString& e2eId, const qint64 size, const QString& localPath) const
+{
+    if (!localPath.isEmpty() && QFileInfo(localPath).isFile()) {
+        return {{QStringLiteral("path"), localPath}, {QStringLiteral("have"), size}, {QStringLiteral("whole"), true}};
+    }
+    const std::filesystem::path note = store_.mediaPath(e2eId);
+    const std::optional<std::filesystem::path> at = bazarish::client::streamedAt(note);
+    if (!at.has_value()) {
+        return {{QStringLiteral("path"), QString()}, {QStringLiteral("have"), 0}, {QStringLiteral("whole"), false}};
+    }
+    const qint64 have = std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(note)));
+    return {{QStringLiteral("path"), pathText(*at)}, {QStringLiteral("have"), have},
+        {QStringLiteral("whole"), size > 0 && have >= size}};
+}
+
+bool SessionController::attachFile(
+    QObject* player, const QString& e2eId, const qint64 size, const QString& name, const QString& localPath)
+{
+    auto* const media = qobject_cast<QMediaPlayer*>(player);
+    const QVariantMap stream = fileStream(e2eId, size, localPath);
+    const QString path = stream.value(QStringLiteral("path")).toString();
+    if (media == nullptr || path.isEmpty()) {
+        return false;
+    }
+    const std::filesystem::path note
+        = stream.value(QStringLiteral("whole")).toBool() ? std::filesystem::path() : store_.mediaPath(e2eId);
+    // ownership: allowed - the player is the source's Qt parent
+    media->setSourceDevice(new MediaSource(toPath(path), note, size, media), QUrl(QStringLiteral("media/") + name));
     return true;
 }
 

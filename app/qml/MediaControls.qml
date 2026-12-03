@@ -10,6 +10,8 @@ RowLayout {
     id: root
     property var player: null
     property color ink: Theme.text
+    // The share of the file already in, from its start.
+    property real buffered: 1
     readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
     readonly property int kMsPerSecond: 1000
     readonly property int kTrackHeight: 4
@@ -43,6 +45,12 @@ RowLayout {
             color: Theme.deep
             border.color: Theme.border2
             border.width: 1
+            Rectangle {
+                width: Math.max(0, Math.min(1, root.buffered)) * parent.width
+                height: parent.height
+                radius: height / 2
+                color: Theme.border2
+            }
             Rectangle {
                 width: track.visualPosition * parent.width
                 height: parent.height

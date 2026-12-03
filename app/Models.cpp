@@ -220,6 +220,7 @@ QVariant ConversationModel::data(const QModelIndex& index, int role) const
     case TransferStageRole: return live_.value(m.id).transferStage;
     case SeedStateRole: return live_.value(m.id).seedState;
     case SavedPathRole: return m.savedPath;
+    case LocalPathRole: return m.outgoing ? m.attSrcPath : m.savedPath;
     case PictureRole: return m.hasPicture;
     case CarriedRole: return m.type == QStringLiteral("file") && m.hasPicture;
     case DurationRole: return m.attDurationMs;
@@ -253,7 +254,7 @@ QHash<int, QByteArray> ConversationModel::roleNames() const
         {UploadProgressRole, "uploadProgress"}, {DayRole, "day"},
         {DownloadingRole, "downloading"}, {DownloadReceivedRole, "downloadReceived"},
         {DownloadTotalRole, "downloadTotal"}, {DownloadErrorRole, "downloadError"},
-        {SavedPathRole, "savedPath"}, {PictureRole, "hasPicture"}, {CarriedRole, "carried"},
+        {SavedPathRole, "savedPath"}, {LocalPathRole, "localPath"}, {PictureRole, "hasPicture"}, {CarriedRole, "carried"},
         {DurationRole, "attDurationMs"}, {WaveRole, "attWave"},
         {TransferStageRole, "transferStage"}, {SeedStateRole, "seedState"},
         {ReplyToRole, "replyTo"}, {AuthorRole, "author"}, {ContactableRole, "contactable"},

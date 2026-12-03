@@ -101,7 +101,7 @@ public:
         AttSizeRole, AttRefRole, KeyboardRole, E2eIdRole, EditedRole,
         ForwardedRole,
         TimeRole, StatusRole, MsgIdRole, ErrorRole, UploadProgressRole, DayRole,
-        DownloadingRole, DownloadReceivedRole, DownloadTotalRole, DownloadErrorRole, SavedPathRole,
+        DownloadingRole, DownloadReceivedRole, DownloadTotalRole, DownloadErrorRole, SavedPathRole, LocalPathRole,
         TransferStageRole, ReplyToRole, PictureRole, CarriedRole,
         DurationRole, WaveRole, AuthorRole, ContactableRole, FromHostRole, DeviceRole,
         ReactionsRole, FreshReactionsRole, PictureVersionRole, MentionsMeRole, AlbumRole,

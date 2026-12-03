@@ -78,9 +78,11 @@ conversation by conversation, and drops old history a conversation at a time.
 metadata. Pictures and voice notes are kept beside it in the same file under
 `picture:<id>` and `voice:<id>`. Files sent or received stay outside the
 database: they travel as torrents and land wherever the user saved them. A video
-or music too large for its message lies in the media store, the folder beside the
+too large for its message lies in the media store, the folder beside the
 database named after it with `.media` added: the torrent's ciphertext under a name
-derived from the message id, the key in the `media_keys` table. The store counts in
+derived from the message id, the key in the `media_keys` table. For a file fetched
+to play, the store notes under the same name how much of it is in and where it is
+saved, until it is whole. The store counts in
 the database's size, and a stored file goes when its message goes; one already gone
 is a line in the log.
 

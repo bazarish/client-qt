@@ -118,8 +118,7 @@ QString CoreAccount::mediaKeyOf(const StoredMessage& m)
     if (m.type == QStringLiteral("image")) {
         return QString::fromLatin1(client::kPictureKeyPrefix) + m.e2eId;
     }
-    if (m.type == QStringLiteral("file") || m.type == QLatin1String(client::kTypeVideo)
-        || m.type == QLatin1String(client::kTypeMusic)) {
+    if (m.type == QStringLiteral("file") || m.type == QLatin1String(client::kTypeVideo)) {
         return QString::fromLatin1(client::kFileKeyPrefix) + m.e2eId;
     }
     return {};
@@ -140,7 +139,7 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
     } else if (m.type == QStringLiteral("file")) {
         emit commands_.requestSendFile(m.peer, m.attSrcPath, m.id, m.e2eId, m.replyTo, after,
             m.forwarded, m.text, m.partOf);
-    } else if (m.type == QLatin1String(client::kTypeVideo) || m.type == QLatin1String(client::kTypeMusic)) {
+    } else if (m.type == QLatin1String(client::kTypeVideo)) {
         emit commands_.requestSendMedia(m.peer, m.attSrcPath, m.type, store_.mediaKey(m.e2eId), m.id, m.e2eId,
             m.replyTo, after, m.forwarded);
     } else if (m.type == QStringLiteral("audio")) {

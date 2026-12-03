@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <system_error>
 #include <thread>
 
 namespace bazarish::app {
@@ -13,14 +14,26 @@ namespace {
 
 constexpr std::chrono::milliseconds kWaitStep{200};
 constexpr std::chrono::minutes kGiveUpAfter{5};
+// A read this far past what is in jumps ahead of an in-order fetch, as to an index at the end: it ends there.
+constexpr qint64 kStreamAheadBytes = 1024 * 1024;
 
 }  // namespace
 
 MediaSource::MediaSource(std::filesystem::path file, const SecretBytes& key, const qint64 size, QObject* parent)
     : QIODevice(parent)
     , file_(std::move(file))
+    , note_(file_)
     , size_(size)
     , cipher_(std::in_place, key)
+{
+    QIODevice::open(QIODevice::ReadOnly);
+}
+
+MediaSource::MediaSource(std::filesystem::path file, std::filesystem::path note, const qint64 size, QObject* parent)
+    : QIODevice(parent)
+    , file_(std::move(file))
+    , note_(std::move(note))
+    , size_(size)
 {
     QIODevice::open(QIODevice::ReadOnly);
 }
@@ -35,12 +48,14 @@ MediaSource::MediaSource(QByteArray carried, QObject* parent)
 
 qint64 MediaSource::have() const
 {
-    if (!cipher_.has_value()) {
+    std::error_code failed;
+    if (file_.empty() || note_.empty() || std::filesystem::is_regular_file(file_, failed)) {
         return size_;
     }
-    return std::min<qint64>(size_, static_cast<qint64>(client::storedMediaHave(file_)));
+    return std::min<qint64>(size_, static_cast<qint64>(client::storedMediaHave(note_)));
 }
 
+// Never 0 before the end: Qt's FFmpeg reader takes nothing available for the end of the file, so reads wait instead.
 qint64 MediaSource::bytesAvailable() const
 {
     return std::max<qint64>(0, have() - pos()) + QIODevice::bytesAvailable();
@@ -58,13 +73,16 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
     if (at >= size_) {
         return 0;
     }
-    if (!cipher_.has_value()) {
+    if (file_.empty()) {
         const qint64 take = std::min(maxSize, size_ - at);
         std::copy_n(carried_.constData() + at, take, data);
         return take;
     }
     const auto giveUp = std::chrono::steady_clock::now() + kGiveUpAfter;
     qint64 ready = have();
+    if (!cipher_.has_value() && at >= ready + kStreamAheadBytes) {
+        return 0;
+    }
     while (ready <= at) {
         if (closing_ || std::chrono::steady_clock::now() > giveUp) {
             return -1;
@@ -88,7 +106,10 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
     if (got <= 0) {
         return -1;
     }
-    cipher_->apply(static_cast<std::uint64_t>(at), reinterpret_cast<std::uint8_t*>(data), static_cast<std::size_t>(got));
+    if (cipher_.has_value()) {
+        cipher_->apply(
+            static_cast<std::uint64_t>(at), reinterpret_cast<std::uint8_t*>(data), static_cast<std::size_t>(got));
+    }
     return got;
 }
 

@@ -17,6 +17,8 @@ class MediaSource final : public QIODevice {
     Q_OBJECT
 public:
     MediaSource(std::filesystem::path file, const SecretBytes& key, qint64 size, QObject* parent = nullptr);
+    // A plain file, coming in as far as note says; with no note, whole.
+    MediaSource(std::filesystem::path file, std::filesystem::path note, qint64 size, QObject* parent = nullptr);
     MediaSource(QByteArray carried, QObject* parent = nullptr);
 
     bool isSequential() const override { return false; }
@@ -32,6 +34,7 @@ private:
     qint64 have() const;
 
     const std::filesystem::path file_;
+    const std::filesystem::path note_;
     const qint64 size_;
     const QByteArray carried_;
     std::optional<client::TorrentCipher> cipher_;
