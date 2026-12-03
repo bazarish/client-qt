@@ -122,7 +122,7 @@ WindowPopup {
     }
 
     function remove(row) {
-        if (row.onDisk) {
+        if (!row.own && row.onDisk) {
             removeDialog.row = row
             removeDialog.open()
         } else {

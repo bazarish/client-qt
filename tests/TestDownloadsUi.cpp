@@ -286,6 +286,8 @@ try {
     click(window, appOnly);
     CHECK(session->property("removed").toStringList()
         == (QStringList{QStringLiteral("d-bad:app"), QStringLiteral("d-plain:app")}));
+    click(window, buttonInRowOf(content, QStringLiteral("moved.bin"), QStringLiteral("trash")));
+    CHECK(session->property("removed").toStringList().last() == QStringLiteral("d-lost:app"));
 
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
     QTest::qWait(kSettleMs);
