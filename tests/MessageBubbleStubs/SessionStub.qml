@@ -5,6 +5,7 @@ QtObject {
     property string accountId: "account"
     property var downloadIds: []
     function playableKind(name) { return "" }
+    function fileKeyed(id) { return false }
     property string deviceId: "device"
     property string activePeer: "peer"
     property string activePeerName: "Peer"

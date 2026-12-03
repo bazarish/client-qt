@@ -1355,6 +1355,11 @@ bool SessionController::attachMedia(QObject* player, const QString& e2eId, const
     return true;
 }
 
+bool SessionController::fileKeyed(const QString& e2eId) const
+{
+    return !store_.mediaKey(e2eId).isEmpty();
+}
+
 QString SessionController::playableKind(const QString& name) const
 {
     switch (bazarish::client::playableKind(name.toStdString())) {
@@ -1419,38 +1424,38 @@ void SessionController::saveMediaAs(const QString& e2eId, const qint64 size, con
     if (path.isEmpty()) {
         return;
     }
-    try {
-        const std::unique_ptr<bazarish::client::FileOutput> out = openOutput(path);
-        const QString key = store_.mediaKey(e2eId);
-        if (key.isEmpty()) {
-            const QByteArray carried = mediaBytes(e2eId, size);
-            out->write(bazarish::viewOf(std::string_view(carried.constData(), static_cast<std::size_t>(carried.size()))));
-        } else {
-            bazarish::client::readStoredMedia(store_.mediaPath(e2eId), SecretBytes(fromHex(key.toStdString())),
-                static_cast<std::uint64_t>(size), [&](const std::uint8_t* data, const std::size_t take) {
-                    out->write(bazarish::viewOf(std::string_view(reinterpret_cast<const char*>(data), take)));
-                });
+    const QString key = store_.mediaKey(e2eId);
+    const std::filesystem::path stored = store_.mediaPath(e2eId);
+    const QByteArray carried = key.isEmpty() ? mediaBytes(e2eId, size) : QByteArray();
+    const QPointer<SessionController> self(this);
+    inBackground([self, path, key, stored, carried, size]() {
+        bool saved = true;
+        try {
+            const std::unique_ptr<bazarish::client::FileOutput> out = openOutput(path);
+            if (key.isEmpty()) {
+                out->write(bazarish::viewOf(std::string_view(carried.constData(), static_cast<std::size_t>(carried.size()))));
+            } else {
+                bazarish::client::readStoredMedia(stored, SecretBytes(fromHex(key.toStdString())),
+                    static_cast<std::uint64_t>(size), [&](const std::uint8_t* data, const std::size_t take) {
+                        out->write(bazarish::viewOf(std::string_view(reinterpret_cast<const char*>(data), take)));
+                    });
+            }
+            out->finish();
+        } catch (const std::exception& error) {
+            bazarish::log::warn("media not saved: {}", error.what());
+            saved = false;
         }
-        out->finish();
-    } catch (const std::exception& error) {
-        bazarish::log::warn("media not saved: {}", error.what());
-        emit actionFailed(tr("Could not write %1").arg(path));
-        return;
-    }
-    emit actionOk(tr("Saved"));
-}
-
-void SessionController::saveMediaToDownloads(
-    const QString& e2eId, const qint64 size, const QString& name, const QString& mime)
-{
-    try {
-        saveIntoDownloads(name, mime, mediaBytes(e2eId, size));
-    } catch (const std::exception& error) {
-        bazarish::log::warn("media not saved to Downloads: {}", error.what());
-        emit actionFailed(tr("Could not save to Downloads"));
-        return;
-    }
-    emit actionOk(tr("Saved to Downloads"));
+        QMetaObject::invokeMethod(qApp, [self, saved, path]() {
+            if (self.isNull()) {
+                return;
+            }
+            if (saved) {
+                emit self->actionOk(tr("Saved"));
+            } else {
+                emit self->actionFailed(tr("Could not write %1").arg(path));
+            }
+        }, Qt::QueuedConnection);
+    });
 }
 
 void SessionController::attachPictureFiles(const QStringList& fileUrls)

@@ -12,6 +12,8 @@ RowLayout {
     property color ink: Theme.text
     // The share of the file already in, from its start.
     property real buffered: 1
+    // Shown instead of play until there is something to play.
+    property string startIcon: "play"
     readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
     readonly property int kMsPerSecond: 1000
     readonly property int kTrackHeight: 4
@@ -22,8 +24,8 @@ RowLayout {
     spacing: 8
 
     IconButton {
-        iconName: root.playing ? "pause" : "play"
-        Accessible.name: root.playing ? qsTr("Pause") : qsTr("Play")
+        iconName: root.playing ? "pause" : root.startIcon
+        Accessible.name: root.playing ? qsTr("Pause") : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
         onClicked: root.playing ? root.player.pause() : root.playRequested()
     }
     Slider {

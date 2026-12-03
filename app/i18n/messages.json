@@ -6281,6 +6281,24 @@
       "zh": "在磁盘上显示",
       "ar": "إظهار على القرص"
     },
+    "Encrypted share": {
+      "ru": "Зашифрованная раздача",
+      "es": "Compartido cifrado",
+      "zh": "加密分享",
+      "ar": "مشاركة مشفّرة"
+    },
+    "Plain share": {
+      "ru": "Обычная раздача",
+      "es": "Compartido sin cifrar",
+      "zh": "普通分享",
+      "ar": "مشاركة عادية"
+    },
+    "Download": {
+      "ru": "Загрузить",
+      "es": "Descargar",
+      "zh": "下载",
+      "ar": "تنزيل"
+    },
     "Encrypted torrent": {
       "ru": "Зашифрованная",
       "es": "Torrent cifrado",

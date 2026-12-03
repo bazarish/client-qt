@@ -614,6 +614,20 @@ WindowPopup {
         onAccepted: root.session.saveTorrentFile(torrentSaveDialog.id, String(selectedFile))
     }
 
+    FileDialog {
+        id: storedSaveDialog
+        property var row: ({})
+        title: qsTr("Save as")
+        fileMode: FileDialog.SaveFile
+        onAccepted: root.session.saveMediaAs(storedSaveDialog.row.id, storedSaveDialog.row.size, String(selectedFile))
+    }
+
+    function saveStored(row) {
+        storedSaveDialog.row = row
+        storedSaveDialog.currentFile = root.session.defaultSaveUrl(row.name)
+        storedSaveDialog.open()
+    }
+
     function saveTorrent(row) {
         torrentSaveDialog.id = row.id
         torrentSaveDialog.currentFile = root.session.defaultSaveUrl(row.name + ".torrent")

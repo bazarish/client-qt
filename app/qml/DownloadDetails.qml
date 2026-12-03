@@ -158,11 +158,19 @@ ListView {
             }
 
             MenuButton {
-                visible: root.row.path.length > 0 && root.row.lost.length === 0
+                visible: !root.row.stored && root.row.path.length > 0 && root.row.lost.length === 0
                 Layout.fillWidth: true
                 iconName: "folder"
                 text: qsTr("Show on disk")
                 onClicked: root.sheet.session.showInFolder(root.row.path)
+            }
+            MenuButton {
+                visible: root.row.stored
+                enabled: root.row.progress >= 1
+                Layout.fillWidth: true
+                iconName: "save"
+                text: qsTr("Save as")
+                onClicked: root.sheet.saveStored(root.row)
             }
             MenuButton {
                 visible: root.row.lost.length > 0
@@ -277,7 +285,7 @@ ListView {
                 label: root.row.encrypted ? qsTr("The content is encrypted") : qsTr("The content is not encrypted")
             }
             LongFact {
-                visible: root.row.path.length > 0
+                visible: !root.row.stored && root.row.path.length > 0
                 label: qsTr("Location")
                 value: root.row.path
             }

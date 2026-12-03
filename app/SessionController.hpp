@@ -359,12 +359,13 @@ public:
     Q_INVOKABLE bool attachMedia(QObject* player, const QString& e2eId, qint64 size, const QString& name);
     // "audio", "video", or empty for a file the player does not take.
     Q_INVOKABLE QString playableKind(const QString& name) const;
+    // Its torrent is encrypted: the key is with the message.
+    Q_INVOKABLE bool fileKeyed(const QString& e2eId) const;
     // A file played from where it is kept: whole at localPath, or coming in as its fetch notes say.
     Q_INVOKABLE QVariantMap fileStream(const QString& e2eId, qint64 size, const QString& localPath) const;
     Q_INVOKABLE bool attachFile(
         QObject* player, const QString& e2eId, qint64 size, const QString& name, const QString& localPath);
     Q_INVOKABLE void saveMediaAs(const QString& e2eId, qint64 size, const QString& fileUrl);
-    Q_INVOKABLE void saveMediaToDownloads(const QString& e2eId, qint64 size, const QString& name, const QString& mime);
     QObject* pending() { return &pending_; }
     int textRoom() const;
     Q_INVOKABLE void attachPictureFiles(const QStringList& fileUrls);

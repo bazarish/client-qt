@@ -104,6 +104,12 @@ Item {
         downloading: model.downloading, downloadReceived: model.downloadReceived,
         downloadTotal: model.downloadTotal, downloadError: model.downloadError,
         transferStage: model.transferStage, seedState: model.seedState })
+    function saveStoredAs() {
+        mediaSaveDialog.currentFile = delegate.session.defaultSaveUrl(model.attName)
+        mediaSaveDialog.e2eId = model.e2eId
+        mediaSaveDialog.size = model.attSize
+        mediaSaveDialog.open()
+    }
     function saveAttachment(entry) {
         if (entry.attMime === "inode/directory") {
             folderSaveDialog.peer = delegate.session.activePeer
@@ -122,6 +128,13 @@ Item {
         saveDialog.open()
     }
     readonly property bool isMedia: model.type === "video"
+    readonly property bool fileShown: delegate.isAttachment && !delegate.isAlbum && model.attMime !== "inode/directory"
+    readonly property bool filePlayed: delegate.fileShown && delegate.session !== null
+        && delegate.session.playableKind(model.attName).length > 0
+    // An encrypted file fetched on this device: kept in the account's store, never at a path.
+    readonly property bool fileStored: delegate.fileShown && delegate.session !== null
+        && delegate.session.fileKeyed(model.e2eId)
+        && (!model.outgoing || model.device !== delegate.session.deviceId)
     readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice && !delegate.isMedia
         && ((model.attName && model.attName.length > 0)
             || (model.outgoing && model.type === "file"))
@@ -883,16 +896,14 @@ Item {
             }
 
             Loader {
-                readonly property bool playable: delegate.isAttachment && !delegate.isAlbum
-                    && model.attMime !== "inode/directory" && delegate.session !== null
-                    && delegate.session.playableKind(model.attName).length > 0
-                active: playable
+                active: delegate.filePlayed
                 visible: active
                 Layout.fillWidth: true
                 sourceComponent: FilePlayer {
                     session: delegate.session
                     entry: delegate.ownEntry
                     video: delegate.session.playableKind(model.attName) === "video"
+                    stored: delegate.fileStored
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
                 }
             }
@@ -904,7 +915,9 @@ Item {
                 sourceComponent: AttachmentRow {
                     session: delegate.session
                     entry: delegate.ownEntry
+                    played: delegate.filePlayed
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
+                    onSaveAsRequested: delegate.saveStoredAs()
                 }
             }
 
@@ -1276,6 +1289,16 @@ Item {
                     onWidthChanged: if (visible) { menuHost.place() }
                     onHeightChanged: if (visible) { menuHost.place() }
                     ContextMenuItem {
+                        readonly property string onDisk: delegate.filePlayed && !delegate.fileStored
+                            && model.localPath.length > 0 && delegate.session.fileExists(model.localPath)
+                            ? model.localPath : ""
+                        text: qsTr("Open")
+                        iconName: "folder"
+                        visible: onDisk.length > 0
+                        height: visible ? implicitHeight : 0
+                        onTriggered: delegate.session.showInFolder(onDisk)
+                    }
+                    ContextMenuItem {
                         text: qsTr("Information")
                         iconName: "info"
                         visible: delegate.session !== null && delegate.session.downloadIds.indexOf(model.e2eId) >= 0
@@ -1297,23 +1320,14 @@ Item {
                         onTriggered: delegate.session.copyPicture(model.e2eId)
                     }
                     ContextMenuItem {
-                        readonly property bool whole: delegate.isMedia && delegate.session !== null
+                        readonly property bool whole: (delegate.isMedia || delegate.fileStored)
+                            && delegate.session !== null
                             && delegate.session.mediaState(model.e2eId, model.attSize).whole === true
-                        text: App.mobile ? qsTr("Save to Downloads") : qsTr("Save as")
+                        text: qsTr("Save as")
                         iconName: "save"
                         visible: whole
                         height: visible ? implicitHeight : 0
-                        onTriggered: {
-                            if (App.mobile) {
-                                delegate.session.saveMediaToDownloads(model.e2eId, model.attSize, model.attName,
-                                    model.attMime)
-                                return
-                            }
-                            mediaSaveDialog.currentFile = delegate.session.defaultSaveUrl(model.attName)
-                            mediaSaveDialog.e2eId = model.e2eId
-                            mediaSaveDialog.size = model.attSize
-                            mediaSaveDialog.open()
-                        }
+                        onTriggered: delegate.saveStoredAs()
                     }
                     ContextMenuItem {
                         text: qsTr("Save as")

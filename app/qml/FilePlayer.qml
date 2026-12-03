@@ -11,6 +11,8 @@ ColumnLayout {
     property var session: null
     property var entry: ({})
     property bool video: false
+    // An encrypted file fetched into the account's store and read from there.
+    property bool stored: false
     signal saveRequested()
 
     // Played once this much is in from the start, or the whole of a smaller file.
@@ -22,20 +24,39 @@ ColumnLayout {
     property bool attached: false
     property bool refusalShown: false
     readonly property real buffered: root.size > 0 ? root.stream.have / root.size : 0
+    // Nothing of it here yet and nothing asked for: the button fetches instead of playing.
+    readonly property bool idle: !root.entry.outgoing && !root.entry.downloading && !root.stream.whole
+        && root.stream.have === 0 && (root.stored || root.stream.path.length === 0)
     spacing: 4
 
     function refresh() {
-        if (root.session) {
+        if (!root.session) {
+            return
+        }
+        if (root.stored) {
+            const info = root.session.mediaState(root.entry.e2eId, root.size)
+            root.stream = {path: "", have: info.have, whole: info.whole}
+        } else {
             root.stream = root.session.fileStream(root.entry.e2eId, root.size, root.entry.localPath || "")
         }
     }
     function ready() {
-        return root.stream.whole || (root.stream.path.length > 0 && root.stream.have >= Math.min(root.size, root.kStartBytes))
+        return root.stream.whole || ((root.stored || root.stream.path.length > 0)
+            && root.stream.have >= Math.min(root.size, root.kStartBytes))
+    }
+    function fetch() {
+        if (root.stored) {
+            root.session.fetchMedia(root.entry.e2eId)
+        } else {
+            root.saveRequested()
+        }
+        poll.start()
     }
     function begin() {
         root.refresh()
-        if (root.stream.path.length === 0 && !root.entry.outgoing && !root.entry.downloading) {
-            root.saveRequested()
+        if (root.idle) {
+            root.fetch()
+            return
         }
         if (root.ready()) {
             root.play()
@@ -52,8 +73,10 @@ ColumnLayout {
             return
         }
         if (!root.attached) {
-            root.attached = root.session.attachFile(player, root.entry.e2eId, root.size, root.entry.attName,
-                root.entry.localPath || "")
+            root.attached = root.stored
+                ? root.session.attachMedia(player, root.entry.e2eId, root.size, root.entry.attName)
+                : root.session.attachFile(player, root.entry.e2eId, root.size, root.entry.attName,
+                    root.entry.localPath || "")
         }
         if (root.attached) {
             root.session.playingMedia = root.entry.e2eId
@@ -109,7 +132,7 @@ ColumnLayout {
             e2eId: root.entry.e2eId
             size: root.size
             name: root.entry.attName
-            asFile: true
+            asFile: !root.stored
             path: root.entry.localPath || ""
             buffered: root.stream.whole ? 1 : root.buffered
             onClosed: videoLoader.active = false
@@ -123,14 +146,15 @@ ColumnLayout {
         Layout.fillWidth: true
         player: player
         buffered: root.stream.whole ? 1 : root.buffered
+        startIcon: root.idle ? "save" : "play"
         onPlayRequested: root.begin()
     }
     Button {
         visible: root.video
         focusPolicy: Theme.pressFocus
-        text: qsTr("Play")
+        text: root.idle ? qsTr("Download") : qsTr("Play")
         onClicked: root.begin()
         background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
-        contentItem: IconLabel { name: "play"; color: Theme.accent }
+        contentItem: IconLabel { name: root.idle ? "save" : "play"; color: Theme.accent }
     }
 }

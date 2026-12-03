@@ -8,12 +8,21 @@ ColumnLayout {
     id: root
     property var session: null
     property var entry: ({})
+    // A player above this row takes play, progress and opening.
+    property bool played: false
     signal saveRequested()
+    signal saveAsRequested()
 
     // The account's own file, sent from another of its devices: fetched here as an incoming one is.
     readonly property bool elsewhere: root.entry.outgoing && root.session !== null
         && root.session.deviceId.length > 0 && root.entry.device !== root.session.deviceId
     readonly property bool fetchable: !root.entry.outgoing || root.elsewhere
+    readonly property bool keyed: root.session !== null && root.session.fileKeyed(root.entry.e2eId)
+    readonly property bool folder: root.entry.attMime === "inode/directory"
+    // An encrypted file fetched here stays in the account's store; it leaves only by Save as.
+    readonly property bool stored: root.keyed && !root.folder && root.fetchable
+    readonly property bool storedWhole: root.stored
+        && root.session.mediaState(root.entry.e2eId, root.entry.attSize).whole === true
 
     spacing: 2
     RowLayout {
@@ -33,7 +42,28 @@ ColumnLayout {
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
     }
-    Label { visible: root.entry.attSize > 0; text: App.humanBytes(root.entry.attSize); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
+    Label {
+        visible: root.entry.attSize > 0
+        text: root.played && root.entry.downloading && root.entry.downloadTotal > 0
+            ? App.humanBytes(root.entry.downloadReceived) + " / " + App.humanBytes(root.entry.downloadTotal)
+            : App.humanBytes(root.entry.attSize)
+        color: Theme.textDim
+        font.pixelSize: Theme.fontSmall
+    }
+    RowLayout {
+        visible: !root.seed && !root.entry.carried && (root.keyed || root.entry.transferStage.length === 0)
+        spacing: 4
+        Icon {
+            name: root.keyed ? "lock" : "unlock"
+            color: root.keyed ? Theme.green : Theme.textDim
+            size: Theme.iconInline
+        }
+        Label {
+            text: root.keyed ? qsTr("Encrypted share") : qsTr("Plain share")
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+        }
+    }
     TextMetrics {
         id: stageMetrics
         font.pixelSize: Theme.fontSmall
@@ -93,7 +123,7 @@ ColumnLayout {
         }
     }
     ColumnLayout {
-        visible: root.entry.downloading || (!root.entry.outgoing && root.entry.transferStage.length > 0)
+        visible: !root.played && (root.entry.downloading || (!root.entry.outgoing && root.entry.transferStage.length > 0))
         Layout.fillWidth: true
         Layout.minimumWidth: stageMetrics.width
         spacing: 2
@@ -246,16 +276,21 @@ ColumnLayout {
     Button {
         id: saveButton
         focusPolicy: Theme.pressFocus
-        visible: root.fetchable && !root.entry.downloading
-        readonly property bool savedExists: root.entry.savedPath.length > 0
+        visible: root.fetchable && !root.entry.downloading && !root.played
+        readonly property bool savedExists: !root.stored && root.entry.savedPath.length > 0
             && root.session && root.session.fileExists(root.entry.savedPath)
-        text: savedExists ? qsTr("Open") : qsTr("Save")
+        text: root.storedWhole ? qsTr("Save as") : root.stored ? qsTr("Download")
+            : savedExists ? qsTr("Open") : qsTr("Save")
         onClicked: {
-            if (saveButton.savedExists) {
+            if (root.storedWhole) {
+                root.saveAsRequested()
+            } else if (root.stored) {
+                root.session.fetchMedia(root.entry.e2eId)
+            } else if (saveButton.savedExists) {
                 root.session.showInFolder(root.entry.savedPath)
-                return
+            } else {
+                root.saveRequested()
             }
-            root.saveRequested()
         }
         background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
         contentItem: IconLabel {
