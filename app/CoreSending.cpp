@@ -441,9 +441,6 @@ void CoreAccount::deleteMessage(const QString& peer, const qint64 localId, const
         emit commands_.requestStopSeeding(peer, row.attRef);
     }
     log_.drop(sendOpId(localId));
-    if (!e2eId.isEmpty()) {
-        emit commands_.requestUnsend(e2eId);
-    }
     emit events_.rowRemoved(peer, localId, e2eId);
     if (e2eId.isEmpty()) {
         return;

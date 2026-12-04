@@ -575,6 +575,13 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     }
     connect(&events_, &AccountEvents::rowAdded, this, &CoreAccount::recountUnread);
     connect(&events_, &AccountEvents::rowRemoved, this, &CoreAccount::recountUnread);
+    // However a message goes, here, by its timer or by its sender, its file goes from Downloads with it.
+    connect(&events_, &AccountEvents::rowRemoved, this,
+        [this](const QString&, const qint64, const QString& e2eId) {
+            if (!e2eId.isEmpty()) {
+                emit commands_.requestUnsend(e2eId);
+            }
+        });
     connect(&events_, &AccountEvents::chatsChanged, this, &CoreAccount::recountUnread);
     connect(&log_, &OperationLog::changed, &events_, &AccountEvents::opChanged);
     connect(&log_, &OperationLog::removed, &events_, &AccountEvents::opRemoved);
