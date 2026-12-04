@@ -31,6 +31,9 @@ ListView {
         property string value: ""
         property string icon: ""
         property color iconColor: Theme.text
+        property string rate: ""
+        property string rateIcon: ""
+        property color rateColor: Theme.text
         Layout.fillWidth: true
         spacing: 6
         Icon {
@@ -50,6 +53,18 @@ ListView {
             color: Theme.text
             horizontalAlignment: Text.AlignRight
             wrapMode: Text.Wrap
+        }
+        Icon {
+            visible: parent.rateIcon.length > 0
+            name: parent.rateIcon
+            color: parent.rateColor
+            size: Theme.iconInline
+            weight: 2.5
+        }
+        Label {
+            visible: parent.rate.length > 0
+            text: parent.rate
+            color: Theme.text
         }
     }
 
@@ -275,20 +290,22 @@ ListView {
                 value: root.sheet.sizeText(root.row)
             }
             Fact {
-                icon: "up"
-                iconColor: Theme.green
                 label: qsTr("Leechers")
-                value: root.sheet.countAndRate(root.row.leechers.length, root.row.uploadRate)
+                value: root.row.leechers.length
+                rateIcon: "up"
+                rateColor: Theme.green
+                rate: root.sheet.perSecond(root.row.uploadRate)
             }
             Repeater {
                 model: root.topPeers(root.row.leechers)
                 delegate: PeerRow { }
             }
             Fact {
-                icon: "down"
-                iconColor: Theme.accent
                 label: qsTr("Seeders")
-                value: root.sheet.countAndRate(root.row.seeders, root.row.downloadRate)
+                value: root.row.seeders
+                rateIcon: "down"
+                rateColor: Theme.accent
+                rate: root.sheet.perSecond(root.row.downloadRate)
             }
             Repeater {
                 model: root.topPeers(root.row.seederPeers)
