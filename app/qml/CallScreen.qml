@@ -297,13 +297,15 @@ Popup {
             Popup {
                 id: devicePicker
                 z: Theme.callLayer
+                modal: true
+                dim: false
                 readonly property int kGap: 10
                 property var inputs: []
                 property var outputs: []
                 width: root.availableWidth
                 y: -devicePicker.height - devicePicker.kGap
                 padding: 14
-                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
                 background: DialogFrame { }
                 onAboutToShow: {
                     devicePicker.x = Math.round(gear.mapFromItem(root.contentItem, 0, 0).x)

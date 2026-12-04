@@ -59,16 +59,9 @@ ApplicationWindow {
         }
     }
 
-    // The stock modal overlay lets pointer handlers beneath still see the press.
-    Overlay.modal: Rectangle {
-        color: Qt.rgba(0, 0, 0, 0.45)
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            hoverEnabled: true
-            preventStealing: true
-        }
-        WheelHandler { onWheel: (event) => event.accepted = true }
+    ModalGuard {
+        id: modals
+        overlay: window.Overlay.overlay
     }
 
     Shortcut {
@@ -138,7 +131,7 @@ ApplicationWindow {
         anchors.fill: parent
         anchors.bottomMargin: window.contentInset
         // An item that takes a press does not keep it from the pointer handlers of the items below.
-        enabled: !operations.open
+        enabled: !operations.open && !modals.open
         initialItem: attachingComponent
         replaceEnter: null
         replaceExit: null

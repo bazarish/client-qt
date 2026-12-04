@@ -65,7 +65,8 @@ Popup {
             size: glyph.pixels
         }
         HoverHandler { id: glyphHover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: glyph.chosen() }
+        // The picker is not modal, so the content beneath stays live: an exclusive grab keeps the tap here.
+        TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: glyph.chosen() }
     }
 
     contentItem: ColumnLayout {

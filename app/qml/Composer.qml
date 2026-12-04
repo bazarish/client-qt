@@ -72,7 +72,6 @@ Rectangle {
         }
     }
 
-    readonly property bool pickingEmoji: emojiPicker.visible
 
     readonly property int inputH:
         Math.min(maxInputH, Math.max(minInputH, Math.ceil(input.laidOutHeight) + 18))

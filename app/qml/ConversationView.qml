@@ -342,7 +342,6 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
-            enabled: !composer.pickingEmoji
             implicitHeight: 60
             color: Theme.surface
             RowLayout {
@@ -634,8 +633,6 @@ Item {
             id: listPane
             Layout.fillWidth: true
             Layout.fillHeight: true
-            // Qt hands a touch to the handlers beneath a popup too: the bubbles took it from the viewer.
-            enabled: !imageViewer.visible && !composer.pickingEmoji
 
             Rectangle {
                 anchors.fill: parent
@@ -937,7 +934,6 @@ Item {
 
     RowLayout {
         visible: root.retryPeer.length > 0 && root.retryPeer === (root.session ? root.session.activePeer : "")
-        enabled: !composer.pickingEmoji
         Layout.fillWidth: true
         Layout.leftMargin: 12
         Layout.rightMargin: 12

@@ -191,6 +191,8 @@ if(Qt6_FOUND)
         app/QrScanner.hpp
         app/Utf8Limit.cpp
         app/Utf8Limit.hpp
+        app/ModalGuard.cpp
+        app/ModalGuard.hpp
     )
     target_link_libraries(bazarish PRIVATE bazarish_app_core bazarish_app_ui)
     target_include_directories(bazarish PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app
@@ -624,6 +626,15 @@ if(Qt6_FOUND)
         target_compile_options(TestWindowBack PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestWindowBack COMMAND TestWindowBack)
         set_tests_properties(TestWindowBack PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
+
+        add_executable(TestModalGuard tests/TestModalGuard.cpp app/ModalGuard.cpp app/ModalGuard.hpp)
+        target_include_directories(TestModalGuard PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+        target_link_libraries(TestModalGuard PRIVATE bazarish_test_util
+            Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
+        target_compile_options(TestModalGuard PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestModalGuard COMMAND TestModalGuard)
+        set_tests_properties(TestModalGuard PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
     endif()
 
