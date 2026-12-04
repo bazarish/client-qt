@@ -460,7 +460,7 @@ WindowPopup {
                                         weight: 2.5
                                     }
                                     Label {
-                                        text: root.countAndRate(row.modelData.leechers.length, row.modelData.uploadRate)
+                                        text: root.countAndRate(row.modelData.leecherCount, row.modelData.uploadRate)
                                         color: Theme.textDim
                                         font.pixelSize: Theme.fontSmall
                                     }

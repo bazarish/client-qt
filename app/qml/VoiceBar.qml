@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtMultimedia
 import Bazarish
 
 Rectangle {
@@ -14,7 +15,23 @@ Rectangle {
     readonly property real kShrink: 0.8
 
     readonly property bool track: !!root.session && root.session.trackPlaying.length > 0
-    visible: !!root.session && (root.session.voicePlaying.length > 0 || root.track) && !root.noteInSight
+    readonly property bool active: !!root.session && (root.session.voicePlaying.length > 0 || root.track)
+    readonly property bool sounding: root.track
+        ? !!root.session.track && root.session.track.playbackState === MediaPlayer.PlayingState
+        : root.active && !root.session.voicePaused
+    // Taken up only by what leaves sight while it sounds; a pause in the bar keeps it.
+    property bool shown: false
+    function settle() {
+        if (!root.active || root.noteInSight) {
+            root.shown = false
+        } else if (root.sounding) {
+            root.shown = true
+        }
+    }
+    onActiveChanged: root.settle()
+    onSoundingChanged: root.settle()
+    onNoteInSightChanged: root.settle()
+    visible: root.shown
     implicitHeight: (root.track ? trackRow.implicitHeight : row.implicitHeight) + 2 * root.kPadding
     color: Theme.surface
 

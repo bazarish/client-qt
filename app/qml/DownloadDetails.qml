@@ -321,7 +321,7 @@ ListView {
             }
             Fact {
                 label: qsTr("Leechers")
-                value: root.row.leechers.length
+                value: root.row.leecherCount
                 rateIcon: "up"
                 rateColor: Theme.green
                 rate: root.sheet.perSecond(root.row.uploadRate)

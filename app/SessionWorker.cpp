@@ -148,6 +148,7 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
         {QStringLiteral("uploadRate"), static_cast<qint64>(item.state.uploadRate)},
         {QStringLiteral("seeders"), item.seeders},
         {QStringLiteral("leechers"), leechers},
+        {QStringLiteral("leecherCount"), item.leecherCount},
         {QStringLiteral("seederPeers"), seederPeers},
         {QStringLiteral("seedUntil"), static_cast<qint64>(item.seedUntilMs)},
         {QStringLiteral("forever"), item.endless},
