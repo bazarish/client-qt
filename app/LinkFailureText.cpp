@@ -149,8 +149,6 @@ QString localFailureText(const client::LocalFailure failure)
         return QObject::tr("Another device is already being added");
     case client::LocalFailure::eStopped:
         return QObject::tr("The transfer was stopped");
-    case client::LocalFailure::eStoppedThere:
-        return QObject::tr("The contact stopped the transfer");
     case client::LocalFailure::eFileGone:
         return QObject::tr("The contact no longer has this file");
     case client::LocalFailure::eFileUnreadable:

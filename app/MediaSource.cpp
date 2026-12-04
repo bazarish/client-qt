@@ -107,8 +107,8 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
         return -1;
     }
     if (cipher_.has_value()) {
-        cipher_->apply(
-            static_cast<std::uint64_t>(at), reinterpret_cast<std::uint8_t*>(data), static_cast<std::size_t>(got));
+        cipher_->apply(static_cast<std::uint64_t>(at),
+            bazarish::ByteBuffer(reinterpret_cast<std::uint8_t*>(data), static_cast<std::size_t>(got)));
     }
     return got;
 }

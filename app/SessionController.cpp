@@ -1529,8 +1529,8 @@ QByteArray SessionController::mediaBytes(const QString& e2eId, const qint64 size
     }
     QByteArray plain;
     bazarish::client::readStoredMedia(store_.mediaPath(e2eId), SecretBytes(fromHex(key.toStdString())),
-        static_cast<std::uint64_t>(size), [&](const std::uint8_t* data, const std::size_t take) {
-            plain.append(reinterpret_cast<const char*>(data), static_cast<qsizetype>(take));
+        static_cast<std::uint64_t>(size), [&](const bazarish::ByteView chunk) {
+            plain.append(reinterpret_cast<const char*>(chunk.data()), static_cast<qsizetype>(chunk.size()));
         });
     return plain;
 }
@@ -1553,9 +1553,7 @@ void SessionController::saveMediaAs(const QString& e2eId, const qint64 size, con
                 out->write(bazarish::viewOf(std::string_view(carried.constData(), static_cast<std::size_t>(carried.size()))));
             } else {
                 bazarish::client::readStoredMedia(stored, SecretBytes(fromHex(key.toStdString())),
-                    static_cast<std::uint64_t>(size), [&](const std::uint8_t* data, const std::size_t take) {
-                        out->write(bazarish::viewOf(std::string_view(reinterpret_cast<const char*>(data), take)));
-                    });
+                    static_cast<std::uint64_t>(size), [&](const bazarish::ByteView chunk) { out->write(chunk); });
             }
             out->finish();
         } catch (const std::exception& error) {

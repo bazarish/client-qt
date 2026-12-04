@@ -34,7 +34,7 @@ try {
     const std::filesystem::path file = root / "song.mp3";
     const std::filesystem::path note = root / "note";
     std::filesystem::path part = file;
-    part += bazarish::client::kPartSuffix;
+    part += bazarish::i2p::kTorrentPartSuffix;
     {
         std::ofstream out(part, std::ios::binary);
         out << std::string(kHave, 'a');
@@ -49,7 +49,7 @@ try {
 
     const std::filesystem::path stored = root / "stored";
     std::filesystem::path storedPart = stored;
-    storedPart += bazarish::client::kPartSuffix;
+    storedPart += bazarish::i2p::kTorrentPartSuffix;
     {
         std::ofstream out(storedPart, std::ios::binary);
         out << std::string(kHave, 'c');

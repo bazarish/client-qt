@@ -120,7 +120,7 @@ void everyLocalFailureHasWords()
     for (const LocalFailure failure : {LocalFailure::eInvalidInvite, LocalFailure::eInvalidAlias,
              LocalFailure::eInvalidPairLink, LocalFailure::eNoRegistry,
              LocalFailure::eAccountTooLarge, LocalFailure::ePairingBusy, LocalFailure::eStopped,
-             LocalFailure::eStoppedThere, LocalFailure::eFileGone, LocalFailure::eFileUnreadable,
+             LocalFailure::eFileGone, LocalFailure::eFileUnreadable,
              LocalFailure::eFileUnwritable, LocalFailure::eInternal}) {
         CHECK(!localFailureText(failure).isEmpty());
     }

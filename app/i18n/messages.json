@@ -4871,12 +4871,6 @@
       "zh": "传输已停止",
       "ar": "توقف النقل"
     },
-    "The contact stopped the transfer": {
-      "ru": "Контакт остановил передачу",
-      "es": "El contacto detuvo la transferencia",
-      "zh": "联系人停止了传输",
-      "ar": "أوقفت جهة الاتصال النقل"
-    },
     "The contact no longer has this file": {
       "ru": "У контакта больше нет этого файла",
       "es": "El contacto ya no tiene este archivo",
