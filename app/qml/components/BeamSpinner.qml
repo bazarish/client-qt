@@ -12,7 +12,7 @@ Shape {
     readonly property real kTurn: 360
     readonly property real kShortest: root.kTurn / 3
     readonly property real kLongest: root.kTurn * 4 / 5
-    readonly property int kTurnMs: 1300
+    readonly property int kTurnMs: 6500
     readonly property int kStretchMs: 1700
     readonly property real outer: Math.min(root.width, root.height) / 2
     readonly property real inner: Math.max(0, root.outer - root.beam)
