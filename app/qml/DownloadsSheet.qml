@@ -15,6 +15,7 @@ WindowPopup {
     property bool showEncrypted: true
     property bool showPlain: true
     readonly property int kDirectionGap: 10
+    readonly property int kArrowGap: 2
     readonly property int kFilterIcon: 12
     readonly property int kKindIcon: 16
     property bool showOwn: true
@@ -378,12 +379,6 @@ WindowPopup {
                                     Layout.topMargin: 8
                                     spacing: 8
                                     Icon {
-                                        name: row.modelData.own ? "up" : "down"
-                                        color: row.modelData.own ? Theme.green : Theme.accent
-                                        size: Theme.iconInline
-                                        weight: 2.5
-                                    }
-                                    Icon {
                                         visible: row.modelData.encrypted
                                         name: "lock"
                                         color: Theme.green
@@ -398,14 +393,25 @@ WindowPopup {
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         spacing: 0
-                                        Label {
+                                        RowLayout {
                                             Layout.fillWidth: true
-                                            text: row.modelData.name
-                                            color: Theme.text
-                                            elide: Text.ElideRight
+                                            spacing: root.kArrowGap
+                                            Icon {
+                                                name: row.modelData.own ? "up" : "down"
+                                                color: row.modelData.own ? Theme.green : Theme.accent
+                                                size: Theme.iconInline
+                                                weight: 2.5
+                                            }
+                                            Label {
+                                                Layout.fillWidth: true
+                                                text: row.modelData.name
+                                                color: Theme.text
+                                                elide: Text.ElideRight
+                                            }
                                         }
                                         Label {
                                             visible: text.length > 0
+                                            leftPadding: Theme.iconInline + root.kArrowGap
                                             text: root.sizeText(row.modelData)
                                             color: Theme.textFaint
                                             font.pixelSize: Theme.fontSmall

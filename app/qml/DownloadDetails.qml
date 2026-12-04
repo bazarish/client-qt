@@ -137,7 +137,7 @@ ListView {
                     spacing: 4
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 6
+                        spacing: root.sheet.kArrowGap
                         Icon {
                             Layout.alignment: Qt.AlignTop
                             Layout.topMargin: (nameMetrics.height - Theme.iconInline) / 2
