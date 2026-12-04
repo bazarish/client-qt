@@ -135,7 +135,9 @@ ColumnLayout {
         buffered: root.stream.whole ? 1 : root.buffered
         startIcon: root.idle ? "save" : "play"
         loading: root.loading
+        pending: root.waiting
         onPlayRequested: root.begin()
+        onCancelRequested: root.waiting = false
     }
     RowLayout {
         visible: root.video

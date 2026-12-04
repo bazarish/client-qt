@@ -16,6 +16,7 @@ ListView {
     readonly property int kToggleSize: 36
     readonly property int kHaveBarWidth: 60
     readonly property int kPercent: 100
+    readonly property real kIdleOpacity: 0.4
     readonly property int kHaveTextWidth: 40
     readonly property int kPeersShown: 5
 
@@ -147,8 +148,9 @@ ListView {
                 IconButton {
                     id: toggle
                     readonly property bool running: root.sheet.canPause(root.row)
-                    visible: toggle.running || root.sheet.canResume(root.row) || root.checking
-                    enabled: !root.checking
+                    // Always in its place, so the header keeps its shape while there is nothing to toggle.
+                    enabled: !root.checking && (toggle.running || root.sheet.canResume(root.row))
+                    opacity: enabled ? 1 : root.kIdleOpacity
                     Layout.alignment: Qt.AlignTop
                     implicitWidth: root.kToggleSize
                     implicitHeight: root.kToggleSize
@@ -188,16 +190,17 @@ ListView {
                             font: nameLabel.font
                         }
                     }
-                    RowLayout {
+                    Label {
+                        id: statusLine
                         Layout.fillWidth: true
-                        spacing: 2
-                        Label {
-                            Layout.fillWidth: true
-                            text: root.sheet.statusText(root.row)
-                            color: root.row.phase === "failed" || root.row.lost.length > 0 ? Theme.danger : Theme.textDim
-                            wrapMode: Text.Wrap
-                        }
+                        rightPadding: term.visible ? term.width : 0
+                        text: root.sheet.statusText(root.row)
+                        color: root.row.phase === "failed" || root.row.lost.length > 0 ? Theme.danger : Theme.textDim
+                        wrapMode: Text.Wrap
                         SeedTermButton {
+                            id: term
+                            x: Math.min(statusLine.contentWidth, statusLine.width - width)
+                            anchors.verticalCenter: parent.verticalCenter
                             sheet: root.sheet
                             row: root.row
                         }
@@ -353,7 +356,7 @@ ListView {
             }
             Fact {
                 label: qsTr("Added")
-                value: Qt.formatDateTime(new Date(root.row.addedAt), root.dateFormat)
+                value: new Date(root.row.addedAt).toLocaleString(Qt.locale(Tr.language), root.dateFormat)
             }
             Fact {
                 visible: root.row.chat.length > 0
@@ -416,7 +419,7 @@ ListView {
             Label {
                 visible: root.row.matchedAt > 0 && root.row.lost.length === 0
                 Layout.fillWidth: true
-                text: qsTr("Intact, checked %1").arg(Qt.formatDateTime(new Date(root.row.matchedAt), "hh:mm"))
+                text: qsTr("Intact, checked %1").arg(new Date(root.row.matchedAt).toLocaleString(Qt.locale(Tr.language), "hh:mm"))
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.Wrap

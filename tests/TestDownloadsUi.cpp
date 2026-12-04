@@ -146,7 +146,7 @@ try {
         }
         CHECK(QFile::copy(stubDir + '/' + name, module + '/' + name));
         const QString type = name.chopped(4);
-        const bool singleton = type == QStringLiteral("App");
+        const bool singleton = type == QStringLiteral("App") || type == QStringLiteral("Tr");
         qmldir += (singleton ? QStringLiteral("singleton ") : QString()) + type
             + QStringLiteral(" 1.0 ") + name + '\n';
     }
@@ -176,7 +176,7 @@ try {
     QStringList folderRows;
     for (QQuickItem* const item : descendants(content)) {
         if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString().endsWith(".iso")) {
-            for (QQuickItem* const sibling : item->parentItem()->parentItem()->parentItem()->childItems()) {
+            for (QQuickItem* const sibling : descendants(item->parentItem())) {
                 if (sibling->isVisible() && sibling->property("name").toString() == QStringLiteral("folder")) {
                     folderRows << item->property("text").toString();
                 }

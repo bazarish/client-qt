@@ -80,7 +80,7 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
     }
     const auto giveUp = std::chrono::steady_clock::now() + kGiveUpAfter;
     qint64 ready = have();
-    if (!cipher_.has_value() && at >= ready + kStreamAheadBytes) {
+    if (at >= ready + kStreamAheadBytes) {
         return 0;
     }
     while (ready <= at) {

@@ -5,6 +5,7 @@
 
 #include <MediaStore.hpp>
 
+#include <QElapsedTimer>
 #include <QTemporaryDir>
 
 #include <filesystem>
@@ -18,6 +19,10 @@ constexpr qint64 kHave = 1024;
 constexpr qint64 kRead = 100;
 // Past what an in-order fetch is expected to bring next.
 constexpr qint64 kFarAhead = 2 * 1024 * 1024;
+constexpr std::size_t kKeyBytes = 32;
+constexpr unsigned char kKeyByte = 7;
+// A read past what has come must end at once, not wait for the fetch.
+constexpr qint64 kAnswerMs = 1000;
 
 }  // namespace
 
@@ -41,6 +46,22 @@ try {
     CHECK(coming.read(kRead) == QByteArray(kRead, 'a'));
     CHECK(coming.seek(kFarAhead));
     CHECK(coming.read(kRead).isEmpty());
+
+    const std::filesystem::path stored = root / "stored";
+    std::filesystem::path storedPart = stored;
+    storedPart += bazarish::client::kPartSuffix;
+    {
+        std::ofstream out(storedPart, std::ios::binary);
+        out << std::string(kHave, 'c');
+    }
+    bazarish::client::noteStoredMediaHave(stored, kHave);
+    bazarish::app::MediaSource sealed(stored, bazarish::SecretBytes(bazarish::Bytes(kKeyBytes, kKeyByte)), kFileBytes);
+    CHECK(sealed.read(kRead).size() == kRead);
+    CHECK(sealed.seek(kFarAhead));
+    QElapsedTimer asked;
+    asked.start();
+    CHECK(sealed.read(kRead).isEmpty());
+    CHECK(asked.elapsed() < kAnswerMs);
 
     std::filesystem::rename(part, file);
     bazarish::app::MediaSource whole(file, std::filesystem::path(), kHave);

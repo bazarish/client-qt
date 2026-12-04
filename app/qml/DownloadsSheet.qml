@@ -85,7 +85,7 @@ WindowPopup {
             return root.stateText(row)
         }
         return root.stateText(row) + " " + (row.forever ? qsTr("indefinitely")
-            : qsTr("until %1").arg(Qt.formatDateTime(new Date(row.seedUntil), "d MMM hh:mm")))
+            : qsTr("until %1").arg(new Date(row.seedUntil).toLocaleString(Qt.locale(Tr.language), "d MMM hh:mm")))
     }
 
     function hasTerm(row) {
@@ -385,36 +385,45 @@ WindowPopup {
                                     Layout.rightMargin: Theme.contentInset
                                     Layout.topMargin: 8
                                     spacing: 8
-                                    Icon {
-                                        visible: row.modelData.encrypted
-                                        name: "lock"
-                                        color: Theme.green
-                                        size: Theme.iconInline
-                                    }
-                                    Icon {
-                                        visible: row.modelData.folder || !row.modelData.encrypted
-                                        name: row.modelData.folder ? "folder" : "file"
-                                        color: Theme.textDim
-                                        size: Theme.iconInline
-                                    }
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         spacing: 0
                                         RowLayout {
+                                            id: nameRow
                                             Layout.fillWidth: true
                                             spacing: root.kArrowGap
                                             Icon {
+                                                id: directionMark
                                                 name: row.modelData.own ? "up" : "down"
                                                 color: row.modelData.own ? Theme.green : Theme.accent
                                                 size: Theme.iconInline
                                                 weight: 2.5
                                             }
                                             Label {
-                                                Layout.fillWidth: true
+                                                // As wide as its text, so the kind marks follow its end.
+                                                Layout.maximumWidth: nameRow.width - directionMark.width - kindMarks.width
+                                                    - 2 * nameRow.spacing
                                                 text: row.modelData.name
                                                 color: Theme.text
                                                 elide: Text.ElideRight
                                             }
+                                            Row {
+                                                id: kindMarks
+                                                spacing: root.kArrowGap
+                                                Icon {
+                                                    visible: row.modelData.encrypted
+                                                    name: "lock"
+                                                    color: Theme.green
+                                                    size: Theme.iconInline
+                                                }
+                                                Icon {
+                                                    visible: row.modelData.folder || !row.modelData.encrypted
+                                                    name: row.modelData.folder ? "folder" : "file"
+                                                    color: Theme.textDim
+                                                    size: Theme.iconInline
+                                                }
+                                            }
+                                            Item { Layout.fillWidth: true }
                                         }
                                         Label {
                                             visible: text.length > 0

@@ -16,6 +16,8 @@ RowLayout {
     property string startIcon: "play"
     // The file is still coming in: a beam turns behind the button.
     property bool loading: false
+    // Play was pressed and waits for the start to come in: shown as playing, a press gives up.
+    property bool pending: false
     property string title: ""
     property real shrink: 1
     readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
@@ -27,6 +29,7 @@ RowLayout {
     readonly property int kButton: 40
     readonly property int kBeam: 3
     signal playRequested()
+    signal cancelRequested()
     spacing: 8
 
     Item {
@@ -40,9 +43,18 @@ RowLayout {
         IconButton {
             anchors.fill: parent
             shrink: root.shrink
-            iconName: root.playing ? "pause" : root.startIcon
-            Accessible.name: root.playing ? qsTr("Pause") : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
-            onClicked: root.playing ? root.player.pause() : root.playRequested()
+            iconName: root.playing || root.pending ? "pause" : root.startIcon
+            Accessible.name: root.playing || root.pending ? qsTr("Pause")
+                : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
+            onClicked: {
+                if (root.playing) {
+                    root.player.pause()
+                } else if (root.pending) {
+                    root.cancelRequested()
+                } else {
+                    root.playRequested()
+                }
+            }
         }
     }
     ColumnLayout {
