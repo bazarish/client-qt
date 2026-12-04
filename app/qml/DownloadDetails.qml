@@ -115,20 +115,6 @@ ListView {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-                Rectangle {
-                    Layout.alignment: Qt.AlignTop
-                    width: root.sheet.kDirectionBadge
-                    height: width
-                    radius: width / 2
-                    color: Theme.surfaceAlt
-                    Icon {
-                        anchors.centerIn: parent
-                        name: root.row.own ? "up" : "down"
-                        color: root.row.own ? Theme.green : Theme.accent
-                        size: root.sheet.kDirectionIcon
-                        weight: 2.5
-                    }
-                }
                 IconButton {
                     id: toggle
                     readonly property bool running: root.sheet.canPause(root.row)
@@ -149,12 +135,29 @@ ListView {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
-                    Label {
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: root.row.name
-                        color: Theme.text
-                        font.weight: Font.Medium
-                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                        spacing: 6
+                        Icon {
+                            Layout.alignment: Qt.AlignTop
+                            Layout.topMargin: (nameMetrics.height - Theme.iconInline) / 2
+                            name: root.row.own ? "up" : "down"
+                            color: root.row.own ? Theme.green : Theme.accent
+                            size: Theme.iconInline
+                            weight: 2.5
+                        }
+                        Label {
+                            id: nameLabel
+                            Layout.fillWidth: true
+                            text: root.row.name
+                            color: Theme.text
+                            font.weight: Font.Medium
+                            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                        }
+                        FontMetrics {
+                            id: nameMetrics
+                            font: nameLabel.font
+                        }
                     }
                     RowLayout {
                         Layout.fillWidth: true

@@ -53,6 +53,8 @@ RowLayout {
         spacing: 0
         Label {
             Layout.fillWidth: true
+            leftPadding: track.leftPadding
+            rightPadding: track.rightPadding
             visible: root.title.length > 0
             text: root.title
             color: Theme.textDim

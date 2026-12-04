@@ -777,10 +777,11 @@ Item {
                 spacing: 8
 
                 IconButton {
-                    readonly property bool paused: delegate.voicePlaying && delegate.session.voicePaused
-                    iconName: delegate.voicePlaying && !paused ? "close" : "play"
+                    readonly property bool sounding: delegate.voicePlaying && !delegate.session.voicePaused
+                    iconName: sounding ? "pause" : "play"
                     tint: Theme.accent
-                    onClicked: paused ? delegate.session.toggleVoicePause()
+                    Accessible.name: sounding ? qsTr("Pause") : qsTr("Play")
+                    onClicked: delegate.voicePlaying ? delegate.session.toggleVoicePause()
                         : delegate.session.playVoice(model.e2eId)
                 }
                 VoiceTrack {
@@ -1361,6 +1362,14 @@ Item {
                         onTriggered: delegate.downloadInfoRequested(model.e2eId)
                     }
                     ContextMenuItem {
+                        text: qsTr("Stop seeding")
+                        iconName: "stop"
+                        visible: model.outgoing && model.seedState !== undefined
+                            && model.seedState.startsWith("seeding:")
+                        height: visible ? implicitHeight : 0
+                        onTriggered: delegate.session.pauseDownload(model.e2eId)
+                    }
+                    ContextMenuItem {
                         text: qsTr("React")
                         iconName: "smile"
                         visible: delegate.reactable
@@ -1395,14 +1404,6 @@ Item {
                             pictureSaveDialog.e2eId = model.e2eId
                             pictureSaveDialog.open()
                         }
-                    }
-                    ContextMenuItem {
-                        text: qsTr("Stop seeding")
-                        iconName: "stop"
-                        visible: model.outgoing && model.seedState !== undefined
-                            && model.seedState.startsWith("seeding:")
-                        height: visible ? implicitHeight : 0
-                        onTriggered: delegate.session.pauseDownload(model.e2eId)
                     }
                     ContextMenuItem {
                         text: qsTr("Forward")

@@ -14,7 +14,6 @@ WindowPopup {
     property string relocating: ""
     property bool showEncrypted: true
     property bool showPlain: true
-    readonly property int kDirectionBadge: 36
     readonly property int kDirectionGap: 10
     readonly property int kFilterIcon: 12
     readonly property int kKindIcon: 16
@@ -370,14 +369,6 @@ WindowPopup {
                             Layout.fillWidth: true
                             Layout.leftMargin: Theme.contentInset
                             spacing: root.kDirectionGap
-                            Icon {
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.topMargin: 8
-                                name: row.modelData.own ? "up" : "down"
-                                color: row.modelData.own ? Theme.green : Theme.accent
-                                size: root.kDirectionIcon
-                                weight: 2.5
-                            }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 4
@@ -386,6 +377,12 @@ WindowPopup {
                                     Layout.rightMargin: Theme.contentInset
                                     Layout.topMargin: 8
                                     spacing: 8
+                                    Icon {
+                                        name: row.modelData.own ? "up" : "down"
+                                        color: row.modelData.own ? Theme.green : Theme.accent
+                                        size: Theme.iconInline
+                                        weight: 2.5
+                                    }
                                     Icon {
                                         visible: row.modelData.encrypted
                                         name: "lock"

@@ -25,11 +25,47 @@ ColumnLayout {
     readonly property bool stored: root.keyed && !root.folder && root.fetchable
     readonly property bool storedWhole: root.stored
         && root.session.mediaState(root.entry.e2eId, root.entry.attSize).whole === true
+    readonly property bool savedExists: !root.stored && (root.entry.savedPath || "").length > 0
+        && root.session !== null && root.session.fileExists(root.entry.savedPath)
+    readonly property real kButtonShrink: 0.7
 
     spacing: 2
     RowLayout {
         Layout.fillWidth: true
         spacing: 6
+        IconButton {
+            visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
+                && root.entry.seedState === "stopped"
+            shrink: root.kButtonShrink
+            iconName: "cloud-up"
+            tint: Theme.accent
+            Accessible.name: qsTr("Seed")
+            onClicked: root.session.seedAgain(root.entry.e2eId)
+        }
+        IconButton {
+            visible: root.fetchable && !root.entry.downloading && !root.played && !root.savedExists
+            shrink: root.kButtonShrink
+            iconName: "save"
+            tint: Theme.accent
+            Accessible.name: root.storedWhole ? qsTr("Save as") : root.stored ? qsTr("Download") : qsTr("Save")
+            onClicked: {
+                if (root.storedWhole) {
+                    root.saveAsRequested()
+                } else if (root.stored) {
+                    root.session.fetchMedia(root.entry.e2eId)
+                } else {
+                    root.saveRequested()
+                }
+            }
+        }
+        IconButton {
+            visible: root.fetchable && !root.entry.downloading && !root.played && root.savedExists
+            shrink: root.kButtonShrink
+            iconName: "folder-open"
+            tint: Theme.accent
+            Accessible.name: qsTr("Open")
+            onClicked: root.session.showInFolder(root.entry.savedPath)
+        }
         Icon {
             visible: root.entry.attMime === "inode/directory"
             name: "folder"
@@ -230,47 +266,10 @@ ColumnLayout {
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideRight
     }
-    Button {
-        id: seedButton
-        focusPolicy: Theme.pressFocus
-        visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
-            && root.entry.seedState === "stopped"
-        text: qsTr("Seed")
-        onClicked: if (root.session) {
-            root.session.seedAgain(root.entry.e2eId)
-        }
-        background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
-        contentItem: IconLabel { name: "cloud"; color: Theme.accent }
-    }
     CopyableError {
         visible: root.entry.downloadError.length > 0
         Layout.fillWidth: true
         reason: qsTr("Save failed: %1").arg(root.entry.downloadError)
         session: root.session
-    }
-    Button {
-        id: saveButton
-        focusPolicy: Theme.pressFocus
-        visible: root.fetchable && !root.entry.downloading && !root.played
-        readonly property bool savedExists: !root.stored && root.entry.savedPath.length > 0
-            && root.session && root.session.fileExists(root.entry.savedPath)
-        text: root.storedWhole ? qsTr("Save as") : root.stored ? qsTr("Download")
-            : savedExists ? qsTr("Open") : qsTr("Save")
-        onClicked: {
-            if (root.storedWhole) {
-                root.saveAsRequested()
-            } else if (root.stored) {
-                root.session.fetchMedia(root.entry.e2eId)
-            } else if (saveButton.savedExists) {
-                root.session.showInFolder(root.entry.savedPath)
-            } else {
-                root.saveRequested()
-            }
-        }
-        background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
-        contentItem: IconLabel {
-            name: saveButton.savedExists ? "folder" : "save"
-            color: Theme.accent
-        }
     }
 }
