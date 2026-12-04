@@ -37,7 +37,7 @@ ColumnLayout {
             visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
                 && root.entry.seedState === "stopped"
             shrink: root.kButtonShrink
-            iconName: "cloud-up"
+            iconName: "up"
             tint: Theme.accent
             Accessible.name: qsTr("Seed")
             onClicked: root.session.seedAgain(root.entry.e2eId)

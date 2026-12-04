@@ -151,8 +151,6 @@ Item {
                                              + "M 9.5 13.5 L 9.5 13.51 M 14.5 13.5 L 14.5 13.51 M 2.5 13 V 15 M 21.5 13 V 15"
                         case "cloud":   return "M 7 18 A 4 4 0 0 1 6.6 10 A 5.5 5.5 0 0 1 17.4 9.2 "
                                              + "A 4.4 4.4 0 0 1 17 18 Z"
-                        case "cloud-up": return "M 9 18 H 7 A 4 4 0 0 1 6.6 10 A 5.5 5.5 0 0 1 17.4 9.2 "
-                                             + "A 4.4 4.4 0 0 1 17 18 H 15 M 12 21 V 12 M 9 15 L 12 12 L 15 15"
                         case "folder":  return "M 3 19 V 5 H 10 L 12 8 H 21 V 19 Z"
                         case "folder-open": return "M 3 19 V 5 H 10 L 12 8 H 19 V 11 M 3 19 L 6.5 11 H 22 L 18.5 19 Z"
                         case "block":   return "M 12 3 A 9 9 0 1 1 11.99 3 M 5.6 18.4 L 18.4 5.6"

@@ -55,6 +55,8 @@ ApplicationWindow {
         function seedForever(id, on) { forever = forever.concat([id + (on ? ":on" : ":off")]) }
         function verifyDownload(id) {}
         function showInFolder(path) {}
+        property string opened: ""
+        function openConversation(peer) { opened = peer }
         function playableKind(name) { return "" }
         function seedFile(url, encrypted) {}
         function saveTorrentFile(id, url) {}

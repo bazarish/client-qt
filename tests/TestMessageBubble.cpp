@@ -290,6 +290,7 @@ try {
         rows.setMessages(files, {ViewLanding::eEnd, 0});
         const QString seeding = QStringLiteral("seeding:999:1024000");
         rows.setSeedStateForId(files.last().id, seeding);
+        rows.setSeedStateForId(files.first().id, QStringLiteral("stopped"));
         QTest::qWait(kSettleMs);
         QMap<QString, qreal> widths;
         QList<QQuickItem*> rates;
@@ -311,6 +312,18 @@ try {
                 && qFuzzyCompare(widths.value(shortName), widths.value(longName)),
             "a file's bubble is as wide whatever its name");
         expect(rates.size() == 1, "the seeding file shows its rate once");
+        int seedButtons = 0;
+        std::function<void(QQuickItem*)> count = [&](QQuickItem* const item) {
+            if (item->isVisible() && item->inherits("QQuickAbstractButton")
+                && item->property("iconName").toString() == QStringLiteral("up")) {
+                ++seedButtons;
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                count(child);
+            }
+        };
+        count(list->property("contentItem").value<QQuickItem*>());
+        expect(seedButtons == 1, "a stopped share offers to seed again by an up arrow");
         for (QQuickItem* const rate : rates) {
             for (QQuickItem* const part : rate->findChildren<QQuickItem*>()) {
                 expect(!part->property("truncated").toBool(), "the widest rate fits the header");

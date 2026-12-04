@@ -15,6 +15,7 @@ ListView {
     readonly property string dateFormat: "d MMM yyyy hh:mm"
     readonly property int kToggleSize: 36
     readonly property int kHaveBarWidth: 60
+    readonly property int kPercent: 100
     readonly property int kHaveTextWidth: 40
     readonly property int kPeersShown: 5
 
@@ -34,6 +35,8 @@ ListView {
         property string rate: ""
         property string rateIcon: ""
         property color rateColor: Theme.text
+        property bool link: false
+        signal valueClicked()
         Layout.fillWidth: true
         spacing: 6
         Icon {
@@ -48,11 +51,22 @@ ListView {
             color: Theme.textDim
         }
         Label {
+            id: valueLabel
             Layout.fillWidth: true
             text: parent.value
-            color: Theme.text
+            color: parent.link ? Theme.green : Theme.text
+            font.underline: parent.link && valueHover.hovered
             horizontalAlignment: Text.AlignRight
             wrapMode: Text.Wrap
+            HoverHandler {
+                id: valueHover
+                enabled: valueLabel.parent.link
+                cursorShape: Qt.PointingHandCursor
+            }
+            TapHandler {
+                enabled: valueLabel.parent.link
+                onTapped: valueLabel.parent.valueClicked()
+            }
         }
         Icon {
             visible: parent.rateIcon.length > 0
@@ -95,7 +109,7 @@ ListView {
         Label {
             Layout.preferredWidth: root.kHaveTextWidth
             horizontalAlignment: Text.AlignRight
-            text: Math.floor(modelData.have * 100) + "%"
+            text: Math.floor(modelData.have * root.kPercent) + "%"
             color: Theme.text
             font.pixelSize: Theme.fontSmall
         }
@@ -220,17 +234,28 @@ ListView {
                 }
             }
 
-            Rectangle {
+            RowLayout {
+                readonly property real share: Math.max(0, Math.min(1, root.row.progress))
                 visible: root.sheet.showsProgress(root.row)
                 Layout.fillWidth: true
-                height: 4
-                radius: 2
-                color: Theme.deep
+                spacing: 8
                 Rectangle {
-                    width: parent.width * Math.max(0, Math.min(1, root.row.progress))
-                    height: parent.height
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    height: 4
                     radius: 2
-                    color: Theme.greenFill
+                    color: Theme.deep
+                    Rectangle {
+                        width: parent.width * parent.parent.share
+                        height: parent.height
+                        radius: 2
+                        color: Theme.greenFill
+                    }
+                }
+                Label {
+                    text: Math.floor(parent.share * root.kPercent) + "%"
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
                 }
             }
 
@@ -285,6 +310,11 @@ ListView {
             spacing: 8
 
             Fact {
+                icon: root.row.encrypted ? "lock" : "file"
+                iconColor: root.row.encrypted ? Theme.green : Theme.textDim
+                label: root.row.encrypted ? qsTr("Encrypted share") : qsTr("Plain share")
+            }
+            Fact {
                 visible: value.length > 0
                 label: qsTr("Size")
                 value: root.sheet.sizeText(root.row)
@@ -328,11 +358,11 @@ ListView {
                 visible: root.row.chat.length > 0
                 label: qsTr("Chat")
                 value: root.row.chat
-            }
-            Fact {
-                icon: root.row.encrypted ? "lock" : "file"
-                iconColor: root.row.encrypted ? Theme.green : Theme.textDim
-                label: root.row.encrypted ? qsTr("Encrypted share") : qsTr("Plain share")
+                link: true
+                onValueClicked: {
+                    root.sheet.session.openConversation(root.row.peer)
+                    root.sheet.close()
+                }
             }
             LongFact {
                 visible: !root.row.stored && root.row.path.length > 0

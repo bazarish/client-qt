@@ -343,6 +343,22 @@ try {
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
     QTest::qWait(kSettleMs);
     CHECK(session->property("watched").toList() == (QVariantList{true, false}));
+
+    CHECK(QMetaObject::invokeMethod(sheet, "open"));
+    QTest::qWait(kSettleMs);
+    sheet->setProperty("detailId", QStringLiteral("d-enc"));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("9-chat-link"));
+    QQuickItem* chatLink = nullptr;
+    for (QQuickItem* const item : descendants(popupContent(sheet))) {
+        if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString() == QStringLiteral("Alice")) {
+            chatLink = item;
+        }
+    }
+    CHECK(chatLink != nullptr);
+    click(window, chatLink);
+    CHECK(session->property("opened").toString() == QStringLiteral("fp-alice"));
+    CHECK(!sheet->property("visible").toBool());
     // Qt 6.8.2: a clicked layered item outliving its window's delivery agent reads freed memory.
     qDeleteAll(window->contentItem()->childItems());
     std::fprintf(stderr, "TestDownloadsUi passed\n");
