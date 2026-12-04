@@ -18,6 +18,7 @@ ColumnLayout {
     readonly property real kStartBytes: 1048576
     readonly property int kPollMs: 500
     readonly property int kBusySize: 28
+    readonly property int kBeam: 3
     readonly property real size: root.entry.attSize || 0
     property var stream: ({path: "", have: 0, whole: false})
     property bool waiting: false
@@ -29,9 +30,8 @@ ColumnLayout {
     // Nothing of it here yet and nothing asked for: the button fetches instead of playing.
     readonly property bool idle: !root.entry.outgoing && !root.fetching && !root.asked && !root.stream.whole
         && root.stream.have === 0 && (root.stored || root.stream.path.length === 0)
-    // Only until the fetch is under way: then play waits for the start and plays while the rest comes.
-    readonly property bool busy: !root.stream.whole && !root.ready()
-        && ((root.asked && !root.fetching) || root.waiting)
+    // Still coming in: the beam turns behind the button, which plays whatever has come.
+    readonly property bool loading: !root.stream.whole && (root.asked || root.fetching || root.waiting)
     spacing: 4
 
     function refresh() {
@@ -134,20 +134,24 @@ ColumnLayout {
         player: root.session && root.session.trackPlaying === root.entry.e2eId ? root.session.track : null
         buffered: root.stream.whole ? 1 : root.buffered
         startIcon: root.idle ? "save" : "play"
-        busy: root.busy
+        loading: root.loading
         onPlayRequested: root.begin()
     }
-    BusyDots {
-        visible: root.video && root.busy
-        implicitWidth: root.kBusySize
-        implicitHeight: root.kBusySize
-    }
-    Button {
-        visible: root.video && !root.busy
-        focusPolicy: Theme.pressFocus
-        text: root.idle ? qsTr("Download") : qsTr("Play")
-        onClicked: root.begin()
-        background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
-        contentItem: IconLabel { name: root.idle ? "save" : "play"; color: Theme.accent }
+    RowLayout {
+        visible: root.video
+        spacing: 8
+        BeamSpinner {
+            visible: root.loading
+            implicitWidth: root.kBusySize
+            implicitHeight: root.kBusySize
+            beam: root.kBeam
+        }
+        Button {
+            focusPolicy: Theme.pressFocus
+            text: root.idle ? qsTr("Download") : qsTr("Play")
+            onClicked: root.begin()
+            background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
+            contentItem: IconLabel { name: root.idle ? "save" : "play"; color: Theme.accent }
+        }
     }
 }

@@ -14,7 +14,8 @@ RowLayout {
     property real buffered: 1
     // Shown instead of play until there is something to play.
     property string startIcon: "play"
-    property bool busy: false
+    // The file is still coming in: a beam turns behind the button.
+    property bool loading: false
     property string title: ""
     property real shrink: 1
     readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
@@ -24,26 +25,24 @@ RowLayout {
     readonly property int kHeight: 18
     readonly property int kTrackMinWidth: 96
     readonly property int kButton: 40
-    readonly property int kBusySize: 28
+    readonly property int kBeam: 3
     signal playRequested()
     spacing: 8
 
     Item {
         implicitWidth: root.kButton * root.shrink
         implicitHeight: root.kButton * root.shrink
+        BeamSpinner {
+            anchors.fill: parent
+            visible: root.loading
+            beam: root.kBeam * root.shrink
+        }
         IconButton {
             anchors.fill: parent
             shrink: root.shrink
-            visible: root.playing || !root.busy
             iconName: root.playing ? "pause" : root.startIcon
             Accessible.name: root.playing ? qsTr("Pause") : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
             onClicked: root.playing ? root.player.pause() : root.playRequested()
-        }
-        BusyDots {
-            anchors.centerIn: parent
-            visible: !root.playing && root.busy
-            width: root.kBusySize * root.shrink
-            height: root.kBusySize * root.shrink
         }
     }
     ColumnLayout {
