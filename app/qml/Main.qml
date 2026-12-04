@@ -146,12 +146,29 @@ ApplicationWindow {
 
     Component { id: attachingComponent; Item { objectName: "attaching" } }
 
-    // Covers the window until its first page has been drawn.
+    // The first page is built only after the splash is on screen: building it holds the window's first frame.
+    property bool splashDrawn: false
+    function leaveAttaching() {
+        if (!window.splashDrawn || !App.attached || stack.currentItem.objectName !== "attaching") {
+            return
+        }
+        stack.replace(null, !I2p.gatewayAsked ? firstRunComponent : App.session ? mainComponent : pickerComponent)
+    }
+    Connections {
+        target: window
+        enabled: !window.splashDrawn
+        function onFrameSwapped() {
+            window.splashDrawn = true
+            window.leaveAttaching()
+        }
+    }
+
+    // Covers the window until its first page has content and has been drawn.
     Splash {
         id: splash
         anchors.fill: parent
         readonly property bool pageUp: App.attached && stack.currentItem !== null
-            && stack.currentItem.objectName !== "attaching"
+            && stack.currentItem.objectName !== "attaching" && stack.currentItem.pageReady !== false
         onPageUpChanged: if (!pageUp) { splash.done = false }
         Connections {
             target: window
@@ -178,16 +195,15 @@ ApplicationWindow {
                 stack.replace(null, attachingComponent)
                 return
             }
-            if (stack.currentItem.objectName === "attaching") {
-                stack.replace(null, !I2p.gatewayAsked ? firstRunComponent
-                    : App.session ? mainComponent : pickerComponent)
-            }
+            window.leaveAttaching()
             if (I2p.gatewayAsked) {
                 window.askSystem()
             }
         }
         function onAccountOpened() {
-            if (stack.currentItem.objectName !== "mainView") {
+            if (stack.currentItem.objectName === "attaching") {
+                window.leaveAttaching()
+            } else if (stack.currentItem.objectName !== "mainView") {
                 stack.replace(null, mainComponent)
             }
         }

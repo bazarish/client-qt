@@ -8,6 +8,8 @@ Item {
     id: root
     objectName: "mainView"
     property var session: App.session
+    // Its page comes only once the account is open: until then the window has nothing to show.
+    readonly property bool pageReady: pageLoader.item !== null
     // The open chat, set from inside the page component, whose ids this scope cannot see.
     property ConversationView conversation: null
     property string heldServerLink: ""
