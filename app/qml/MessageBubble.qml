@@ -387,6 +387,31 @@ Item {
     readonly property int letterSize: 30
     readonly property real kBubbleShare: 0.72
     readonly property int kBubbleInset: 20
+    readonly property int kKindIcon: 13
+    readonly property int kKindGap: 5
+    readonly property int kRateGap: 6
+    // The rate the header is wide enough for, as peers and bytes a second.
+    readonly property int kRoomPeers: 999
+    readonly property int kRoomRate: 1000 * 1024
+    readonly property bool shareHeaded: model.type === "file" && !model.carried && !delegate.isAlbum
+    readonly property real fileWidth: Math.ceil(delegate.kBubbleInset + delegate.kKindIcon + 2 * delegate.kKindGap
+        + Math.max(encryptedWidth.advanceWidth, plainWidth.advanceWidth) + delegate.kRateGap + Theme.iconInline
+        + headerRate.kSpacing + rateWidth.advanceWidth)
+    TextMetrics {
+        id: encryptedWidth
+        font.pixelSize: Theme.fontSmall
+        text: qsTr("Encrypted share")
+    }
+    TextMetrics {
+        id: plainWidth
+        font.pixelSize: Theme.fontSmall
+        text: qsTr("Plain share")
+    }
+    TextMetrics {
+        id: rateWidth
+        font.pixelSize: Theme.fontSmall
+        text: headerRate.rateText(delegate.kRoomPeers, delegate.kRoomRate)
+    }
     readonly property real contentRoom: delegate.width * kBubbleShare - kBubbleInset
     readonly property int kKeyHeight: 34
     readonly property int kKeyGap: 4
@@ -541,7 +566,8 @@ Item {
         // One x, not side anchors: a reused bubble changing sides held both anchors and stretched.
         x: model.outgoing ? parent.width - width - 12
             : (delegate.inGroup ? 12 + delegate.letterSize + delegate.letterGap : 12)
-        width: Math.min(Math.max(content.implicitWidth + delegate.kBubbleInset, 80),
+        width: Math.min(delegate.isAttachment && !delegate.isAlbum ? delegate.fileWidth
+                : Math.max(content.implicitWidth + delegate.kBubbleInset, 80),
             delegate.width * delegate.kBubbleShare)
         height: content.implicitHeight + 14
         onWidthChanged: if (delegate.menuOpen) { delegate.placeMenu() }
@@ -609,18 +635,25 @@ Item {
                 visible: model.type === "file" && !model.carried
                 Layout.fillWidth: true
                 Layout.bottomMargin: 2
-                spacing: 5
+                spacing: delegate.kKindGap
                 Icon {
                     name: parent.keyed ? "lock" : "file"
                     color: parent.keyed ? Theme.green : Theme.textDim
-                    size: 13
+                    size: delegate.kKindIcon
                 }
                 Label {
                     text: parent.keyed ? qsTr("Encrypted share") : qsTr("Plain share")
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
-                    Layout.fillWidth: true
                 }
+                SeedRate {
+                    id: headerRate
+                    visible: delegate.shareHeaded && model.outgoing && (model.transferStage || "").length === 0
+                        && headerRate.seeding
+                    Layout.leftMargin: delegate.kRateGap
+                    seedState: model.seedState || ""
+                }
+                Item { Layout.fillWidth: true }
             }
 
             RowLayout {
@@ -937,6 +970,7 @@ Item {
                     session: delegate.session
                     entry: delegate.ownEntry
                     played: delegate.filePlayed
+                    headed: delegate.shareHeaded
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
                     onSaveAsRequested: delegate.saveStoredAs()
                 }

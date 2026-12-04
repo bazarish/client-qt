@@ -64,7 +64,7 @@ VoiceNote& SessionController::voiceNote()
             if (playedId == 0) {
                 return;
             }
-            const StoredMessage next = store_.nextVoiceAfter(activePeer_, playedId);
+            const StoredMessage next = store_.nextOfTypeAfter(activePeer_, playedId, client::kTypeAudio);
             if (!next.e2eId.isEmpty()) {
                 playVoice(next.e2eId, 0);
             }

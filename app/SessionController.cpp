@@ -1380,6 +1380,12 @@ QObject* SessionController::track() const
 bool SessionController::playTrack(
     const QString& e2eId, const qint64 size, const QString& name, const bool stored, const QString& localPath)
 {
+    return startTrack(activePeer_, e2eId, size, name, stored, localPath);
+}
+
+bool SessionController::startTrack(const QString& peer, const QString& e2eId, const qint64 size, const QString& name,
+    const bool stored, const QString& localPath)
+{
     if (track_ == nullptr) {
         // ownership: allowed - this controller is the player's Qt parent
         track_ = new QMediaPlayer(this);
@@ -1388,7 +1394,7 @@ bool SessionController::playTrack(
         connect(track_, &QMediaPlayer::errorOccurred, this, [this]() { emit trackRefused(trackPlaying_); });
         connect(track_, &QMediaPlayer::mediaStatusChanged, this, [this](const QMediaPlayer::MediaStatus status) {
             if (status == QMediaPlayer::EndOfMedia) {
-                stopTrack();
+                playNextTrack();
             }
         });
     }
@@ -1403,14 +1409,49 @@ bool SessionController::playTrack(
             source->deleteLater();
         }
         trackPlaying_ = e2eId;
-        trackPlayingPeer_ = activePeer_;
+        trackPlayingPeer_ = peer;
         trackPlayingName_ = name;
     }
+    resumeTrack();
+    return true;
+}
+
+void SessionController::resumeTrack()
+{
+    if (trackPlaying_.isEmpty()) {
+        return;
+    }
+    if (track_->playbackState() == QMediaPlayer::PausedState) {
+        // Qt 6.8's FFmpeg player resumes a long pause silent while its clock runs on; a seek restarts the sound.
+        track_->setPosition(track_->position());
+    }
     stopVoice();
-    setPlayingMedia(e2eId);
+    setPlayingMedia(trackPlaying_);
     track_->play();
     emit trackChanged();
-    return true;
+}
+
+void SessionController::playNextTrack()
+{
+    const QString peer = trackPlayingPeer_;
+    qint64 after = store_.messageByE2e(trackPlaying_, peer).id;
+    stopTrack();
+    while (after != 0) {
+        const StoredMessage next = store_.nextOfTypeAfter(peer, after, bazarish::client::kTypeFile);
+        after = next.id;
+        if (bazarish::client::playableKind(next.attName.toStdString()) != bazarish::client::Playable::eAudio
+            || next.attMime == QStringLiteral("inode/directory")) {
+            continue;
+        }
+        const bool stored = fileKeyed(next.e2eId) && (!next.outgoing || next.device != deviceId_);
+        const QString localPath = next.outgoing ? next.attSrcPath : next.savedPath;
+        const QVariantMap state
+            = stored ? mediaState(next.e2eId, next.attSize) : fileStream(next.e2eId, next.attSize, localPath);
+        if (state.value(QStringLiteral("whole")).toBool()) {
+            startTrack(peer, next.e2eId, next.attSize, next.attName, stored, localPath);
+        }
+        return;
+    }
 }
 
 void SessionController::stopTrack()

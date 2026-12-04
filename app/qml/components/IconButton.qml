@@ -10,10 +10,11 @@ Button {
     hoverEnabled: true
     property color tint: Theme.text
     property string iconName: ""
-    property real iconSize: 18
+    property real shrink: 1
+    property real iconSize: 18 * control.shrink
     property real iconWeight: 2
-    implicitWidth: 40
-    implicitHeight: 40
+    implicitWidth: 40 * control.shrink
+    implicitHeight: 40 * control.shrink
     contentItem: Item {
         Icon {
             anchors.centerIn: parent

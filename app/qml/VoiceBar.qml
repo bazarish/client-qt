@@ -11,6 +11,7 @@ Rectangle {
     readonly property int kPadding: 8
     readonly property int kSideMargin: 12
     readonly property int kAvatarSize: 36
+    readonly property real kShrink: 0.8
 
     readonly property bool track: !!root.session && root.session.trackPlaying.length > 0
     visible: !!root.session && (root.session.voicePlaying.length > 0 || root.track) && !root.noteInSight
@@ -35,30 +36,22 @@ Rectangle {
 
         Avatar {
             fingerprint: root.session ? root.session.trackPlayingPeer : ""
-            size: root.kAvatarSize
+            size: Math.round(root.kAvatarSize * root.kShrink)
             Layout.alignment: Qt.AlignVCenter
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Show the file in its chat")
             HoverHandler { cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: root.session.openPlayingTrack() }
         }
-        ColumnLayout {
+        MediaControls {
             Layout.fillWidth: true
-            spacing: 0
-            Label {
-                Layout.fillWidth: true
-                text: root.session ? root.session.trackPlayingName : ""
-                color: Theme.textDim
-                font.pixelSize: Theme.fontSmall
-                elide: Text.ElideRight
-            }
-            MediaControls {
-                Layout.fillWidth: true
-                player: root.track ? root.session.track : null
-                onPlayRequested: root.session.track.play()
-            }
+            title: root.session ? root.session.trackPlayingName : ""
+            shrink: root.kShrink
+            player: root.track ? root.session.track : null
+            onPlayRequested: root.session.resumeTrack()
         }
         IconButton {
+            shrink: root.kShrink
             iconName: "close"
             Accessible.name: qsTr("Stop playback")
             onClicked: root.session.stopTrack()
@@ -75,7 +68,7 @@ Rectangle {
 
         Avatar {
             fingerprint: root.session ? root.session.voicePlayingPeer : ""
-            size: root.kAvatarSize
+            size: Math.round(root.kAvatarSize * root.kShrink)
             Layout.alignment: Qt.AlignVCenter
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Show the voice message in its chat")
@@ -83,6 +76,7 @@ Rectangle {
             TapHandler { onTapped: root.session.openPlayingVoice() }
         }
         IconButton {
+            shrink: root.kShrink
             readonly property bool paused: !!root.session && root.session.voicePaused
             iconName: paused ? "play" : "pause"
             Accessible.name: paused ? qsTr("Resume playback") : qsTr("Pause playback")
@@ -97,6 +91,7 @@ Rectangle {
             wave: root.session ? root.session.voicePlayingWave : ""
         }
         IconButton {
+            shrink: root.kShrink
             iconName: "close"
             Accessible.name: qsTr("Stop playback")
             onClicked: root.session.stopVoice()

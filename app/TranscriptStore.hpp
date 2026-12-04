@@ -132,7 +132,7 @@ public:
     QVector<StoredMessage> olderMessages(const QString& peer, qint64 beforeId, int limit) const;
     QVector<StoredMessage> newerMessages(const QString& peer, qint64 afterId, int limit) const;
     QVector<StoredMessage> messagesAround(const QString& peer, qint64 id, int perSide) const;
-    StoredMessage nextVoiceAfter(const QString& peer, qint64 afterId) const;
+    StoredMessage nextOfTypeAfter(const QString& peer, qint64 afterId, const char* type) const;
     StoredMessage pictureBeside(const QString& peer, qint64 id, bool later) const;
     bool hasMessagesBefore(const QString& peer, qint64 id) const;
     // Seconds, 0 when the chat has none.

@@ -4,6 +4,7 @@
 
 #include <QPointer>
 #include <QDir>
+#include <QMap>
 #include <QFile>
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -41,7 +42,7 @@ constexpr int kLongEvery = 3;
 constexpr int kLongWords = 30;
 
 const QStringList kRealFiles = {QStringLiteral("ConversationView.qml"),
-    QStringLiteral("MessageBubble.qml"), QStringLiteral("AttachmentRow.qml"),
+    QStringLiteral("MessageBubble.qml"), QStringLiteral("AttachmentRow.qml"), QStringLiteral("SeedRate.qml"),
     QStringLiteral("AlbumMosaic.qml"), QStringLiteral("VoiceTrack.qml"), QStringLiteral("Format.js"),
     QStringLiteral("Placement.js"), QStringLiteral("Theme.qml")};
 const QStringList kRealComponents = {QStringLiteral("Label"), QStringLiteral("Icon"),
@@ -270,6 +271,55 @@ try {
         const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
         if (!shots.isEmpty()) {
             expect(view.grabWindow().save(shots + QStringLiteral("/6-folder-bubble.png")), "the folder bubble is shot");
+        }
+    }
+
+    {
+        QVector<StoredMessage> files = rowsFrom(kFirstChat, kShortRows);
+        const QString shortName = QStringLiteral("a.mp3");
+        const QString longName = QStringLiteral("a sound with a name far longer than any bubble could hold.mp3");
+        for (StoredMessage* const file : {&files.first(), &files.last()}) {
+            file->type = QStringLiteral("file");
+            file->outgoing = true;
+            file->text.clear();
+            file->attMime = QStringLiteral("audio/mpeg");
+            file->attSize = 1234567;
+        }
+        files.first().attName = shortName;
+        files.last().attName = longName;
+        rows.setMessages(files, {ViewLanding::eEnd, 0});
+        const QString seeding = QStringLiteral("seeding:999:1024000");
+        rows.setSeedStateForId(files.last().id, seeding);
+        QTest::qWait(kSettleMs);
+        QMap<QString, qreal> widths;
+        QList<QQuickItem*> rates;
+        std::function<void(QQuickItem*, bool)> walk = [&](QQuickItem* const item, const bool inRow) {
+            const QVariant entry = item->property("entry");
+            if (entry.isValid() && item->isVisible()) {
+                widths.insert(entry.toMap().value(QStringLiteral("attName")).toString(), item->width());
+            }
+            if (item->isVisible() && item->property("seedState").toString() == seeding) {
+                rates << item;
+                expect(!inRow, "the rate is in the header, not in the file's row");
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                walk(child, inRow || entry.isValid());
+            }
+        };
+        walk(list->property("contentItem").value<QQuickItem*>(), false);
+        expect(widths.contains(shortName) && widths.contains(longName)
+                && qFuzzyCompare(widths.value(shortName), widths.value(longName)),
+            "a file's bubble is as wide whatever its name");
+        expect(rates.size() == 1, "the seeding file shows its rate once");
+        for (QQuickItem* const rate : rates) {
+            for (QQuickItem* const part : rate->findChildren<QQuickItem*>()) {
+                expect(!part->property("truncated").toBool(), "the widest rate fits the header");
+            }
+        }
+        expect(takeWarnings() == 0, "a seeding file draws without a warning");
+        const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+        if (!shots.isEmpty()) {
+            expect(view.grabWindow().save(shots + QStringLiteral("/7-file-rate.png")), "the file bubbles are shot");
         }
     }
 

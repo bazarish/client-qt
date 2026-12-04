@@ -10,6 +10,8 @@ ColumnLayout {
     property var entry: ({})
     // A player above this row takes play, progress and opening.
     property bool played: false
+    // The bubble's header shows the share and its rate.
+    property bool headed: false
     signal saveRequested()
     signal saveAsRequested()
 
@@ -168,7 +170,6 @@ ColumnLayout {
     readonly property bool seed: root.entry.type === "seed"
     readonly property var seeder: root.seed && root.entry.seeder ? root.entry.seeder : ({})
     readonly property string seederPhase: root.seeder.state || ""
-    readonly property bool seeding: root.entry.seedState !== undefined && root.entry.seedState.startsWith("seeding:")
     Label {
         visible: root.seed && root.seeder.encrypted === true
         Layout.fillWidth: true
@@ -213,25 +214,12 @@ ColumnLayout {
         font.pixelSize: Theme.fontSmall
         elide: Text.ElideRight
     }
-    RowLayout {
-        readonly property var told: root.seeding ? root.entry.seedState.split(":") : []
-        visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0 && root.seeding
+    SeedRate {
+        id: rate
+        visible: !root.headed && !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
+            && rate.seeding
         Layout.fillWidth: true
-        spacing: 4
-        Icon {
-            name: "up"
-            color: Theme.green
-            size: Theme.iconInline
-            weight: 2.5
-        }
-        Label {
-            Layout.fillWidth: true
-            text: parent.told.length > 2
-                ? parent.told[1] + " (" + qsTr("%1/s").arg(App.humanBytes(Number(parent.told[2]))) + ")" : ""
-            color: Theme.textDim
-            font.pixelSize: Theme.fontSmall
-            elide: Text.ElideRight
-        }
+        seedState: root.entry.seedState || ""
     }
     Label {
         visible: !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0

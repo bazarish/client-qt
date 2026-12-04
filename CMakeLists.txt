@@ -313,6 +313,7 @@ if(Qt6_FOUND)
             app/qml/ImageViewer.qml
             app/qml/MessageBubble.qml
             app/qml/AttachmentRow.qml
+            app/qml/SeedRate.qml
             app/qml/MediaCard.qml
             app/qml/MediaControls.qml
             app/qml/VideoWindow.qml

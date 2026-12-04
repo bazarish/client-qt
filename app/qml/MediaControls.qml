@@ -15,6 +15,8 @@ RowLayout {
     // Shown instead of play until there is something to play.
     property string startIcon: "play"
     property bool busy: false
+    property string title: ""
+    property real shrink: 1
     readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
     readonly property int kMsPerSecond: 1000
     readonly property int kTrackHeight: 4
@@ -27,10 +29,11 @@ RowLayout {
     spacing: 8
 
     Item {
-        implicitWidth: root.kButton
-        implicitHeight: root.kButton
+        implicitWidth: root.kButton * root.shrink
+        implicitHeight: root.kButton * root.shrink
         IconButton {
             anchors.fill: parent
+            shrink: root.shrink
             visible: root.playing || !root.busy
             iconName: root.playing ? "pause" : root.startIcon
             Accessible.name: root.playing ? qsTr("Pause") : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
@@ -40,49 +43,62 @@ RowLayout {
             anchors.centerIn: parent
             visible: !root.playing && root.busy
             running: visible
-            implicitWidth: root.kBusySize
-            implicitHeight: root.kBusySize
+            implicitWidth: root.kBusySize * root.shrink
+            implicitHeight: root.kBusySize * root.shrink
         }
     }
-    Slider {
-        id: track
+    ColumnLayout {
         Layout.fillWidth: true
         Layout.minimumWidth: root.kTrackMinWidth
-        implicitHeight: root.kHeight
-        from: 0
-        to: root.player !== null && root.player.duration > 0 ? root.player.duration : 1
-        value: root.player !== null ? root.player.position : 0
-        enabled: root.player !== null && root.player.seekable
-        onMoved: root.player.position = value
-        background: Rectangle {
-            x: track.leftPadding
-            y: track.topPadding + (track.availableHeight - height) / 2
-            width: track.availableWidth
-            height: root.kTrackHeight
-            radius: height / 2
-            color: Theme.deep
-            border.color: Theme.border2
-            border.width: 1
-            Rectangle {
-                width: Math.max(0, Math.min(1, root.buffered)) * parent.width
-                height: parent.height
+        spacing: 0
+        Label {
+            Layout.fillWidth: true
+            visible: root.title.length > 0
+            text: root.title
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+            elide: Text.ElideRight
+        }
+        Slider {
+            id: track
+            Layout.fillWidth: true
+            // Under a title the track takes no more than its handle, so the button sets the height.
+            implicitHeight: root.title.length > 0 ? root.kHandle : root.kHeight
+            from: 0
+            to: root.player !== null && root.player.duration > 0 ? root.player.duration : 1
+            value: root.player !== null ? root.player.position : 0
+            enabled: root.player !== null && root.player.seekable
+            onMoved: root.player.position = value
+            background: Rectangle {
+                x: track.leftPadding
+                y: track.topPadding + (track.availableHeight - height) / 2
+                width: track.availableWidth
+                height: root.kTrackHeight
                 radius: height / 2
-                color: Theme.border2
+                color: Theme.deep
+                border.color: Theme.border2
+                border.width: 1
+                Rectangle {
+                    width: Math.max(0, Math.min(1, root.buffered)) * parent.width
+                    height: parent.height
+                    radius: height / 2
+                    color: Theme.border2
+                }
+                Rectangle {
+                    width: track.visualPosition * parent.width
+                    height: parent.height
+                    radius: height / 2
+                    color: Theme.greenFill
+                }
             }
-            Rectangle {
-                width: track.visualPosition * parent.width
-                height: parent.height
-                radius: height / 2
+            handle: Rectangle {
+                x: track.leftPadding + track.visualPosition * (track.availableWidth - width)
+                y: track.topPadding + (track.availableHeight - height) / 2
+                implicitWidth: root.kHandle
+                implicitHeight: root.kHandle
+                radius: width / 2
                 color: Theme.greenFill
             }
-        }
-        handle: Rectangle {
-            x: track.leftPadding + track.visualPosition * (track.availableWidth - width)
-            y: track.topPadding + (track.availableHeight - height) / 2
-            implicitWidth: root.kHandle
-            implicitHeight: root.kHandle
-            radius: width / 2
-            color: Theme.greenFill
         }
     }
     Label {

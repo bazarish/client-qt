@@ -409,6 +409,7 @@ public:
     // A sound sent as a file, played by the account so it outlives its bubble.
     Q_INVOKABLE bool playTrack(const QString& e2eId, qint64 size, const QString& name, bool stored,
         const QString& localPath);
+    Q_INVOKABLE void resumeTrack();
     Q_INVOKABLE void stopTrack();
     Q_INVOKABLE void openPlayingTrack();
     Q_INVOKABLE void cycleVoiceSpeed();
@@ -716,6 +717,9 @@ private:
     OperationListModel operations_;
 
     void deliverText(const QString& text, const QString& replyTo);
+    bool startTrack(const QString& peer, const QString& e2eId, qint64 size, const QString& name, bool stored,
+        const QString& localPath);
+    void playNextTrack();
     void unblockBeforeWriting(const QString& peer);
 
     QString accountId_;
