@@ -700,14 +700,15 @@ Rectangle {
 
     FileDialog {
         id: fileDialog
-        onAccepted: { sendOptions.folder = false; sendOptions.fileUrl = selectedFile; sendOptions.open() }
+        fileMode: FileDialog.OpenFiles
+        onAccepted: { sendOptions.folder = false; sendOptions.fileUrls = Array.from(selectedFiles); sendOptions.open() }
     }
 
     FolderDialog {
         id: folderDialog
         title: qsTr("Send folder")
         currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
-        onAccepted: { sendOptions.folder = true; sendOptions.fileUrl = selectedFolder; sendOptions.open() }
+        onAccepted: { sendOptions.folder = true; sendOptions.fileUrls = [selectedFolder]; sendOptions.open() }
     }
 
     FileDialog {

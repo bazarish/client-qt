@@ -205,6 +205,29 @@ void CoreAccount::sendMedia(
     }
 }
 
+// The same torrent under the same key: the swarm holds its data, so nothing needs to be here.
+void CoreAccount::forwardTorrent(
+    const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf)
+{
+    StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, {},
+        DeliveryStatus::Preparing, store_.newestOrderKey(peer));
+    m.forwarded = true;
+    m.partOf = partOf;
+    m.text = source.text;
+    m.attName = source.attName;
+    m.attSize = source.attSize;
+    m.attMime = source.attMime;
+    const QString key = store_.mediaKey(source.e2eId);
+    if (!key.isEmpty() && !store_.setMediaKey(e2eId, key)) {
+        reportUnsaved();
+        return;
+    }
+    m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
+    if (m.id != 0) {
+        emit commands_.requestShareDownload(peer, source.e2eId, m.id, e2eId, true);
+    }
+}
+
 void CoreAccount::shareDownload(const QString& id, const QString& peer, const QString& e2eId)
 {
     const auto found = downloads_.constFind(id);
@@ -226,7 +249,7 @@ void CoreAccount::shareDownload(const QString& id, const QString& peer, const QS
     }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
-        emit commands_.requestShareDownload(peer, id, m.id, e2eId);
+        emit commands_.requestShareDownload(peer, id, m.id, e2eId, false);
     }
 }
 
@@ -328,8 +351,7 @@ void CoreAccount::forwardMessage(const QString& fromPeer, const QString& e2eId,
         } else {
             path = source.outgoing ? source.attSrcPath : source.savedPath;
             if (path.isEmpty() || !deviceFiles()->exists(path.toStdString())) {
-                emit events_.actionFailed(
-                    tr("save this to your device first, then it can be forwarded"));
+                forwardTorrent(source, toPeer, newE2eId, partOf);
                 return;
             }
             m.attSrcPath = path;

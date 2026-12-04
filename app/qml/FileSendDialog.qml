@@ -7,15 +7,17 @@ import Bazarish
 Dialog {
     id: root
     property var session: null
-    property url fileUrl: ""
+    property var fileUrls: []
     property bool attach: false
     property bool folder: false
+    readonly property int kNamesShown: 4
+    readonly property bool several: root.fileUrls.length > 1
 
     readonly property bool carried: !root.folder && root.session !== null
-        && root.session.carriedInMessage("" + root.fileUrl)
+        && root.fileUrls.every(url => root.session.carriedInMessage("" + url))
 
-    readonly property string fileName: {
-        const s = decodeURIComponent("" + root.fileUrl)
+    function nameOf(url) {
+        const s = decodeURIComponent("" + url)
         const i = s.lastIndexOf("/")
         return i >= 0 ? s.substring(i + 1) : s
     }
@@ -28,7 +30,7 @@ Dialog {
 
     background: DialogFrame { }
     header: WindowHeader {
-        title: root.folder ? qsTr("Send folder") : qsTr("Send file")
+        title: root.folder ? qsTr("Send folder") : root.several ? qsTr("Send files") : qsTr("Send file")
         showClose: false
     }
     footer: DialogButtons {
@@ -38,27 +40,41 @@ Dialog {
     }
 
     onAccepted: {
-        if (root.session && ("" + root.fileUrl).length > 0) {
+        for (const url of root.fileUrls) {
             if (root.attach) {
-                root.session.attachFile(root.fileUrl)
+                root.session.attachFile(url)
             } else {
-                root.session.sendFile(root.fileUrl)
+                root.session.sendFile(url)
             }
         }
-        root.fileUrl = ""
+        root.fileUrls = []
     }
-    onRejected: root.fileUrl = ""
+    onRejected: root.fileUrls = []
 
     contentItem: ColumnLayout {
         spacing: 12
 
-        MiddleElided {
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
             Layout.topMargin: 4
-            full: root.fileName
-            color: Theme.text
+            spacing: 4
+            Repeater {
+                model: root.fileUrls.slice(0, root.kNamesShown)
+                MiddleElided {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    full: root.nameOf(modelData)
+                    color: Theme.text
+                }
+            }
+            Label {
+                visible: root.fileUrls.length > root.kNamesShown
+                Layout.fillWidth: true
+                text: qsTr("and %1 more").arg(root.fileUrls.length - root.kNamesShown)
+                color: Theme.textDim
+            }
         }
         Label {
             Layout.fillWidth: true
@@ -70,7 +86,13 @@ Dialog {
                     + "if the recipient asks. The app has to be online while seeding. If the folder "
                     + "is deleted, this device can no longer seed it.")
                 : root.carried
-                ? qsTr("This is a small file, it goes inside the message. No direct seeding is needed.")
+                ? (root.several
+                    ? qsTr("These are small files, they go inside the messages. No direct seeding is needed.")
+                    : qsTr("This is a small file, it goes inside the message. No direct seeding is needed."))
+                : root.several
+                ? qsTr("This device will seed the files for an hour. Seeding resumes automatically "
+                    + "if the recipient asks. The app has to be online while seeding. If a file "
+                    + "is deleted, this device can no longer seed it.")
                 : qsTr("This device will seed the file for an hour. Seeding resumes automatically "
                     + "if the recipient asks. The app has to be online while seeding. If the file "
                     + "is deleted, this device can no longer seed it.")

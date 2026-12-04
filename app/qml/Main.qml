@@ -145,6 +145,20 @@ ApplicationWindow {
     }
 
     Component { id: attachingComponent; Item { objectName: "attaching" } }
+
+    // Covers the window until its first page has been drawn.
+    Splash {
+        id: splash
+        anchors.fill: parent
+        readonly property bool pageUp: App.attached && stack.currentItem !== null
+            && stack.currentItem.objectName !== "attaching"
+        onPageUpChanged: if (!pageUp) { splash.done = false }
+        Connections {
+            target: window
+            enabled: splash.pageUp && !splash.done
+            function onFrameSwapped() { splash.done = true }
+        }
+    }
     Component { id: pickerComponent; AccountPicker {} }
     Component { id: mainComponent; MainView {} }
     Component {

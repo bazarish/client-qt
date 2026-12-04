@@ -2580,11 +2580,11 @@ void SessionWorker::saveTorrentFile(const QString& id, const QString& path)
 }
 
 void SessionWorker::shareDownload(
-    const QString& peer, const QString& id, const qint64 localId, const QString& e2eId)
+    const QString& peer, const QString& id, const qint64 localId, const QString& e2eId, const bool forwarded)
 {
     try {
         openSession().shareDownload(peer.toStdString(), id.toStdString(), e2eId.toStdString(),
-            watchFor(*this, localId));
+            watchFor(*this, localId), forwarded);
         emitContacts();
         emitDownloads();
     } catch (const std::exception& e) {

@@ -7,6 +7,7 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
+    hugsContent: true
 
     margins: Theme.spacing
     bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)

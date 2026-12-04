@@ -286,6 +286,7 @@ if(Qt6_FOUND)
             app/icon/bazarish.png
             app/icon/logo.svg
             app/icon/logo-onlight.svg
+            app/icon/mark.svg
     )
 
     set_source_files_properties(app/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -314,6 +315,7 @@ if(Qt6_FOUND)
             app/qml/MessageBubble.qml
             app/qml/AttachmentRow.qml
             app/qml/SeedRate.qml
+            app/qml/Splash.qml
             app/qml/MediaCard.qml
             app/qml/MediaControls.qml
             app/qml/VideoWindow.qml
@@ -404,6 +406,7 @@ if(Qt6_FOUND)
             app/qml/components/Label.qml
             app/qml/components/Icon.qml
             app/qml/components/IconButton.qml
+            app/qml/components/BusyDots.qml
             app/qml/components/IconLabel.qml
             app/qml/components/MenuButton.qml
             app/qml/components/MicrophoneGate.qml

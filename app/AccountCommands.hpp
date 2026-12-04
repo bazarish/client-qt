@@ -149,7 +149,8 @@ signals:
     void requestSeedDownload(const QString& path, bool encrypted);
     void requestSaveTorrentFile(const QString& id, const QString& path);
     void shareDownload(const QString& id, const QString& peer, const QString& e2eId);
-    void requestShareDownload(const QString& peer, const QString& id, qint64 localId, const QString& e2eId);
+    void requestShareDownload(
+        const QString& peer, const QString& id, qint64 localId, const QString& e2eId, bool forwarded);
     void requestContactsFromDevices();
     void requestClearConnectionLog();
     void requestSaveAttachment(const QString& peer, const QString& e2eId,

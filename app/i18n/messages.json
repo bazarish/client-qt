@@ -6761,6 +6761,42 @@
       "zh": "暂停",
       "ar": "إيقاف مؤقت"
     },
+    "Playback speed": {
+      "ru": "Скорость воспроизведения",
+      "es": "Velocidad de reproducción",
+      "zh": "播放速度",
+      "ar": "سرعة التشغيل"
+    },
+    "Send files": {
+      "ru": "Отправить файлы",
+      "es": "Enviar archivos",
+      "zh": "发送多个文件",
+      "ar": "إرسال ملفات"
+    },
+    "and %1 more": {
+      "ru": "и ещё %1",
+      "es": "y %1 más",
+      "zh": "还有 %1 个",
+      "ar": "و%1 أخرى"
+    },
+    "These are small files, they go inside the messages. No direct seeding is needed.": {
+      "ru": "Это небольшие файлы, они будут отправлены внутри сообщений. Прямая раздача не требуется.",
+      "es": "Son archivos pequeños, se enviarán dentro de los mensajes. No hace falta compartirlos directamente.",
+      "zh": "这些是小文件，将随消息一起发送。无需直接分享。",
+      "ar": "هذه ملفات صغيرة، ستُرسَل داخل الرسائل. لا حاجة إلى مشاركتها مباشرةً."
+    },
+    "This device will seed the files for an hour. Seeding resumes automatically if the recipient asks. The app has to be online while seeding. If a file is deleted, this device can no longer seed it.": {
+      "ru": "Это устройство будет раздавать файлы в течение часа. Повторная раздача включится автоматически, если получатель попросит. Во время раздачи приложение должно быть в сети. Если файл будет удалён, его раздача с этого устройства станет невозможной.",
+      "es": "Este dispositivo compartirá los archivos durante una hora. Si el destinatario lo pide, se volverán a compartir automáticamente. Mientras se comparten, la aplicación tiene que estar en línea. Si un archivo se borra, este dispositivo ya no podrá compartirlo.",
+      "zh": "本设备将在一小时内分享这些文件。如果接收方请求，将自动再次分享。分享期间应用需要在线。如果某个文件被删除，本设备将无法再分享它。",
+      "ar": "سيشارك هذا الجهاز الملفات لمدة ساعة. تُستأنف المشاركة تلقائيًا إذا طلبها المستلم. يجب أن يكون التطبيق متصلًا أثناء المشاركة. إذا حُذف ملف فلن يتمكن هذا الجهاز من مشاركته."
+    },
+    "Download all": {
+      "ru": "Скачать всё",
+      "es": "Descargar todo",
+      "zh": "全部下载",
+      "ar": "تنزيل الكل"
+    },
     "Photos and videos": {
       "ru": "Фото и видео",
       "es": "Fotos y vídeos",

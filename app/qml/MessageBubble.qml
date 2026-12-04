@@ -648,7 +648,7 @@ Item {
                 }
                 SeedRate {
                     id: headerRate
-                    visible: delegate.shareHeaded && model.outgoing && (model.transferStage || "").length === 0
+                    visible: delegate.shareHeaded && (model.transferStage || "").length === 0
                         && headerRate.seeding
                     Layout.leftMargin: delegate.kRateGap
                     seedState: model.seedState || ""
@@ -1364,10 +1364,24 @@ Item {
                     ContextMenuItem {
                         text: qsTr("Stop seeding")
                         iconName: "stop"
-                        visible: model.outgoing && model.seedState !== undefined
-                            && model.seedState.startsWith("seeding:")
+                        visible: model.seedState !== undefined && model.seedState.startsWith("seeding:")
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.session.pauseDownload(model.e2eId)
+                    }
+                    ContextMenuItem {
+                        readonly property var fetchable: !delegate.isAlbum || delegate.albumFiles.length < 2 ? []
+                            : delegate.albumFiles.filter((item) => delegate.session.fileKeyed(item.e2eId)
+                                && (!item.outgoing || item.device !== delegate.session.deviceId)
+                                && !item.downloading && !delegate.session.mediaState(item.e2eId, item.attSize).whole)
+                        text: qsTr("Download all")
+                        iconName: "save"
+                        visible: fetchable.length > 0
+                        height: visible ? implicitHeight : 0
+                        onTriggered: {
+                            for (const item of fetchable) {
+                                delegate.session.fetchMedia(item.e2eId)
+                            }
+                        }
                     }
                     ContextMenuItem {
                         text: qsTr("React")

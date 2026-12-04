@@ -29,7 +29,9 @@ ColumnLayout {
     // Nothing of it here yet and nothing asked for: the button fetches instead of playing.
     readonly property bool idle: !root.entry.outgoing && !root.fetching && !root.asked && !root.stream.whole
         && root.stream.have === 0 && (root.stored || root.stream.path.length === 0)
-    readonly property bool busy: !root.stream.whole && !root.ready() && (root.asked || root.fetching || root.waiting)
+    // Only until the fetch is under way: then play waits for the start and plays while the rest comes.
+    readonly property bool busy: !root.stream.whole && !root.ready()
+        && ((root.asked && !root.fetching) || root.waiting)
     spacing: 4
 
     function refresh() {
@@ -73,7 +75,7 @@ ColumnLayout {
             return
         }
         root.session.playTrack(root.entry.e2eId, root.size, root.entry.attName, root.stored,
-            root.entry.localPath || "")
+            root.entry.localPath || "", root.entry.peer || "")
     }
     function refuse() {
         if (root.refusalShown || root.stream.whole) {
@@ -135,9 +137,8 @@ ColumnLayout {
         busy: root.busy
         onPlayRequested: root.begin()
     }
-    BusyIndicator {
+    BusyDots {
         visible: root.video && root.busy
-        running: visible
         implicitWidth: root.kBusySize
         implicitHeight: root.kBusySize
     }

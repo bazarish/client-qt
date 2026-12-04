@@ -1377,10 +1377,10 @@ QObject* SessionController::track() const
     return track_;
 }
 
-bool SessionController::playTrack(
-    const QString& e2eId, const qint64 size, const QString& name, const bool stored, const QString& localPath)
+bool SessionController::playTrack(const QString& e2eId, const qint64 size, const QString& name, const bool stored,
+    const QString& localPath, const QString& peer)
 {
-    return startTrack(activePeer_, e2eId, size, name, stored, localPath);
+    return startTrack(peer.isEmpty() ? activePeer_ : peer, e2eId, size, name, stored, localPath);
 }
 
 bool SessionController::startTrack(const QString& peer, const QString& e2eId, const qint64 size, const QString& name,
@@ -1674,12 +1674,19 @@ void SessionController::sendPending(const QString& text)
     QString replyTo = takeReply();
     QString caption = text;
     QString head;
-    for (qsizetype i = 0; i < items.size(); ++i) {
-        if (i % static_cast<qsizetype>(bazarish::kMaxAlbumItems) == 0) {
+    qsizetype grouped = 0;
+    for (const PendingAttachment& item : items) {
+        const QString id = newE2eId();
+        // A folder is saved where the user picks at once, the rest is kept encrypted: it never joins an album.
+        if (item.folder) {
+            emit commands_.sendFile(activePeer_, item.path, replyTo, id, caption, QString());
+            replyTo.clear();
+            caption.clear();
+            continue;
+        }
+        if (grouped++ % static_cast<qsizetype>(bazarish::kMaxAlbumItems) == 0) {
             head.clear();
         }
-        const PendingAttachment& item = items.at(i);
-        const QString id = newE2eId();
         if (item.picture) {
             PictureStore::instance().put(id, item.bytes);
             emit commands_.sendPicture(

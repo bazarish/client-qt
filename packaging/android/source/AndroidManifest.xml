@@ -62,6 +62,12 @@
                 android:name="android.app.arguments"
                 android:value="--ui" />
           <meta-data
+                android:name="android.app.splash_screen_drawable"
+                android:resource="@drawable/splash" />
+          <meta-data
+                android:name="android.app.splash_screen_sticky"
+                android:value="true" />
+          <meta-data
                 android:name="android.app.background_running"
                 android:value="true" />
         </activity>
@@ -76,6 +82,12 @@
           <meta-data
                 android:name="android.app.arguments"
                 android:value="--ui" />
+          <meta-data
+                android:name="android.app.splash_screen_drawable"
+                android:resource="@drawable/splash" />
+          <meta-data
+                android:name="android.app.splash_screen_sticky"
+                android:value="true" />
           <meta-data
                 android:name="android.app.background_running"
                 android:value="true" />

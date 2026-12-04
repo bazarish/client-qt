@@ -39,12 +39,11 @@ RowLayout {
             Accessible.name: root.playing ? qsTr("Pause") : root.startIcon === "play" ? qsTr("Play") : qsTr("Download")
             onClicked: root.playing ? root.player.pause() : root.playRequested()
         }
-        BusyIndicator {
+        BusyDots {
             anchors.centerIn: parent
             visible: !root.playing && root.busy
-            running: visible
-            implicitWidth: root.kBusySize * root.shrink
-            implicitHeight: root.kBusySize * root.shrink
+            width: root.kBusySize * root.shrink
+            height: root.kBusySize * root.shrink
         }
     }
     ColumnLayout {

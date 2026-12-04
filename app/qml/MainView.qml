@@ -312,7 +312,7 @@ Item {
         id: settings
         session: root.session
         onShowInvite: inviteSheet.openFrom(settings)
-        onShowSignWithKey: signWithKeySheet.openFrom(settings)
+        onShowSignWithKey: signWithKeySheet.open()
         onShowStorage: storagePage.openFrom(settings)
         onShowConnectionLog: connectionLog.openFrom(settings)
         onShowIdentifiers: identifiersPage.openFrom(settings)

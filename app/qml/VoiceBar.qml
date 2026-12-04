@@ -93,6 +93,7 @@ Rectangle {
             TapHandler { onTapped: root.session.openPlayingVoice() }
         }
         IconButton {
+            id: playPause
             shrink: root.kShrink
             readonly property bool paused: !!root.session && root.session.voicePaused
             iconName: paused ? "play" : "pause"
@@ -104,6 +105,7 @@ Rectangle {
             stretched: true
             session: root.session
             e2eId: root.session ? root.session.voicePlaying : ""
+            speedHeight: playPause.implicitHeight
             durationMs: root.session ? root.session.voicePlayingDurationMs : 0
             wave: root.session ? root.session.voicePlayingWave : ""
         }

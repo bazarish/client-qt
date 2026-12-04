@@ -413,6 +413,13 @@ WindowPopup {
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                 validator: RegularExpressionValidator { regularExpression: /[A-Za-z0-9]*/ }
                 placeholderText: qsTr("Word")
+                color: Theme.text
+                placeholderTextColor: Theme.textDim
+                background: Rectangle {
+                    radius: Theme.radiusSmall
+                    color: Theme.control
+                    border.color: wordField.activeFocus ? Theme.green : Theme.controlEdge
+                }
             }
         }
     }

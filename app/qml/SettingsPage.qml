@@ -180,7 +180,7 @@ WindowPopup {
                             iconName: "key"
                             text: qsTr("Sign with the account key")
                             enabled: root.session !== null && root.session.primaryDevice
-                            onClicked: { root.close(); root.showSignWithKey() }
+                            onClicked: root.showSignWithKey()
                         }
                     }
                 }

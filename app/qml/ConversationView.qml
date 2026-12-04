@@ -171,7 +171,7 @@ Item {
     }
     FileDialog {
         id: resendPickDialog
-        onAccepted: { resendSendOptions.fileUrl = selectedFile; resendSendOptions.open() }
+        onAccepted: { resendSendOptions.fileUrls = [selectedFile]; resendSendOptions.open() }
     }
     FileSendDialog {
         id: resendSendOptions

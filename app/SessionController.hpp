@@ -407,8 +407,9 @@ public:
     Q_INVOKABLE void toggleVoicePause();
     Q_INVOKABLE void openPlayingVoice();
     // A sound sent as a file, played by the account so it outlives its bubble.
+    // peer: the chat the file came in, when it is not the open one.
     Q_INVOKABLE bool playTrack(const QString& e2eId, qint64 size, const QString& name, bool stored,
-        const QString& localPath);
+        const QString& localPath, const QString& peer = QString());
     Q_INVOKABLE void resumeTrack();
     Q_INVOKABLE void stopTrack();
     Q_INVOKABLE void openPlayingTrack();

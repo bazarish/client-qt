@@ -252,8 +252,7 @@ ColumnLayout {
     }
     SeedRate {
         id: rate
-        visible: !root.headed && !root.seed && root.entry.outgoing && root.entry.transferStage.length === 0
-            && rate.seeding
+        visible: !root.headed && !root.seed && root.entry.transferStage.length === 0 && rate.seeding
         Layout.fillWidth: true
         seedState: root.entry.seedState || ""
     }

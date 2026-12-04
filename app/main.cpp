@@ -24,6 +24,8 @@
 #include "AndroidWindow.hpp"
 #include "CoreMain.hpp"
 #include "CoreSocket.hpp"
+
+#include <QtCore/qcoreapplication_platform.h>
 #endif
 
 #pragma push_macro("emit")
@@ -98,6 +100,7 @@ namespace {
 constexpr const char* kSurfaceViewContainer = "0";
 // Qt draws no text handles or menu and selects no word: the app's own selection menu does.
 constexpr const char* kNoQtTextHandles = "1";
+constexpr int kSplashFadeMs = 200;
 
 }  // namespace
 #endif
@@ -435,6 +438,15 @@ int main(int argc, char** argv)
     if (engine.rootObjects().isEmpty()) {
         exitWith(EXIT_FAILURE);
     }
+#ifdef Q_OS_ANDROID
+    // The system's splash shows the same mark until the window's own has been drawn.
+    if (auto* const shown = qobject_cast<QQuickWindow*>(engine.rootObjects().first())) {
+        QObject::connect(
+            shown, &QQuickWindow::frameSwapped, &app,
+            []() { QNativeInterface::QAndroidApplication::hideSplashScreen(kSplashFadeMs); },
+            Qt::SingleShotConnection);
+    }
+#endif
 
     const auto raiseWindow = [&engine]() {
         if (engine.rootObjects().isEmpty()) {

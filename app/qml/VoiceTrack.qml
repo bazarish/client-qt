@@ -12,6 +12,9 @@ RowLayout {
     property real durationMs: 0
     property string wave: ""
     property bool stretched: false
+    // As tall as the play button beside it, so a finger finds it.
+    property real speedHeight: 40
+    readonly property int kSpeedPadding: 8
     readonly property bool playing: !!root.session && root.e2eId.length > 0
         && root.session.voicePlaying === root.e2eId
     spacing: 8
@@ -102,18 +105,25 @@ RowLayout {
         font.pixelSize: Theme.fontSmall
     }
     Item { visible: !root.stretched; Layout.fillWidth: true }
-    Label {
-        text: qsTr("%1x").arg(root.session ? root.session.voiceSpeed : 1)
-        color: (root.session && root.session.voiceSpeed > 1) ? Theme.accent : Theme.textDim
-        font.pixelSize: Theme.fontSmall
-        Layout.preferredWidth: Math.ceil(speedWidth.advanceWidth)
-        horizontalAlignment: Text.AlignRight
+    Rectangle {
+        Layout.preferredWidth: Math.ceil(speedWidth.advanceWidth) + 2 * root.kSpeedPadding
+        Layout.preferredHeight: root.speedHeight
+        radius: Theme.radiusSmall
+        color: speedTap.pressed ? Theme.pressed : (speedHover.hovered ? Theme.surfaceAlt : "transparent")
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Playback speed")
+        Label {
+            anchors.centerIn: parent
+            text: qsTr("%1x").arg(root.session ? root.session.voiceSpeed : 1)
+            color: (root.session && root.session.voiceSpeed > 1) ? Theme.accent : Theme.textDim
+            font.pixelSize: Theme.fontSmall
+        }
         TextMetrics {
             id: speedWidth
             font.pixelSize: Theme.fontSmall
             text: qsTr("1.5x")
         }
-        TapHandler { onTapped: root.session.cycleVoiceSpeed() }
-        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        TapHandler { id: speedTap; onTapped: root.session.cycleVoiceSpeed() }
+        HoverHandler { id: speedHover; cursorShape: Qt.PointingHandCursor }
     }
 }

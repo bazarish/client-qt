@@ -224,6 +224,7 @@ ListView {
                     video: root.sheet.session.playableKind(root.row.name) === "video"
                     entry: ({
                         e2eId: root.row.id,
+                        peer: root.row.peer,
                         attName: root.row.name,
                         attSize: root.row.size,
                         outgoing: root.row.own,

@@ -55,8 +55,11 @@ Popup {
     modal: true
     focus: true
     width: Math.min(root.preferredWidth, parent ? parent.width - Theme.windowSideRoom : root.preferredWidth)
-    // Every window is as tall as the room, so its header and back button stay put.
-    height: parent ? root.room - Theme.windowTopRoom : implicitHeight
+    // A window is as tall as the room, so its header and back button stay put; a short one asks to hug its content.
+    property bool hugsContent: false
+    height: !parent ? implicitHeight
+        : root.hugsContent ? Math.min(root.room - Theme.windowTopRoom, implicitHeight)
+        : root.room - Theme.windowTopRoom
     padding: 0
     background: DialogFrame { }
 

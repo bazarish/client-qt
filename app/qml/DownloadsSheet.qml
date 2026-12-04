@@ -297,6 +297,13 @@ WindowPopup {
                     id: search
                     Layout.fillWidth: true
                     placeholderText: qsTr("Search downloads")
+                    color: Theme.text
+                    placeholderTextColor: Theme.textDim
+                    background: Rectangle {
+                        radius: Theme.radiusSmall
+                        color: Theme.control
+                        border.color: search.activeFocus ? Theme.green : Theme.controlEdge
+                    }
                 }
                 Repeater {
                     model: [
