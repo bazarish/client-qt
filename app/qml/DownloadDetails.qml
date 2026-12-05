@@ -154,7 +154,7 @@ ListView {
                         anchors.fill: parent
                         enabled: !root.checking && (toggle.running || root.sheet.canResume(root.row))
                         opacity: enabled ? 1 : root.kIdleOpacity
-                        iconName: toggle.running ? "stop" : "play"
+                        iconName: toggle.running ? "blocked" : "signal"
                         Accessible.name: toggle.running ? qsTr("Stop") : qsTr("Resume")
                         background: Rectangle {
                             radius: Theme.radiusSmall

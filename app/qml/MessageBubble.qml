@@ -1360,7 +1360,7 @@ Item {
                     }
                     ContextMenuItem {
                         text: qsTr("Stop seeding")
-                        iconName: "stop"
+                        iconName: "blocked"
                         visible: model.seedState !== undefined && model.seedState.startsWith("seeding:")
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.session.pauseDownload(model.e2eId)

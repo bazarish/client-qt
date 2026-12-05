@@ -450,7 +450,7 @@ WindowPopup {
                                             anchors.fill: parent
                                             enabled: rowToggle.running || root.canResume(row.modelData)
                                             opacity: rowToggle.enabled ? 1 : root.kIdleOpacity
-                                            iconName: rowToggle.running ? "stop" : "play"
+                                            iconName: rowToggle.running ? "blocked" : "signal"
                                             Accessible.name: rowToggle.running ? qsTr("Stop") : qsTr("Resume")
                                             onClicked: root.toggle(row.modelData)
                                         }
@@ -625,16 +625,13 @@ WindowPopup {
             acceptText: qsTr("Encrypted torrent")
             rejectText: qsTr("Plain torrent")
             positive: true
-            showCancel: true
-            cancelOnOwnLine: true
             onAccepted: seedKind.choose(true)
             onRejected: seedKind.choose(false)
-            onCancelled: seedKind.close()
         }
         background: DialogFrame { }
         header: WindowHeader {
             title: qsTr("New share")
-            showClose: false
+            onCloseClicked: seedKind.close()
         }
         contentItem: Label {
             text: qsTr("An encrypted share suits exchange inside the messenger, its content is unavailable to outside observers. A plain share suits public files, such files can be fetched with third-party torrent clients that support I2P.")

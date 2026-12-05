@@ -199,7 +199,7 @@ try {
     QQuickItem* const shortTrash = buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("trash"));
     CHECK(longTrash->mapToItem(content, QPointF(longTrash->width(), 0)).x() <= content->width());
     CHECK(qFuzzyCompare(longTrash->mapToItem(content, QPointF()).x(), shortTrash->mapToItem(content, QPointF()).x()));
-    QQuickItem* const settling = buttonInRowOf(content, kLongName, QStringLiteral("play"));
+    QQuickItem* const settling = buttonInRowOf(content, kLongName, QStringLiteral("signal"));
     CHECK(!settling->isEnabled());
     bool spinning = false;
     for (QQuickItem* const sibling : settling->parentItem()->childItems()) {
@@ -312,7 +312,7 @@ try {
     QQuickItem* const term = buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("infinity"));
     click(window, term);
     CHECK(session->property("forever").toStringList() == QStringList{QStringLiteral("d-enc:on")});
-    click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("stop")));
+    click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("blocked")));
     CHECK(session->property("paused").toStringList() == QStringList{QStringLiteral("d-enc")});
     click(window, buttonInRowOf(content, kLongName, QStringLiteral("trash")));
     CHECK(session->property("removed").toStringList() == QStringList{QStringLiteral("d-bad:app")});
