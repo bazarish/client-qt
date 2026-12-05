@@ -31,6 +31,14 @@ struct FileFacts {
     qint64 size = -1;
 };
 FileFacts factsOf(const QString& location);
+QString mimeOf(const QString& location);
+
+// Android: the shared Downloads, where this app's own files are read and written by path.
+QString downloadsFolder();
+QString freePathIn(const QDir& folder, const QString& name);
+#ifdef Q_OS_ANDROID
+bool showDownloads();
+#endif
 
 std::shared_ptr<const client::FileSource> deviceFiles();
 

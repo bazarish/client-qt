@@ -40,7 +40,6 @@
 #include <QByteArray>
 #include <QDateTime>
 #include <QEvent>
-#include <QFile>
 #include <QSet>
 #include <chrono>
 #include <QTimer>
@@ -2564,13 +2563,14 @@ void SessionWorker::addDownload(const QString& source, const QString& folder)
         if (source.startsWith(QLatin1String(kMagnetScheme))) {
             session_->addDownloadMagnet(source.trimmed().toStdString(), toPath(folder));
         } else {
-            QFile file(source);
-            if (!file.open(QIODevice::ReadOnly)) {
-                throw bazarish::client::LocalError(
-                    bazarish::client::LocalFailure::eFileUnreadable, "the .torrent file cannot be read");
+            bazarish::Bytes torrent;
+            try {
+                torrent = readWhole(source);
+            } catch (const std::exception& error) {
+                throw bazarish::client::LocalError(bazarish::client::LocalFailure::eFileUnreadable,
+                    std::string("the .torrent file cannot be read: ") + error.what());
             }
-            const QByteArray content = file.readAll();
-            session_->addDownloadTorrent(bazarish::Bytes(content.begin(), content.end()), toPath(folder));
+            session_->addDownloadTorrent(torrent, toPath(folder));
         }
         emitDownloads();
     });
@@ -2579,14 +2579,19 @@ void SessionWorker::addDownload(const QString& source, const QString& folder)
 void SessionWorker::seedDownload(const QString& path, const bool encrypted)
 {
     withSession([&] {
-        session_->seedDownload(toPath(path), encrypted);
+        session_->seedDownload(path.toStdString(), encrypted);
         emitDownloads();
     });
 }
 
 void SessionWorker::saveTorrentFile(const QString& id, const QString& path)
 {
-    withSession([&] { session_->saveTorrentFile(id.toStdString(), toPath(path)); });
+    withSession([&] {
+        const bazarish::Bytes torrent = session_->torrentFileOf(id.toStdString());
+        const std::unique_ptr<bazarish::client::FileOutput> out = openOutput(path);
+        out->write(torrent);
+        out->finish();
+    });
 }
 
 void SessionWorker::shareDownload(

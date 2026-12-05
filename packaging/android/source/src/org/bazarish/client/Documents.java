@@ -1,11 +1,15 @@
 // Bazarish project (c) 2026
 package org.bazarish.client;
 
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
@@ -87,6 +91,34 @@ public final class Documents {
         } catch (Exception e) {
             Log.w(TAG, "a document did not answer for its size: " + e);
             return -1;
+        }
+    }
+
+    // The type the provider gives, or "" when it does not say.
+    public static String mime(Context context, String uri) {
+        try {
+            String type = context.getContentResolver().getType(Uri.parse(uri));
+            return type == null ? "" : type;
+        } catch (Exception e) {
+            Log.w(TAG, "a document did not answer for its type: " + e);
+            return "";
+        }
+    }
+
+    // Files the app makes in the shared Downloads it reads and writes there by path.
+    public static String downloads() {
+        return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            .getAbsolutePath();
+    }
+
+    public static boolean showDownloads(Context context) {
+        try {
+            context.startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Log.w(TAG, "nothing shows Downloads: " + e);
+            return false;
         }
     }
 

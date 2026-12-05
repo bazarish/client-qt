@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
+#include <QMimeDatabase>
 #include <QStandardPaths>
 
 #ifdef Q_OS_ANDROID
@@ -29,6 +30,7 @@
 
 #include <array>
 #include <cstddef>
+#include <istream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -179,6 +181,67 @@ private:
     int fd_;
 };
 
+class DocumentBuffer : public std::streambuf {
+public:
+    explicit DocumentBuffer(const QString& uri)
+        : fd_(openDescriptor(uri, QStringLiteral("r")))
+    {
+    }
+    DocumentBuffer(const DocumentBuffer&) = delete;
+    DocumentBuffer& operator=(const DocumentBuffer&) = delete;
+
+    ~DocumentBuffer() override
+    {
+        // Read only: closing cannot lose anything.
+        static_cast<void>(::close(fd_));
+    }
+
+protected:
+    int_type underflow() override
+    {
+        ssize_t got = -1;
+        do {
+            got = ::read(fd_, buffer_.data(), buffer_.size());
+        } while (got < 0 && errno == EINTR);
+        if (got <= 0) {
+            return traits_type::eof();
+        }
+        setg(buffer_.data(), buffer_.data(), buffer_.data() + got);
+        return traits_type::to_int_type(buffer_.front());
+    }
+
+    pos_type seekoff(const off_type offset, const std::ios_base::seekdir dir, const std::ios_base::openmode) override
+    {
+        const int whence = dir == std::ios_base::beg ? SEEK_SET : dir == std::ios_base::cur ? SEEK_CUR : SEEK_END;
+        const off_type unread = dir == std::ios_base::cur ? egptr() - gptr() : 0;
+        const off_t at = ::lseek(fd_, static_cast<off_t>(offset - unread), whence);
+        setg(nullptr, nullptr, nullptr);
+        return at < 0 ? pos_type(off_type(-1)) : pos_type(at);
+    }
+
+    pos_type seekpos(const pos_type position, const std::ios_base::openmode which) override
+    {
+        return seekoff(off_type(position), std::ios_base::beg, which);
+    }
+
+private:
+    int fd_;
+    std::array<char, kReadChunkBytes> buffer_{};
+};
+
+class DocumentStream : public std::istream {
+public:
+    explicit DocumentStream(const QString& uri)
+        : std::istream(nullptr)
+        , buffer_(uri)
+    {
+        rdbuf(&buffer_);
+    }
+
+private:
+    DocumentBuffer buffer_;
+};
+
 class DeviceFiles : public client::FileSource {
 public:
     bool exists(const std::string& location) const override
@@ -200,6 +263,15 @@ public:
             return std::make_unique<DocumentInput>(where);
         }
         return local_->open(location);
+    }
+
+    std::unique_ptr<std::istream> stream(const std::string& location) const override
+    {
+        const QString where = QString::fromStdString(location);
+        if (isDocumentUri(where)) {
+            return std::make_unique<DocumentStream>(where);
+        }
+        return local_->stream(location);
     }
 
 private:
@@ -230,6 +302,49 @@ FileFacts factsOf(const QString& location)
     }
     return FileFacts{info.fileName(), info.exists() ? info.size() : -1};
 }
+
+QString mimeOf(const QString& location)
+{
+#ifdef Q_OS_ANDROID
+    if (isDocumentUri(location)) {
+        return QJniObject::callStaticObjectMethod(kDocuments, "mime",
+            "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+            QNativeInterface::QAndroidApplication::context().object(), jniString(location).object<jstring>())
+            .toString();
+    }
+#endif
+    return QMimeDatabase().mimeTypeForFile(location, QMimeDatabase::MatchExtension).name();
+}
+
+QString downloadsFolder()
+{
+#ifdef Q_OS_ANDROID
+    return QJniObject::callStaticObjectMethod(kDocuments, "downloads", "()Ljava/lang/String;").toString();
+#else
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    return dir.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::HomeLocation) : dir;
+#endif
+}
+
+QString freePathIn(const QDir& folder, const QString& name)
+{
+    const QFileInfo wanted(name);
+    QString path = folder.filePath(name);
+    for (int copy = 1; QFileInfo::exists(path); ++copy) {
+        path = folder.filePath(wanted.suffix().isEmpty()
+                ? QStringLiteral("%1 (%2)").arg(wanted.completeBaseName()).arg(copy)
+                : QStringLiteral("%1 (%2).%3").arg(wanted.completeBaseName()).arg(copy).arg(wanted.suffix()));
+    }
+    return path;
+}
+
+#ifdef Q_OS_ANDROID
+bool showDownloads()
+{
+    return QJniObject::callStaticMethod<jboolean>(kDocuments, "showDownloads", "(Landroid/content/Context;)Z",
+        QNativeInterface::QAndroidApplication::context().object());
+}
+#endif
 
 std::shared_ptr<const client::FileSource> deviceFiles()
 {
@@ -272,13 +387,7 @@ void saveIntoFolder(const QDir& folder, const QString& fileName, const QByteArra
     if (!folder.mkpath(QStringLiteral("."))) {
         throw std::runtime_error("the folder to save into cannot be made");
     }
-    const QFileInfo wanted(fileName);
-    QString path = folder.filePath(fileName);
-    for (int copy = 1; QFileInfo::exists(path); ++copy) {
-        path = folder.filePath(QStringLiteral("%1 (%2).%3")
-                .arg(wanted.completeBaseName()).arg(copy).arg(wanted.suffix()));
-    }
-    const std::unique_ptr<client::FileOutput> out = openOutput(path);
+    const std::unique_ptr<client::FileOutput> out = openOutput(freePathIn(folder, fileName));
     out->write(bazarish::viewOf(
         std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size()))));
     out->finish();

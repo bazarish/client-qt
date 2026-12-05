@@ -57,7 +57,6 @@
 #include <QImage>
 #include <QAudioOutput>
 #include <QMediaPlayer>
-#include <QMimeDatabase>
 #include <QQuickItemGrabResult>
 #include <chrono>
 #include <cstring>
@@ -1312,8 +1311,7 @@ void SessionController::attachMediaFiles(const QStringList& fileUrls)
 {
     QStringList pictures;
     for (const QString& url : fileUrls) {
-        const QString mime = QMimeDatabase().mimeTypeForFile(dialogTarget(url), QMimeDatabase::MatchExtension).name();
-        if (mime.startsWith(QStringLiteral("video/"))) {
+        if (mimeOf(dialogTarget(url)).startsWith(QStringLiteral("video/"))) {
             sendMedia(url);
         } else {
             pictures << url;
@@ -1463,8 +1461,8 @@ void SessionController::playNextTrack()
             || next.attMime == QLatin1StringView(bazarish::client::kFolderMime)) {
             continue;
         }
-        const bool stored = fileKeyed(next.e2eId) && (!next.outgoing || next.device != deviceId_);
         const QString localPath = next.outgoing ? next.attSrcPath : next.savedPath;
+        const bool stored = fileInStore(next.e2eId, next.outgoing, next.device, localPath);
         const QVariantMap state
             = stored ? mediaState(next.e2eId, next.attSize) : fileStream(next.e2eId, next.attSize, localPath);
         if (state.value(QStringLiteral("whole")).toBool()) {
@@ -1495,6 +1493,12 @@ void SessionController::openPlayingTrack()
 bool SessionController::fileKeyed(const QString& e2eId) const
 {
     return !store_.mediaKey(e2eId).isEmpty();
+}
+
+bool SessionController::fileInStore(
+    const QString& e2eId, const bool outgoing, const QString& device, const QString& localPath) const
+{
+    return fileKeyed(e2eId) && (!outgoing || device != deviceId_ || isDocumentUri(localPath));
 }
 
 QString SessionController::playableKind(const QString& name) const

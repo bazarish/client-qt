@@ -35,12 +35,6 @@ Rectangle {
         { name: qsTr("command"), open: "!!", close: "!!" }
     ]
 
-    function sendPictures(sources) {
-        if (root.session) {
-            root.session.attachPictureFiles(sources)
-        }
-    }
-
     readonly property int pendingCount: pendingStrip.count
     readonly property int textRoom: root.session ? root.session.textRoom : 0
     property int textBytes: 0
@@ -721,7 +715,7 @@ Rectangle {
 
     Connections {
         target: App
-        function onPicturesPicked(uris) { root.sendPictures(uris) }
+        function onPicturesPicked(uris) { if (root.session) { root.session.attachMediaFiles(uris) } }
     }
     FileSendDialog {
         id: sendOptions

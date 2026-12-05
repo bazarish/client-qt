@@ -162,6 +162,10 @@ WindowPopup {
     }
 
     function askFolder(source) {
+        if (Qt.platform.os === "android") {
+            root.session.addDownload(source, String(root.session.downloadFolder))
+            return
+        }
         root.pendingSource = source
         folderDialog.open()
     }
@@ -188,7 +192,13 @@ WindowPopup {
                     }
                     ContextMenuItem { text: qsTr("Torrent file..."); onTriggered: torrentDialog.open() }
                     ContextMenuItem { text: qsTr("Seed a file..."); onTriggered: seedKind.ask(false) }
-                    ContextMenuItem { text: qsTr("Seed a folder..."); onTriggered: seedKind.ask(true) }
+                    ContextMenuItem {
+                        readonly property bool offered: Qt.platform.os !== "android"
+                        text: qsTr("Seed a folder...")
+                        visible: offered
+                        height: offered ? implicitHeight : 0
+                        onTriggered: seedKind.ask(true)
+                    }
                 }
             }
         }
@@ -511,7 +521,7 @@ WindowPopup {
                                     }
                                 }
                                 MenuButton {
-                                    visible: row.modelData.lost.length > 0
+                                    visible: row.modelData.lost.length > 0 && Qt.platform.os !== "android"
                                     text: qsTr("Specify new location")
                                     onClicked: root.relocate(row.modelData)
                                 }

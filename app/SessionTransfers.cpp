@@ -7,8 +7,12 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
-#include <QStandardPaths>
 #include <QUrl>
+
+#pragma push_macro("emit")
+#undef emit
+#include <bazarish/Log.hpp>
+#pragma pop_macro("emit")
 
 #if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
 #include <QDBusConnection>
@@ -49,13 +53,17 @@ void SessionController::saveFolderInto(const QString& peer, const QString& e2eId
     emit commands_.saveAttachment(peer, e2eId, dest, token);
 }
 
+void SessionController::saveAttachmentToDownloads(
+    const QString& peer, const QString& e2eId, const QString& name, qint64 token)
+{
+    const QString dest = freePathIn(QDir(downloadsFolder()), safeSaveName(name));
+    conversation_.setDownloadProgressForId(token, 0, 0);
+    emit commands_.saveAttachment(peer, e2eId, dest, token);
+}
+
 QUrl SessionController::defaultSaveUrl(const QString& fileName) const
 {
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    if (dir.isEmpty()) {
-        dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    }
-    return QUrl::fromLocalFile(QDir(dir).filePath(safeSaveName(fileName)));
+    return QUrl::fromLocalFile(QDir(downloadsFolder()).filePath(safeSaveName(fileName)));
 }
 
 void SessionController::onTransferStage(
@@ -194,11 +202,7 @@ void SessionController::watchDownloads(const bool on)
 
 QUrl SessionController::downloadFolder() const
 {
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    if (dir.isEmpty()) {
-        dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    }
-    return QUrl::fromLocalFile(dir);
+    return QUrl::fromLocalFile(downloadsFolder());
 }
 
 void SessionController::addDownload(const QString& source, const QString& folderUrl)
@@ -302,6 +306,12 @@ void SessionController::showInFolder(const QString& path) const
         return;
     }
     const QFileInfo info(path);
+#ifdef Q_OS_ANDROID
+    if (!(info.isFile() ? QDesktopServices::openUrl(QUrl::fromLocalFile(info.absoluteFilePath())) : showDownloads())) {
+        bazarish::log::warn("nothing on the phone opened a saved file or Downloads");
+    }
+    return;
+#endif
 #if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
     if (info.exists()) {
         QDBusInterface fm(QStringLiteral("org.freedesktop.FileManager1"),

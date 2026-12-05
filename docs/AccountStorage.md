@@ -76,13 +76,16 @@ conversation by conversation, and drops old history a conversation at a time.
 
 **Where the bytes are.** The transcript's `messages` table holds text and
 metadata. Pictures and voice notes are kept beside it in the same file under
-`picture:<id>` and `voice:<id>`. A file sent stays where it was; a folder or a plain
-torrent received lands where the user saved it, its part beside it while it comes. A
-received encrypted file, or a video too large for its message, lies in the file store,
-the folder beside the database named after it with `.vault` added: the torrent's
-ciphertext, the key in the `media_keys` table, which also holds the key of every
-encrypted torrent this account sent. For a plain file fetched to play, the store notes
-how much of it is in and where it is saved, until it is whole.
+`picture:<id>` and `voice:<id>`. A file sent stays where it was, unless only the
+platform opens it (an Android document): such a file is read once into the file store,
+and one seeded in Downloads goes from there with its row. A folder or a plain torrent
+received lands where the user saved it, on Android in the shared Downloads, its part
+beside it while it comes. A received encrypted file, or a video too large for its
+message, lies in the file store, the folder beside the database named after it with
+`.vault` added: the torrent's ciphertext, the key in the `media_keys` table, which
+also holds the key of every encrypted torrent this account sent. For a plain file
+fetched to play, the store notes how much of it is in and where it is saved, until it
+is whole.
 
 Every byte and name in the store goes through AES-256-CTR keyed by
 `HMAC-SHA256(deliverySecret, "bz-filestorage")`, the secret from the account's meta,

@@ -9,6 +9,8 @@ readonly kAbi=arm64-v8a
 readonly kTriple=aarch64-linux-android
 readonly kOpenSsl=3.5.7
 readonly kBoost=1.87.0
+# i2pd's torrents read JSON and URLs with Boost; the step mark names them so a change rebuilds it.
+readonly kBoostLibraries=program_options,json,url
 readonly kSqlCipher=4.19.0
 readonly kOpus=1.5.2
 readonly kQrencode=4.1.1
@@ -66,20 +68,21 @@ if step openssl; then
     done_with openssl
 fi
 
-if step boost; then
+if step "boost-${kBoostLibraries//,/-}"; then
     fetch "https://archives.boost.io/release/$kBoost/source/boost_${kBoost//./_}.tar.bz2" \
         "boost-$kBoost.tar.bz2"
     unpack "boost-$kBoost.tar.bz2" "boost_${kBoost//./_}"
-    ./bootstrap.sh --with-libraries=program_options
+    ./bootstrap.sh --with-libraries="$kBoostLibraries"
     cat > android-config.jam <<EOF
 using clang : android : $kCxx : <archiver>$kAr <ranlib>$kToolchain/bin/llvm-ranlib ;
 EOF
     ./b2 -j"$kJobs" --user-config=android-config.jam toolset=clang-android target-os=android \
         architecture=arm address-model=64 binary-format=elf abi=aapcs \
-        link=static threading=multi variant=release cxxflags=-fPIC --with-program_options \
+        link=static threading=multi variant=release cxxflags=-fPIC \
+        $(printf -- '--with-%s ' ${kBoostLibraries//,/ }) \
         --prefix="$kPrefix" install
     cd "$kWork" && rm -rf "boost_${kBoost//./_}"
-    done_with boost
+    done_with "boost-${kBoostLibraries//,/-}"
 fi
 
 if step opus; then

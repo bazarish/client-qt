@@ -11,6 +11,8 @@ ListView {
     property var files: null
 
     readonly property bool checking: root.row.phase === "checking"
+    // A copy made in the store when seeding a phone document: its key stays with the core.
+    readonly property bool seededFromStore: root.row.stored && root.row.peer.length === 0
     readonly property string dateFormat: "d MMM yyyy hh:mm"
     readonly property int kToggleSize: 36
     readonly property int kHaveBarWidth: 60
@@ -225,6 +227,7 @@ ListView {
 
             Loader {
                 active: !root.row.folder && root.sheet.session.playableKind(root.row.name).length > 0
+                    && !root.seededFromStore
                 visible: active
                 Layout.fillWidth: true
                 sourceComponent: FilePlayer {
@@ -282,7 +285,7 @@ ListView {
                 onClicked: root.sheet.session.showInFolder(root.row.path)
             }
             MenuButton {
-                visible: root.row.stored
+                visible: root.row.stored && !root.seededFromStore
                 enabled: root.row.progress >= 1
                 Layout.fillWidth: true
                 iconName: "save"
@@ -290,7 +293,7 @@ ListView {
                 onClicked: root.sheet.saveStored(root.row)
             }
             MenuButton {
-                visible: root.row.lost.length > 0
+                visible: root.row.lost.length > 0 && Qt.platform.os !== "android"
                 Layout.fillWidth: true
                 text: qsTr("Specify new location")
                 onClicked: root.sheet.relocate(root.row)

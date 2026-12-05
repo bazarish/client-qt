@@ -371,6 +371,9 @@ public:
     Q_INVOKABLE void releaseMedia(QObject* player);
     Q_INVOKABLE QString playableKind(const QString& name) const;
     Q_INVOKABLE bool fileKeyed(const QString& e2eId) const;
+    // Fetched, or sent from a document, which is read into the store once.
+    Q_INVOKABLE bool fileInStore(
+        const QString& e2eId, bool outgoing, const QString& device, const QString& localPath) const;
     Q_INVOKABLE QVariantMap fileStream(const QString& e2eId, qint64 size, const QString& localPath) const;
     Q_INVOKABLE bool attachFile(
         QObject* player, const QString& e2eId, qint64 size, const QString& name, const QString& localPath);
@@ -512,6 +515,8 @@ public:
     Q_INVOKABLE void saveAttachmentToFile(const QString& peer, const QString& e2eId,
         const QString& fileUrl, qint64 token);
     Q_INVOKABLE QUrl defaultSaveUrl(const QString& fileName) const;
+    Q_INVOKABLE void saveAttachmentToDownloads(const QString& peer, const QString& e2eId, const QString& name,
+        qint64 token);
     Q_INVOKABLE void saveFolderInto(const QString& peer, const QString& e2eId, const QString& name,
         const QString& folderUrl, qint64 token);
     Q_INVOKABLE bool fileExists(const QString& path) const;

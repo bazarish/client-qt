@@ -113,6 +113,11 @@ Item {
         mediaSaveDialog.open()
     }
     function saveAttachment(entry) {
+        if (Qt.platform.os === "android") {
+            delegate.session.saveAttachmentToDownloads(delegate.session.activePeer, entry.e2eId, entry.attName,
+                entry.msgId)
+            return
+        }
         if (entry.attMime === "inode/directory") {
             folderSaveDialog.peer = delegate.session.activePeer
             folderSaveDialog.e2eId = entry.e2eId
@@ -134,8 +139,7 @@ Item {
     readonly property bool filePlayed: delegate.fileShown && delegate.session !== null
         && delegate.session.playableKind(model.attName).length > 0
     readonly property bool fileStored: delegate.fileShown && delegate.session !== null
-        && delegate.session.fileKeyed(model.e2eId)
-        && (!model.outgoing || model.device !== delegate.session.deviceId)
+        && delegate.session.fileInStore(model.e2eId, model.outgoing, model.device, model.localPath)
     readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice && !delegate.isMedia
         && ((model.attName && model.attName.length > 0)
             || (model.outgoing && model.type === "file"))
