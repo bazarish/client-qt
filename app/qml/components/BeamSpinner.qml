@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Shapes
 import Bazarish
 
-// A beam running round a ring, bright at its head, its length and pace never the same for long.
 Shape {
     id: root
     property bool running: true
@@ -39,7 +38,6 @@ Shape {
     ShapePath {
         strokeColor: "transparent"
         strokeWidth: 0
-        // The gradient runs against the arc: its head, at the sweep's end, is the bright one.
         fillGradient: ConicalGradient {
             centerX: root.outer
             centerY: root.outer

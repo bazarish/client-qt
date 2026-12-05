@@ -61,15 +61,17 @@ qint64 MediaSource::bytesAvailable() const
     return std::max<qint64>(0, have() - pos()) + QIODevice::bytesAvailable();
 }
 
-void MediaSource::close()
+void MediaSource::abandon()
 {
-    closing_ = true;
-    QIODevice::close();
+    abandoned_ = true;
 }
 
 qint64 MediaSource::readData(char* data, const qint64 maxSize)
 {
     const qint64 at = pos();
+    if (abandoned_) {
+        return -1;
+    }
     if (at >= size_) {
         return 0;
     }
@@ -84,7 +86,7 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
         return 0;
     }
     while (ready <= at) {
-        if (closing_ || std::chrono::steady_clock::now() > giveUp) {
+        if (abandoned_ || std::chrono::steady_clock::now() > giveUp) {
             return -1;
         }
         std::this_thread::sleep_for(kWaitStep);

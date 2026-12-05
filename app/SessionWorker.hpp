@@ -101,11 +101,12 @@ public slots:
     void sendEdit(const QString& peer, const QString& refId, qint64 localId, const QString& text);
     void sendDelete(const QString& peer, const QString& refId);
     void stopSeeding(const QString& peer, const QString& infoHash);
-    void sendMedia(const QString& peer, const QString& localPath, const QString& type, const QString& key,
+    void sendMedia(const QString& peer, const QString& localPath, const QString& key,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded);
     void fetchMedia(const QString& peer, const QString& e2eId);
     void deleteOnOwnDevices(const QString& peer, const QString& refId, bool incoming);
     void dropSentFile(const QString& refId);
+    void dropChatFiles(const QString& peer);
     void setAvatar(const QByteArray& bytes);
     void clearAvatar();
     void setDisplayName(const QString& name);

@@ -284,7 +284,6 @@ public:
     bool activeIsGroup() const { return activeGroup_.has_value(); }
     qint64 activeChatTimer() const { return activeChatTimer_; }
     QVariantList activeBotMenu() const { return activeBotMenu_; }
-    QByteArray mediaBytes(const QString& e2eId, qint64 size) const;
     QVariantList downloads() const { return downloads_; }
     QUrl downloadFolder() const;
     bool activeAliasLookup() const;
@@ -364,16 +363,14 @@ public:
     Q_INVOKABLE void deleteMessages(const QVariantList& localIds);
     Q_INVOKABLE void resend(qint64 localId);
     Q_INVOKABLE void sendFile(const QString& fileUrl);
-    Q_INVOKABLE void sendMedia(const QString& fileUrl, const QString& type);
     Q_INVOKABLE void attachMediaFiles(const QStringList& fileUrls);
-    Q_INVOKABLE void fetchMedia(const QString& e2eId);
+    Q_INVOKABLE void fetchMedia(const QString& e2eId, const QString& peer = QString());
     Q_INVOKABLE QVariantMap mediaState(const QString& e2eId, qint64 size) const;
     Q_INVOKABLE bool attachMedia(QObject* player, const QString& e2eId, qint64 size, const QString& name);
-    // "audio", "video", or empty for a file the player does not take.
+    // Before the player drops its source: Qt waits for a read that waits for data.
+    Q_INVOKABLE void releaseMedia(QObject* player);
     Q_INVOKABLE QString playableKind(const QString& name) const;
-    // Its torrent is encrypted: the key is with the message.
     Q_INVOKABLE bool fileKeyed(const QString& e2eId) const;
-    // A file played from where it is kept: whole at localPath, or coming in as its fetch notes say.
     Q_INVOKABLE QVariantMap fileStream(const QString& e2eId, qint64 size, const QString& localPath) const;
     Q_INVOKABLE bool attachFile(
         QObject* player, const QString& e2eId, qint64 size, const QString& name, const QString& localPath);
@@ -406,8 +403,6 @@ public:
     Q_INVOKABLE void stopVoice();
     Q_INVOKABLE void toggleVoicePause();
     Q_INVOKABLE void openPlayingVoice();
-    // A sound sent as a file, played by the account so it outlives its bubble.
-    // peer: the chat the file came in, when it is not the open one.
     Q_INVOKABLE bool playTrack(const QString& e2eId, qint64 size, const QString& name, bool stored,
         const QString& localPath, const QString& peer = QString());
     Q_INVOKABLE void resumeTrack();
@@ -517,7 +512,6 @@ public:
     Q_INVOKABLE void saveAttachmentToFile(const QString& peer, const QString& e2eId,
         const QString& fileUrl, qint64 token);
     Q_INVOKABLE QUrl defaultSaveUrl(const QString& fileName) const;
-    // Into the chosen folder under the folder's own name, or a numbered one when that is taken.
     Q_INVOKABLE void saveFolderInto(const QString& peer, const QString& e2eId, const QString& name,
         const QString& folderUrl, qint64 token);
     Q_INVOKABLE bool fileExists(const QString& path) const;
@@ -555,11 +549,9 @@ public:
     Q_INVOKABLE void seedForever(const QString& id, bool on);
     Q_INVOKABLE void verifyDownload(const QString& id);
     Q_INVOKABLE void removeDownload(const QString& id, bool withData);
-    // Answered by downloadFilesListed, off the GUI thread.
     Q_INVOKABLE void listDownloadFiles(const QString& id);
     Q_INVOKABLE void relocateDownload(const QString& id, const QString& url);
     Q_INVOKABLE void watchDownloads(bool on);
-    // A magnet link, or the URL of a .torrent file; saved into the folder.
     Q_INVOKABLE void addDownload(const QString& source, const QString& folderUrl);
     Q_INVOKABLE void seedFile(const QString& fileUrl, bool encrypted);
     Q_INVOKABLE void saveTorrentFile(const QString& id, const QString& fileUrl);
@@ -794,6 +786,8 @@ private:
     void onReactionsToFlash(const QStringList& flashing);
     QString takeReply();
     void attachPicture(const PreparedPicture& picture);
+    void sendMedia(const QString& fileUrl);
+    QByteArray mediaBytes(const QString& e2eId, qint64 size) const;
     void setAvatarBusy(bool busy);
     qint64 oldestLoadedId_ = 0;
     qint64 newestLoadedId_ = 0;
@@ -887,7 +881,6 @@ private:
         QString error;
     };
     QHash<QString, TransferProgress> transfers_;
-    // e2eId -> peer and what the chat says of its own shared file.
     QHash<QString, std::pair<QString, QString>> seedStates_;
     void replayTransfersForActivePeer();
     qint64 i2pTransientExpires_ = 0;

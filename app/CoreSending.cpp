@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 
 namespace bazarish::app {
 
@@ -43,6 +44,17 @@ QString humanDeliveryPhase(const QString& phase)
         return CoreAccount::tr("Waiting for the connection...");
     }
     return phase;
+}
+
+bool travelsAsTorrent(const QString& path, const qint64 size, const QString& name)
+{
+    return QFileInfo(path).isDir() || size > static_cast<qint64>(bazarish::kMaxMediaBytes)
+        || name.toUtf8().size() > static_cast<qsizetype>(bazarish::kMaxMediaNameBytes);
+}
+
+QString savedTakesNoTorrent()
+{
+    return CoreAccount::tr("Files over 500 KB and folders are not kept in Saved messages");
 }
 
 QString sendOpId(const qint64 localId)
@@ -140,7 +152,7 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
         emit commands_.requestSendFile(m.peer, m.attSrcPath, m.id, m.e2eId, m.replyTo, after,
             m.forwarded, m.text, m.partOf, store_.mediaKey(m.e2eId));
     } else if (m.type == QLatin1String(client::kTypeVideo)) {
-        emit commands_.requestSendMedia(m.peer, m.attSrcPath, m.type, store_.mediaKey(m.e2eId), m.id, m.e2eId,
+        emit commands_.requestSendMedia(m.peer, m.attSrcPath, store_.mediaKey(m.e2eId), m.id, m.e2eId,
             m.replyTo, after, m.forwarded);
     } else if (m.type == QStringLiteral("audio")) {
         emit commands_.requestSendVoice(
@@ -168,27 +180,27 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
     m.attSrcPath = path;
     m.text = text;
     m.partOf = partOf;
-    // Over the message limit it goes as an encrypted torrent, whose key this device keeps from the start.
-    const bool torrent = QFileInfo(path).isDir() || facts.size > static_cast<qint64>(bazarish::kMaxMediaBytes)
-        || facts.name.toUtf8().size() > static_cast<qsizetype>(bazarish::kMaxMediaNameBytes);
-    const QString key = torrent ? QString::fromStdString(toHex(randomBytes(client::kTorrentKeyBytes))) : QString();
-    if (torrent && !store_.setMediaKey(e2eId, key)) {
-        reportUnsaved();
+    const bool torrent = travelsAsTorrent(path, facts.size, facts.name);
+    if (torrent && isSavedChat(peer)) {
+        emit events_.actionFailed(savedTakesNoTorrent());
+        return;
+    }
+    const std::optional<QString> key = torrent ? keepNewTorrentKey(e2eId) : QString();
+    if (!key.has_value()) {
         return;
     }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
         emit commands_.requestSendFile(
-            peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text, partOf, key);
+            peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text, partOf, *key);
     }
 }
 
-void CoreAccount::sendMedia(
-    const QString& peer, const QString& path, const QString& type, const QString& replyTo, const QString& e2eId)
+void CoreAccount::sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId)
 {
     const FileFacts facts = factsOf(path);
-    StoredMessage m = outgoing(ownDevice_, peer, type, e2eId, replyTo, DeliveryStatus::Preparing,
-        store_.newestOrderKey(peer));
+    StoredMessage m = outgoing(ownDevice_, peer, QString::fromLatin1(client::kTypeVideo), e2eId, replyTo,
+        DeliveryStatus::Preparing, store_.newestOrderKey(peer));
     m.attName = facts.name;
     m.attSize = facts.size;
     m.attMime = QMimeDatabase().mimeTypeForFile(facts.name, QMimeDatabase::MatchExtension).name();
@@ -201,11 +213,20 @@ void CoreAccount::sendMedia(
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
         emit commands_.requestSendMedia(
-            peer, path, type, key, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false);
+            peer, path, key, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false);
     }
 }
 
-// The same torrent under the same key: the swarm holds its data, so nothing needs to be here.
+std::optional<QString> CoreAccount::keepNewTorrentKey(const QString& e2eId)
+{
+    const QString key = QString::fromStdString(toHex(randomBytes(client::kTorrentKeyBytes)));
+    if (!store_.setMediaKey(e2eId, key)) {
+        reportUnsaved();
+        return std::nullopt;
+    }
+    return key;
+}
+
 void CoreAccount::forwardTorrent(
     const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf)
 {
@@ -350,8 +371,17 @@ void CoreAccount::forwardMessage(const QString& fromPeer, const QString& e2eId,
             media = carried;
         } else {
             path = source.outgoing ? source.attSrcPath : source.savedPath;
-            if (path.isEmpty() || !deviceFiles()->exists(path.toStdString())) {
+            const bool here = !path.isEmpty() && deviceFiles()->exists(path.toStdString());
+            const bool torrent = !here || travelsAsTorrent(path, source.attSize, source.attName);
+            if (torrent && isSavedChat(toPeer)) {
+                emit events_.actionFailed(savedTakesNoTorrent());
+                return;
+            }
+            if (!here) {
                 forwardTorrent(source, toPeer, newE2eId, partOf);
+                return;
+            }
+            if (torrent && !keepNewTorrentKey(newE2eId).has_value()) {
                 return;
             }
             m.attSrcPath = path;

@@ -11,7 +11,6 @@ Popup {
     property string e2eId: ""
     property real size: 0
     property string name: ""
-    // A file sent as a file: played from path, its order of bytes not known to suit streaming.
     property bool asFile: false
     property string path: ""
     property real buffered: 1
@@ -33,6 +32,9 @@ Popup {
         player.play()
     }
     onClosed: player.stop()
+    Component.onDestruction: if (root.session) {
+        root.session.releaseMedia(player)
+    }
 
     MediaPlayer {
         id: player

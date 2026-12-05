@@ -133,7 +133,6 @@ Item {
     readonly property bool fileShown: delegate.isAttachment && !delegate.isAlbum && model.attMime !== "inode/directory"
     readonly property bool filePlayed: delegate.fileShown && delegate.session !== null
         && delegate.session.playableKind(model.attName).length > 0
-    // An encrypted file fetched on this device: kept in the account's store, never at a path.
     readonly property bool fileStored: delegate.fileShown && delegate.session !== null
         && delegate.session.fileKeyed(model.e2eId)
         && (!model.outgoing || model.device !== delegate.session.deviceId)
@@ -390,7 +389,6 @@ Item {
     readonly property int kKindIcon: 13
     readonly property int kKindGap: 5
     readonly property int kRateGap: 6
-    // The rate the header is wide enough for, as peers and bytes a second.
     readonly property int kRoomPeers: 999
     readonly property int kRoomRate: 1000 * 1024
     readonly property bool shareHeaded: model.type === "file" && !model.carried && !delegate.isAlbum
@@ -946,7 +944,6 @@ Item {
                     name: model.attName
                     size: model.attSize
                     outgoing: model.outgoing
-                    video: model.type === "video"
                 }
             }
 

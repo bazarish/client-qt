@@ -91,6 +91,13 @@ QString pictureSuffix(const QByteArray& bytes)
 const QString kTimeOfDay = QStringLiteral("HH:mm");
 const QString kDayAndTime = QStringLiteral("dd.MM.yyyy HH:mm");
 
+bool forwardable(const StoredMessage& message)
+{
+    return message.type != QLatin1StringView(bazarish::client::kTypeSeed)
+        && message.type != QLatin1StringView(bazarish::client::kTypeVideo)
+        && message.type != QLatin1StringView(bazarish::client::kTypeUnsupported);
+}
+
 
 
 
@@ -445,7 +452,12 @@ void SessionController::refreshUnreadOtherChats()
     }
 }
 
-SessionController::~SessionController() = default;
+SessionController::~SessionController()
+{
+    if (track_ != nullptr) {
+        releaseMedia(track_);
+    }
+}
 
 void SessionController::connectServer(const QStringList& facades, const QString& serverFp,
     const QStringList& reseedUrls)
@@ -1286,14 +1298,14 @@ void SessionController::sendFile(const QString& fileUrl)
     emit commands_.sendFile(activePeer_, source, takeReply(), newE2eId(), QString(), QString());
 }
 
-void SessionController::sendMedia(const QString& fileUrl, const QString& type)
+void SessionController::sendMedia(const QString& fileUrl)
 {
     const QString source = dialogTarget(fileUrl);
     if (source.isEmpty() || activePeer_.isEmpty()) {
         return;
     }
     unblockBeforeWriting(activePeer_);
-    emit commands_.sendMedia(activePeer_, source, type, takeReply(), newE2eId());
+    emit commands_.sendMedia(activePeer_, source, takeReply(), newE2eId());
 }
 
 void SessionController::attachMediaFiles(const QStringList& fileUrls)
@@ -1302,7 +1314,7 @@ void SessionController::attachMediaFiles(const QStringList& fileUrls)
     for (const QString& url : fileUrls) {
         const QString mime = QMimeDatabase().mimeTypeForFile(dialogTarget(url), QMimeDatabase::MatchExtension).name();
         if (mime.startsWith(QStringLiteral("video/"))) {
-            sendMedia(url, QString::fromLatin1(bazarish::client::kTypeVideo));
+            sendMedia(url);
         } else {
             pictures << url;
         }
@@ -1312,10 +1324,11 @@ void SessionController::attachMediaFiles(const QStringList& fileUrls)
     }
 }
 
-void SessionController::fetchMedia(const QString& e2eId)
+void SessionController::fetchMedia(const QString& e2eId, const QString& peer)
 {
-    if (!activePeer_.isEmpty() && !store_.mediaKey(e2eId).isEmpty()) {
-        emit commands_.fetchMedia(activePeer_, e2eId);
+    const QString chat = peer.isEmpty() ? activePeer_ : peer;
+    if (!chat.isEmpty() && !store_.mediaKey(e2eId).isEmpty()) {
+        emit commands_.fetchMedia(chat, e2eId);
     }
 }
 
@@ -1323,7 +1336,6 @@ QVariantMap SessionController::mediaState(const QString& e2eId, const qint64 siz
 {
     const bool stored = !store_.mediaKey(e2eId).isEmpty();
     const std::filesystem::path kept = store_.mediaPath(e2eId);
-    // A note outliving its data says nothing: the file is fetched again from nothing.
     const qint64 have = stored
         ? (bazarish::client::storedMediaData(kept).has_value()
                 ? std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(kept)))
@@ -1334,6 +1346,13 @@ QVariantMap SessionController::mediaState(const QString& e2eId, const qint64 siz
         {QStringLiteral("have"), have},
         {QStringLiteral("whole"), size > 0 && have >= size},
     };
+}
+
+void SessionController::releaseMedia(QObject* player)
+{
+    for (MediaSource* const source : player->findChildren<MediaSource*>(Qt::FindDirectChildrenOnly)) {
+        source->abandon();
+    }
 }
 
 bool SessionController::attachMedia(QObject* player, const QString& e2eId, const qint64 size, const QString& name)
@@ -1349,6 +1368,7 @@ bool SessionController::attachMedia(QObject* player, const QString& e2eId, const
         return false;
     }
     const QUrl hint(QStringLiteral("media/") + name);
+    releaseMedia(media);
     if (key.isEmpty()) {
         // ownership: allowed - the player is the source's Qt parent
         media->setSourceDevice(new MediaSource(carried, media), hint);
@@ -1440,7 +1460,7 @@ void SessionController::playNextTrack()
         const StoredMessage next = store_.nextOfTypeAfter(peer, after, bazarish::client::kTypeFile);
         after = next.id;
         if (bazarish::client::playableKind(next.attName.toStdString()) != bazarish::client::Playable::eAudio
-            || next.attMime == QStringLiteral("inode/directory")) {
+            || next.attMime == QLatin1StringView(bazarish::client::kFolderMime)) {
             continue;
         }
         const bool stored = fileKeyed(next.e2eId) && (!next.outgoing || next.device != deviceId_);
@@ -1516,6 +1536,7 @@ bool SessionController::attachFile(
     }
     const std::filesystem::path note
         = stream.value(QStringLiteral("whole")).toBool() ? std::filesystem::path() : store_.mediaPath(e2eId);
+    releaseMedia(media);
     // ownership: allowed - the player is the source's Qt parent
     media->setSourceDevice(new MediaSource(toPath(path), note, size, media), QUrl(QStringLiteral("media/") + name));
     return true;
@@ -1617,13 +1638,17 @@ void SessionController::attachFile(const QString& fileUrl)
     if (source.isEmpty() || activePeer_.isEmpty()) {
         return;
     }
-    const FileFacts facts = factsOf(source);
     PendingAttachment item;
     item.key = QStringLiteral("pending-%1").arg(++pendingSerial_);
-    item.name = facts.name;
-    item.size = facts.size;
     item.path = source;
     item.folder = QFileInfo(source).isDir();
+    if (item.folder) {
+        item.name = QFileInfo(source).fileName();
+    } else {
+        const FileFacts facts = factsOf(source);
+        item.name = facts.name;
+        item.size = facts.size;
+    }
     pending_.append(std::move(item));
 }
 
@@ -1653,7 +1678,8 @@ int SessionController::textRoom() const
         return static_cast<int>(bazarish::kMaxMediaBytes);
     }
     const PendingAttachment& first = pending_.first();
-    const bool carried = first.picture || first.size <= static_cast<qint64>(bazarish::kMaxMediaBytes);
+    const bool carried
+        = first.picture || (!first.folder && first.size <= static_cast<qint64>(bazarish::kMaxMediaBytes));
     return static_cast<int>(
         bazarish::textRoomBeside(carried ? static_cast<std::size_t>(first.size) : 0));
 }
@@ -1675,7 +1701,6 @@ void SessionController::sendPending(const QString& text)
     qsizetype grouped = 0;
     for (const PendingAttachment& item : items) {
         const QString id = newE2eId();
-        // A folder is saved where the user picks at once, the rest is kept encrypted: it never joins an album.
         if (item.folder) {
             emit commands_.sendFile(activePeer_, item.path, replyTo, id, caption, QString());
             replyTo.clear();
@@ -2303,7 +2328,7 @@ void SessionController::forwardMessage(const QString& e2eId, const QString& toPe
         return;
     }
     const StoredMessage message = store_.messageByE2e(e2eId, activePeer_);
-    if (message.id == 0) {
+    if (message.id == 0 || !forwardable(message)) {
         return;
     }
     unblockBeforeWriting(toPeer);

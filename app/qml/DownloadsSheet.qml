@@ -9,7 +9,6 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
-    // Taken by the folder dialog once the source is chosen.
     property string pendingSource: ""
     property string relocating: ""
     property bool showEncrypted: true
@@ -400,7 +399,6 @@ WindowPopup {
                                                 weight: 2.5
                                             }
                                             Label {
-                                                // As wide as its text, so the kind marks follow its end.
                                                 Layout.maximumWidth: nameRow.width - directionMark.width - kindMarks.width
                                                     - 2 * nameRow.spacing
                                                 text: row.modelData.name

@@ -24,7 +24,8 @@ public:
     bool isSequential() const override { return false; }
     qint64 size() const override { return size_; }
     qint64 bytesAvailable() const override;
-    void close() override;
+    // Any thread: a read waiting for data ends, and every later one fails.
+    void abandon();
 
 protected:
     qint64 readData(char* data, qint64 maxSize) override;
@@ -40,7 +41,7 @@ private:
     std::optional<client::TorrentCipher> cipher_;
     std::filesystem::path opened_;
     std::ifstream in_;
-    std::atomic<bool> closing_{false};
+    std::atomic<bool> abandoned_{false};
 };
 
 }  // namespace bazarish::app

@@ -10,10 +10,7 @@
 
 namespace bazarish::app {
 
-// One rule for every window: what lies beneath the topmost modal popup takes no input.
-// A tap handler's press is offered to the tap handlers of every layer under it, a popup's
-// shade notwithstanding, so whatever is beneath is turned off: the window's content, by
-// `open`, and the popups opened before it, here.
+// A tap handler's press reaches every layer under a popup's shade, so what lies beneath the topmost modal popup is off.
 class ModalGuard : public QObject {
     Q_OBJECT
     QML_ELEMENT

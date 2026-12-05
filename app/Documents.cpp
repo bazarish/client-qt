@@ -3,6 +3,8 @@
 
 #include "PathText.hpp"
 
+#include <TorrentBuild.hpp>
+
 #include <bazarish/PlainText.hpp>
 
 #include <QDir>
@@ -217,9 +219,12 @@ FileFacts factsOf(const QString& location)
     const QFileInfo info(location);
     if (info.isDir()) {
         qint64 size = 0;
+        std::size_t files = 0;
         for (QDirIterator it(location, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
-             it.hasNext();) {
-            size += it.nextFileInfo().size();
+             it.hasNext() && files <= client::kMaxFolderFiles;) {
+            const qint64 bytes = it.nextFileInfo().size();
+            size += bytes;
+            files += bytes > 0 ? 1 : 0;
         }
         return FileFacts{info.fileName(), size};
     }

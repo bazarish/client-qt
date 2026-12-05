@@ -4,17 +4,14 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Bazarish
 
-// A sound or video sent as a file, played where it is kept, while it still comes in.
 ColumnLayout {
     id: root
     property var session: null
     property var entry: ({})
     property bool video: false
-    // An encrypted file fetched into the account's store and read from there.
     property bool stored: false
     signal saveRequested()
 
-    // Played once this much is in from the start, or the whole of a smaller file.
     readonly property real kStartBytes: 1048576
     readonly property int kPollMs: 500
     readonly property int kBusySize: 28
@@ -27,10 +24,8 @@ ColumnLayout {
     readonly property real buffered: root.size > 0 ? root.stream.have / root.size : 0
     readonly property bool fetching: !root.entry.outgoing
         && (root.entry.downloading === true || (root.entry.transferStage || "").length > 0)
-    // Nothing of it here yet and nothing asked for: the button fetches instead of playing.
     readonly property bool idle: !root.entry.outgoing && !root.fetching && !root.asked && !root.stream.whole
         && root.stream.have === 0 && (root.stored || root.stream.path.length === 0)
-    // Still coming in: the beam turns behind the button, which plays whatever has come.
     readonly property bool loading: !root.stream.whole && (root.asked || root.fetching || root.waiting)
     spacing: 4
 
@@ -52,7 +47,7 @@ ColumnLayout {
     function fetch() {
         if (root.stored) {
             root.asked = true
-            root.session.fetchMedia(root.entry.e2eId)
+            root.session.fetchMedia(root.entry.e2eId, root.entry.peer || "")
         } else {
             root.saveRequested()
         }

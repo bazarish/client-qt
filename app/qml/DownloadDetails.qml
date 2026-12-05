@@ -8,7 +8,6 @@ ListView {
     id: root
     required property var sheet
     required property var row
-    // A folder's files once they are listed; null while they are.
     property var files: null
 
     readonly property bool checking: root.row.phase === "checking"
@@ -148,7 +147,6 @@ ListView {
                 IconButton {
                     id: toggle
                     readonly property bool running: root.sheet.canPause(root.row)
-                    // Always in its place, so the header keeps its shape while there is nothing to toggle.
                     enabled: !root.checking && (toggle.running || root.sheet.canResume(root.row))
                     opacity: enabled ? 1 : root.kIdleOpacity
                     Layout.alignment: Qt.AlignTop
@@ -235,6 +233,11 @@ ListView {
                         downloading: root.row.phase === "downloading" || root.row.phase === "info",
                         transferStage: ""
                     })
+                    onSaveRequested: {
+                        if (root.sheet.canResume(root.row)) {
+                            root.sheet.toggle(root.row)
+                        }
+                    }
                 }
             }
 

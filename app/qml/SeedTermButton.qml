@@ -2,7 +2,6 @@
 import QtQuick
 import Bazarish
 
-// A file seeds for an hour at a time or for as long as its data is there.
 IconButton {
     id: root
     required property var sheet

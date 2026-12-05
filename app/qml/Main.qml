@@ -156,7 +156,6 @@ ApplicationWindow {
         }
     }
 
-    // Covers the window until its first page has content and has been drawn.
     Splash {
         id: splash
         anchors.fill: parent

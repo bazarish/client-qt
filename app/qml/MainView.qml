@@ -8,7 +8,6 @@ Item {
     id: root
     objectName: "mainView"
     property var session: App.session
-    // Its page comes only once the account is open: until then the window has nothing to show.
     readonly property bool pageReady: pageLoader.item !== null
     // The open chat, set from inside the page component, whose ids this scope cannot see.
     property ConversationView conversation: null
@@ -80,7 +79,6 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        // Nothing until the account is open: before that it is not known whether it has a server.
         sourceComponent: !root.session || root.session.fingerprint.length === 0 ? null
             : root.session.connected ? chatComponent : connectComponent
         onLoaded: if (root.heldServerLink.length > 0) {

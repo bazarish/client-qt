@@ -6731,11 +6731,11 @@
       "zh": "所有文件",
       "ar": "كل الملفات"
     },
-    "Fetching a video or music": {
-      "ru": "Загрузка видео или музыки",
-      "es": "Descargando un vídeo o música",
-      "zh": "正在获取视频或音乐",
-      "ar": "جلب فيديو أو موسيقى"
+    "Fetching a file": {
+      "ru": "Загрузка файла",
+      "es": "Descargando un archivo",
+      "zh": "正在获取文件",
+      "ar": "جارٍ جلب ملف"
     },
     "Loading %1%": {
       "ru": "Загрузка %1%",
@@ -6892,6 +6892,24 @@
       "es": "Mostrar el archivo en su chat",
       "zh": "在聊天中显示该文件",
       "ar": "إظهار الملف في محادثته"
+    },
+    "Files over 500 KB and folders are not kept in Saved messages": {
+      "ru": "Файлы больше 500 КБ и папки не хранятся в избранном",
+      "es": "Los archivos de más de 500 KB y las carpetas no se guardan en Mensajes guardados",
+      "zh": "超过 500 KB 的文件和文件夹不会保存在已保存的消息中",
+      "ar": "لا تُحفظ الملفات الأكبر من 500 كيلوبايت والمجلدات في الرسائل المحفوظة"
+    },
+    "This file cannot be saved to the chosen place": {
+      "ru": "Этот файл нельзя сохранить в выбранное место",
+      "es": "Este archivo no se puede guardar en el lugar elegido",
+      "zh": "此文件无法保存到所选位置",
+      "ar": "لا يمكن حفظ هذا الملف في المكان المحدد"
+    },
+    "Withdrawing a chat's files": {
+      "ru": "Отзыв файлов чата",
+      "es": "Retirando los archivos del chat",
+      "zh": "正在撤回聊天的文件",
+      "ar": "جارٍ سحب ملفات المحادثة"
     }
   }
 }

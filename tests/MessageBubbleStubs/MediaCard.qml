@@ -7,5 +7,4 @@ Item {
     property string name
     property real size
     property bool outgoing
-    property bool video
 }

@@ -42,6 +42,4 @@ QString safeSaveName(const QString& offered);
 void saveIntoFolder(const QDir& folder, const QString& fileName, const QByteArray& bytes);
 void saveIntoDownloads(const QString& fileName, const QString& mime, const QByteArray& bytes);
 
-// A document's provider offers no neighbour, so its ciphertext gathers in app storage.
-
 }  // namespace bazarish::app

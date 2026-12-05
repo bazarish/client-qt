@@ -19,7 +19,6 @@ Rectangle {
     readonly property bool sounding: root.track
         ? !!root.session.track && root.session.track.playbackState === MediaPlayer.PlayingState
         : root.active && !root.session.voicePaused
-    // Taken up only by what leaves sight while it sounds; a pause in the bar keeps it.
     property bool shown: false
     function settle() {
         if (!root.active || root.noteInSight) {

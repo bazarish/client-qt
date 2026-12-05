@@ -12,7 +12,6 @@ RowLayout {
     property real durationMs: 0
     property string wave: ""
     property bool stretched: false
-    // As tall as the play button beside it, so a finger finds it.
     property real speedHeight: 40
     readonly property int kSpeedPadding: 8
     readonly property bool playing: !!root.session && root.e2eId.length > 0

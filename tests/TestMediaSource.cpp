@@ -8,9 +8,11 @@
 #include <QElapsedTimer>
 #include <QTemporaryDir>
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <thread>
 
 namespace {
 
@@ -23,6 +25,7 @@ constexpr std::size_t kKeyBytes = 32;
 constexpr unsigned char kKeyByte = 7;
 // A read past what has come must end at once, not wait for the fetch.
 constexpr qint64 kAnswerMs = 1000;
+constexpr std::chrono::milliseconds kAbandonAfter{200};
 
 }  // namespace
 
@@ -62,6 +65,21 @@ try {
     asked.start();
     CHECK(sealed.read(kRead).isEmpty());
     CHECK(asked.elapsed() < kAnswerMs);
+
+    bazarish::app::MediaSource waiting(file, note, kFileBytes);
+    CHECK(waiting.seek(kHave));
+    std::thread owner([&waiting]() {
+        std::this_thread::sleep_for(kAbandonAfter);
+        waiting.abandon();
+    });
+    QElapsedTimer waited;
+    waited.start();
+    const QByteArray none = waiting.read(kRead);
+    owner.join();
+    CHECK(none.isEmpty());
+    CHECK(waited.elapsed() < kAnswerMs);
+    CHECK(waiting.seek(0));
+    CHECK(waiting.read(kRead).isEmpty());
 
     std::filesystem::rename(part, file);
     bazarish::app::MediaSource whole(file, std::filesystem::path(), kHave);

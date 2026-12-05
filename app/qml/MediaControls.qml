@@ -9,14 +9,9 @@ import "Format.js" as Format
 RowLayout {
     id: root
     property var player: null
-    property color ink: Theme.text
-    // The share of the file already in, from its start.
     property real buffered: 1
-    // Shown instead of play until there is something to play.
     property string startIcon: "play"
-    // The file is still coming in: a beam turns behind the button.
     property bool loading: false
-    // Play was pressed and waits for the start to come in: shown as playing, a press gives up.
     property bool pending: false
     property string title: ""
     property real shrink: 1
@@ -74,7 +69,6 @@ RowLayout {
         Slider {
             id: track
             Layout.fillWidth: true
-            // Under a title the track takes no more than its handle, so the button sets the height.
             implicitHeight: root.title.length > 0 ? root.kHandle : root.kHeight
             from: 0
             to: root.player !== null && root.player.duration > 0 ? root.player.duration : 1
@@ -117,7 +111,7 @@ RowLayout {
         text: root.player === null ? ""
             : Format.minutesSeconds(Math.floor(root.player.position / root.kMsPerSecond)) + " / "
                 + Format.minutesSeconds(Math.floor(Math.max(0, root.player.duration) / root.kMsPerSecond))
-        color: root.ink
+        color: Theme.text
         font.pixelSize: Theme.fontSmall
     }
 }

@@ -8,20 +8,16 @@ ColumnLayout {
     id: root
     property var session: null
     property var entry: ({})
-    // A player above this row takes play, progress and opening.
     property bool played: false
-    // The bubble's header shows the share and its rate.
     property bool headed: false
     signal saveRequested()
     signal saveAsRequested()
 
-    // The account's own file, sent from another of its devices: fetched here as an incoming one is.
     readonly property bool elsewhere: root.entry.outgoing && root.session !== null
         && root.session.deviceId.length > 0 && root.entry.device !== root.session.deviceId
     readonly property bool fetchable: !root.entry.outgoing || root.elsewhere
     readonly property bool keyed: root.session !== null && root.session.fileKeyed(root.entry.e2eId)
     readonly property bool folder: root.entry.attMime === "inode/directory"
-    // An encrypted file fetched here stays in the account's store; it leaves only by Save as.
     readonly property bool stored: root.keyed && !root.folder && root.fetchable
     readonly property bool storedWhole: root.stored
         && root.session.mediaState(root.entry.e2eId, root.entry.attSize).whole === true

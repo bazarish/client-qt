@@ -46,8 +46,7 @@ signals:
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
         const QString& e2eId, const QString& text, const QString& partOf);
-    void sendMedia(const QString& peer, const QString& path, const QString& type, const QString& replyTo,
-        const QString& e2eId);
+    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
     void fetchMedia(const QString& peer, const QString& e2eId);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
@@ -93,7 +92,7 @@ signals:
     void requestSendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
         const QString& text, const QString& partOf, const QString& key);
-    void requestSendMedia(const QString& peer, const QString& localPath, const QString& type, const QString& key,
+    void requestSendMedia(const QString& peer, const QString& localPath, const QString& key,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded);
     void requestFetchMedia(const QString& peer, const QString& e2eId);
     void requestSendFileBytes(const QString& peer, const QByteArray& bytes, const QString& name,
@@ -121,6 +120,7 @@ signals:
     void requestStopSeeding(const QString& peer, const QString& infoHash);
     void requestDeleteOnOwnDevices(const QString& peer, const QString& refId, bool incoming);
     void requestUnsend(const QString& refId);
+    void requestDropChatFiles(const QString& peer);
     void requestSetAvatar(const QByteArray& jpeg);
     void requestClearAvatar();
     void requestSetDisplayName(const QString& name);

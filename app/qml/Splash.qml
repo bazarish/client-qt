@@ -9,7 +9,6 @@ Rectangle {
     readonly property int kGap: 6
     readonly property int kBeam: 4
     readonly property int kFadeMs: 220
-    // The launcher icon's tile.
     readonly property color kTile: "#f5f6f2"
 
     color: Theme.bg

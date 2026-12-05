@@ -136,8 +136,8 @@ private:
     QByteArray mediaOf(const StoredMessage& m) const;
     void dispatchSend(const StoredMessage& m, const QByteArray& media);
     void forwardTorrent(const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf);
-    void sendMedia(const QString& peer, const QString& path, const QString& type, const QString& replyTo,
-        const QString& e2eId);
+    std::optional<QString> keepNewTorrentKey(const QString& e2eId);
+    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
         const QString& e2eId, const QString& text, const QString& partOf);
     void shareDownload(const QString& id, const QString& peer, const QString& e2eId);

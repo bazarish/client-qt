@@ -60,9 +60,10 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestSendEdit", QT_TR_NOOP("Sending an edit")},
         {"requestSendDelete", QT_TR_NOOP("Deleting a message for both sides")},
         {"requestStopSeeding", QT_TR_NOOP("Removing a file from the seeder")},
-        {"requestFetchMedia", QT_TR_NOOP("Fetching a video or music")},
+        {"requestFetchMedia", QT_TR_NOOP("Fetching a file")},
         {"requestDeleteOnOwnDevices", QT_TR_NOOP("Deleting a message on your devices")},
         {"requestUnsend", QT_TR_NOOP("Withdrawing a file")},
+        {"requestDropChatFiles", QT_TR_NOOP("Withdrawing a chat's files")},
         {"requestAcceptContact", QT_TR_NOOP("Agreeing to a contact request")},
         {"requestEmitSettings", QT_TR_NOOP("Telling your other devices")},
         {"requestSyncRead", QT_TR_NOOP("Marking a chat read")},
@@ -200,6 +201,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestDeleteOnOwnDevices, worker_,
         &SessionWorker::deleteOnOwnDevices);
     connect(&commands_, &AccountCommands::requestUnsend, worker_, &SessionWorker::dropSentFile);
+    connect(&commands_, &AccountCommands::requestDropChatFiles, worker_, &SessionWorker::dropChatFiles);
     connect(&commands_, &AccountCommands::requestSetAvatar, worker_, &SessionWorker::setAvatar);
     connect(&commands_, &AccountCommands::requestClearAvatar, worker_, &SessionWorker::clearAvatar);
     connect(&commands_, &AccountCommands::requestSetDisplayName, worker_,
@@ -575,13 +577,16 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     }
     connect(&events_, &AccountEvents::rowAdded, this, &CoreAccount::recountUnread);
     connect(&events_, &AccountEvents::rowRemoved, this, &CoreAccount::recountUnread);
-    // However a message goes, here, by its timer or by its sender, its file goes from Downloads with it.
+    // However a message goes, alone or with its whole chat, its file goes from Downloads with it.
     connect(&events_, &AccountEvents::rowRemoved, this,
         [this](const QString&, const qint64, const QString& e2eId) {
             if (!e2eId.isEmpty()) {
                 emit commands_.requestUnsend(e2eId);
             }
         });
+    for (const auto chatEmptied : {&AccountEvents::peerReset, &AccountEvents::peerForgotten}) {
+        connect(&events_, chatEmptied, &commands_, &AccountCommands::requestDropChatFiles);
+    }
     connect(&events_, &AccountEvents::chatsChanged, this, &CoreAccount::recountUnread);
     connect(&log_, &OperationLog::changed, &events_, &AccountEvents::opChanged);
     connect(&log_, &OperationLog::removed, &events_, &AccountEvents::opRemoved);
@@ -618,11 +623,14 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::shareDownload, this, &CoreAccount::shareDownload);
     connect(worker_, &SessionWorker::downloadsListed, this, [this](const QVariantList& items) {
         downloads_.clear();
+        QVariantList shown;
         for (const QVariant& item : items) {
-            const QVariantMap row = item.toMap();
+            QVariantMap row = item.toMap();
             downloads_.insert(row.value(QStringLiteral("id")).toString(), row);
+            row.remove(QStringLiteral("key"));
+            shown.append(row);
         }
-        emit events_.downloadsListed(items);
+        emit events_.downloadsListed(shown);
     });
     connect(&commands_, &AccountCommands::trim, this, &CoreAccount::trim);
     connect(&commands_, &AccountCommands::compact, this, &CoreAccount::compact);

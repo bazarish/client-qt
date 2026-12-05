@@ -204,9 +204,9 @@ QVector<StoredMessage> TranscriptReader::messagesAround(
     return toQt(core_->messagesAround(utf8(peer), id, perSide));
 }
 
-StoredMessage TranscriptReader::nextOfTypeAfter(const QString& peer, const qint64 afterId, const char* type) const
+StoredMessage TranscriptReader::nextOfTypeAfter(const QString& peer, const qint64 afterId, const std::string_view type) const
 {
-    return toQt(core_->nextOfTypeAfter(utf8(peer), afterId, type));
+    return toQt(core_->nextOfTypeAfter(utf8(peer), afterId, std::string(type)));
 }
 
 StoredMessage TranscriptReader::pictureBeside(

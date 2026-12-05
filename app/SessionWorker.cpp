@@ -19,6 +19,7 @@
 #include "SystemNotes.hpp"
 #include "DevicePairing.hpp"
 #include "ServiceSchedule.hpp"
+#include "MessageTypes.hpp"
 #include "Session.hpp"
 
 #include <bazarish/Clock.hpp>
@@ -1740,7 +1741,7 @@ void SessionWorker::sendFile(const QString& peer, const QString& localPath, qint
             after.toStdString(), {text.toStdString(), partOf.toStdString()}, key.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
-        emit sendResult(localId, false, QString::fromUtf8(e.what()));
+        emit sendResult(localId, false, failureText(e, FarSide::eContact));
     }
 }
 
@@ -1892,6 +1893,15 @@ void SessionWorker::dropSentFile(const QString& refId)
     }
 }
 
+void SessionWorker::dropChatFiles(const QString& peer)
+{
+    try {
+        openSession().forgetSentFilesFor(peer.toStdString());
+    } catch (const std::exception& error) {
+        bazarish::log::warn("the files of a cleared chat were not dropped: {}", error.what());
+    }
+}
+
 void SessionWorker::sendDelete(const QString& peer, const QString& refId)
 {
     try {
@@ -1901,17 +1911,17 @@ void SessionWorker::sendDelete(const QString& peer, const QString& refId)
     }
 }
 
-void SessionWorker::sendMedia(const QString& peer, const QString& localPath, const QString& type,
-    const QString& key, const qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
+void SessionWorker::sendMedia(const QString& peer, const QString& localPath, const QString& key,
+    const qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
     const bool forwarded)
 {
     try {
-        openSession().sendMedia(peer.toStdString(), localPath.toStdString(), type.toStdString(),
+        openSession().sendMedia(peer.toStdString(), localPath.toStdString(), bazarish::client::kTypeVideo,
             SecretBytes(fromHex(key.toStdString())), e2eId.toStdString(), watchFor(*this, localId),
             replyTo.toStdString(), forwarded, after.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
-        emit sendResult(localId, false, QString::fromUtf8(e.what()));
+        emit sendResult(localId, false, failureText(e, FarSide::eContact));
     }
 }
 
@@ -1920,7 +1930,7 @@ void SessionWorker::fetchMedia(const QString& peer, const QString& e2eId)
     try {
         openSession().requestMedia(peer.toStdString(), e2eId.toStdString());
     } catch (const std::exception& e) {
-        emit actionFailed(QString::fromUtf8(e.what()));
+        emit actionFailed(failureText(e, FarSide::eContact));
     }
 }
 
@@ -1929,7 +1939,7 @@ void SessionWorker::stopSeeding(const QString& peer, const QString& infoHash)
     try {
         openSession().stopSeeding(peer.toStdString(), infoHash.toStdString());
     } catch (const std::exception& e) {
-        emit actionFailed(QString::fromUtf8(e.what()));
+        emit actionFailed(failureText(e, FarSide::eContact));
     }
 }
 
@@ -2588,7 +2598,7 @@ void SessionWorker::shareDownload(
         emitContacts();
         emitDownloads();
     } catch (const std::exception& e) {
-        emit sendResult(localId, false, QString::fromUtf8(e.what()));
+        emit sendResult(localId, false, failureText(e, FarSide::eContact));
     }
 }
 
@@ -3294,12 +3304,12 @@ void SessionWorker::removeDownload(const QString& id, const bool withData)
 void SessionWorker::listDownloadFiles(const QString& id)
 {
     QVariantList files;
-    if (session_) {
+    withSession([&] {
         for (const bazarish::client::FolderFile& file : session_->downloadFiles(id.toStdString())) {
             files.append(QVariantMap{{QStringLiteral("path"), QString::fromStdString(file.path)},
                 {QStringLiteral("size"), static_cast<qint64>(file.size)}});
         }
-    }
+    });
     emit downloadFilesListed(id, files);
 }
 
@@ -3374,14 +3384,15 @@ void SessionWorker::saveAttachment(const QString& peer, const QString& e2eId,
         emit downloadFinished(token, false, tr("No open session"));
         return;
     }
+    if (isDocumentUri(destPath)) {
+        emit downloadFinished(token, false, tr("This file cannot be saved to the chosen place"));
+        return;
+    }
     try {
-        if (isDocumentUri(destPath)) {
-            throw std::runtime_error("a shared file is saved to a folder on this device");
-        }
         session_->requestFile(
             peer.toStdString(), e2eId.toStdString(), announcedSha256.toStdString(), toPath(destPath));
     } catch (const std::exception& e) {
-        emit downloadFinished(token, false, QString::fromUtf8(e.what()));
+        emit downloadFinished(token, false, failureText(e, FarSide::eContact));
     }
 }
 
