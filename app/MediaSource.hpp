@@ -1,6 +1,7 @@
 // Bazarish project (c) 2026
 #pragma once
 
+#include <FileVault.hpp>
 #include <TorrentBuild.hpp>
 
 #include <QByteArray>
@@ -9,6 +10,7 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <optional>
 
 namespace bazarish::app {
@@ -16,9 +18,11 @@ namespace bazarish::app {
 class MediaSource final : public QIODevice {
     Q_OBJECT
 public:
-    MediaSource(std::filesystem::path file, const SecretBytes& key, qint64 size, QObject* parent = nullptr);
+    MediaSource(std::shared_ptr<const client::FileVault> vault, std::filesystem::path file, const SecretBytes& key,
+        qint64 size, QObject* parent = nullptr);
     // A plain file, coming in as far as note says; with no note, whole.
-    MediaSource(std::filesystem::path file, std::filesystem::path note, qint64 size, QObject* parent = nullptr);
+    MediaSource(std::filesystem::path file, std::shared_ptr<const client::FileVault> vault,
+        std::filesystem::path note, qint64 size, QObject* parent = nullptr);
     MediaSource(QByteArray carried, QObject* parent = nullptr);
 
     bool isSequential() const override { return false; }
@@ -34,6 +38,7 @@ protected:
 private:
     qint64 have() const;
 
+    const std::shared_ptr<const client::FileVault> vault_;
     const std::filesystem::path file_;
     const std::filesystem::path note_;
     const qint64 size_;

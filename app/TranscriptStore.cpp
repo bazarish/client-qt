@@ -155,6 +155,11 @@ std::filesystem::path TranscriptReader::mediaPath(const QString& e2eId) const
     return core_->mediaPath(utf8(e2eId));
 }
 
+std::shared_ptr<const client::FileVault> TranscriptReader::fileVault() const
+{
+    return core_->fileVault();
+}
+
 qint64 TranscriptReader::idForKey(const QString& peer, const QString& e2eId, const bool outgoing) const
 {
     return core_->idForKey(utf8(peer), utf8(e2eId), outgoing);

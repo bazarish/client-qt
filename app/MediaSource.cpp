@@ -17,10 +17,19 @@ constexpr std::chrono::minutes kGiveUpAfter{5};
 // A read this far past what is in jumps ahead of an in-order fetch, as to an index at the end: it ends there.
 constexpr qint64 kStreamAheadBytes = 1024 * 1024;
 
+std::filesystem::path partOf(const std::filesystem::path& file)
+{
+    std::filesystem::path part = file;
+    part += bazarish::i2p::kTorrentPartSuffix;
+    return part;
+}
+
 }  // namespace
 
-MediaSource::MediaSource(std::filesystem::path file, const SecretBytes& key, const qint64 size, QObject* parent)
+MediaSource::MediaSource(std::shared_ptr<const client::FileVault> vault, std::filesystem::path file,
+    const SecretBytes& key, const qint64 size, QObject* parent)
     : QIODevice(parent)
+    , vault_(std::move(vault))
     , file_(std::move(file))
     , note_(file_)
     , size_(size)
@@ -29,8 +38,10 @@ MediaSource::MediaSource(std::filesystem::path file, const SecretBytes& key, con
     QIODevice::open(QIODevice::ReadOnly);
 }
 
-MediaSource::MediaSource(std::filesystem::path file, std::filesystem::path note, const qint64 size, QObject* parent)
+MediaSource::MediaSource(std::filesystem::path file, std::shared_ptr<const client::FileVault> vault,
+    std::filesystem::path note, const qint64 size, QObject* parent)
     : QIODevice(parent)
+    , vault_(std::move(vault))
     , file_(std::move(file))
     , note_(std::move(note))
     , size_(size)
@@ -49,10 +60,10 @@ MediaSource::MediaSource(QByteArray carried, QObject* parent)
 qint64 MediaSource::have() const
 {
     std::error_code failed;
-    if (file_.empty() || note_.empty() || std::filesystem::is_regular_file(file_, failed)) {
+    if (file_.empty() || note_.empty() || (!cipher_.has_value() && std::filesystem::is_regular_file(file_, failed))) {
         return size_;
     }
-    return std::min<qint64>(size_, static_cast<qint64>(client::storedMediaHave(note_)));
+    return std::min<qint64>(size_, static_cast<qint64>(client::storedMediaHave(*vault_, note_)));
 }
 
 // Never 0 before the end: Qt's FFmpeg reader takes nothing available for the end of the file, so reads wait instead.
@@ -80,6 +91,7 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
         std::copy_n(carried_.constData() + at, take, data);
         return take;
     }
+    std::error_code failed;
     const auto giveUp = std::chrono::steady_clock::now() + kGiveUpAfter;
     qint64 ready = have();
     if (at >= ready + kStreamAheadBytes) {
@@ -92,27 +104,25 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
         std::this_thread::sleep_for(kWaitStep);
         ready = have();
     }
-    const std::optional<std::filesystem::path> stored = client::storedMediaData(file_);
-    if (!stored.has_value()) {
-        return -1;
-    }
-    if (*stored != opened_ || !in_.is_open()) {
-        in_ = std::ifstream(*stored, std::ios::binary);
-        opened_ = *stored;
-    }
     const qint64 take = std::min(maxSize, ready - at);
+    if (cipher_.has_value()) {
+        const bazarish::ByteBuffer read(reinterpret_cast<std::uint8_t*>(data), static_cast<std::size_t>(take));
+        if (!vault_->read(file_, static_cast<std::uint64_t>(at), read)) {
+            return -1;
+        }
+        cipher_->apply(static_cast<std::uint64_t>(at), read);
+        return take;
+    }
+    const std::filesystem::path kept = std::filesystem::is_regular_file(file_, failed) ? file_ : partOf(file_);
+    if (kept != opened_ || !in_.is_open()) {
+        in_ = std::ifstream(kept, std::ios::binary);
+        opened_ = kept;
+    }
     in_.clear();
     in_.seekg(at);
     in_.read(data, take);
     const qint64 got = in_.gcount();
-    if (got <= 0) {
-        return -1;
-    }
-    if (cipher_.has_value()) {
-        cipher_->apply(static_cast<std::uint64_t>(at),
-            bazarish::ByteBuffer(reinterpret_cast<std::uint8_t*>(data), static_cast<std::size_t>(got)));
-    }
-    return got;
+    return got > 0 ? got : -1;
 }
 
 qint64 MediaSource::writeData(const char*, qint64)

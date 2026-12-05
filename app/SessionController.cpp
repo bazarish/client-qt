@@ -1337,8 +1337,8 @@ QVariantMap SessionController::mediaState(const QString& e2eId, const qint64 siz
     const bool stored = !store_.mediaKey(e2eId).isEmpty();
     const std::filesystem::path kept = store_.mediaPath(e2eId);
     const qint64 have = stored
-        ? (bazarish::client::storedMediaData(kept).has_value()
-                ? std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(kept)))
+        ? (bazarish::client::hasStoredMedia(kept)
+                ? std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(*store_.fileVault(), kept)))
                 : 0)
         : (store_.media(QString::fromLatin1(bazarish::client::kFileKeyPrefix) + e2eId).isEmpty() ? 0 : size);
     return {
@@ -1376,7 +1376,7 @@ bool SessionController::attachMedia(QObject* player, const QString& e2eId, const
     }
     const SecretBytes secret(fromHex(key.toStdString()));
     // ownership: allowed - the player is the source's Qt parent
-    media->setSourceDevice(new MediaSource(store_.mediaPath(e2eId), secret, size, media), hint);
+    media->setSourceDevice(new MediaSource(store_.fileVault(), store_.mediaPath(e2eId), secret, size, media), hint);
     return true;
 }
 
@@ -1516,11 +1516,12 @@ QVariantMap SessionController::fileStream(const QString& e2eId, const qint64 siz
         return {{QStringLiteral("path"), localPath}, {QStringLiteral("have"), size}, {QStringLiteral("whole"), true}};
     }
     const std::filesystem::path note = store_.mediaPath(e2eId);
-    const std::optional<std::filesystem::path> at = bazarish::client::streamedAt(note);
+    const std::optional<std::filesystem::path> at = bazarish::client::streamedAt(*store_.fileVault(), note);
     if (!at.has_value()) {
         return {{QStringLiteral("path"), QString()}, {QStringLiteral("have"), 0}, {QStringLiteral("whole"), false}};
     }
-    const qint64 have = std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(note)));
+    const qint64 have
+        = std::min<qint64>(size, static_cast<qint64>(bazarish::client::storedMediaHave(*store_.fileVault(), note)));
     return {{QStringLiteral("path"), pathText(*at)}, {QStringLiteral("have"), have},
         {QStringLiteral("whole"), size > 0 && have >= size}};
 }
@@ -1537,8 +1538,9 @@ bool SessionController::attachFile(
     const std::filesystem::path note
         = stream.value(QStringLiteral("whole")).toBool() ? std::filesystem::path() : store_.mediaPath(e2eId);
     releaseMedia(media);
+    const QUrl hint(QStringLiteral("media/") + name);
     // ownership: allowed - the player is the source's Qt parent
-    media->setSourceDevice(new MediaSource(toPath(path), note, size, media), QUrl(QStringLiteral("media/") + name));
+    media->setSourceDevice(new MediaSource(toPath(path), store_.fileVault(), note, size, media), hint);
     return true;
 }
 
@@ -1549,7 +1551,7 @@ QByteArray SessionController::mediaBytes(const QString& e2eId, const qint64 size
         return store_.media(QString::fromLatin1(bazarish::client::kFileKeyPrefix) + e2eId);
     }
     QByteArray plain;
-    bazarish::client::readStoredMedia(store_.mediaPath(e2eId), SecretBytes(fromHex(key.toStdString())),
+    bazarish::client::readStoredMedia(*store_.fileVault(), store_.mediaPath(e2eId), SecretBytes(fromHex(key.toStdString())),
         static_cast<std::uint64_t>(size), [&](const bazarish::ByteView chunk) {
             plain.append(reinterpret_cast<const char*>(chunk.data()), static_cast<qsizetype>(chunk.size()));
         });
@@ -1563,17 +1565,18 @@ void SessionController::saveMediaAs(const QString& e2eId, const qint64 size, con
         return;
     }
     const QString key = store_.mediaKey(e2eId);
+    const std::shared_ptr<const bazarish::client::FileVault> vault = store_.fileVault();
     const std::filesystem::path stored = store_.mediaPath(e2eId);
     const QByteArray carried = key.isEmpty() ? mediaBytes(e2eId, size) : QByteArray();
     const QPointer<SessionController> self(this);
-    inBackground([self, path, key, stored, carried, size]() {
+    inBackground([self, path, key, vault, stored, carried, size]() {
         bool saved = true;
         try {
             const std::unique_ptr<bazarish::client::FileOutput> out = openOutput(path);
             if (key.isEmpty()) {
                 out->write(bazarish::viewOf(std::string_view(carried.constData(), static_cast<std::size_t>(carried.size()))));
             } else {
-                bazarish::client::readStoredMedia(stored, SecretBytes(fromHex(key.toStdString())),
+                bazarish::client::readStoredMedia(*vault, stored, SecretBytes(fromHex(key.toStdString())),
                     static_cast<std::uint64_t>(size), [&](const bazarish::ByteView chunk) { out->write(chunk); });
             }
             out->finish();

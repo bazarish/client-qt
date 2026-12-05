@@ -124,6 +124,7 @@ public:
     QByteArray media(const QString& key) const;
     QString mediaKey(const QString& e2eId) const;
     std::filesystem::path mediaPath(const QString& e2eId) const;
+    std::shared_ptr<const client::FileVault> fileVault() const;
     qint64 idForKey(const QString& peer, const QString& e2eId, bool outgoing) const;
     qint64 oldestOfType(const QString& peer, const QString& type, bool outgoing) const;
     StoredMessage messageByE2e(const QString& e2eId, const QString& peer) const;
