@@ -4889,6 +4889,12 @@
       "zh": "无法保存文件",
       "ar": "يتعذر حفظ الملف"
     },
+    "The file changed, send it again": {
+      "ru": "Файл изменён, отправьте заново",
+      "es": "El archivo ha cambiado, vuelve a enviarlo",
+      "zh": "文件已更改，请重新发送",
+      "ar": "تغيّر الملف، أرسله من جديد"
+    },
     "Files over 500 KB need the built-in I2P router or a gateway": {
       "ru": "Для файлов больше 500 КБ нужен встроенный I2P-роутер или шлюз",
       "es": "Los archivos de más de 500 KB necesitan el router I2P integrado o una pasarela",

@@ -121,7 +121,7 @@ void everyLocalFailureHasWords()
              LocalFailure::eInvalidPairLink, LocalFailure::eNoRegistry,
              LocalFailure::eAccountTooLarge, LocalFailure::ePairingBusy, LocalFailure::eStopped,
              LocalFailure::eFileGone, LocalFailure::eFileUnreadable,
-             LocalFailure::eFileUnwritable, LocalFailure::eInternal}) {
+             LocalFailure::eFileUnwritable, LocalFailure::eFileChanged, LocalFailure::eInternal}) {
         CHECK(!localFailureText(failure).isEmpty());
     }
     for (const NotStored reason : {NotStored::eWithdrawn, NotStored::eExpired, NotStored::eNotSealed}) {

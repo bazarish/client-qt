@@ -155,6 +155,8 @@ QString localFailureText(const client::LocalFailure failure)
         return QObject::tr("The file cannot be read");
     case client::LocalFailure::eFileUnwritable:
         return QObject::tr("The file cannot be saved");
+    case client::LocalFailure::eFileChanged:
+        return QObject::tr("The file changed, send it again");
     case client::LocalFailure::eNoTorrents:
         return QObject::tr("Files over 500 KB need the built-in I2P router or a gateway");
     case client::LocalFailure::eTorrentListed:
