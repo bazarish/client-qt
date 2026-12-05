@@ -77,15 +77,24 @@ conversation by conversation, and drops old history a conversation at a time.
 **Where the bytes are.** The transcript's `messages` table holds text and
 metadata. Pictures and voice notes are kept beside it in the same file under
 `picture:<id>` and `voice:<id>`. A file sent stays where it was; a folder or a plain
-torrent received lands where the user saved it. A received encrypted file, or a video
-too large for its message, lies in the media store, the folder beside the database
-named after it with `.media` added: the torrent's ciphertext under a name derived
-from the message id, the key in the `media_keys` table, which also holds the key of
-every encrypted torrent this account sent. For a plain file fetched to play, the
-store notes under the same name how much of it is in and where it is saved, until
-it is whole. The store counts in
-the database's size, and a stored file goes when its message goes; one already gone
-is a line in the log.
+torrent received lands where the user saved it, its part beside it while it comes. A
+received encrypted file, or a video too large for its message, lies in the file store,
+the folder beside the database named after it with `.vault` added: the torrent's
+ciphertext, the key in the `media_keys` table, which also holds the key of every
+encrypted torrent this account sent. For a plain file fetched to play, the store notes
+how much of it is in and where it is saved, until it is whole.
+
+Every byte and name in the store goes through AES-256-CTR keyed by
+`HMAC-SHA256(deliverySecret, "bz-filestorage")`, the secret from the account's meta,
+with the counter at the offset over 16, so a file is read and written at any offset
+while it comes. A file's stream starts at `HMAC(key, "iv" || its name)`, and a file is
+named `HMAC(key, "name" || message id)`, the first 16 bytes in hex. A note is written
+whole each time behind a fresh 16-byte nonce that joins the name in its stream. The
+torrent engine reads and writes the stored file only through the store, and the
+`torrents` row keeps each torrent's metainfo, ticket and the bitfield of the pieces a
+fetch holds; the engine writes no file of its own. The store counts in the
+database's size, and a stored file goes when its message goes; one already gone is a
+line in the log.
 
 **What the figures mean.** A conversation's weight is what its rows and its
 pictures hold - content, not pages. The file is always larger: it also carries
