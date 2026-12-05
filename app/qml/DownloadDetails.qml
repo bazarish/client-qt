@@ -144,22 +144,30 @@ ListView {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-                IconButton {
-                    id: toggle
-                    readonly property bool running: root.sheet.canPause(root.row)
-                    enabled: !root.checking && (toggle.running || root.sheet.canResume(root.row))
-                    opacity: enabled ? 1 : root.kIdleOpacity
+                Item {
                     Layout.alignment: Qt.AlignTop
                     implicitWidth: root.kToggleSize
                     implicitHeight: root.kToggleSize
-                    iconName: toggle.running ? "stop" : "play"
-                    Accessible.name: toggle.running ? qsTr("Stop") : qsTr("Resume")
-                    background: Rectangle {
-                        radius: Theme.radiusSmall
-                        color: toggle.down ? Theme.pressed : (toggle.hovered ? Theme.controlHover : Theme.control)
-                        border.color: Theme.controlEdge
+                    IconButton {
+                        id: toggle
+                        readonly property bool running: root.sheet.canPause(root.row)
+                        anchors.fill: parent
+                        enabled: !root.checking && (toggle.running || root.sheet.canResume(root.row))
+                        opacity: enabled ? 1 : root.kIdleOpacity
+                        iconName: toggle.running ? "stop" : "play"
+                        Accessible.name: toggle.running ? qsTr("Stop") : qsTr("Resume")
+                        background: Rectangle {
+                            radius: Theme.radiusSmall
+                            color: toggle.down ? Theme.pressed : (toggle.hovered ? Theme.controlHover : Theme.control)
+                            border.color: Theme.controlEdge
+                        }
+                        onClicked: root.sheet.toggle(root.row)
                     }
-                    onClicked: root.sheet.toggle(root.row)
+                    BeamSpinner {
+                        anchors.fill: parent
+                        visible: root.sheet.settling(root.row)
+                        beam: root.sheet.kBeam
+                    }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true

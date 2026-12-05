@@ -21,6 +21,8 @@ WindowPopup {
     property bool showFetched: true
     readonly property int kDirectionIcon: 20
     readonly property int kTermButton: 24
+    readonly property int kBeam: 3
+    readonly property real kIdleOpacity: 0.4
     readonly property var listed: root.session ? root.session.downloads : []
     property string detailId: ""
     readonly property var detail: root.listed.find(row => row.id === root.detailId) || null
@@ -114,6 +116,10 @@ WindowPopup {
 
     function canResume(row) {
         return row.phase === "stopped" && row.lost.length === 0
+    }
+
+    function settling(row) {
+        return !root.canPause(row) && !root.canResume(row) && row.phase !== "failed" && row.lost.length === 0
     }
 
     function toggle(row) {
@@ -386,27 +392,27 @@ WindowPopup {
                                     spacing: 8
                                     ColumnLayout {
                                         Layout.fillWidth: true
+                                        Layout.preferredWidth: 0
+                                        Layout.maximumWidth: Number.POSITIVE_INFINITY
                                         spacing: 0
                                         RowLayout {
-                                            id: nameRow
                                             Layout.fillWidth: true
                                             spacing: root.kArrowGap
                                             Icon {
-                                                id: directionMark
                                                 name: row.modelData.own ? "up" : "down"
                                                 color: row.modelData.own ? Theme.green : Theme.accent
                                                 size: Theme.iconInline
                                                 weight: 2.5
                                             }
                                             Label {
-                                                Layout.maximumWidth: nameRow.width - directionMark.width - kindMarks.width
-                                                    - 2 * nameRow.spacing
+                                                Layout.fillWidth: true
+                                                Layout.minimumWidth: 0
+                                                Layout.maximumWidth: Math.ceil(implicitWidth)
                                                 text: row.modelData.name
                                                 color: Theme.text
                                                 elide: Text.ElideRight
                                             }
                                             Row {
-                                                id: kindMarks
                                                 spacing: root.kArrowGap
                                                 Icon {
                                                     visible: row.modelData.encrypted
@@ -421,7 +427,6 @@ WindowPopup {
                                                     size: Theme.iconInline
                                                 }
                                             }
-                                            Item { Layout.fillWidth: true }
                                         }
                                         Label {
                                             visible: text.length > 0
@@ -431,12 +436,24 @@ WindowPopup {
                                             font.pixelSize: Theme.fontSmall
                                         }
                                     }
-                                    IconButton {
-                                        readonly property bool running: root.canPause(row.modelData)
-                                        visible: running || root.canResume(row.modelData)
-                                        iconName: running ? "stop" : "play"
-                                        Accessible.name: running ? qsTr("Stop") : qsTr("Resume")
-                                        onClicked: root.toggle(row.modelData)
+                                    Item {
+                                        implicitWidth: rowToggle.implicitWidth
+                                        implicitHeight: rowToggle.implicitHeight
+                                        BeamSpinner {
+                                            anchors.fill: parent
+                                            visible: root.settling(row.modelData)
+                                            beam: root.kBeam
+                                        }
+                                        IconButton {
+                                            id: rowToggle
+                                            readonly property bool running: root.canPause(row.modelData)
+                                            anchors.fill: parent
+                                            enabled: rowToggle.running || root.canResume(row.modelData)
+                                            opacity: rowToggle.enabled ? 1 : root.kIdleOpacity
+                                            iconName: rowToggle.running ? "stop" : "play"
+                                            Accessible.name: rowToggle.running ? qsTr("Stop") : qsTr("Resume")
+                                            onClicked: root.toggle(row.modelData)
+                                        }
                                     }
                                     IconButton {
                                         iconName: "trash"

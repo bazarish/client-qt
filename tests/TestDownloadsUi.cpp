@@ -28,6 +28,9 @@ QList<QQuickItem*> descendants(QQuickItem* root)
     return found;
 }
 
+const QString kLongName
+    = QStringLiteral("a-very-long-name-of-a-disc-image-that-would-push-the-buttons-out-of-the-row-if-it-were-not-cut.iso");
+
 QList<QQuickItem*> shownButtons(QQuickItem* root, const QString& icon)
 {
     QList<QQuickItem*> found;
@@ -184,6 +187,25 @@ try {
         }
     }
     CHECK(folderRows == QStringList{QStringLiteral("public.iso")});
+    for (QQuickItem* const item : descendants(content)) {
+        if (item->inherits("QQuickLabel") && item->property("text").toString() == kLongName) {
+            CHECK(item->property("truncated").toBool());
+        }
+        if (item->inherits("QQuickLabel") && item->property("text").toString() == QStringLiteral("secret.bin")) {
+            CHECK(!item->property("truncated").toBool());
+        }
+    }
+    QQuickItem* const longTrash = buttonInRowOf(content, kLongName, QStringLiteral("trash"));
+    QQuickItem* const shortTrash = buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("trash"));
+    CHECK(longTrash->mapToItem(content, QPointF(longTrash->width(), 0)).x() <= content->width());
+    CHECK(qFuzzyCompare(longTrash->mapToItem(content, QPointF()).x(), shortTrash->mapToItem(content, QPointF()).x()));
+    QQuickItem* const settling = buttonInRowOf(content, kLongName, QStringLiteral("play"));
+    CHECK(!settling->isEnabled());
+    bool spinning = false;
+    for (QQuickItem* const sibling : settling->parentItem()->childItems()) {
+        spinning = spinning || (sibling != settling && sibling->isVisible());
+    }
+    CHECK(spinning);
     QStringList addItems;
     for (QObject* const candidate : sheet->findChildren<QObject*>()) {
         if (candidate->inherits("QQuickMenuItem")) {
@@ -192,17 +214,17 @@ try {
     }
     CHECK(addItems.contains(QStringLiteral("Seed a folder...")));
     CHECK(shownNames(content)
-        == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("public.iso"), QStringLiteral("broken.iso"),
+        == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("public.iso"), kLongName,
             QStringLiteral("moved.bin")}));
     click(window, toggle(content, QStringLiteral("lock")));
-    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), kLongName}));
     shoot(window, QStringLiteral("2-plain-only"));
     click(window, toggle(content, QStringLiteral("lock")));
     click(window, toggle(content, QStringLiteral("file")));
     CHECK(shownNames(content) == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("moved.bin")}));
     click(window, toggle(content, QStringLiteral("file")));
     click(window, toggle(content, QStringLiteral("up")));
-    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), kLongName}));
     click(window, toggle(content, QStringLiteral("up")));
     click(window, toggle(content, QStringLiteral("down")));
     CHECK(shownNames(content) == (QStringList{QStringLiteral("secret.bin"), QStringLiteral("moved.bin")}));
@@ -216,7 +238,7 @@ try {
     }
     CHECK(search != nullptr && search->setProperty("text", QStringLiteral("ISO")));
     QTest::qWait(kSettleMs);
-    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("broken.iso")}));
+    CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), kLongName}));
     shoot(window, QStringLiteral("3-search"));
     CHECK(search->setProperty("text", QStringLiteral("nothing here")));
     QTest::qWait(kSettleMs);
@@ -292,7 +314,7 @@ try {
     CHECK(session->property("forever").toStringList() == QStringList{QStringLiteral("d-enc:on")});
     click(window, buttonInRowOf(content, QStringLiteral("secret.bin"), QStringLiteral("stop")));
     CHECK(session->property("paused").toStringList() == QStringList{QStringLiteral("d-enc")});
-    click(window, buttonInRowOf(content, QStringLiteral("broken.iso"), QStringLiteral("trash")));
+    click(window, buttonInRowOf(content, kLongName, QStringLiteral("trash")));
     CHECK(session->property("removed").toStringList() == QStringList{QStringLiteral("d-bad:app")});
     click(window, buttonInRowOf(content, QStringLiteral("public.iso"), QStringLiteral("trash")));
     shoot(window, QStringLiteral("7-delete"));
