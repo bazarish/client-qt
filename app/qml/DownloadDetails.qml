@@ -13,6 +13,7 @@ ListView {
     readonly property bool checking: root.row.phase === "checking"
     // A copy made in the store when seeding a phone document: its key stays with the core.
     readonly property bool seededFromStore: root.row.stored && root.row.peer.length === 0
+    readonly property bool fetching: root.row.phase === "downloading" || root.row.phase === "info"
     readonly property string dateFormat: "d MMM yyyy hh:mm"
     readonly property int kToggleSize: 36
     readonly property int kHaveBarWidth: 60
@@ -21,6 +22,11 @@ ListView {
     readonly property int kHaveTextWidth: 40
     readonly property int kPeersShown: 5
 
+    function resumeToFetch() {
+        if (root.sheet.canResume(root.row)) {
+            root.sheet.toggle(root.row)
+        }
+    }
     function topPeers(peers) {
         return peers.slice().sort((a, b) => b.have - a.have).slice(0, root.kPeersShown)
     }
@@ -226,14 +232,17 @@ ListView {
             }
 
             Loader {
-                active: !root.row.folder && root.sheet.session.playableKind(root.row.name).length > 0
-                    && !root.seededFromStore
+                readonly property string kind: root.sheet.session.playableKind(root.row.name)
+                active: !root.row.folder && kind.length > 0 && !root.seededFromStore
                 visible: active
                 Layout.fillWidth: true
-                sourceComponent: FilePlayer {
+                sourceComponent: kind === "video" ? videoCard : filePlayer
+            }
+            Component {
+                id: filePlayer
+                FilePlayer {
                     session: root.sheet.session
                     stored: root.row.stored
-                    video: root.sheet.session.playableKind(root.row.name) === "video"
                     entry: ({
                         e2eId: root.row.id,
                         peer: root.row.peer,
@@ -241,14 +250,26 @@ ListView {
                         attSize: root.row.size,
                         outgoing: root.row.own,
                         localPath: root.row.stored ? "" : root.row.path,
-                        downloading: root.row.phase === "downloading" || root.row.phase === "info",
+                        downloading: root.fetching,
                         transferStage: ""
                     })
-                    onSaveRequested: {
-                        if (root.sheet.canResume(root.row)) {
-                            root.sheet.toggle(root.row)
-                        }
-                    }
+                    onSaveRequested: root.resumeToFetch()
+                }
+            }
+            Component {
+                id: videoCard
+                VideoCard {
+                    session: root.sheet.session
+                    e2eId: root.row.id
+                    name: root.row.name
+                    size: root.row.size
+                    stored: root.row.stored
+                    path: root.row.stored ? "" : root.row.path
+                    peer: root.row.peer
+                    outgoing: root.row.own
+                    fetching: root.fetching
+                    onSaveRequested: root.resumeToFetch()
+                    onRefused: window.showToast(qsTr("The video format does not suit streaming"))
                 }
             }
 

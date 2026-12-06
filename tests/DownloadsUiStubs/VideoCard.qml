@@ -1,0 +1,18 @@
+// Bazarish project (c) 2026
+import QtQuick
+
+Item {
+    property var session: null
+    property string e2eId
+    property real size
+    property string name
+    property bool stored
+    property string path
+    property string peer
+    property bool outgoing
+    property bool fetching
+    property string poster
+    property real room
+    signal saveRequested()
+    signal refused()
+}
