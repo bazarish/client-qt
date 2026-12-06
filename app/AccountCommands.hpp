@@ -45,8 +45,9 @@ signals:
     void sendText(
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
-        const QString& e2eId, const QString& text, const QString& partOf);
-    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
+        const QString& e2eId, const QString& text, const QString& partOf, const QByteArray& poster);
+    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId,
+        const QByteArray& poster);
     void fetchMedia(const QString& peer, const QString& e2eId);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
@@ -91,9 +92,10 @@ signals:
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false);
     void requestSendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
-        const QString& text, const QString& partOf, const QString& key);
+        const QString& text, const QString& partOf, const QString& key, const QByteArray& poster);
     void requestSendMedia(const QString& peer, const QString& localPath, const QString& key,
-        qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded);
+        qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
+        const QByteArray& poster);
     void requestFetchMedia(const QString& peer, const QString& e2eId);
     void requestSendFileBytes(const QString& peer, const QByteArray& bytes, const QString& name,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,

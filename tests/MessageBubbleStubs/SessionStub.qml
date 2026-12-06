@@ -7,6 +7,7 @@ QtObject {
     function playableKind(name) { return "" }
     function fileKeyed(id) { return false }
     function fileInStore(id, outgoing, device, localPath) { return false }
+    function posterUrl(id) { return "" }
     property string deviceId: "device"
     property string activePeer: "peer"
     property string activePeerName: "Peer"

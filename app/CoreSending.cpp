@@ -142,6 +142,11 @@ QByteArray CoreAccount::mediaOf(const StoredMessage& m) const
     return key.isEmpty() ? QByteArray() : store_.media(key);
 }
 
+QByteArray CoreAccount::posterOf(const StoredMessage& m) const
+{
+    return store_.media(QString::fromLatin1(client::kPosterKeyPrefix) + m.e2eId);
+}
+
 void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
 {
     const QString after = store_.idPlacedBefore(m);
@@ -150,10 +155,10 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
             after, m.forwarded, m.text, m.partOf);
     } else if (m.type == QStringLiteral("file")) {
         emit commands_.requestSendFile(m.peer, m.attSrcPath, m.id, m.e2eId, m.replyTo, after,
-            m.forwarded, m.text, m.partOf, store_.mediaKey(m.e2eId));
+            m.forwarded, m.text, m.partOf, store_.mediaKey(m.e2eId), posterOf(m));
     } else if (m.type == QLatin1String(client::kTypeVideo)) {
         emit commands_.requestSendMedia(m.peer, m.attSrcPath, store_.mediaKey(m.e2eId), m.id, m.e2eId,
-            m.replyTo, after, m.forwarded);
+            m.replyTo, after, m.forwarded, posterOf(m));
     } else if (m.type == QStringLiteral("audio")) {
         emit commands_.requestSendVoice(
             m.peer, media, m.attDurationMs, m.id, m.e2eId, m.replyTo, after, m.forwarded);
@@ -167,7 +172,7 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
 }
 
 void CoreAccount::sendFile(const QString& peer, const QString& path, const QString& replyTo,
-    const QString& e2eId, const QString& text, const QString& partOf)
+    const QString& e2eId, const QString& text, const QString& partOf, const QByteArray& poster)
 {
     const FileFacts facts = factsOf(path);
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, replyTo,
@@ -186,17 +191,18 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
         return;
     }
     const std::optional<QString> key = torrent ? keepNewTorrentKey(e2eId) : QString();
-    if (!key.has_value()) {
+    if (!key.has_value() || (torrent && !keepPoster(e2eId, poster))) {
         return;
     }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
-        emit commands_.requestSendFile(
-            peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text, partOf, *key);
+        emit commands_.requestSendFile(peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text,
+            partOf, *key, torrent ? poster : QByteArray());
     }
 }
 
-void CoreAccount::sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId)
+void CoreAccount::sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId,
+    const QByteArray& poster)
 {
     const FileFacts facts = factsOf(path);
     StoredMessage m = outgoing(ownDevice_, peer, QString::fromLatin1(client::kTypeVideo), e2eId, replyTo,
@@ -206,15 +212,28 @@ void CoreAccount::sendMedia(const QString& peer, const QString& path, const QStr
     m.attMime = QMimeDatabase().mimeTypeForFile(facts.name, QMimeDatabase::MatchExtension).name();
     m.attSrcPath = path;
     const QString key = QString::fromStdString(toHex(randomBytes(client::kTorrentKeyBytes)));
-    if (facts.size > static_cast<qint64>(bazarish::kMaxMediaBytes) && !store_.setMediaKey(e2eId, key)) {
+    const bool torrent = facts.size > static_cast<qint64>(bazarish::kMaxMediaBytes);
+    if (torrent && !store_.setMediaKey(e2eId, key)) {
         reportUnsaved();
+        return;
+    }
+    if (torrent && !keepPoster(e2eId, poster)) {
         return;
     }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
-        emit commands_.requestSendMedia(
-            peer, path, key, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false);
+        emit commands_.requestSendMedia(peer, path, key, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false,
+            torrent ? poster : QByteArray());
     }
+}
+
+bool CoreAccount::keepPoster(const QString& e2eId, const QByteArray& poster)
+{
+    if (poster.isEmpty() || store_.keepMedia(QString::fromLatin1(client::kPosterKeyPrefix) + e2eId, poster)) {
+        return true;
+    }
+    reportUnsaved();
+    return false;
 }
 
 std::optional<QString> CoreAccount::keepNewTorrentKey(const QString& e2eId)
@@ -243,6 +262,9 @@ void CoreAccount::forwardTorrent(
         reportUnsaved();
         return;
     }
+    if (!keepPoster(e2eId, posterOf(source))) {
+        return;
+    }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id != 0) {
         emit commands_.requestShareDownload(peer, source.e2eId, m.id, e2eId, true);
@@ -266,6 +288,9 @@ void CoreAccount::shareDownload(const QString& id, const QString& peer, const QS
     const QString key = found->value(QStringLiteral("key")).toString();
     if (!key.isEmpty() && !store_.setMediaKey(e2eId, key)) {
         reportUnsaved();
+        return;
+    }
+    if (!keepPoster(e2eId, store_.media(QString::fromLatin1(client::kPosterKeyPrefix) + id))) {
         return;
     }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
@@ -381,7 +406,7 @@ void CoreAccount::forwardMessage(const QString& fromPeer, const QString& e2eId,
                 forwardTorrent(source, toPeer, newE2eId, partOf);
                 return;
             }
-            if (torrent && !keepNewTorrentKey(newE2eId).has_value()) {
+            if (torrent && (!keepNewTorrentKey(newE2eId).has_value() || !keepPoster(newE2eId, posterOf(source)))) {
                 return;
             }
             m.attSrcPath = path;

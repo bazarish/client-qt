@@ -81,7 +81,7 @@ public slots:
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false);
     void sendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
-        const QString& text, const QString& partOf, const QString& key);
+        const QString& text, const QString& partOf, const QString& key, const QByteArray& poster);
     void sendFileBytes(const QString& peer, const QByteArray& bytes, const QString& name,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
         bool forwarded, const QString& text, const QString& partOf);
@@ -102,7 +102,8 @@ public slots:
     void sendDelete(const QString& peer, const QString& refId);
     void stopSeeding(const QString& peer, const QString& infoHash);
     void sendMedia(const QString& peer, const QString& localPath, const QString& key,
-        qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded);
+        qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
+        const QByteArray& poster);
     void fetchMedia(const QString& peer, const QString& e2eId);
     void deleteOnOwnDevices(const QString& peer, const QString& refId, bool incoming);
     void dropSentFile(const QString& refId);

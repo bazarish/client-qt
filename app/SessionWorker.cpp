@@ -1732,12 +1732,12 @@ void SessionWorker::sendText(const QString& peer, const QString& text, qint64 lo
 
 void SessionWorker::sendFile(const QString& peer, const QString& localPath, qint64 localId,
     const QString& e2eId, const QString& replyTo, const QString& after, const bool forwarded,
-    const QString& text, const QString& partOf, const QString& key)
+    const QString& text, const QString& partOf, const QString& key, const QByteArray& poster)
 {
     try {
         openSession().sendFile(peer.toStdString(), localPath.toStdString(), e2eId.toStdString(),
-            watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString(), {text.toStdString(), partOf.toStdString()}, key.toStdString());
+            watchFor(*this, localId), replyTo.toStdString(), forwarded, after.toStdString(),
+            {text.toStdString(), partOf.toStdString(), Bytes(poster.begin(), poster.end())}, key.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, failureText(e, FarSide::eContact));
@@ -1767,7 +1767,7 @@ void SessionWorker::sendFileBytes(const QString& peer, const QByteArray& bytes,
         openSession().sendFileBytes(peer.toStdString(), name.toStdString(),
             bazarish::Bytes(bytes.begin(), bytes.end()), e2eId.toStdString(),
             watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString(), {text.toStdString(), partOf.toStdString()});
+            after.toStdString(), {text.toStdString(), partOf.toStdString(), {}});
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
@@ -1783,7 +1783,7 @@ void SessionWorker::sendPicture(const QString& peer, const QByteArray& bytes,
         openSession().sendPicture(peer.toStdString(),
             bazarish::Bytes(bytes.begin(), bytes.end()), name.toStdString(), mime.toStdString(),
             e2eId.toStdString(), watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString(), {text.toStdString(), partOf.toStdString()});
+            after.toStdString(), {text.toStdString(), partOf.toStdString(), {}});
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
@@ -1912,12 +1912,12 @@ void SessionWorker::sendDelete(const QString& peer, const QString& refId)
 
 void SessionWorker::sendMedia(const QString& peer, const QString& localPath, const QString& key,
     const qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after,
-    const bool forwarded)
+    const bool forwarded, const QByteArray& poster)
 {
     try {
         openSession().sendMedia(peer.toStdString(), localPath.toStdString(), bazarish::client::kTypeVideo,
             SecretBytes(fromHex(key.toStdString())), e2eId.toStdString(), watchFor(*this, localId),
-            replyTo.toStdString(), forwarded, after.toStdString());
+            replyTo.toStdString(), forwarded, after.toStdString(), Bytes(poster.begin(), poster.end()));
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, failureText(e, FarSide::eContact));

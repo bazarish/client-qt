@@ -24,6 +24,7 @@
 
 #include "AvatarStore.hpp"
 #include "PictureStore.hpp"
+#include "PosterGrabber.hpp"
 #include "LetterAvatar.hpp"
 #include "PhotoShot.hpp"
 #include "ResolverConfig.hpp"
@@ -1294,7 +1295,12 @@ void SessionController::sendFile(const QString& fileUrl)
         return;
     }
     unblockBeforeWriting(activePeer_);
-    emit commands_.sendFile(activePeer_, source, takeReply(), newE2eId(), QString(), QString());
+    const QString peer = activePeer_;
+    const QString replyTo = takeReply();
+    const QString e2eId = newE2eId();
+    withPosters({videoOrNone(source)}, [this, peer, source, replyTo, e2eId](const QList<QByteArray>& posters) {
+        emit commands_.sendFile(peer, source, replyTo, e2eId, QString(), QString(), posters.front());
+    });
 }
 
 void SessionController::sendMedia(const QString& fileUrl)
@@ -1304,7 +1310,41 @@ void SessionController::sendMedia(const QString& fileUrl)
         return;
     }
     unblockBeforeWriting(activePeer_);
-    emit commands_.sendMedia(activePeer_, source, takeReply(), newE2eId());
+    const QString peer = activePeer_;
+    const QString replyTo = takeReply();
+    const QString e2eId = newE2eId();
+    withPosters({source}, [this, peer, source, replyTo, e2eId](const QList<QByteArray>& posters) {
+        emit commands_.sendMedia(peer, source, replyTo, e2eId, posters.front());
+    });
+}
+
+QString SessionController::videoOrNone(const QString& source) const
+{
+    return playableKind(factsOf(source).name) == QStringLiteral("video") ? source : QString();
+}
+
+void SessionController::withPosters(
+    const QStringList& sources, const std::function<void(const QList<QByteArray>&)>& then)
+{
+    const auto posters = std::make_shared<QList<QByteArray>>(sources.size());
+    const auto left = std::make_shared<qsizetype>(
+        std::count_if(sources.begin(), sources.end(), [](const QString& source) { return !source.isEmpty(); }));
+    if (*left == 0) {
+        then(*posters);
+        return;
+    }
+    for (qsizetype at = 0; at < sources.size(); ++at) {
+        if (sources[at].isEmpty()) {
+            continue;
+        }
+        const auto* const grabber = new PosterGrabber(sources[at], this);
+        connect(grabber, &PosterGrabber::done, this, [posters, left, at, then](const QByteArray& poster) {
+            (*posters)[at] = poster;
+            if (--*left == 0) {
+                then(*posters);
+            }
+        });
+    }
 }
 
 void SessionController::attachMediaFiles(const QStringList& fileUrls)
@@ -1702,14 +1742,26 @@ void SessionController::sendPending(const QString& text)
     }
     unblockBeforeWriting(activePeer_);
     const QVector<PendingAttachment> items = pending_.takeAll();
-    QString replyTo = takeReply();
-    QString caption = text;
+    QStringList videos;
+    for (const PendingAttachment& item : items) {
+        videos << (item.folder || item.picture ? QString() : videoOrNone(item.path));
+    }
+    withPosters(videos, [this, peer = activePeer_, items, replyTo = takeReply(), text](
+                            const QList<QByteArray>& posters) {
+        sendAttachments(peer, items, posters, replyTo, text);
+    });
+}
+
+void SessionController::sendAttachments(const QString& peer, const QVector<PendingAttachment>& items,
+    const QList<QByteArray>& posters, QString replyTo, QString caption)
+{
     QString head;
     qsizetype grouped = 0;
-    for (const PendingAttachment& item : items) {
+    for (qsizetype at = 0; at < items.size(); ++at) {
+        const PendingAttachment& item = items[at];
         const QString id = newE2eId();
         if (item.folder) {
-            emit commands_.sendFile(activePeer_, item.path, replyTo, id, caption, QString());
+            emit commands_.sendFile(peer, item.path, replyTo, id, caption, QString(), QByteArray());
             replyTo.clear();
             caption.clear();
             continue;
@@ -1719,10 +1771,9 @@ void SessionController::sendPending(const QString& text)
         }
         if (item.picture) {
             PictureStore::instance().put(id, item.bytes);
-            emit commands_.sendPicture(
-                activePeer_, item.bytes, item.name, item.mime, replyTo, id, caption, head);
+            emit commands_.sendPicture(peer, item.bytes, item.name, item.mime, replyTo, id, caption, head);
         } else {
-            emit commands_.sendFile(activePeer_, item.path, replyTo, id, caption, head);
+            emit commands_.sendFile(peer, item.path, replyTo, id, caption, head, posters[at]);
         }
         if (head.isEmpty()) {
             head = id;
@@ -1730,6 +1781,13 @@ void SessionController::sendPending(const QString& text)
         replyTo.clear();
         caption.clear();
     }
+}
+
+QString SessionController::posterUrl(const QString& e2eId) const
+{
+    const QString key = QString::fromLatin1(client::kPosterKeyPrefix) + e2eId;
+    const bool here = PictureStore::instance().has(key) || PictureStore::instance().put(key, store_.media(key));
+    return here ? QStringLiteral("image://picture/") + key : QString();
 }
 
 void SessionController::refillPicture(const QString& e2eId)

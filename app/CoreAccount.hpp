@@ -134,12 +134,15 @@ private:
     qint64 beginSend(StoredMessage m, const QString& kind, const QString& title);
     static QString mediaKeyOf(const StoredMessage& m);
     QByteArray mediaOf(const StoredMessage& m) const;
+    QByteArray posterOf(const StoredMessage& m) const;
     void dispatchSend(const StoredMessage& m, const QByteArray& media);
     void forwardTorrent(const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf);
     std::optional<QString> keepNewTorrentKey(const QString& e2eId);
-    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
+    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId,
+        const QByteArray& poster);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
-        const QString& e2eId, const QString& text, const QString& partOf);
+        const QString& e2eId, const QString& text, const QString& partOf, const QByteArray& poster);
+    bool keepPoster(const QString& e2eId, const QByteArray& poster);
     void shareDownload(const QString& id, const QString& peer, const QString& e2eId);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,

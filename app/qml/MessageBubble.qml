@@ -139,7 +139,8 @@ Item {
     readonly property bool filePlayed: delegate.fileShown && delegate.session !== null
         && delegate.session.playableKind(model.attName).length > 0
     readonly property bool fileVideo: delegate.filePlayed && delegate.session.playableKind(model.attName) === "video"
-    readonly property string posterUrl: ""
+    readonly property string posterUrl: (delegate.isMedia || delegate.fileVideo) && delegate.session
+        ? delegate.session.posterUrl(model.e2eId) : ""
     readonly property bool fileStored: delegate.fileShown && delegate.session !== null
         && delegate.session.fileInStore(model.e2eId, model.outgoing, model.device, model.localPath)
     readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice && !delegate.isMedia

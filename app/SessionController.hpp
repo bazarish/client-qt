@@ -366,6 +366,7 @@ public:
     Q_INVOKABLE void attachMediaFiles(const QStringList& fileUrls);
     Q_INVOKABLE void fetchMedia(const QString& e2eId, const QString& peer = QString());
     Q_INVOKABLE QVariantMap mediaState(const QString& e2eId, qint64 size) const;
+    Q_INVOKABLE QString posterUrl(const QString& e2eId) const;
     Q_INVOKABLE bool attachMedia(QObject* player, const QString& e2eId, qint64 size, const QString& name);
     // Before the player drops its source: Qt waits for a read that waits for data.
     Q_INVOKABLE void releaseMedia(QObject* player);
@@ -792,6 +793,10 @@ private:
     QString takeReply();
     void attachPicture(const PreparedPicture& picture);
     void sendMedia(const QString& fileUrl);
+    QString videoOrNone(const QString& source) const;
+    void withPosters(const QStringList& sources, const std::function<void(const QList<QByteArray>&)>& then);
+    void sendAttachments(const QString& peer, const QVector<PendingAttachment>& items,
+        const QList<QByteArray>& posters, QString replyTo, QString caption);
     QByteArray mediaBytes(const QString& e2eId, qint64 size) const;
     void setAvatarBusy(bool busy);
     qint64 oldestLoadedId_ = 0;

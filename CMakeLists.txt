@@ -141,6 +141,8 @@ if(Qt6_FOUND)
         app/MediaSource.hpp
         app/SessionController.cpp
         app/SessionController.hpp
+        app/PosterGrabber.cpp
+        app/PosterGrabber.hpp
         app/SessionCalls.cpp
         app/SessionVoice.cpp
         app/SessionTransfers.cpp
@@ -459,6 +461,14 @@ if(Qt6_FOUND)
     target_link_libraries(TestMentionText PRIVATE bazarish_test_util bazarish_client Qt6::Core)
     target_compile_options(TestMentionText PRIVATE -Wall -Wextra -Werror)
     add_test(NAME TestMentionText COMMAND TestMentionText)
+
+    add_executable(TestPosterGrabber tests/TestPosterGrabber.cpp app/PosterGrabber.cpp app/PosterGrabber.hpp)
+    target_include_directories(TestPosterGrabber PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+    target_link_libraries(TestPosterGrabber PRIVATE bazarish_test_util bazarish_client Qt6::Gui Qt6::Multimedia)
+    target_compile_definitions(TestPosterGrabber PRIVATE BAZARISH_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
+    target_compile_options(TestPosterGrabber PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestPosterGrabber COMMAND TestPosterGrabber)
+    set_tests_properties(TestPosterGrabber PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(TestQrScan tests/TestQrScan.cpp app/QrScanner.cpp)
     target_include_directories(TestQrScan PRIVATE
