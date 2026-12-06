@@ -5,6 +5,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.app.NotificationManager;
+import android.app.UiModeManager;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
@@ -74,9 +75,6 @@ public final class Window {
     private static volatile boolean resumed = false;
     private static volatile boolean focused = false;
     private static volatile boolean nativesReady = false;
-    private static Integer systemStatusBar;
-    private static int systemNavigationBar;
-    private static int systemBarsLook;
     private static final int QUARTER_TURN = 90;
     private static final int FULL_TURN = 360;
     private static OrientationEventListener tiltWatch;
@@ -346,23 +344,19 @@ public final class Window {
         return gestureRight;
     }
 
-    // The bars as the system drew them come back with the dark theme, so it looks as it always did.
+    // The system keeps the night mode for the app and draws the next launch screen with it.
     public static void paintSystemBars(boolean light, int color) {
         Activity shown = window.get();
-        if (shown == null || (!light && systemStatusBar == null)) {
+        if (shown == null) {
             return;
         }
+        shown.getSystemService(UiModeManager.class).setApplicationNightMode(
+            light ? UiModeManager.MODE_NIGHT_NO : UiModeManager.MODE_NIGHT_YES);
         shown.runOnUiThread(() -> {
             android.view.Window frame = shown.getWindow();
-            WindowInsetsController bars = frame.getInsetsController();
-            if (systemStatusBar == null) {
-                systemStatusBar = frame.getStatusBarColor();
-                systemNavigationBar = frame.getNavigationBarColor();
-                systemBarsLook = bars.getSystemBarsAppearance();
-            }
-            frame.setStatusBarColor(light ? color : systemStatusBar);
-            frame.setNavigationBarColor(light ? color : systemNavigationBar);
-            bars.setSystemBarsAppearance(light ? LIGHT_BARS : systemBarsLook & LIGHT_BARS, LIGHT_BARS);
+            frame.setStatusBarColor(color);
+            frame.setNavigationBarColor(color);
+            frame.getInsetsController().setSystemBarsAppearance(light ? LIGHT_BARS : 0, LIGHT_BARS);
         });
     }
 

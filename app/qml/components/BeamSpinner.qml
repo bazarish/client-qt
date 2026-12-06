@@ -16,6 +16,8 @@ Shape {
     readonly property real outer: Math.min(root.width, root.height) / 2
     readonly property real inner: Math.max(0, root.outer - root.beam)
     property real sweep: root.kShortest
+    readonly property real start: Math.random() * root.kTurn
+    rotation: root.start
     implicitWidth: 32
     implicitHeight: 32
     preferredRendererType: Shape.CurveRenderer
@@ -29,8 +31,8 @@ Shape {
     // On the render thread, so the beam keeps turning while the window builds a page.
     RotationAnimator on rotation {
         running: root.running && root.visible
-        from: 0
-        to: root.kTurn
+        from: root.start
+        to: root.start + root.kTurn
         duration: root.kTurnMs
         loops: Animation.Infinite
         easing.type: Easing.InOutSine

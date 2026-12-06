@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_window">#16191c</color>
+    <color name="splash_tile">#f5f6f2</color>
+    <color name="splash_edge">#262b2f</color>
+</resources>
