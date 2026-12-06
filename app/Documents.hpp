@@ -41,6 +41,8 @@ bool showDownloads();
 #endif
 
 std::shared_ptr<const client::FileSource> deviceFiles();
+// A folder on a path, or one Android lends as a document tree.
+bool isFolder(const QString& location);
 
 Bytes readWhole(const QString& location);
 

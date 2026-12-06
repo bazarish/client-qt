@@ -12,14 +12,22 @@ import android.net.Uri;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
+import android.provider.DocumentsContract.Document;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Log;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.OutputStream;
+import java.util.List;
 
 public final class Documents {
     private static final String TAG = "bazarish";
+    // content://authority/tree/<id>
+    private static final int TREE_SEGMENTS = 2;
 
     private Documents() {}
 
@@ -70,11 +78,67 @@ public final class Documents {
         }
     }
 
+    // The tree itself, not a document picked inside it.
+    public static boolean isTree(String uri) {
+        List<String> segments = Uri.parse(uri).getPathSegments();
+        return segments.size() == TREE_SEGMENTS && "tree".equals(segments.get(0));
+    }
+
+    // Its non-empty files, at most limit + 1, as JSON; null when the tree no longer answers.
+    public static String tree(Context context, String uri, int limit) {
+        Uri tree = Uri.parse(uri);
+        JSONArray files = new JSONArray();
+        try {
+            walk(context.getContentResolver(), tree, DocumentsContract.getTreeDocumentId(tree), "", files, limit);
+        } catch (Exception e) {
+            Log.w(TAG, "a folder did not list its files: " + e);
+            return null;
+        }
+        return files.toString();
+    }
+
+    private static void walk(ContentResolver resolver, Uri tree, String parent, String prefix, JSONArray files,
+                             int limit) throws JSONException {
+        String[] columns = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME,
+            Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED};
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent);
+        try (Cursor rows = resolver.query(children, columns, null, null, null)) {
+            if (rows == null) {
+                throw new IllegalStateException("the provider gave no rows for " + children);
+            }
+            while (rows.moveToNext() && files.length() <= limit) {
+                String id = rows.getString(0);
+                String path = prefix + rows.getString(1);
+                if (Document.MIME_TYPE_DIR.equals(rows.getString(2))) {
+                    walk(resolver, tree, id, path + "/", files, limit);
+                    continue;
+                }
+                long size = rows.isNull(3) ? 0 : rows.getLong(3);
+                if (size == 0) {
+                    continue;
+                }
+                files.put(new JSONObject()
+                    .put("path", path)
+                    .put("size", size)
+                    .put("modified", rows.isNull(4) ? 0 : rows.getLong(4))
+                    .put("uri", DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()));
+            }
+        }
+    }
+
+    // A tree answers for itself as the document at its root.
+    private static Uri documentOf(String uri) {
+        Uri parsed = Uri.parse(uri);
+        return isTree(uri)
+            ? DocumentsContract.buildDocumentUriUsingTree(parsed, DocumentsContract.getTreeDocumentId(parsed))
+            : parsed;
+    }
+
     // The name the provider shows, or "" when it no longer answers for the document.
     public static String name(Context context, String uri) {
         String[] column = {OpenableColumns.DISPLAY_NAME};
         try (Cursor row =
-                 context.getContentResolver().query(Uri.parse(uri), column, null, null, null)) {
+                 context.getContentResolver().query(documentOf(uri), column, null, null, null)) {
             return row != null && row.moveToFirst() && !row.isNull(0) ? row.getString(0) : "";
         } catch (Exception e) {
             Log.w(TAG, "a document did not answer for its name: " + e);

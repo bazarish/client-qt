@@ -735,9 +735,6 @@ Rectangle {
             iconSize: Theme.fontEmoji
             text: qsTr("Folder")
             iconName: "folder"
-            readonly property bool offered: Qt.platform.os !== "android"
-            visible: offered
-            height: offered ? implicitHeight : 0
             onTriggered: folderDialog.open()
         }
         ContextMenuItem {

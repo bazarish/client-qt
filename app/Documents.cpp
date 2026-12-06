@@ -23,6 +23,8 @@
 #include <bazarish/Log.hpp>
 #pragma pop_macro("emit")
 
+#include <nlohmann/json.hpp>
+
 #include <cerrno>
 #include <cstring>
 #include <unistd.h>
@@ -30,10 +32,13 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <istream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace bazarish::app {
 
@@ -80,6 +85,12 @@ qint64 documentSize(const QString& uri)
         "(Landroid/content/Context;Ljava/lang/String;)J",
         QNativeInterface::QAndroidApplication::context().object(),
         jniString(uri).object<jstring>());
+}
+
+bool isTreeUri(const QString& uri)
+{
+    return QJniObject::callStaticMethod<jboolean>(
+        kDocuments, "isTree", "(Ljava/lang/String;)Z", jniString(uri).object<jstring>());
 }
 
 bool deleteDocument(const QString& uri)
@@ -274,6 +285,30 @@ public:
         return local_->stream(location);
     }
 
+    bool isTree(const std::string& location) const override
+    {
+        const QString where = QString::fromStdString(location);
+        return isDocumentUri(where) && isTreeUri(where);
+    }
+
+    std::optional<std::vector<client::TreeFile>> treeFiles(
+        const std::string& location, const std::size_t limit) const override
+    {
+        const QJniObject listed = QJniObject::callStaticObjectMethod(kDocuments, "tree",
+            "(Landroid/content/Context;Ljava/lang/String;I)Ljava/lang/String;",
+            QNativeInterface::QAndroidApplication::context().object(),
+            jniString(QString::fromStdString(location)).object<jstring>(), static_cast<jint>(limit));
+        if (!listed.isValid()) {
+            return std::nullopt;
+        }
+        std::vector<client::TreeFile> files;
+        for (const nlohmann::json& file : nlohmann::json::parse(listed.toString().toStdString())) {
+            files.push_back(client::TreeFile{file.at("path").get<std::string>(), file.at("size").get<std::uint64_t>(),
+                file.at("modified").get<std::int64_t>(), file.at("uri").get<std::string>()});
+        }
+        return files;
+    }
+
 private:
     std::shared_ptr<const client::FileSource> local_ = client::localFiles();
 };
@@ -301,6 +336,11 @@ FileFacts factsOf(const QString& location)
         return FileFacts{info.fileName(), size};
     }
     return FileFacts{info.fileName(), info.exists() ? info.size() : -1};
+}
+
+bool isFolder(const QString& location)
+{
+    return QFileInfo(location).isDir() || deviceFiles()->isTree(location.toStdString());
 }
 
 QString mimeOf(const QString& location)

@@ -1688,9 +1688,9 @@ void SessionController::attachFile(const QString& fileUrl)
     PendingAttachment item;
     item.key = QStringLiteral("pending-%1").arg(++pendingSerial_);
     item.path = source;
-    item.folder = QFileInfo(source).isDir();
+    item.folder = isFolder(source);
     if (item.folder) {
-        item.name = QFileInfo(source).fileName();
+        item.name = QString::fromStdString(deviceFiles()->name(source.toStdString()));
     } else {
         const FileFacts facts = factsOf(source);
         item.name = facts.name;
@@ -1702,7 +1702,7 @@ void SessionController::attachFile(const QString& fileUrl)
 bool SessionController::carriedInMessage(const QString& fileUrl) const
 {
     const QString source = dialogTarget(fileUrl);
-    return !source.isEmpty() && !QFileInfo(source).isDir()
+    return !source.isEmpty() && !isFolder(source)
         && factsOf(source).size <= static_cast<qint64>(bazarish::kMaxMediaBytes);
 }
 

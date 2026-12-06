@@ -965,7 +965,7 @@ void SessionWorker::openAccount(
             emit openFailed(tr("This account was created as a bot or a group and cannot be opened here"));
             return;
         }
-        std::unique_ptr<Session> opened = Session::open(toPath(dir), passphrase.toStdString());
+        std::unique_ptr<Session> opened = Session::open(toPath(dir), passphrase.toStdString(), deviceFiles());
         const std::lock_guard<std::mutex> lock(sessionLife_);
         session_ = std::move(opened);
     } catch (const std::exception& e) {
@@ -979,7 +979,6 @@ void SessionWorker::openAccount(
                 emit peerPresence(QString::fromStdString(peer), state.online, state.typing);
             });
     }
-    session_->setFileSource(deviceFiles());
 #ifdef Q_OS_ANDROID
     // A phone speaks a call as a phone call: the voice stream and the earpiece.
     using CallSource = AndroidCallSource;

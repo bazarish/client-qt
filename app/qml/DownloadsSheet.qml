@@ -192,13 +192,7 @@ WindowPopup {
                     }
                     ContextMenuItem { text: qsTr("Torrent file..."); onTriggered: torrentDialog.open() }
                     ContextMenuItem { text: qsTr("Seed a file..."); onTriggered: seedKind.ask(false) }
-                    ContextMenuItem {
-                        readonly property bool offered: Qt.platform.os !== "android"
-                        text: qsTr("Seed a folder...")
-                        visible: offered
-                        height: offered ? implicitHeight : 0
-                        onTriggered: seedKind.ask(true)
-                    }
+                    ContextMenuItem { text: qsTr("Seed a folder..."); onTriggered: seedKind.ask(true) }
                 }
             }
         }
