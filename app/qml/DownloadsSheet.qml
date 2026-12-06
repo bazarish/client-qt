@@ -299,6 +299,9 @@ WindowPopup {
                                 color: side.shown ? Theme.selected : (side.hovered ? Theme.surfaceAlt : "transparent")
                             }
                             onClicked: {
+                                if (side.shown && root.showOwn !== root.showFetched) {
+                                    return
+                                }
                                 if (side.modelData.own) {
                                     root.showOwn = !root.showOwn
                                 } else {
@@ -340,6 +343,9 @@ WindowPopup {
                             color: kind.shown ? Theme.selected : (kind.hovered ? Theme.surfaceAlt : "transparent")
                         }
                         onClicked: {
+                            if (kind.shown && root.showEncrypted !== root.showPlain) {
+                                return
+                            }
                             if (kind.modelData.encrypted) {
                                 root.showEncrypted = !root.showEncrypted
                             } else {
