@@ -1,0 +1,80 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import Bazarish
+
+Rectangle {
+    id: root
+    property var session: null
+    property string e2eId: ""
+    property real size: 0
+    property string name: ""
+    property bool stored: true
+    property string path: ""
+    property string peer: ""
+    property bool outgoing: false
+    property bool fetching: false
+    property string poster: ""
+    property real room: root.kMaxEdge
+    readonly property int kMaxEdge: 320
+    readonly property real kWide: 16 / 9
+    readonly property int kPlay: 56
+    readonly property real kShade: 0.55
+    readonly property real aspect: shot.status === Image.Ready && shot.implicitHeight > 0
+        ? shot.implicitWidth / shot.implicitHeight : root.kWide
+    signal saveRequested()
+    signal refused()
+    implicitWidth: Math.min(root.kMaxEdge, root.room, root.kMaxEdge * root.aspect)
+    implicitHeight: Math.round(root.implicitWidth / root.aspect)
+    radius: Theme.radiusSmall
+    color: Theme.deep
+    border.color: Theme.border
+    clip: true
+
+    Image {
+        id: shot
+        anchors.fill: parent
+        visible: root.poster.length > 0 && status === Image.Ready
+        source: root.poster
+        asynchronous: true
+        fillMode: Image.PreserveAspectCrop
+    }
+    Rectangle {
+        anchors.centerIn: parent
+        width: root.kPlay
+        height: width
+        radius: width / 2
+        color: Qt.rgba(0, 0, 0, root.kShade)
+        Icon {
+            anchors.centerIn: parent
+            name: "play"
+            color: "white"
+            size: Theme.iconInline * 2
+        }
+    }
+    TapHandler {
+        onTapped: videoLoader.active = true
+    }
+    Accessible.role: Accessible.Button
+    Accessible.name: qsTr("Play")
+
+    Loader {
+        id: videoLoader
+        active: false
+        sourceComponent: VideoWindow {
+            session: root.session
+            e2eId: root.e2eId
+            size: root.size
+            name: root.name
+            stored: root.stored
+            path: root.path
+            peer: root.peer
+            outgoing: root.outgoing
+            fetching: root.fetching
+            onClosed: videoLoader.active = false
+            onSaveRequested: root.saveRequested()
+            onRefused: root.refused()
+        }
+        onLoaded: item.open()
+    }
+}

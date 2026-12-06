@@ -11,11 +11,24 @@ Popup {
     property string e2eId: ""
     property real size: 0
     property string name: ""
-    property bool asFile: false
+    property bool stored: true
     property string path: ""
-    property real buffered: 1
+    property string peer: ""
+    property bool outgoing: false
+    property bool fetching: false
     readonly property int kBarHeight: 56
+    readonly property real kStartBytes: 1048576
+    readonly property int kPollMs: 500
+    readonly property int kBusySize: 56
+    readonly property int kBeam: 4
+    property var stream: ({path: "", have: 0, whole: false})
+    property bool attached: false
+    readonly property real buffered: root.stream.whole ? 1 : root.size > 0 ? root.stream.have / root.size : 0
+    readonly property bool waiting: root.opened && (!root.attached
+        || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.StalledMedia
+        || player.mediaStatus === MediaPlayer.BufferingMedia)
     signal refused()
+    signal saveRequested()
     parent: Overlay.overlay
     x: 0
     y: 0
@@ -25,22 +38,69 @@ Popup {
     padding: 0
     background: Rectangle { color: "black" }
 
-    onOpened: if (root.session && (root.asFile
-            ? root.session.attachFile(player, root.e2eId, root.size, root.name, root.path)
-            : root.session.attachMedia(player, root.e2eId, root.size, root.name))) {
-        root.session.playingMedia = root.e2eId
-        player.play()
+    function refresh() {
+        if (!root.session) {
+            return
+        }
+        if (root.stored) {
+            const info = root.session.mediaState(root.e2eId, root.size)
+            root.stream = {path: "", have: info.have, whole: info.whole}
+        } else {
+            root.stream = root.session.fileStream(root.e2eId, root.size, root.path)
+        }
+    }
+    function ready() {
+        return root.stream.whole || ((root.stored || root.stream.path.length > 0)
+            && root.stream.have >= Math.min(root.size, root.kStartBytes))
+    }
+    function fetch() {
+        if (root.outgoing || root.fetching || root.stream.whole || root.stream.have > 0) {
+            return
+        }
+        if (root.stored) {
+            root.session.fetchMedia(root.e2eId, root.peer)
+        } else if (root.stream.path.length === 0) {
+            root.saveRequested()
+        }
+    }
+    function tryPlay() {
+        if (root.attached || !root.ready()) {
+            return
+        }
+        root.attached = root.stored
+            ? root.session.attachMedia(player, root.e2eId, root.size, root.name)
+            : root.session.attachFile(player, root.e2eId, root.size, root.name, root.path)
+        if (root.attached) {
+            root.session.playingMedia = root.e2eId
+            player.play()
+        }
+    }
+
+    onOpened: {
+        root.refresh()
+        root.fetch()
+        root.tryPlay()
     }
     onClosed: player.stop()
     Component.onDestruction: if (root.session) {
         root.session.releaseMedia(player)
     }
 
+    Timer {
+        interval: root.kPollMs
+        repeat: true
+        running: root.opened && !root.stream.whole
+        onTriggered: {
+            root.refresh()
+            root.tryPlay()
+        }
+    }
+
     MediaPlayer {
         id: player
         videoOutput: video
         audioOutput: AudioOutput {}
-        onErrorOccurred: if (root.asFile && root.buffered < 1) {
+        onErrorOccurred: if (!root.stored && root.buffered < 1) {
             root.refused()
         }
     }
@@ -55,12 +115,20 @@ Popup {
                 anchors.fill: parent
             }
             TapHandler {
+                enabled: root.attached
                 onTapped: player.playbackState === MediaPlayer.PlayingState ? player.pause() : player.play()
+            }
+            BeamSpinner {
+                anchors.centerIn: parent
+                visible: root.waiting && player.error === MediaPlayer.NoError
+                implicitWidth: root.kBusySize
+                implicitHeight: root.kBusySize
+                beam: root.kBeam
             }
             Label {
                 anchors.centerIn: parent
                 visible: player.error !== MediaPlayer.NoError
-                text: root.asFile && root.buffered < 1 ? qsTr("The video format does not suit streaming")
+                text: !root.stored && root.buffered < 1 ? qsTr("The video format does not suit streaming")
                     : qsTr("This video cannot be played here")
                 color: "white"
             }
@@ -76,9 +144,10 @@ Popup {
                 spacing: 8
                 MediaControls {
                     Layout.fillWidth: true
-                    player: player
+                    player: root.attached ? player : null
                     buffered: root.buffered
-                    onPlayRequested: player.play()
+                    loading: root.waiting
+                    onPlayRequested: root.tryPlay()
                 }
                 IconButton {
                     iconName: "close"

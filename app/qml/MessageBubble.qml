@@ -138,6 +138,8 @@ Item {
     readonly property bool fileShown: delegate.isAttachment && !delegate.isAlbum && model.attMime !== "inode/directory"
     readonly property bool filePlayed: delegate.fileShown && delegate.session !== null
         && delegate.session.playableKind(model.attName).length > 0
+    readonly property bool fileVideo: delegate.filePlayed && delegate.session.playableKind(model.attName) === "video"
+    readonly property string posterUrl: ""
     readonly property bool fileStored: delegate.fileShown && delegate.session !== null
         && delegate.session.fileInStore(model.e2eId, model.outgoing, model.device, model.localPath)
     readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice && !delegate.isMedia
@@ -395,7 +397,7 @@ Item {
     readonly property int kRateGap: 6
     readonly property int kRoomPeers: 999
     readonly property int kRoomRate: 1000 * 1024
-    readonly property bool shareHeaded: model.type === "file" && !model.carried && !delegate.isAlbum
+    readonly property bool shareHeaded: (model.type === "file" || delegate.isMedia) && !model.carried && !delegate.isAlbum
     readonly property real fileWidth: Math.ceil(delegate.kBubbleInset + delegate.kKindIcon + 2 * delegate.kKindGap
         + Math.max(encryptedWidth.advanceWidth, plainWidth.advanceWidth) + delegate.kRateGap + Theme.iconInline
         + headerRate.kSpacing + rateWidth.advanceWidth)
@@ -634,7 +636,7 @@ Item {
 
             RowLayout {
                 readonly property bool keyed: delegate.session !== null && delegate.session.fileKeyed(model.e2eId)
-                visible: model.type === "file" && !model.carried
+                visible: (model.type === "file" || delegate.isMedia) && !model.carried
                 Layout.fillWidth: true
                 Layout.bottomMargin: 2
                 spacing: delegate.kKindGap
@@ -940,25 +942,49 @@ Item {
             }
 
             Loader {
-                active: delegate.isMedia
+                active: delegate.isMedia || delegate.fileVideo
                 visible: active
-                sourceComponent: MediaCard {
+                sourceComponent: VideoCard {
                     session: delegate.session
                     e2eId: model.e2eId
                     name: model.attName
                     size: model.attSize
+                    stored: delegate.isMedia || delegate.fileStored
+                    path: model.localPath || ""
+                    peer: delegate.session ? delegate.session.activePeer : ""
                     outgoing: model.outgoing
+                    fetching: model.downloading === true || (model.transferStage || "").length > 0
+                    poster: delegate.posterUrl
+                    room: delegate.contentRoom
+                    onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
+                    onRefused: window.showToast(qsTr("The video format does not suit streaming"))
+                }
+            }
+
+            ColumnLayout {
+                visible: delegate.isMedia
+                spacing: 0
+                Label {
+                    text: model.attName
+                    color: Theme.text
+                    font.weight: Font.Medium
+                    elide: Text.ElideMiddle
+                    Layout.maximumWidth: delegate.contentRoom
+                }
+                Label {
+                    text: App.humanBytes(model.attSize)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
                 }
             }
 
             Loader {
-                active: delegate.filePlayed
+                active: delegate.filePlayed && !delegate.fileVideo
                 visible: active
                 Layout.fillWidth: true
                 sourceComponent: FilePlayer {
                     session: delegate.session
                     entry: delegate.ownEntry
-                    video: delegate.session.playableKind(model.attName) === "video"
                     stored: delegate.fileStored
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
                 }

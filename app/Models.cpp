@@ -178,6 +178,15 @@ int ContactListModel::totalUnread(const QString& except) const
     return total;
 }
 
+namespace {
+
+bool carries(const StoredMessage& m)
+{
+    return (m.type == QStringLiteral("file") || m.type == QLatin1String(bazarish::client::kTypeVideo)) && m.hasPicture;
+}
+
+}  // namespace
+
 int ConversationModel::rowCount(const QModelIndex&) const
 {
     return static_cast<int>(messages_.size());
@@ -222,7 +231,7 @@ QVariant ConversationModel::data(const QModelIndex& index, int role) const
     case SavedPathRole: return m.savedPath;
     case LocalPathRole: return m.outgoing ? m.attSrcPath : m.savedPath;
     case PictureRole: return m.hasPicture;
-    case CarriedRole: return m.type == QStringLiteral("file") && m.hasPicture;
+    case CarriedRole: return carries(m);
     case DurationRole: return m.attDurationMs;
     case WaveRole: return m.attWave;
     case ReplyToRole: return m.replyTo;
@@ -336,7 +345,7 @@ QVariantList ConversationModel::albumItems(const qint64 leader) const
             {QStringLiteral("attName"), m.attName},
             {QStringLiteral("attSize"), m.attSize}, {QStringLiteral("attMime"), m.attMime},
             {QStringLiteral("hasPicture"), m.hasPicture},
-            {QStringLiteral("carried"), m.type == QStringLiteral("file") && m.hasPicture},
+            {QStringLiteral("carried"), carries(m)},
             {QStringLiteral("savedPath"), m.savedPath},
             {QStringLiteral("pictureVersion"), pictureVersions_.value(m.e2eId)},
             {QStringLiteral("uploadProgress"), live.uploadProgress},

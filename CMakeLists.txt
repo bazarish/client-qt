@@ -318,7 +318,7 @@ if(Qt6_FOUND)
             app/qml/AttachmentRow.qml
             app/qml/SeedRate.qml
             app/qml/Splash.qml
-            app/qml/MediaCard.qml
+            app/qml/VideoCard.qml
             app/qml/MediaControls.qml
             app/qml/VideoWindow.qml
             app/qml/AlbumMosaic.qml

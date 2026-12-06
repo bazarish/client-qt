@@ -8,14 +8,11 @@ ColumnLayout {
     id: root
     property var session: null
     property var entry: ({})
-    property bool video: false
     property bool stored: false
     signal saveRequested()
 
     readonly property real kStartBytes: 1048576
     readonly property int kPollMs: 500
-    readonly property int kBusySize: 28
-    readonly property int kBeam: 3
     readonly property real size: root.entry.attSize || 0
     property var stream: ({path: "", have: 0, whole: false})
     property bool waiting: false
@@ -65,10 +62,6 @@ ColumnLayout {
         }
     }
     function play() {
-        if (root.video) {
-            videoLoader.active = true
-            return
-        }
         root.session.playTrack(root.entry.e2eId, root.size, root.entry.attName, root.stored,
             root.entry.localPath || "", root.entry.peer || "")
     }
@@ -77,8 +70,7 @@ ColumnLayout {
             return
         }
         root.refusalShown = true
-        window.showToast(root.video ? qsTr("The video format does not suit streaming")
-            : qsTr("The audio format does not suit streaming"))
+        window.showToast(qsTr("The audio format does not suit streaming"))
     }
 
     Component.onCompleted: root.refresh()
@@ -106,25 +98,7 @@ ColumnLayout {
         }
     }
 
-    Loader {
-        id: videoLoader
-        active: false
-        sourceComponent: VideoWindow {
-            session: root.session
-            e2eId: root.entry.e2eId
-            size: root.size
-            name: root.entry.attName
-            asFile: !root.stored
-            path: root.entry.localPath || ""
-            buffered: root.stream.whole ? 1 : root.buffered
-            onClosed: videoLoader.active = false
-            onRefused: root.refuse()
-        }
-        onLoaded: item.open()
-    }
-
     MediaControls {
-        visible: !root.video
         Layout.fillWidth: true
         player: root.session && root.session.trackPlaying === root.entry.e2eId ? root.session.track : null
         buffered: root.stream.whole ? 1 : root.buffered
@@ -133,22 +107,5 @@ ColumnLayout {
         pending: root.waiting
         onPlayRequested: root.begin()
         onCancelRequested: root.waiting = false
-    }
-    RowLayout {
-        visible: root.video
-        spacing: 8
-        BeamSpinner {
-            visible: root.loading
-            implicitWidth: root.kBusySize
-            implicitHeight: root.kBusySize
-            beam: root.kBeam
-        }
-        Button {
-            focusPolicy: Theme.pressFocus
-            text: root.idle ? qsTr("Download") : qsTr("Play")
-            onClicked: root.begin()
-            background: Rectangle { radius: 8; color: Theme.surface; border.color: Theme.border }
-            contentItem: IconLabel { name: root.idle ? "save" : "play"; color: Theme.accent }
-        }
     }
 }
