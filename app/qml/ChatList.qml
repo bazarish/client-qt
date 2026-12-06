@@ -12,7 +12,6 @@ Item {
     signal appSettingsRequested()
     signal downloadsRequested()
     readonly property bool narrow: width < 300
-    readonly property bool torrentsHere: Qt.platform.os !== "android"
     signal accountsRequested()
 
     readonly property int kOnlineDot: Theme.presenceDot + 2 * kBadgeRing
@@ -127,7 +126,7 @@ Item {
                 Item { Layout.fillWidth: true }
                 LockButton { }
                 IconButton {
-                    visible: !root.narrow && root.torrentsHere
+                    visible: !root.narrow
                     iconName: "save"
                     Accessible.name: qsTr("Downloads")
                     onClicked: root.downloadsRequested()
@@ -160,12 +159,7 @@ Item {
                         y: parent.height
                         ContextMenuItem { text: qsTr("New chat"); onTriggered: root.newChatRequested() }
                         ContextMenuItem { text: qsTr("Account"); onTriggered: root.settingsRequested() }
-                        ContextMenuItem {
-                            visible: root.torrentsHere
-                            height: visible ? implicitHeight : 0
-                            text: qsTr("Downloads")
-                            onTriggered: root.downloadsRequested()
-                        }
+                        ContextMenuItem { text: qsTr("Downloads"); onTriggered: root.downloadsRequested() }
                         ContextMenuItem { text: qsTr("Global settings"); onTriggered: root.appSettingsRequested() }
                     }
                 }
