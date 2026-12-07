@@ -793,10 +793,7 @@ private:
     QString takeReply();
     void attachPicture(const PreparedPicture& picture);
     void sendMedia(const QString& fileUrl);
-    QString videoOrNone(const QString& source) const;
-    void withPosters(const QStringList& sources, const std::function<void(const QList<QByteArray>&)>& then);
-    void sendAttachments(const QString& peer, const QVector<PendingAttachment>& items,
-        const QList<QByteArray>& posters, QString replyTo, QString caption);
+    void sendAttachments(const QString& peer, const QVector<PendingAttachment>& items, QString replyTo, QString caption);
     QByteArray mediaBytes(const QString& e2eId, qint64 size) const;
     void setAvatarBusy(bool busy);
     qint64 oldestLoadedId_ = 0;

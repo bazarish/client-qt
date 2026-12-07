@@ -24,6 +24,7 @@
 
 #include <atomic>
 #include <memory>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -138,11 +139,11 @@ private:
     void dispatchSend(const StoredMessage& m, const QByteArray& media);
     void forwardTorrent(const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf);
     std::optional<QString> keepNewTorrentKey(const QString& e2eId);
-    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId,
-        const QByteArray& poster);
+    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
-        const QString& e2eId, const QString& text, const QString& partOf, const QByteArray& poster);
+        const QString& e2eId, const QString& text, const QString& partOf);
     bool keepPoster(const QString& e2eId, const QByteArray& poster);
+    void withPoster(const StoredMessage& m, const QString& path, const std::function<void(const QByteArray&)>& then);
     void shareDownload(const QString& id, const QString& peer, const QString& e2eId);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,

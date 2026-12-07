@@ -109,6 +109,8 @@ if(Qt6_FOUND)
         app/CoreContacts.cpp
         app/CoreSending.cpp
         app/CoreTransfers.cpp
+        app/PosterGrabber.cpp
+        app/PosterGrabber.hpp
         app/MessageIngest.cpp
         app/MessageIngest.hpp
         app/OperationLog.cpp
@@ -141,8 +143,6 @@ if(Qt6_FOUND)
         app/MediaSource.hpp
         app/SessionController.cpp
         app/SessionController.hpp
-        app/PosterGrabber.cpp
-        app/PosterGrabber.hpp
         app/SessionCalls.cpp
         app/SessionVoice.cpp
         app/SessionTransfers.cpp

@@ -6,8 +6,11 @@
 #include "MediaKeys.hpp"
 #include "MessageTypes.hpp"
 #include "OutboundCourier.hpp"
+#include "PosterGrabber.hpp"
 #include "SessionShared.hpp"
 #include "TorrentShelf.hpp"
+
+#include <MediaStore.hpp>
 
 #include <bazarish/Bytes.hpp>
 #include <bazarish/Limits.hpp>
@@ -172,7 +175,7 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
 }
 
 void CoreAccount::sendFile(const QString& peer, const QString& path, const QString& replyTo,
-    const QString& e2eId, const QString& text, const QString& partOf, const QByteArray& poster)
+    const QString& e2eId, const QString& text, const QString& partOf)
 {
     const FileFacts facts = factsOf(path);
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, replyTo,
@@ -191,18 +194,26 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
         return;
     }
     const std::optional<QString> key = torrent ? keepNewTorrentKey(e2eId) : QString();
-    if (!key.has_value() || (torrent && !keepPoster(e2eId, poster))) {
+    if (!key.has_value()) {
         return;
     }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
-    if (m.id != 0) {
-        emit commands_.requestSendFile(peer, path, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false, text,
-            partOf, *key, torrent ? poster : QByteArray());
+    if (m.id == 0) {
+        return;
+    }
+    const auto send = [this, peer, path, id = m.id, e2eId, replyTo, after = store_.idPlacedBefore(m), text, partOf,
+                          key = *key](const QByteArray& poster) {
+        emit commands_.requestSendFile(peer, path, id, e2eId, replyTo, after, false, text, partOf, key, poster);
+    };
+    if (torrent && m.attMime != QLatin1StringView(client::kFolderMime)
+        && client::playableKind(m.attName.toStdString()) == client::Playable::eVideo) {
+        withPoster(m, path, send);
+    } else {
+        send({});
     }
 }
 
-void CoreAccount::sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId,
-    const QByteArray& poster)
+void CoreAccount::sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId)
 {
     const FileFacts facts = factsOf(path);
     StoredMessage m = outgoing(ownDevice_, peer, QString::fromLatin1(client::kTypeVideo), e2eId, replyTo,
@@ -217,14 +228,37 @@ void CoreAccount::sendMedia(const QString& peer, const QString& path, const QStr
         reportUnsaved();
         return;
     }
-    if (torrent && !keepPoster(e2eId, poster)) {
+    m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
+    if (m.id == 0) {
         return;
     }
-    m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
-    if (m.id != 0) {
-        emit commands_.requestSendMedia(peer, path, key, m.id, e2eId, replyTo, store_.idPlacedBefore(m), false,
-            torrent ? poster : QByteArray());
+    const auto send = [this, peer, path, key, id = m.id, e2eId, replyTo, after = store_.idPlacedBefore(m)](
+                          const QByteArray& poster) {
+        emit commands_.requestSendMedia(peer, path, key, id, e2eId, replyTo, after, false, poster);
+    };
+    if (torrent) {
+        withPoster(m, path, send);
+    } else {
+        send({});
     }
+}
+
+void CoreAccount::withPoster(
+    const StoredMessage& m, const QString& path, const std::function<void(const QByteArray&)>& then)
+{
+    const auto* const grabber = new PosterGrabber(path, this);
+    connect(grabber, &PosterGrabber::done, this, [this, peer = m.peer, id = m.id, e2eId = m.e2eId, then](
+                                                     const QByteArray& poster) {
+        if (store_.messageById(id).id != id) {
+            return;
+        }
+        if (!keepPoster(e2eId, poster)) {
+            onSendResult(id, false, tr("History not saved: %1").arg(store_.lastError()));
+            return;
+        }
+        emit events_.rowChanged(peer, id);
+        then(poster);
+    });
 }
 
 bool CoreAccount::keepPoster(const QString& e2eId, const QByteArray& poster)

@@ -45,9 +45,8 @@ signals:
     void sendText(
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
-        const QString& e2eId, const QString& text, const QString& partOf, const QByteArray& poster);
-    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId,
-        const QByteArray& poster);
+        const QString& e2eId, const QString& text, const QString& partOf);
+    void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
     void fetchMedia(const QString& peer, const QString& e2eId);
     void sendPicture(const QString& peer, const QByteArray& bytes, const QString& name,
         const QString& mime, const QString& replyTo, const QString& e2eId, const QString& text,
