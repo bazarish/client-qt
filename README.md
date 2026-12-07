@@ -58,3 +58,7 @@ release signs it with its own key. It takes the toolchain from the environment:
 `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` (NDK r27c), `ANDROID_BUILD_TOOLS`,
 `QT_ANDROID_ROOT` and `QT_HOST_ROOT` (Qt 6.8.3 for Android and for the desktop) and
 `JAVA_HOME` (a JDK 17).
+
+## License
+
+GPL-3.0, see `LICENSE`. The `common` submodule is MIT.
