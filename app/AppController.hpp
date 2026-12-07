@@ -129,6 +129,7 @@ public:
     bool hasOpenAccounts() const { return !sessions_.isEmpty(); }
     QString i2pdVersion() const;
     QString appVersion() const;
+    Q_INVOKABLE QVariantList licenses() const;
 
     Q_INVOKABLE static QString humanBytes(qint64 bytes);
     Q_INVOKABLE void openLink(const QString& link);

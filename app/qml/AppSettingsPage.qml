@@ -554,6 +554,14 @@ WindowPopup {
                         color: Theme.textFaint
                         font.pixelSize: Theme.fontSmall
                     }
+                    Label {
+                        text: qsTr("Licenses")
+                        color: Theme.green
+                        font.pixelSize: Theme.fontSmall
+                        font.underline: licensesHover.hovered
+                        TapHandler { onTapped: { root.close(); licensesPage.openFrom(root) } }
+                        HoverHandler { id: licensesHover; cursorShape: Qt.PointingHandCursor }
+                    }
                 }
             }
         }

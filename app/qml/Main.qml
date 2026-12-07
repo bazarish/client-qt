@@ -120,6 +120,7 @@ ApplicationWindow {
 
     IncomingCallWindow { mainWindowActive: window.active }
     AppLockPage { id: appLockPage }
+    LicensesPage { id: licensesPage }
     LockScreen { id: lockScreen }
     IntruderDialog {
         z: Theme.lockLayer - 1

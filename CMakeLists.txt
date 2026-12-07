@@ -134,6 +134,8 @@ if(Qt6_FOUND)
 
     add_library(bazarish_app_ui STATIC
         app/AppController.cpp
+        app/Licenses.cpp
+        app/Licenses.hpp
         app/SelectionHold.cpp
         app/PopupStack.cpp
         app/AppController.hpp
@@ -259,6 +261,13 @@ if(Qt6_FOUND)
             app/fonts/TwemojiMozilla.ttf
     )
 
+    qt_add_resources(bazarish applicenses
+        PREFIX "/licenses"
+        BASE app/licenses
+        FILES
+            app/licenses/licenses.json
+    )
+
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     add_custom_target(check-translations ALL
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/check-translations.py
@@ -360,6 +369,7 @@ if(Qt6_FOUND)
             app/qml/RouterStatusPage.qml
             app/qml/DestinationSheet.qml
             app/qml/ConnectionLogPage.qml
+            app/qml/LicensesPage.qml
         app/qml/StoragePage.qml
             app/qml/FirstRunPage.qml
             app/qml/AccountDeleteConfirmDialog.qml
@@ -461,6 +471,13 @@ if(Qt6_FOUND)
     target_link_libraries(TestMentionText PRIVATE bazarish_test_util bazarish_client Qt6::Core)
     target_compile_options(TestMentionText PRIVATE -Wall -Wextra -Werror)
     add_test(NAME TestMentionText COMMAND TestMentionText)
+
+    add_executable(TestLicenses tests/TestLicenses.cpp app/Licenses.cpp)
+    target_include_directories(TestLicenses PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+    target_link_libraries(TestLicenses PRIVATE bazarish_test_util bazarish_client Qt6::Core)
+    target_compile_definitions(TestLicenses PRIVATE BAZARISH_LICENSES="${CMAKE_CURRENT_SOURCE_DIR}/app/licenses/licenses.json")
+    target_compile_options(TestLicenses PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestLicenses COMMAND TestLicenses)
 
     add_executable(TestPosterGrabber tests/TestPosterGrabber.cpp app/PosterGrabber.cpp app/PosterGrabber.hpp)
     target_include_directories(TestPosterGrabber PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)

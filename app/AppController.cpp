@@ -7,6 +7,7 @@
 #include "Documents.hpp"
 #include "EmojiText.hpp"
 #include "GatewayAddress.hpp"
+#include "Licenses.hpp"
 #include "Markup.hpp"
 #include "Picture.hpp"
 #include "PictureStore.hpp"
@@ -32,6 +33,7 @@
 #pragma pop_macro("emit")
 
 #include <QClipboard>
+#include <QFile>
 #include <QEvent>
 #include <QMimeData>
 #include <QColor>
@@ -645,6 +647,15 @@ QString AppController::i2pdVersion() const
 QString AppController::appVersion() const
 {
     return QString::fromLatin1(bazarish::kBuildVersion);
+}
+
+QVariantList AppController::licenses() const
+{
+    QFile file(QStringLiteral(":/licenses/licenses.json"));
+    if (!file.open(QIODevice::ReadOnly)) {
+        throw std::runtime_error("the licence list is not in the build");
+    }
+    return licenseEntries(file.readAll());
 }
 
 void AppController::applyPendingLink()
