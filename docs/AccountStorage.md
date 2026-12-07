@@ -75,10 +75,12 @@ Global settings -> Storage shows what one account keeps on this machine,
 conversation by conversation, and drops old history a conversation at a time.
 
 **Where the bytes are.** The transcript's `messages` table holds text and
-metadata. Pictures and voice notes are kept beside it in the same file under
-`picture:<id>` and `voice:<id>`. A file sent stays where it was, unless only the
+metadata. Pictures, voice notes, files that fit in their message and video posters
+are kept beside it in the same file under `picture:<id>`, `voice:<id>`, `file:<id>`
+and `poster:<id>`. A file sent as a torrent stays where it was, unless only the
 platform opens it (an Android document): such a file is read once into the file store,
-and one seeded in Downloads goes from there with its row. A folder or a plain torrent
+and one seeded in Downloads goes from there with its row. A video sent as a torrent
+is always read into the file store. A folder or a plain torrent
 received lands where the user saved it, on Android in the shared Downloads, its part
 beside it while it comes. A received encrypted file, or a video too large for its
 message, lies in the file store, the folder beside the database named after it with

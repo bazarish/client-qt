@@ -190,6 +190,9 @@ A file over the payload limit travels as an encrypted torrent between the client
 (`docs-main/api/FileTransfer.md`). The client hands it to every seeder that serves the
 account as well and shows it in that seeder's chat as sent automatically
 (`docs-main/Seeder.md`).
+A seeder's chat header shows whether it accepts files and how much of the quota
+is used. A change of service leaves a line in the chat: *The seeder accepts your
+files* or *The seeder does not accept your files*.
 
 ## Outbound addresses
 

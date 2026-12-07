@@ -130,11 +130,14 @@ A cause on this side is named by what it is: *This invite link is damaged*,
 *This alias is not valid*, *This pairing link is damaged*, *This build has no
 alias registry*, *The account is too large to move to another device*,
 *Another device is already being added*, *The transfer was stopped*, *The
-contact stopped the transfer*, *The contact no longer has this file*, *The file
-cannot be read*, *The file cannot be saved*, *The router address must be a
-local IPv4 address*. A failure the core names no cause for says *Internal
-error*. The log keeps the full detail of every failure. An error of this
-device outside these paths, such as its storage, keeps its own text.
+contact no longer has this file*, *The file cannot be read*, *The file cannot be
+saved*, *The file changed, send it again*, *Files over 500 KB need the built-in
+I2P router or a gateway*, *This torrent is already in Downloads*, *The folder has
+no files*, *The folder has too many files*, *Some file names in the folder do not
+fit a torrent*, *The router address must be a local IPv4 address*. A failure
+the core names no cause for says *Internal error*. The log keeps the full detail
+of every failure. An error of this device outside these paths, such as its
+storage, keeps its own text.
 
 ## Parameters
 

@@ -32,8 +32,6 @@ for the length of the call - a call is a stream of media, not one message. A
 private gateway does the same, because it runs the same code. Over **SAM** the
 router does it; this project requires i2pd **3.0.0**.
 
-File transfer opens a stream, and SAM connects a stream to a b33.
-
 ## A lane of its own
 
 The embedded router pins every destination to one of a few single-threaded lanes

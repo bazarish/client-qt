@@ -21,9 +21,10 @@ the account later starts with an empty chat: what was saved before it existed wa
 never addressed to it. To have something on a new device, send or forward it
 again.
 
-**Text, pictures and voice** are kept. A **file** is refused: a file's bytes
-travel directly between the two devices in a conversation, so there would be
-nothing for another device to fetch - only a name that opens nothing.
+**Text, pictures and voice** are kept, and so is a file that fits in its
+message. A **file over the message limit** is refused: it travels as a torrent
+seeded from this device, so another device would have nothing to fetch - only a
+name that opens nothing.
 
 **Clear on all devices** empties it here and everywhere else
 (`device.saved-clear`). It is the only action the chat offers, and the chat

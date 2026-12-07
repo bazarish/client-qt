@@ -15,7 +15,9 @@ turns the others off, because only one of them can carry the traffic.
 - **Embedded** is the in-process engine, and what a desktop uses.
 - **SAM API** is a router outside the process, reached over SAM v3 on loopback
   (127.0.0.1:7656 by default). It exists for a service running many accounts,
-  where one router serves every process.
+  where one router serves every process. It runs no torrents: a file over the
+  message limit is neither sent nor fetched, a group takes no such file, and a
+  seeder does not start.
 - **Private gateway** is a host that runs a router for this device, reached over
   a WebSocket. Its address carries a key, which is what admits this device; the
   address is checked before it is saved, and a gateway that does not answer is
