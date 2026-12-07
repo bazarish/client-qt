@@ -213,6 +213,21 @@ public final class Documents {
         }
     }
 
+    // A tree opens as its folder in the files app; a document opens in an app for its type.
+    public static boolean showDocument(Context context, String uri) {
+        String type = isTree(uri) ? Document.MIME_TYPE_DIR : mime(context, uri);
+        Intent view = new Intent(Intent.ACTION_VIEW)
+            .setDataAndType(documentOf(uri), type)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            context.startActivity(view);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Log.w(TAG, "nothing shows a document of type " + type + ": " + e);
+            return false;
+        }
+    }
+
     public static boolean delete(Context context, String uri) {
         try {
             return DocumentsContract.deleteDocument(context.getContentResolver(), Uri.parse(uri));

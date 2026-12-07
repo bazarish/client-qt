@@ -301,12 +301,14 @@ void SessionController::showInFolder(const QString& path) const
     if (path.isEmpty()) {
         return;
     }
-    if (isDocumentUri(path)) {
-        QDesktopServices::openUrl(QUrl(path));
-        return;
-    }
     const QFileInfo info(path);
 #ifdef Q_OS_ANDROID
+    if (isDocumentUri(path)) {
+        if (!showDocument(path)) {
+            bazarish::log::warn("nothing on the phone showed a picked document or folder");
+        }
+        return;
+    }
     if (!(info.isFile() ? QDesktopServices::openUrl(QUrl::fromLocalFile(info.absoluteFilePath())) : showDownloads())) {
         bazarish::log::warn("nothing on the phone opened a saved file or Downloads");
     }

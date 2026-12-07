@@ -384,6 +384,14 @@ bool showDownloads()
     return QJniObject::callStaticMethod<jboolean>(kDocuments, "showDownloads", "(Landroid/content/Context;)Z",
         QNativeInterface::QAndroidApplication::context().object());
 }
+
+bool showDocument(const QString& uri)
+{
+    return QJniObject::callStaticMethod<jboolean>(kDocuments, "showDocument",
+        "(Landroid/content/Context;Ljava/lang/String;)Z",
+        QNativeInterface::QAndroidApplication::context().object(),
+        jniString(uri).object<jstring>());
+}
 #endif
 
 std::shared_ptr<const client::FileSource> deviceFiles()
