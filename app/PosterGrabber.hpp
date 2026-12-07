@@ -21,8 +21,10 @@ signals:
 private:
     void finish(const QByteArray& poster);
 
+#ifndef Q_OS_ANDROID
     QMediaPlayer player_;
     QVideoSink sink_;
+#endif
     bool finished_ = false;
 };
 

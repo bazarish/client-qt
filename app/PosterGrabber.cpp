@@ -8,6 +8,14 @@
 #include <QUrl>
 #include <QVideoFrame>
 
+#ifdef Q_OS_ANDROID
+#include <QCoreApplication>
+#include <QJniEnvironment>
+#include <QJniObject>
+#include <QPointer>
+#include <QThreadPool>
+#endif
+
 #include <array>
 
 namespace bazarish::app {
@@ -17,11 +25,30 @@ namespace {
 constexpr int kPosterEdge = 320;
 constexpr std::array<int, 3> kJpegQualities{80, 60, 40};
 
+#ifdef Q_OS_ANDROID
+// Hardware-decoded frames cannot be read back without a window, so Android hands over the frame itself.
+QByteArray framePng(const QString& source)
+{
+    const QJniObject png = QJniObject::callStaticObjectMethod("org/bazarish/client/Documents", "videoFrame",
+        "(Landroid/content/Context;Ljava/lang/String;I)[B",
+        QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(source).object<jstring>(),
+        static_cast<jint>(kPosterEdge));
+    if (!png.isValid()) {
+        return {};
+    }
+    QJniEnvironment env;
+    const auto array = png.object<jbyteArray>();
+    QByteArray bytes(env->GetArrayLength(array), Qt::Uninitialized);
+    env->GetByteArrayRegion(array, 0, static_cast<jsize>(bytes.size()), reinterpret_cast<jbyte*>(bytes.data()));
+    return bytes;
+}
+#else
 QUrl urlOf(const QString& source)
 {
     const QUrl url(source);
     return url.scheme() == QStringLiteral("content") ? url : QUrl::fromLocalFile(source);
 }
+#endif
 
 }  // namespace
 
@@ -42,6 +69,16 @@ QByteArray posterOf(const QImage& frame)
 PosterGrabber::PosterGrabber(const QString& source, QObject* const parent)
     : QObject(parent)
 {
+#ifdef Q_OS_ANDROID
+    QThreadPool::globalInstance()->start([grabber = QPointer<PosterGrabber>(this), source]() {
+        const QByteArray poster = posterOf(QImage::fromData(framePng(source), "PNG"));
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [grabber, poster]() {
+            if (grabber) {
+                grabber->finish(poster);
+            }
+        });
+    });
+#else
     player_.setVideoSink(&sink_);
     connect(&sink_, &QVideoSink::videoFrameChanged, this, [this](const QVideoFrame& frame) {
         if (frame.isValid()) {
@@ -56,6 +93,7 @@ PosterGrabber::PosterGrabber(const QString& source, QObject* const parent)
     connect(&player_, &QMediaPlayer::errorOccurred, this, [this]() { finish({}); });
     player_.setSource(urlOf(source));
     player_.play();
+#endif
 }
 
 void PosterGrabber::finish(const QByteArray& poster)
@@ -64,7 +102,9 @@ void PosterGrabber::finish(const QByteArray& poster)
         return;
     }
     finished_ = true;
+#ifndef Q_OS_ANDROID
     player_.stop();
+#endif
     emit done(poster);
     deleteLater();
 }

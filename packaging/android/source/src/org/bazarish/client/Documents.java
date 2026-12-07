@@ -8,6 +8,8 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
@@ -21,6 +23,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.util.List;
 
@@ -63,6 +66,30 @@ public final class Documents {
     private static void dropPending(ContentResolver resolver, Uri saved) {
         if (resolver.delete(saved, null, null) != 1) {
             Log.w(TAG, "Downloads kept an unfinished entry: " + saved);
+        }
+    }
+
+    // The first frame, fitting edge x edge, as PNG; null when the file holds no video.
+    public static byte[] videoFrame(Context context, String location, int edge) {
+        try (MediaMetadataRetriever retriever = new MediaMetadataRetriever()) {
+            if (location.startsWith(ContentResolver.SCHEME_CONTENT + ":")) {
+                retriever.setDataSource(context, Uri.parse(location));
+            } else {
+                retriever.setDataSource(location);
+            }
+            Bitmap frame = retriever.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, edge, edge);
+            if (frame == null) {
+                return null;
+            }
+            ByteArrayOutputStream png = new ByteArrayOutputStream();
+            // PNG ignores the quality.
+            if (!frame.compress(Bitmap.CompressFormat.PNG, 0, png)) {
+                return null;
+            }
+            return png.toByteArray();
+        } catch (Exception e) {
+            Log.w(TAG, "a video gave no frame: " + e);
+            return null;
         }
     }
 
