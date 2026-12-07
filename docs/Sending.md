@@ -57,6 +57,7 @@ starts every 30 s.
 | Outbound destination, per correspondent: longest life | 3600 s |
 | Outbound destination, per correspondent: closed after no delivery for | 600 s |
 | Warm destination pool | 2 destinations, 3 tunnels each |
+| Warm torrent pool | 2 torrent destinations, on the public trackers and the DHT |
 | Call signal worth sending for | 60 s after it was written |
 
 An outbound destination is replaced at least hourly, so no long-lived set of
@@ -196,4 +197,6 @@ One destination is held per recipient destination for the term stated above, the
 discarded; a destination that has carried one correspondent's traffic is not
 reassigned to another. Destinations are taken from the warm pool, which is
 refilled immediately. Single-use destinations are retained for torrents and
-call media only.
+call media only. A torrent takes its destination from a warm pool of its own,
+shared by every account of the application and refilled the same way; through a
+gateway the gateway keeps that pool.
