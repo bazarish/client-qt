@@ -943,6 +943,7 @@ Item {
             }
 
             Loader {
+                id: videoBlock
                 active: delegate.isMedia || delegate.fileVideo
                 visible: active
                 sourceComponent: VideoCard {
@@ -955,6 +956,8 @@ Item {
                     peer: delegate.session ? delegate.session.activePeer : ""
                     outgoing: model.outgoing
                     fetching: model.downloading === true || (model.transferStage || "").length > 0
+                    sending: model.outgoing && !model.downloading && (model.transferStage || "").length > 0
+                    progress: model.uploadProgress
                     poster: delegate.posterUrl
                     room: delegate.contentRoom
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
@@ -980,6 +983,7 @@ Item {
             }
 
             Loader {
+                id: playerBlock
                 active: delegate.filePlayed && !delegate.fileVideo
                 visible: active
                 Layout.fillWidth: true

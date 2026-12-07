@@ -15,11 +15,16 @@ Rectangle {
     property bool outgoing: false
     property bool fetching: false
     property string poster: ""
+    property bool sending: false
+    property real progress: -1
     property real room: root.kMaxEdge
     readonly property int kMaxEdge: 320
     readonly property real kWide: 16 / 9
     readonly property int kPlay: 56
     readonly property real kShade: 0.55
+    readonly property int kRing: 64
+    readonly property int kBeam: 3
+    readonly property int kBarHeight: 4
     readonly property real aspect: shot.status === Image.Ready && shot.implicitHeight > 0
         ? shot.implicitWidth / shot.implicitHeight : root.kWide
     signal saveRequested()
@@ -38,6 +43,23 @@ Rectangle {
         source: root.poster
         asynchronous: true
         fillMode: Image.PreserveAspectCrop
+    }
+    BeamSpinner {
+        anchors.centerIn: parent
+        width: root.kRing
+        height: root.kRing
+        visible: root.sending && !(root.progress >= 0)
+        beam: root.kBeam
+    }
+    ProgressBar {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: root.kBarHeight
+        visible: root.sending && root.progress >= 0
+        from: 0
+        to: 1
+        value: root.progress
     }
     Rectangle {
         anchors.centerIn: parent

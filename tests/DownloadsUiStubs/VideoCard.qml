@@ -12,6 +12,8 @@ Item {
     property bool outgoing
     property bool fetching
     property string poster
+    property bool sending
+    property real progress
     property real room
     signal saveRequested()
     signal refused()

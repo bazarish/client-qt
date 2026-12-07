@@ -23,7 +23,11 @@ ColumnLayout {
         && root.session.mediaState(root.entry.e2eId, root.entry.attSize).whole === true
     readonly property bool savedExists: !root.stored && (root.entry.savedPath || "").length > 0
         && root.session !== null && root.session.fileExists(root.entry.savedPath)
+    readonly property bool preparing: !root.seed && root.entry.outgoing && !root.entry.downloading
+        && root.entry.transferStage.length > 0 && !(root.entry.uploadProgress >= 0)
     readonly property real kButtonShrink: 0.7
+    readonly property int kRing: 26
+    readonly property int kBeam: 2
 
     spacing: 2
     RowLayout {
@@ -62,11 +66,21 @@ ColumnLayout {
             Accessible.name: qsTr("Open")
             onClicked: root.session.showInFolder(root.entry.savedPath)
         }
-        Icon {
-            visible: root.entry.attMime === "inode/directory"
-            name: "folder"
-            color: Theme.textDim
-            size: Theme.iconInline
+        Item {
+            visible: root.folder || (root.preparing && !root.played)
+            implicitWidth: root.preparing ? root.kRing : Theme.iconInline
+            implicitHeight: implicitWidth
+            BeamSpinner {
+                anchors.fill: parent
+                visible: root.preparing
+                beam: root.kBeam
+            }
+            Icon {
+                anchors.centerIn: parent
+                name: root.folder ? "folder" : "file"
+                color: Theme.textDim
+                size: Theme.iconInline
+            }
         }
         Label {
             Layout.fillWidth: true
@@ -101,19 +115,22 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 6
             ProgressBar {
+                visible: !root.preparing
                 Layout.fillWidth: true
                 Layout.preferredHeight: 4
                 from: 0
                 to: 1
-                indeterminate: root.entry.uploadProgress < 0
-                value: root.entry.uploadProgress >= 0 ? root.entry.uploadProgress : 0
+                value: root.entry.uploadProgress
             }
             Label {
-                text: root.entry.uploadProgress >= 0
-                    ? Math.round(root.entry.uploadProgress * 100) + "%"
-                    : ""
+                visible: !root.preparing
+                text: Math.round(root.entry.uploadProgress * 100) + "%"
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
+            }
+            Item {
+                visible: root.preparing
+                Layout.fillWidth: true
             }
             Button {
                 id: stopUpload

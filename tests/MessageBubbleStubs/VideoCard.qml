@@ -2,6 +2,9 @@
 import QtQuick
 
 Item {
+    objectName: "videoCard"
+    implicitWidth: 160
+    implicitHeight: 90
     property var session: null
     property string e2eId
     property real size
@@ -12,6 +15,8 @@ Item {
     property bool outgoing
     property bool fetching
     property string poster
+    property bool sending
+    property real progress
     property real room
     signal saveRequested()
     signal refused()

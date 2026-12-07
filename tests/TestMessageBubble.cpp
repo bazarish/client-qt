@@ -45,7 +45,7 @@ const QStringList kRealFiles = {QStringLiteral("ConversationView.qml"),
     QStringLiteral("MessageBubble.qml"), QStringLiteral("AttachmentRow.qml"), QStringLiteral("SeedRate.qml"),
     QStringLiteral("AlbumMosaic.qml"), QStringLiteral("VoiceTrack.qml"), QStringLiteral("Format.js"),
     QStringLiteral("Placement.js"), QStringLiteral("Theme.qml")};
-const QStringList kRealComponents = {QStringLiteral("Label"), QStringLiteral("Icon"),
+const QStringList kRealComponents = {QStringLiteral("Label"), QStringLiteral("BeamSpinner"), QStringLiteral("Icon"),
     QStringLiteral("IconButton"), QStringLiteral("MenuButton"), QStringLiteral("IconLabel"),
     QStringLiteral("ContextMenu"), QStringLiteral("ContextMenuItem"),
     QStringLiteral("CopyableError"), QStringLiteral("Fingerprint"), QStringLiteral("ScrollBoost"),

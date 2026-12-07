@@ -23,7 +23,10 @@ ColumnLayout {
         && (root.entry.downloading === true || (root.entry.transferStage || "").length > 0)
     readonly property bool idle: !root.entry.outgoing && !root.fetching && !root.asked && !root.stream.whole
         && root.stream.have === 0 && (root.stored || root.stream.path.length === 0)
-    readonly property bool loading: !root.stream.whole && (root.asked || root.fetching || root.waiting)
+    readonly property bool preparing: root.entry.outgoing === true && (root.entry.transferStage || "").length > 0
+        && !(root.entry.uploadProgress >= 0)
+    readonly property bool loading: root.preparing
+        || (!root.stream.whole && (root.asked || root.fetching || root.waiting))
     spacing: 4
 
     function refresh() {
