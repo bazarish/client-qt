@@ -273,6 +273,36 @@ try {
             expect(view.grabWindow().save(shots + QStringLiteral("/6-folder-bubble.png")), "the folder bubble is shot");
         }
     }
+    {
+        QVector<StoredMessage> video = rowsFrom(kFirstChat, kShortRows);
+        video.last().type = QStringLiteral("video");
+        video.last().text.clear();
+        video.last().attName = QStringLiteral("clip.mp4");
+        video.last().attMime = QStringLiteral("video/mp4");
+        video.last().attSize = 123456789;
+        rows.setMessages(video, {ViewLanding::eEnd, 0});
+        QTest::qWait(kSettleMs);
+        QQuickItem* card = nullptr;
+        std::function<void(QQuickItem*)> seek = [&](QQuickItem* const item) {
+            if (item->objectName() == QStringLiteral("videoCard") && item->isVisible()) {
+                card = item;
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                seek(child);
+            }
+        };
+        seek(list->property("contentItem").value<QQuickItem*>());
+        CHECK(card != nullptr);
+        QQuickItem* bubble = card;
+        while (bubble != nullptr && !bubble->property("msgE2eId").isValid()) {
+            bubble = bubble->parentItem();
+        }
+        CHECK(bubble != nullptr);
+        QVariant tappable;
+        CHECK(QMetaObject::invokeMethod(bubble, "onTappablePart", Q_RETURN_ARG(QVariant, tappable),
+            Q_ARG(QVariant, QVariant::fromValue(card->mapToScene(QPointF(card->width() / 2, card->height() / 2))))));
+        expect(tappable.toBool(), "a tap on a video plays it and asks for no reaction");
+    }
 
     {
         QVector<StoredMessage> files = rowsFrom(kFirstChat, kShortRows);

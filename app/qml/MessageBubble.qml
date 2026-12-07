@@ -517,7 +517,7 @@ Item {
         return item.visible && item.contains(item.mapFromItem(null, scene.x, scene.y))
     }
     function onTappablePart(scene) {
-        const parts = [replyQuote, preview, voiceTrack, resendLink]
+        const parts = [replyQuote, preview, voiceTrack, resendLink, videoBlock, playerBlock]
         if (albumBlock.item !== null) {
             parts.push(albumBlock.item.mosaic)
         }
