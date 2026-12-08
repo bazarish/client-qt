@@ -25,20 +25,20 @@ const char* const kEntryName = "bazarish";
 const char* const kWmClass = "Bazarish";
 constexpr int kInstalledIconSize = 512;
 
-bool writeIfChanged(const QString& path, const QByteArray& content)
+bool writeIfMissing(const QString& path, const QByteArray& content)
 {
-    QFile existing(path);
-    if (existing.exists() && existing.open(QIODevice::ReadOnly)
-        && existing.readAll() == content) {
+    if (QFile::exists(path)) {
         return false;
     }
-    existing.close();
     QFile out(path);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         throw std::runtime_error(
             "desktop entry: cannot write " + path.toStdString() + ": " + out.errorString().toStdString());
     }
-    out.write(content);
+    if (out.write(content) != content.size()) {
+        throw std::runtime_error(
+            "desktop entry: cannot write " + path.toStdString() + ": " + out.errorString().toStdString());
+    }
     return true;
 }
 
@@ -85,7 +85,7 @@ void ensureDesktopEntry()
         "StartupWMClass=%3\n")
                               .arg(binary, QLatin1String(kEntryName),
                                   QLatin1String(kWmClass), QLatin1String(bazarish::kUriScheme));
-    if (writeIfChanged(entryPath, entry.toUtf8())) {
+    if (writeIfMissing(entryPath, entry.toUtf8())) {
         bazarish::log::info("desktop entry written to {}", entryPath.toStdString());
         // Until the database is rebuilt the desktop hands bazarish:// to nobody.
         if (!QProcess::startDetached(QStringLiteral("update-desktop-database"), {appsDir})) {

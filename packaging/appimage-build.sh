@@ -119,6 +119,7 @@ export QML_SOURCES_PATHS=/src/app/qml
 export QMAKE="$QTDIR/bin/qmake"
 export LD_LIBRARY_PATH="$QTDIR/lib:/opt/openssl/lib:${LD_LIBRARY_PATH:-}"
 export EXTRA_QT_MODULES="multimedia"
+export EXTRA_PLATFORM_PLUGINS="libqwayland-egl.so;libqwayland-generic.so"
 # libxcb-glx belongs to the host's GL stack: an older bundled copy breaks GLX on a newer host.
 "./linuxdeploy-$kDeploy.AppImage" --appdir "$APPDIR" \
   -e "$APPDIR/usr/bin/bazarish" \

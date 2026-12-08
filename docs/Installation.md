@@ -96,6 +96,8 @@ waits for it. A link of any other shape is refused on
 screen and written to the log.
 
 The association is registered where each desktop keeps it: the desktop entry
-carries `MimeType=x-scheme-handler/bazarish` on Linux, the bundle's property list
+carries `MimeType=x-scheme-handler/bazarish` on Linux (the client writes
+`~/.local/share/applications/bazarish.desktop` when there is none and leaves an
+existing one as it is), the bundle's property list
 carries `CFBundleURLSchemes` on macOS, and the registry carries the scheme under
 `HKEY_CURRENT_USER\Software\Classes` on Windows.
