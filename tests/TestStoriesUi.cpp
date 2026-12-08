@@ -143,7 +143,8 @@ try {
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
     QStringList reals{QStringLiteral("ChatList.qml"), QStringLiteral("StoryStrip.qml"),
-        QStringLiteral("StoryViewer.qml"), QStringLiteral("StoryComposer.qml"), QStringLiteral("Theme.qml")};
+        QStringLiteral("StoryViewer.qml"), QStringLiteral("StoryComposer.qml"), QStringLiteral("Theme.qml"),
+        QStringLiteral("ImageViewer.qml")};
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
         reals << QStringLiteral("components/") + name;
     }
@@ -291,6 +292,33 @@ try {
     CHECK(shownWithText(popupContent(composer), QStringLiteral("At most 24 stories at a time, delete one to publish")) != nullptr);
     CHECK(shownWithText(popupContent(composer), QStringLiteral("A video story needs a seeder")) != nullptr);
     shoot(window, QStringLiteral("12-composer-refused"));
+    CHECK(QMetaObject::invokeMethod(composer, "close"));
+    QTest::qWait(kSettleMs);
+
+    QObject* const pictures = findTyped(window, "ImageViewer");
+    CHECK(appStub->setProperty("mobile", false));
+    const QString wide = QUrl::fromLocalFile(dir.filePath(QStringLiteral("pics/wide.png"))).toString();
+    CHECK(QMetaObject::invokeMethod(pictures, "show", Q_ARG(QVariant, wide), Q_ARG(QVariant, QStringLiteral("p2")),
+        Q_ARG(QVariant, QStringLiteral("p2.png"))));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const shown = popupContent(pictures);
+    const auto pageButton = [shown](const char* name) {
+        QQuickItem* const button = shown->findChild<QQuickItem*>(QString::fromLatin1(name));
+        CHECK(button != nullptr);
+        return button;
+    };
+    CHECK(pageButton("previousPicture")->isVisible() && pageButton("nextPicture")->isVisible());
+    shoot(window, QStringLiteral("13-pictures"));
+    QTest::keyClick(window, Qt::Key_Right, Qt::ControlModifier);
+    QTest::qWait(kSettleMs);
+    CHECK(pictures->property("e2eId").toString() == QStringLiteral("p3"));
+    CHECK(!pageButton("nextPicture")->isVisible());
+    QTest::keyClick(window, Qt::Key_Left, Qt::ControlModifier);
+    QTest::qWait(kSettleMs);
+    CHECK(pictures->property("e2eId").toString() == QStringLiteral("p2"));
+    click(window, pageButton("previousPicture"));
+    CHECK(pictures->property("e2eId").toString() == QStringLiteral("p1"));
+    CHECK(!pageButton("previousPicture")->isVisible());
 
     std::fprintf(stderr, "TestStoriesUi passed\n");
     return 0;

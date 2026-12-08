@@ -28,6 +28,7 @@ Popup {
     readonly property int kButtonSize: 44
     readonly property int kButtonMargin: 12
     readonly property real kButtonScrim: 0.55
+    readonly property real kPageButtonRest: 0.35
     property real pull: 0
     property real lift: 0
     property var before: ({found: false})
@@ -51,6 +52,26 @@ Popup {
         view.fit()
         root.open()
     }
+    component PageButton: Button {
+        id: pageButton
+        property int step: 0
+        visible: !App.mobile && (step > 0 ? root.after : root.before).found
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.kButtonSize
+        height: root.kButtonSize
+        padding: 0
+        focusPolicy: Qt.NoFocus
+        opacity: hovered ? 1 : root.kPageButtonRest
+        background: Rectangle {
+            radius: width / 2
+            color: Qt.rgba(0, 0, 0, root.kButtonScrim)
+        }
+        contentItem: Item {
+            Icon { anchors.centerIn: parent; name: pageButton.step > 0 ? "forward" : "back"; color: "white" }
+        }
+        onClicked: root.turn(step)
+    }
+
     function turn(step) {
         if (slide.running || !(step > 0 ? root.after : root.before).found) {
             return false
@@ -237,6 +258,21 @@ Popup {
             asynchronous: true
             sourceSize.width: root.kMaxDecodeEdge
             sourceSize.height: root.kMaxDecodeEdge
+        }
+
+        PageButton {
+            objectName: "previousPicture"
+            step: -1
+            anchors.left: parent.left
+            anchors.leftMargin: root.kButtonMargin
+            Accessible.name: qsTr("Previous picture")
+        }
+        PageButton {
+            objectName: "nextPicture"
+            step: 1
+            anchors.right: parent.right
+            anchors.rightMargin: root.kButtonMargin
+            Accessible.name: qsTr("Next picture")
         }
 
         Button {

@@ -63,6 +63,15 @@ ApplicationWindow {
         function publishStory(url, text, days, only, contacts) {
             published = published.concat([[String(url), text, days, only, contacts.join(",")].join("|")])
         }
+        readonly property var pictureOrder: ["p1", "p2", "p3"]
+        function pictureBeside(e2eId, step) {
+            const at = pictureOrder.indexOf(e2eId) + step
+            return at >= 0 && at < pictureOrder.length
+                ? { found: true, e2eId: pictureOrder[at], name: pictureOrder[at] + ".png" } : { found: false }
+        }
+        function savePictureToDownloads(e2eId, name) { return true }
+        function copyPicture(e2eId) {}
+        function defaultPictureSaveUrl(e2eId, name) { return "" }
         function attachMedia(player, id, size, name) { return false }
         function releaseMedia(player) {}
 
@@ -89,4 +98,5 @@ ApplicationWindow {
         function openAtFirstMention(fp) {}
     }
     ChatList { objectName: "chats"; anchors.fill: parent; session: session }
+    ImageViewer { session: session }
 }
