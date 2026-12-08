@@ -6,6 +6,7 @@ import Bazarish
 
 WindowPopup {
     id: root
+    hugsContent: true
     signal createRequested()
     Connections {
         target: App

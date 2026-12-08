@@ -6,6 +6,7 @@ import Bazarish
 
 WindowPopup {
     id: root
+    hugsContent: true
     property var session: null
     property bool primary: true
 
