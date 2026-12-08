@@ -127,6 +127,7 @@ public:
         emit owner_.groupReactionArrived(qt(peer), qt(target), qt(emoji));
     }
     void groupChanged(const std::string& peer) override { emit owner_.groupChanged(qt(peer)); }
+    void pinsChanged(const std::string& peer) override { emit owner_.pinsChanged(qt(peer)); }
     void memberListWanted(const std::string& peer) override
     {
         emit owner_.memberListWanted(qt(peer));

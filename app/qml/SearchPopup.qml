@@ -27,9 +27,17 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: DialogFrame { }
 
-    readonly property var kinds: [SearchKind.All, SearchKind.Pictures, SearchKind.Files, SearchKind.Voice,
-        SearchKind.Links]
-    readonly property int kind: kinds[kindTabs.currentIndex]
+    readonly property bool inGroup: session !== null && session.activeIsGroup
+    readonly property var kinds: {
+        const kinds = [{ kind: SearchKind.All, word: qsTr("All") },
+            { kind: SearchKind.Pictures, word: qsTr("Pictures") },
+            { kind: SearchKind.Files, word: qsTr("Files") },
+            { kind: SearchKind.Voice, word: qsTr("Voice") },
+            { kind: SearchKind.Links, word: qsTr("Links") }]
+        return popup.inGroup ? kinds.concat([{ kind: SearchKind.Mentions, word: "@" }]) : kinds
+    }
+    readonly property int kind: kindTabs.currentIndex >= 0 && kindTabs.currentIndex < kinds.length
+        ? kinds[kindTabs.currentIndex].kind : SearchKind.All
     readonly property bool textless: popup.kind === SearchKind.Voice
     onKindChanged: runSearch()
 
@@ -80,24 +88,38 @@ Popup {
             TabBar {
                 id: kindTabs
                 Layout.fillWidth: true
-                readonly property real spare: {
+                readonly property int kTightInset: 4
+                readonly property int kRoomyInset: 8
+                readonly property real words: {
                     let taken = 0
                     for (let i = 0; i < kindTabs.count; ++i) {
-                        taken += kindTabs.itemAt(i).steadyWidth
+                        taken += kindTabs.itemAt(i) ? kindTabs.itemAt(i).wordWidth : 0
                     }
-                    const gaps = kindTabs.spacing * Math.max(0, kindTabs.count - 1)
-                    return Math.max(0, (kindTabs.availableWidth - gaps - taken) / Math.max(1, kindTabs.count))
+                    return taken
                 }
+                readonly property real room: kindTabs.availableWidth - kindTabs.spacing * Math.max(0, kindTabs.count - 1)
+                readonly property real inset: Math.max(kTightInset,
+                    Math.min(kRoomyInset, (room - words) / (2 * Math.max(1, kindTabs.count))))
+                readonly property real spare: Math.max(0,
+                    (room - words) / Math.max(1, kindTabs.count) - 2 * inset)
                 background: Rectangle {
                     radius: Theme.radius
                     color: Theme.surface
                     border.color: Theme.border
                 }
-                ModeTab { text: qsTr("All"); width: steadyWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Pictures"); width: steadyWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Files"); width: steadyWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Voice"); width: steadyWidth + kindTabs.spare }
-                ModeTab { text: qsTr("Links"); width: steadyWidth + kindTabs.spare }
+                Repeater {
+                    model: popup.kinds
+                    ModeTab {
+                        required property var modelData
+                        objectName: "searchKind" + modelData.kind
+                        text: modelData.word
+                        Accessible.name: modelData.kind === SearchKind.Mentions
+                            ? qsTr("Mentions and requests") : modelData.word
+                        leftPadding: kindTabs.inset
+                        rightPadding: kindTabs.inset
+                        width: wordWidth + 2 * kindTabs.inset + kindTabs.spare
+                    }
+                }
             }
 
             TextField {

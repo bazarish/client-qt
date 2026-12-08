@@ -68,6 +68,7 @@ StoredMessage toQt(const client::StoredMessage& m)
     out.contactable = m.contactable;
     out.fromHost = m.fromHost;
     out.mentionsMe = m.mentionsMe;
+    out.pinnedMessage = m.pinnedMessage;
     out.partOf = qt(m.partOf);
     return out;
 }
@@ -102,6 +103,7 @@ client::StoredMessage toCore(const StoredMessage& m)
     out.contactable = m.contactable;
     out.fromHost = m.fromHost;
     out.mentionsMe = m.mentionsMe;
+    out.pinnedMessage = m.pinnedMessage;
     out.partOf = utf8(m.partOf);
     return out;
 }
@@ -272,6 +274,7 @@ QVector<SearchHit> TranscriptReader::searchPage(const QString& peer, const QStri
         case SearchFilter::eFiles: return row.type == "file";
         case SearchFilter::eVoice: return row.type == "audio";
         case SearchFilter::eLinks: return hasLink(qt(row.text));
+        case SearchFilter::eMentions: return row.mentionsMe;
         case SearchFilter::eAll: return true;
         }
         return false;
@@ -447,6 +450,12 @@ int TranscriptReader::unreadMentionCount(const QString& peer) const
     return core_->unreadMentionCount(utf8(peer));
 }
 
+QVector<qint64> TranscriptReader::pinnedMessageIds(const QString& peer) const
+{
+    const std::vector<std::int64_t> ids = core_->pinnedMessageIds(utf8(peer));
+    return QVector<qint64>(ids.begin(), ids.end());
+}
+
 qint64 TranscriptReader::firstUnreadMentionId(const QString& peer) const
 {
     return core_->firstUnreadMentionId(utf8(peer));
@@ -602,6 +611,11 @@ bool TranscriptStore::setPinned(const QString& peer, const bool pinned)
 bool TranscriptStore::setChatTimer(const QString& peer, const qint64 seconds)
 {
     return store().setChatTimer(utf8(peer), seconds);
+}
+
+bool TranscriptStore::setMessagePinned(const QString& peer, const qint64 id, const bool pinned)
+{
+    return store().setMessagePinned(utf8(peer), id, pinned);
 }
 
 bool TranscriptStore::setBotMenu(const QString& peer, const QString& itemsJson)

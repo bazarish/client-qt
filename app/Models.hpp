@@ -105,7 +105,7 @@ public:
         TransferStageRole, ReplyToRole, PictureRole, CarriedRole,
         DurationRole, WaveRole, AuthorRole, ContactableRole, FromHostRole, DeviceRole,
         ReactionsRole, FreshReactionsRole, PictureVersionRole, MentionsMeRole, AlbumRole,
-        FoldedRole, SeedStateRole, SeederRole
+        FoldedRole, SeedStateRole, SeederRole, PinnedMessageRole
     };
     using QAbstractListModel::QAbstractListModel;
 

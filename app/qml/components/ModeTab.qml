@@ -14,7 +14,8 @@ TabButton {
     leftPadding: kTextInset
     rightPadding: kTextInset
     // The checked word is bold: a width that holds it does not move when the choice changes.
-    readonly property real steadyWidth: Math.ceil(boldWord.advanceWidth) + leftPadding + rightPadding
+    readonly property real wordWidth: Math.ceil(boldWord.advanceWidth)
+    readonly property real steadyWidth: wordWidth + leftPadding + rightPadding
     TextMetrics {
         id: boldWord
         text: tab.text

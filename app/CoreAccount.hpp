@@ -164,6 +164,7 @@ private:
     void deleteMessage(
         const QString& peer, qint64 localId, const QString& e2eId, bool outgoing, bool everyone);
     void react(const QString& peer, const QString& e2eId, const QString& emoji);
+    void pinMessage(const QString& peer, qint64 localId, bool pinned);
     void rememberReaction(const QString& emoji);
     void rememberEmoji(const QString& emoji);
     void pinChat(const QString& peer, bool pinned);

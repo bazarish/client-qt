@@ -57,6 +57,7 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestSendReceipt", QT_TR_NOOP("Confirming a message was read")},
         {"requestAckPending", QT_TR_NOOP("Clearing a message from the mailbox")},
         {"requestSendReaction", QT_TR_NOOP("Sending a reaction")},
+        {"requestSendPin", QT_TR_NOOP("Pinning a message")},
         {"requestSendEdit", QT_TR_NOOP("Sending an edit")},
         {"requestSendDelete", QT_TR_NOOP("Deleting a message for both sides")},
         {"requestStopSeeding", QT_TR_NOOP("Removing a file from the seeder")},
@@ -197,6 +198,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::watchUnsent, worker_, &SessionWorker::watchUnsent);
     connect(&commands_, &AccountCommands::requestSendReaction, worker_,
         &SessionWorker::sendReaction);
+    connect(&commands_, &AccountCommands::requestSendPin, worker_, &SessionWorker::sendPin);
     connect(&commands_, &AccountCommands::requestSendCallback, worker_,
         &SessionWorker::sendCallback);
     connect(&commands_, &AccountCommands::requestSendCommand, worker_, &SessionWorker::sendCommand);
@@ -536,6 +538,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         &AccountEvents::deliveredThrough);
     connect(&ingest_, &MessageIngest::reactionsChanged, &events_,
         &AccountEvents::reactionsChanged);
+    connect(&ingest_, &MessageIngest::pinsChanged, &events_, &AccountEvents::pinsChanged);
     connect(&ingest_, &MessageIngest::groupChanged, &events_, &AccountEvents::groupChanged);
     connect(&ingest_, &MessageIngest::memberListChanged, &events_,
         &AccountEvents::memberListChanged);
@@ -618,6 +621,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::editMessage, this, &CoreAccount::editMessage);
     connect(&commands_, &AccountCommands::deleteMessage, this, &CoreAccount::deleteMessage);
     connect(&commands_, &AccountCommands::react, this, &CoreAccount::react);
+    connect(&commands_, &AccountCommands::pinMessage, this, &CoreAccount::pinMessage);
     connect(&commands_, &AccountCommands::rememberEmoji, this, &CoreAccount::rememberEmoji);
     connect(&commands_, &AccountCommands::pinChat, this, &CoreAccount::pinChat);
     connect(&commands_, &AccountCommands::clearChat, this, &CoreAccount::clearChat);

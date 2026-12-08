@@ -24,6 +24,15 @@ Popup {
     property bool reacting: false
     property bool viewersShown: false
     readonly property bool paused: root.held || root.typing || root.reacting || root.viewersShown
+    readonly property var kRefusalTexts: ({
+        [Stories.kNotBuilt]: qsTr("Not published: the file cannot be read"),
+        [Stories.kTooLarge]: qsTr("Not published: the file is too large"),
+        [Stories.kNoSeeder]: qsTr("Not published: no seeder"),
+        [Stories.kNoRoom]: qsTr("Not published: no room on the seeder"),
+        [Stories.kRefused]: qsTr("Not published: the seeder refused"),
+        [Stories.kEvicted]: qsTr("Not published: the seeder dropped the file"),
+        [Stories.kInterrupted]: qsTr("Not published: the app closed while the file was being prepared")
+    })
     readonly property bool replyable: root.story !== null && !root.story.mine && root.whole
 
     readonly property int kPhotoMs: 5000
@@ -31,6 +40,7 @@ Popup {
     readonly property int kSegmentHeight: 3
     readonly property int kSegmentGap: 4
     readonly property int kEdge: 12
+    readonly property real kReasonShare: 0.6
     readonly property int kHeaderAvatar: 32
     readonly property int kDownloadButton: 64
     readonly property int kSwipeClose: 80
@@ -290,15 +300,18 @@ Popup {
                 }
                 Label {
                     visible: root.story !== null && root.story.mine && root.story.phase === Stories.kPublishing
-                    text: qsTr("Publishing...")
+                    text: root.story !== null && root.story.percent > 0
+                        ? qsTr("Publishing... %1%").arg(root.story.percent) : qsTr("Publishing...")
                     color: "white"
                     font.pixelSize: Theme.fontSmall
                 }
                 Label {
                     visible: root.story !== null && root.story.mine && root.story.phase === Stories.kFailed
-                    text: qsTr("Not published")
+                    text: visible ? root.kRefusalTexts[root.story.refusal] : ""
                     color: "white"
                     font.pixelSize: Theme.fontSmall
+                    elide: Text.ElideRight
+                    Layout.maximumWidth: parent.width * root.kReasonShare
                 }
                 IconButton {
                     id: moreButton

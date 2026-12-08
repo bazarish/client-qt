@@ -251,7 +251,6 @@ WindowPopup {
             }
 
             RowLayout {
-                visible: !root.inGroup
                 Layout.fillWidth: true
                 spacing: 12
                 Label {
@@ -261,8 +260,17 @@ WindowPopup {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
+                Label {
+                    objectName: "groupTimer"
+                    visible: root.inGroup
+                    text: root.session && Tr.language.length >= 0
+                        ? root.session.chatTimerLabel(root.session.activeChatTimer) : ""
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
                 Dropdown {
                     id: timerBox
+                    visible: !root.inGroup
                     model: root.session
                         ? root.session.chatTimerChoices().map(seconds => ({
                             seconds: seconds,

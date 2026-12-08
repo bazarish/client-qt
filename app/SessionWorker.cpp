@@ -1293,6 +1293,8 @@ void SessionWorker::emitStories()
             {QStringLiteral("name"), video ? QString::fromStdString(story.video.value("name", std::string())) : QString()},
             {QStringLiteral("size"), video ? static_cast<qint64>(story.video.value("size", std::uint64_t{0})) : qint64{0}},
             {QStringLiteral("phase"), static_cast<int>(item.phase)},
+            {QStringLiteral("percent"), item.percent},
+            {QStringLiteral("refusal"), static_cast<int>(item.refusal)},
             {QStringLiteral("seen"), story.seen},
             {QStringLiteral("seenBy"), seenBy},
             {QStringLiteral("reactions"), reactions},
@@ -1304,10 +1306,6 @@ void SessionWorker::emitStories()
         const std::lock_guard<std::mutex> lock(storyIdsMutex_);
         storyIds_ = ids;
     }
-    if (toldStories_ == rows) {
-        return;
-    }
-    toldStories_ = rows;
     QVariantMap audience;
     if (const std::optional<bazarish::client::StoryAudience> last = session_->lastStoryAudience()) {
         QStringList contacts;
@@ -1317,7 +1315,14 @@ void SessionWorker::emitStories()
         audience = {{QStringLiteral("only"), last->mode == bazarish::client::StoryAudienceMode::eOnly},
             {QStringLiteral("contacts"), contacts}};
     }
-    emit stories(rows, session_->canPublishStory(), session_->storySeederReady(), audience);
+    const bool canPublish = session_->canPublishStory();
+    const bool seederReady = session_->storySeederReady();
+    const QVariantList told{rows, canPublish, seederReady, audience};
+    if (toldStories_ == told) {
+        return;
+    }
+    toldStories_ = told;
+    emit stories(rows, canPublish, seederReady, audience);
 }
 
 namespace {
@@ -2012,6 +2017,19 @@ void SessionWorker::askGroupMembers(const QString& peer)
         openSession().askGroupMembers(peer.toStdString());
     } catch (const std::exception& error) {
         bazarish::log::warn("member list not asked for: {}", error.what());
+    }
+}
+
+void SessionWorker::sendPin(
+    const QString& peer, const QString& refId, const bool incoming, const bool pinned)
+{
+    const QString op = beginOp(pinned ? tr("Pinning a message") : tr("Unpinning a message"), tr("Sending..."));
+    try {
+        openSession().sendPin(peer.toStdString(), refId.toStdString(), incoming, pinned);
+        emit opDone(op, true, tr("Accepted by your server"));
+    } catch (const std::exception& error) {
+        bazarish::log::warn("pin not sent: {}", error.what());
+        emit opDone(op, false, tr("Not sent: %1").arg(QString::fromUtf8(error.what())));
     }
 }
 

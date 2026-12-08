@@ -20,6 +20,9 @@ QtObject {
     property bool hasMoreOlder: false
     property int saved: 0
     property int flashesForgotten: 0
+    property var activePins: []
+    property bool canPin: false
+    function pinPreview(id) { return ({ text: "pinned " + id }) }
     signal contactRequestBusy(string fingerprint)
     signal resendFilePickRequested()
     signal scrollToBottom()

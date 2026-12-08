@@ -6168,7 +6168,7 @@
       "ar": "بحث • ⁦%1⁩"
     },
     "Voice": {
-      "ru": "Голосовые",
+      "ru": "Голос",
       "es": "Voz",
       "zh": "语音",
       "ar": "الصوت"
@@ -6929,12 +6929,6 @@
       "zh": "我的动态",
       "ar": "قصتي"
     },
-    "Not published": {
-      "ru": "Не опубликовано",
-      "es": "No publicada",
-      "zh": "未发布",
-      "ar": "لم تُنشر"
-    },
     "More": {
       "ru": "Ещё",
       "es": "Más",
@@ -7120,6 +7114,138 @@
       "es": "Imagen siguiente",
       "zh": "下一张图片",
       "ar": "الصورة التالية"
+    },
+    "SAM API limits": {
+      "ru": "Ограничения SAM API",
+      "es": "Limitaciones de SAM API",
+      "zh": "SAM API 的限制",
+      "ar": "قيود SAM API"
+    },
+    "Over SAM:": {
+      "ru": "Через SAM:",
+      "es": "Con SAM:",
+      "zh": "通过 SAM：",
+      "ar": "عبر SAM:"
+    },
+    "files and videos over %1 KiB and folders are neither sent nor received": {
+      "ru": "файлы и видео больше %1 КиБ и папки не отправляются и не принимаются",
+      "es": "los archivos y vídeos de más de %1 KiB y las carpetas no se envían ni se reciben",
+      "zh": "超过 %1 KiB 的文件和视频以及文件夹既不能发送也不能接收",
+      "ar": "لا تُرسَل ولا تُستقبَل الملفات والفيديوهات الأكبر من %1 كيبيبايت والمجلدات"
+    },
+    "video stories are neither published nor shown": {
+      "ru": "видеоистории не публикуются и не показываются",
+      "es": "las historias en vídeo no se publican ni se muestran",
+      "zh": "视频动态既不能发布也不能显示",
+      "ar": "لا تُنشر قصص الفيديو ولا تُعرض"
+    },
+    "torrents and the seeder do not run": {
+      "ru": "торренты и сидер не работают",
+      "es": "los torrents y el seeder no funcionan",
+      "zh": "种子和做种服务不运行",
+      "ar": "لا تعمل التورنتات ولا خدمة البذر"
+    },
+    "the proxy and the private reseed belong to the router": {
+      "ru": "прокси и частный ресид настраиваются в роутере",
+      "es": "el proxy y el reseed privado pertenecen al router",
+      "zh": "代理和私有 reseed 由路由器负责",
+      "ar": "الوكيل والـ reseed الخاص من شأن الموجّه"
+    },
+    "the router window shows no network counters": {
+      "ru": "окно роутера не показывает счётчики сети",
+      "es": "la ventana del router no muestra contadores de red",
+      "zh": "路由器窗口不显示网络计数",
+      "ar": "لا تعرض نافذة الموجّه عدّادات الشبكة"
+    },
+    "Mentions and requests": {
+      "ru": "Упоминания и заявки",
+      "es": "Menciones y solicitudes",
+      "zh": "提及和请求",
+      "ar": "الإشارات والطلبات"
+    },
+    "Send contact": {
+      "ru": "Отправить контакт",
+      "es": "Enviar contacto",
+      "zh": "发送联系人",
+      "ar": "إرسال جهة اتصال"
+    },
+    "Pin": {
+      "ru": "Закрепить",
+      "es": "Fijar",
+      "zh": "置顶",
+      "ar": "تثبيت"
+    },
+    "Unpin": {
+      "ru": "Открепить",
+      "es": "Desfijar",
+      "zh": "取消置顶",
+      "ar": "إلغاء التثبيت"
+    },
+    "Pinning a message": {
+      "ru": "Закрепление сообщения",
+      "es": "Fijando un mensaje",
+      "zh": "正在置顶消息",
+      "ar": "جارٍ تثبيت رسالة"
+    },
+    "Unpinning a message": {
+      "ru": "Открепление сообщения",
+      "es": "Desfijando un mensaje",
+      "zh": "正在取消置顶消息",
+      "ar": "جارٍ إلغاء تثبيت رسالة"
+    },
+    "Pinned message": {
+      "ru": "Закреплённое сообщение",
+      "es": "Mensaje fijado",
+      "zh": "置顶消息",
+      "ar": "رسالة مثبتة"
+    },
+    "Publishing... %1%": {
+      "ru": "Публикация... %1%",
+      "es": "Publicando... %1%",
+      "zh": "正在发布... %1%",
+      "ar": "جارٍ النشر... %1%"
+    },
+    "Not published: the file cannot be read": {
+      "ru": "Не опубликовано: файл не читается",
+      "es": "No publicada: el archivo no se puede leer",
+      "zh": "未发布：无法读取文件",
+      "ar": "لم تُنشر: تعذّرت قراءة الملف"
+    },
+    "Not published: the file is too large": {
+      "ru": "Не опубликовано: файл слишком большой",
+      "es": "No publicada: el archivo es demasiado grande",
+      "zh": "未发布：文件过大",
+      "ar": "لم تُنشر: الملف كبير جدًا"
+    },
+    "Not published: no seeder": {
+      "ru": "Не опубликовано: нет сидера",
+      "es": "No publicada: no hay seeder",
+      "zh": "未发布：没有做种者",
+      "ar": "لم تُنشر: لا يوجد باذر"
+    },
+    "Not published: no room on the seeder": {
+      "ru": "Не опубликовано: у сидера нет места",
+      "es": "No publicada: no hay espacio en el seeder",
+      "zh": "未发布：做种者没有空间",
+      "ar": "لم تُنشر: لا مساحة لدى الباذر"
+    },
+    "Not published: the seeder refused": {
+      "ru": "Не опубликовано: сидер отказал",
+      "es": "No publicada: el seeder la rechazó",
+      "zh": "未发布：做种者拒绝了",
+      "ar": "لم تُنشر: رفض الباذر"
+    },
+    "Not published: the seeder dropped the file": {
+      "ru": "Не опубликовано: сидер удалил файл",
+      "es": "No publicada: el seeder eliminó el archivo",
+      "zh": "未发布：做种者删除了文件",
+      "ar": "لم تُنشر: حذف الباذر الملف"
+    },
+    "Not published: the app closed while the file was being prepared": {
+      "ru": "Не опубликовано: приложение закрылось во время подготовки файла",
+      "es": "No publicada: la aplicación se cerró mientras se preparaba el archivo",
+      "zh": "未发布：准备文件时应用已关闭",
+      "ar": "لم تُنشر: أُغلق التطبيق أثناء تجهيز الملف"
     }
   }
 }

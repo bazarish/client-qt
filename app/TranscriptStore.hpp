@@ -52,6 +52,7 @@ struct StoredMessage {
     bool contactable = false;
     bool fromHost = false;
     bool mentionsMe = false;
+    bool pinnedMessage = false;
     QString partOf;
 };
 
@@ -61,7 +62,7 @@ struct RemovedRow {
     QString e2eId;
 };
 
-enum class SearchFilter { eAll, ePictures, eFiles, eVoice, eLinks };
+enum class SearchFilter { eAll, ePictures, eFiles, eVoice, eLinks, eMentions };
 
 struct SearchHit {
     qint64 id = 0;
@@ -171,6 +172,7 @@ public:
     client::MemberListState memberListState(const QString& peer) const;
     QString ownGroupName(const QString& peer) const;
     int unreadMentionCount(const QString& peer) const;
+    QVector<qint64> pinnedMessageIds(const QString& peer) const;
     // 0 when no unread message mentions this account.
     qint64 firstUnreadMentionId(const QString& peer) const;
     QMap<QString, qint64> groupReactionCounts(const QString& peer, const QString& target) const;
@@ -214,6 +216,7 @@ public:
     [[nodiscard]] bool applyReadThrough(const QString& peer, qint64 sentAtMs);
     [[nodiscard]] bool setPinned(const QString& peer, bool pinned);
     [[nodiscard]] bool setChatTimer(const QString& peer, qint64 seconds);
+    [[nodiscard]] bool setMessagePinned(const QString& peer, qint64 id, bool pinned);
     [[nodiscard]] bool setBotMenu(const QString& peer, const QString& itemsJson);
     [[nodiscard]] bool setReaction(
         const QString& peer, const QString& target, const QString& reactor, const QString& emoji);

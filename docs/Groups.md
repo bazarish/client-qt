@@ -86,6 +86,10 @@ Mentions, with the parser in common (`Mentions.hpp`).
 - A post that mentions this member wakes a notification even when the chat's
   notifications are off. The application's own notification switch still
   applies.
+- The host's own message to this member alone that carries someone's descriptor
+  (a contact request, or a request to join for an admin) counts as a mention.
+- The chat's search has an `@` filter in a group: the posts that count as
+  mentions.
 
 ## Member and admin actions
 
@@ -96,6 +100,7 @@ From a post's menu:
 | Request contact | anyone, on a post whose author accepts requests | `bot.command contact <id>` |
 | Exclude | an admin | `bot.command exclude <id>`, after a confirmation |
 | Delete for everyone | an admin | `bot.command delete <id>`, after a confirmation |
+| Pin, Unpin | an admin | `pin` to the host |
 
 Leaving and switching contact requests on or off are buttons in the host's
 welcome message.
@@ -105,3 +110,11 @@ welcome message.
 A `bazarish://invite?...` link in any message, in any chat, is drawn as a plate
 with the name it carries and a Write button that opens adding a contact with
 that descriptor filled in. The rest of the text stays below.
+
+## Auto-delete and pins
+
+- The group's auto-delete timer comes in the host's `group` block. Chat info
+  shows it as text; only the host changes it.
+- A pinned message has a pushpin on its bubble. The strip under the chat's
+  header shows the newest pin that is out of sight, or the oldest when all are
+  in sight; a tap scrolls to it. In a one-to-one chat both sides pin.

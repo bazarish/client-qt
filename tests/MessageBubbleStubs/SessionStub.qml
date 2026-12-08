@@ -26,6 +26,9 @@ QtObject {
     property bool activeGroupWrite: true
     property bool activeAliasLookup: false
     property var conversation: null
+    property var activePins: []
+    property bool canPin: false
+    function pinPreview(id) { return ({ text: "message " + id }) }
     property bool atNewest: true
     property bool hasMoreOlder: false
     property string acceptingContact: ""

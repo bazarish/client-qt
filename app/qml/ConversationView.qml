@@ -133,6 +133,21 @@ Item {
         }
     }
 
+    function rowInSight(localId) {
+        const row = messages.model ? messages.model.rowForId(localId) : -1
+        const item = row >= 0 ? messages.itemAtIndex(row) : null
+        return item !== null && item.y + item.height > messages.contentY
+            && item.y < messages.contentY + messages.height
+    }
+    function pinToShow(pins) {
+        for (let i = pins.length - 1; i >= 0; --i) {
+            if (!root.rowInSight(pins[i])) {
+                return pins[i]
+            }
+        }
+        return pins.length > 0 ? pins[0] : 0
+    }
+
     function markVisibleRead() {
         if (!session || !visible || messages.count === 0) {
             return
@@ -628,6 +643,57 @@ Item {
             }
         }
         Hairline { visible: groupSettingsStrip.visible }
+
+        RowLayout {
+            id: pinStrip
+            objectName: "pinStrip"
+            readonly property var pins: root.session ? root.session.activePins : []
+            property int sightTick: 0
+            readonly property int shown: {
+                pinStrip.sightTick
+                return root.pinToShow(pinStrip.pins)
+            }
+            readonly property var preview: root.session && pinStrip.shown > 0
+                ? root.session.pinPreview(pinStrip.shown) : ({})
+            visible: pinStrip.pins.length > 0
+            Layout.fillWidth: true
+            Layout.leftMargin: 12
+            Layout.rightMargin: 12
+            Layout.topMargin: 4
+            Layout.bottomMargin: 4
+            spacing: 8
+            Icon { name: "pin"; color: Theme.accent; size: 16 }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Label {
+                    text: qsTr("Pinned message")
+                    color: Theme.accent
+                    font.pixelSize: Theme.fontSmall
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+                Label {
+                    objectName: "pinText"
+                    text: pinStrip.preview.text || ""
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    textFormat: Text.PlainText
+                    maximumLineCount: 1
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+            }
+            TapHandler { onTapped: root.showQuoted(pinStrip.shown) }
+            Connections {
+                target: messages
+                function onContentYChanged() { pinStrip.sightTick += 1 }
+                function onHeightChanged() { pinStrip.sightTick += 1 }
+                function onCountChanged() { pinStrip.sightTick += 1 }
+            }
+        }
+        Hairline { visible: pinStrip.visible }
 
         Item {
             id: listPane

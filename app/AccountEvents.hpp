@@ -194,6 +194,7 @@ signals:
     void deliveredThrough(const QString& peer, qint64 uptoId);
     // An empty e2eId: any message of that chat.
     void reactionsChanged(const QString& peer, const QString& e2eId);
+    void pinsChanged(const QString& peer);
     void reactionsToFlash(const QStringList& flashing);
     void recentReactions(const QStringList& recent);
     void recentEmoji(const QStringList& recent);

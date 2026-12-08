@@ -7,6 +7,14 @@ const kFetching = 2
 const kPublishing = 3
 const kFailed = 4
 
+const kNotBuilt = 1
+const kTooLarge = 2
+const kNoSeeder = 3
+const kNoRoom = 4
+const kRefused = 5
+const kEvicted = 6
+const kInterrupted = 7
+
 function local(story) {
     return !story.video || (story.phase !== kNotFetched && story.phase !== kFetching)
 }

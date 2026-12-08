@@ -251,7 +251,14 @@ WindowPopup {
                         }
                         ModeTab { text: qsTr("External gateway") }
                         ModeTab { text: qsTr("Embedded") }
-                        ModeTab { text: qsTr("SAM API") }
+                        ModeTab {
+                            text: qsTr("SAM API")
+                            onClicked: {
+                                if (I2p.transport !== "sam") {
+                                    samLimits.open()
+                                }
+                            }
+                        }
                     }
 
                     StackLayout {
@@ -647,6 +654,36 @@ WindowPopup {
         function onSamSaved() {
             root.samAnswered = true
             root.samNote = qsTr("The router answered")
+        }
+    }
+
+    Dialog {
+        id: samLimits
+        objectName: "samLimits"
+        anchors.centerIn: Overlay.overlay
+        modal: true
+        focus: true
+        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
+        background: DialogFrame { }
+        header: WindowHeader {
+            title: qsTr("SAM API limits")
+            showClose: false
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("Got it")
+            showReject: false
+            onAccepted: samLimits.close()
+        }
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            color: Theme.textDim
+            padding: 14
+            text: qsTr("Over SAM:") + "\n- "
+                + qsTr("files and videos over %1 KiB and folders are neither sent nor received").arg(App.maxMediaKiB)
+                + "\n- " + qsTr("video stories are neither published nor shown")
+                + "\n- " + qsTr("torrents and the seeder do not run")
+                + "\n- " + qsTr("the proxy and the private reseed belong to the router")
+                + "\n- " + qsTr("the router window shows no network counters")
         }
     }
 

@@ -13,6 +13,7 @@
 #include <QQuickItem>
 #include <QQuickView>
 #include <QTemporaryDir>
+#include <QSet>
 #include <QTest>
 #include <QWheelEvent>
 
@@ -233,6 +234,38 @@ try {
         walk(list->property("contentItem").value<QQuickItem*>());
         expect(fileShown, "an album draws its file below the pictures");
         expect(takeWarnings() == 0, "an album draws without a warning");
+    }
+
+    {
+        QVector<StoredMessage> pinned = rowsFrom(kFirstChat, kShortRows);
+        pinned[0].pinnedMessage = true;
+        pinned[1].pinnedMessage = true;
+        rows.setMessages(pinned, {ViewLanding::eEnd, 0});
+        CHECK(session->setProperty("activePins", QVariantList{pinned[0].id, pinned[1].id}));
+        QTest::qWait(kSettleMs);
+        QSet<qint64> marked;
+        std::function<void(QQuickItem*)> walk = [&](QQuickItem* const item) {
+            if (item->objectName() == QStringLiteral("pinMark") && item->isVisible()) {
+                for (QQuickItem* up = item->parentItem(); up != nullptr; up = up->parentItem()) {
+                    const QVariant entry = up->property("ownEntry");
+                    if (entry.isValid()) {
+                        marked.insert(entry.toMap().value(QStringLiteral("msgId")).toLongLong());
+                        break;
+                    }
+                }
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                walk(child);
+            }
+        };
+        walk(list->property("contentItem").value<QQuickItem*>());
+        expect(marked == QSet<qint64>{pinned[0].id, pinned[1].id}, "a pushpin marks the pinned bubbles and no other");
+        expect(takeWarnings() == 0, "pins draw without a warning");
+        const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+        if (!shots.isEmpty()) {
+            expect(view.grabWindow().save(shots + QStringLiteral("/8-pins.png")), "the pins are shot");
+        }
+        CHECK(session->setProperty("activePins", QVariantList{}));
     }
 
     {

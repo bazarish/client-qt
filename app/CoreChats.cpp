@@ -40,6 +40,25 @@ std::string asJson(const QStringList& list)
 }
 }  // namespace
 
+void CoreAccount::pinMessage(const QString& peer, const qint64 localId, const bool pinned)
+{
+    const std::optional<GroupState> group = store_.groupState(peer);
+    if (peer.isEmpty() || hasAliasSigil(peer) || isSavedChat(peer) || (group && !group->admin)) {
+        return;
+    }
+    const StoredMessage row = store_.messageById(localId);
+    if (row.id == 0 || row.peer != peer || row.e2eId.isEmpty() || row.pinnedMessage == pinned) {
+        return;
+    }
+    if (!store_.setMessagePinned(peer, localId, pinned)) {
+        reportUnsaved();
+        return;
+    }
+    emit commands_.requestSendPin(peer, row.e2eId, !row.outgoing, pinned);
+    emit events_.rowChanged(peer, localId);
+    emit events_.pinsChanged(peer);
+}
+
 void CoreAccount::react(const QString& peer, const QString& e2eId, const QString& emoji)
 {
     QString mine;

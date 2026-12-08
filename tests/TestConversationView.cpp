@@ -236,6 +236,26 @@ try {
     expect(atEnd(list), "a chat opens at its end");
     expect(shownOnlyAtEnd(frames), "no frame of it is drawn away from the end");
 
+    auto* const pinStrip = view.rootObject()->findChild<QQuickItem*>(QStringLiteral("pinStrip"));
+    auto* const pinText = view.rootObject()->findChild<QQuickItem*>(QStringLiteral("pinText"));
+    CHECK(pinStrip != nullptr && pinText != nullptr);
+    expect(!pinStrip->isVisible(), "a chat with no pins shows no pin strip");
+    const qint64 newestRow = kFirstChat + kPageRows - 1;
+    CHECK(session->setProperty("activePins", QVariantList{kFirstChat, newestRow}));
+    QTest::qWait(kSettleMs);
+    const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+    if (!shots.isEmpty()) {
+        CHECK(view.grabWindow().save(shots + QStringLiteral("/pin-strip.png")));
+    }
+    expect(pinStrip->isVisible() && pinText->property("text").toString()
+            == QStringLiteral("pinned %1").arg(kFirstChat),
+        "with the newest pin in sight the strip shows the one before it");
+    CHECK(session->setProperty("activePins", QVariantList{newestRow}));
+    QTest::qWait(kSettleMs);
+    expect(pinText->property("text").toString() == QStringLiteral("pinned %1").arg(newestRow),
+        "with every pin in sight the strip shows the oldest");
+    CHECK(session->setProperty("activePins", QVariantList{}));
+
     open(session, QStringLiteral("b"), 0, kSecondChat, ViewLanding::eUnread,
         kSecondChat + kUnreadRow);
     QTest::qWait(kSettleMs);

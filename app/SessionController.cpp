@@ -276,6 +276,21 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         recentEmoji_ = recent;
         emit recentEmojiChanged();
     });
+    connect(&events_, &AccountEvents::pinsChanged, this, [this](const QString& peer) {
+        if (peer == activePeer_) {
+            refreshActivePins();
+        }
+    });
+    connect(&events_, &AccountEvents::rowRemoved, this, [this](const QString& peer) {
+        if (peer == activePeer_ && !activePins_.isEmpty()) {
+            refreshActivePins();
+        }
+    });
+    connect(&events_, &AccountEvents::peerReset, this, [this](const QString& peer) {
+        if (peer == activePeer_) {
+            refreshActivePins();
+        }
+    });
     connect(&events_, &AccountEvents::groupChanged, this, [this](const QString& peer) {
         if (peer == activePeer_) {
             refreshActiveGroup();
@@ -537,6 +552,31 @@ void SessionController::activateConversation(const QString& peer)
     emit activeChatTimerChanged();
     activeBotMenu_ = peer.isEmpty() ? QVariantList() : store_.botMenu(peer);
     emit activeBotMenuChanged();
+    refreshActivePins();
+}
+
+void SessionController::refreshActivePins()
+{
+    activePins_.clear();
+    if (!activePeer_.isEmpty()) {
+        for (const qint64 id : store_.pinnedMessageIds(activePeer_)) {
+            activePins_.append(id);
+        }
+    }
+    emit activePinsChanged();
+}
+
+bool SessionController::canPin() const
+{
+    return !activePeer_.isEmpty() && !isSavedChat(activePeer_) && !hasAliasSigil(activePeer_)
+        && (!activeGroup_ || activeGroup_->admin);
+}
+
+void SessionController::pinMessage(const qint64 localId, const bool pinned)
+{
+    if (canPin() && localId > 0) {
+        emit commands_.pinMessage(activePeer_, localId, pinned);
+    }
 }
 
 void SessionController::refreshActiveGroup()
@@ -1972,16 +2012,24 @@ void SessionController::cancelReply()
 
 QVariantMap SessionController::replyPreview(const QString& e2eId) const
 {
+    return previewOf(e2eId.isEmpty() || activePeer_.isEmpty() ? StoredMessage{}
+                                                              : store_.messageByE2e(e2eId, activePeer_));
+}
+
+QVariantMap SessionController::pinPreview(const qint64 localId) const
+{
+    const StoredMessage m = store_.messageById(localId);
+    return previewOf(m.peer == activePeer_ ? m : StoredMessage{});
+}
+
+QVariantMap SessionController::previewOf(const StoredMessage& m) const
+{
     QVariantMap info;
     info[QStringLiteral("found")] = false;
     info[QStringLiteral("localId")] = 0;
     info[QStringLiteral("text")] = QString();
     info[QStringLiteral("sender")] = QString();
-    if (e2eId.isEmpty() || activePeer_.isEmpty()) {
-        return info;
-    }
-    const StoredMessage m = store_.messageByE2e(e2eId, activePeer_);
-    if (m.id == 0) {
+    if (m.id == 0 || activePeer_.isEmpty()) {
         return info;
     }
     info[QStringLiteral("found")] = true;

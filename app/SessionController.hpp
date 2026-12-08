@@ -108,6 +108,8 @@ class SessionController : public QObject {
     Q_PROPERTY(QString activePeerName READ activePeerName NOTIFY activePeerNameChanged)
     Q_PROPERTY(bool activeIsGroup READ activeIsGroup NOTIFY activeGroupChanged)
     Q_PROPERTY(qint64 activeChatTimer READ activeChatTimer NOTIFY activeChatTimerChanged)
+    Q_PROPERTY(QVariantList activePins READ activePins NOTIFY activePinsChanged)
+    Q_PROPERTY(bool canPin READ canPin NOTIFY activeGroupChanged)
     Q_PROPERTY(QVariantList activeBotMenu READ activeBotMenu NOTIFY activeBotMenuChanged)
     Q_PROPERTY(QString playingMedia READ playingMedia WRITE setPlayingMedia NOTIFY playingMediaChanged)
     Q_PROPERTY(QObject* track READ track NOTIFY trackChanged)
@@ -283,6 +285,8 @@ public:
     int contactsRevision() const { return contactsRevision_; }
     bool activeIsGroup() const { return activeGroup_.has_value(); }
     qint64 activeChatTimer() const { return activeChatTimer_; }
+    QVariantList activePins() const { return activePins_; }
+    bool canPin() const;
     QVariantList activeBotMenu() const { return activeBotMenu_; }
     QVariantList downloads() const { return downloads_; }
     QUrl downloadFolder() const;
@@ -511,6 +515,8 @@ public:
         const QString& e2eId, const QString& previewText, const QString& sender);
     Q_INVOKABLE void cancelReply();
     Q_INVOKABLE QVariantMap replyPreview(const QString& e2eId) const;
+    Q_INVOKABLE QVariantMap pinPreview(qint64 localId) const;
+    Q_INVOKABLE void pinMessage(qint64 localId, bool pinned);
     Q_INVOKABLE void deleteMessage(qint64 localId, const QString& e2eId, bool outgoing, bool everyone);
     Q_INVOKABLE QString inviteProblem(const QString& uri) const;
     // The fingerprint an invite names when that account is already a contact, else empty.
@@ -622,6 +628,7 @@ signals:
     void activeGroupChanged();
     void activeMembersChanged();
     void activeChatTimerChanged();
+    void activePinsChanged();
     void activeBotMenuChanged();
     void playingMediaChanged();
     void trackChanged();
@@ -786,6 +793,7 @@ private:
     QString activeOwnName_;
     bool activeMemberListHeld_ = false;
     qint64 activeChatTimer_ = 0;
+    QVariantList activePins_;
     QVariantList activeBotMenu_;
     QString playingMedia_;
     QMediaPlayer* track_ = nullptr;
@@ -830,6 +838,8 @@ private:
     bool scrollStick_ = true;
     void activateConversation(const QString& peer);
     void refreshActiveGroup();
+    void refreshActivePins();
+    QVariantMap previewOf(const StoredMessage& m) const;
     void refreshActiveMembers();
     void refreshChatRow(const QString& peer);
     void onRowAdded(const QString& peer, qint64 id, bool own);

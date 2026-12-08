@@ -752,7 +752,14 @@ Rectangle {
             iconName: "camera"
             onTriggered: photoSheet.open()
         }
+        ContextMenuItem {
+            iconSize: Theme.fontEmoji
+            text: qsTr("Contact")
+            iconName: "person"
+            onTriggered: contactPick.openForContact()
+        }
     }
+    ForwardSheet { id: contactPick; session: root.session }
 
     PhotoCapture {
         id: photoSheet

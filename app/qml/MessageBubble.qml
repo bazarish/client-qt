@@ -395,6 +395,8 @@ Item {
     readonly property int letterSize: 30
     readonly property real kBubbleShare: 0.72
     readonly property int kBubbleInset: 20
+    readonly property int kPinMarkSize: 14
+    readonly property int kPinMarkInset: 10
     readonly property int kKindIcon: 13
     readonly property int kKindGap: 5
     readonly property int kRateGap: 6
@@ -597,6 +599,16 @@ Item {
         Behavior on border.width {
             enabled: !delegate.pooled
             NumberAnimation { duration: 220 }
+        }
+        Icon {
+            objectName: "pinMark"
+            visible: model.pinnedMessage === true
+            name: "pin"
+            color: Theme.accent
+            size: delegate.kPinMarkSize
+            z: 1
+            x: model.outgoing ? delegate.kPinMarkInset : parent.width - width - delegate.kPinMarkInset
+            y: -height / 2
         }
 
         ColumnLayout {
@@ -1505,6 +1517,14 @@ Item {
                         visible: delegate.actionable && !delegate.isSeed
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.reply()
+                    }
+                    ContextMenuItem {
+                        text: model.pinnedMessage ? qsTr("Unpin") : qsTr("Pin")
+                        iconName: "pin"
+                        visible: delegate.actionable && !delegate.isSeed && delegate.session !== null
+                            && delegate.session.canPin && model.e2eId.length > 0
+                        height: visible ? implicitHeight : 0
+                        onTriggered: delegate.session.pinMessage(model.msgId, !model.pinnedMessage)
                     }
                     ContextMenuItem {
                         text: qsTr("Copy all")

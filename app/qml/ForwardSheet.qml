@@ -11,36 +11,29 @@ WindowPopup {
     property string e2eId: ""
     property var localIds: []
     property string downloadId: ""
+    property bool contactMode: false
     signal forwarded()
     signal closedAll()
 
-    function openFor(id) {
+    function openWith(id, ids, download, contact) {
         root.e2eId = id
-        root.localIds = []
-        root.downloadId = ""
-        filter.text = ""
-        root.open()
-    }
-    function openForMany(ids) {
-        root.e2eId = ""
         root.localIds = ids
-        root.downloadId = ""
+        root.downloadId = download
+        root.contactMode = contact
         filter.text = ""
         root.open()
     }
-    function openForDownload(id) {
-        root.e2eId = ""
-        root.localIds = []
-        root.downloadId = id
-        filter.text = ""
-        root.open()
-    }
+    function openFor(id) { openWith(id, [], "", false) }
+    function openForMany(ids) { openWith("", ids, "", false) }
+    function openForDownload(id) { openWith("", [], id, false) }
+    function openForContact() { openWith("", [], "", true) }
 
     contentItem: ColumnLayout {
         spacing: 0
 
         WindowHeader {
-            title: root.downloadId.length > 0 ? qsTr("Share") : qsTr("Forward to")
+            title: root.contactMode ? qsTr("Send contact")
+                : root.downloadId.length > 0 ? qsTr("Share") : qsTr("Forward to")
             showBack: root.downloadId.length > 0
             onBackClicked: root.close()
             onCloseClicked: {
@@ -73,7 +66,10 @@ WindowPopup {
             delegate: ItemDelegate {
                 width: chats.width
                 height: visible ? 56 : 0
-                visible: (root.downloadId.length === 0 || root.session.takesTorrents(model.fingerprint))
+                visible: (root.contactMode
+                        ? !model.saved && model.fingerprint !== root.session.activePeer
+                            && root.session.contactInvite(model.fingerprint).length > 0
+                        : root.downloadId.length === 0 || root.session.takesTorrents(model.fingerprint))
                     && (filter.displayText.length === 0
                         || (model.name || "").toLowerCase().indexOf(filter.displayText.toLowerCase()) >= 0)
                 background: Rectangle {
@@ -103,7 +99,12 @@ WindowPopup {
                     const many = root.localIds
                     const download = root.downloadId
                     const target = model.fingerprint
+                    const contact = root.contactMode
                     root.close()
+                    if (contact) {
+                        session.sendOffered(session.contactInvite(target))
+                        return
+                    }
                     if (download.length > 0) {
                         session.shareDownload(download, target)
                     } else if (many.length > 0) {

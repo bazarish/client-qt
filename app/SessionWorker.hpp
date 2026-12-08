@@ -95,6 +95,7 @@ public slots:
     void ackPending(const QString& pendingId);
     void askGroupMembers(const QString& peer);
     void sendReaction(const QString& peer, const QString& refId, const QString& emoji);
+    void sendPin(const QString& peer, const QString& refId, bool incoming, bool pinned);
     void sendCallback(
         const QString& opId, const QString& peer, const QString& data, const QString& ref);
     void sendCommand(

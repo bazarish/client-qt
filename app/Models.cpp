@@ -239,6 +239,7 @@ QVariant ConversationModel::data(const QModelIndex& index, int role) const
     case ContactableRole: return m.contactable;
     case FromHostRole: return m.fromHost;
     case MentionsMeRole: return m.mentionsMe;
+    case PinnedMessageRole: return m.pinnedMessage;
     case DeviceRole: return m.device;
     case ReactionsRole: return reactions_.value(m.e2eId).summary;
     case FreshReactionsRole: return reactions_.value(m.e2eId).fresh;
@@ -270,7 +271,7 @@ QHash<int, QByteArray> ConversationModel::roleNames() const
         {FromHostRole, "fromHost"}, {DeviceRole, "device"}, {ReactionsRole, "reactions"},
         {FreshReactionsRole, "freshReactions"}, {PictureVersionRole, "pictureVersion"},
         {MentionsMeRole, "mentionsMe"}, {AlbumRole, "album"}, {FoldedRole, "folded"},
-        {SeederRole, "seeder"}};
+        {SeederRole, "seeder"}, {PinnedMessageRole, "pinnedMessage"}};
 }
 
 namespace {

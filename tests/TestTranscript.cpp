@@ -212,6 +212,16 @@ try {
         const QVector<SearchHit> links = allHits(store, "carol", "", SearchFilter::eLinks);
         CHECK(links.size() == 1 && links[0].id == linkedId);
         CHECK(allHits(store, "carol", "see", SearchFilter::eAll).size() == 2);
+        StoredMessage named;
+        named.peer = "carol";
+        named.type = "text";
+        named.text = "see you, @Me";
+        named.mentionsMe = true;
+        const qint64 namedId = store.append(named);
+        const QVector<SearchHit> mentions = allHits(store, "carol", "", SearchFilter::eMentions);
+        CHECK(mentions.size() == 1 && mentions[0].id == namedId);
+        CHECK(allHits(store, "carol", "see", SearchFilter::eMentions).size() == 1);
+        CHECK(allHits(store, "carol", "see", SearchFilter::eAll).size() == 3);
 
         StoredMessage albumHead;
         albumHead.peer = "carol";

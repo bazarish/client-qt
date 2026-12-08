@@ -62,6 +62,7 @@ signals:
     void deleteMessage(
         const QString& peer, qint64 localId, const QString& e2eId, bool outgoing, bool everyone);
     void react(const QString& peer, const QString& e2eId, const QString& emoji);
+    void pinMessage(const QString& peer, qint64 localId, bool pinned);
     void rememberEmoji(const QString& emoji);
     void pinChat(const QString& peer, bool pinned);
     void clearChat(const QString& peer, bool forEveryone);
@@ -112,6 +113,7 @@ signals:
     void requestAckPending(const QString& pendingId);
     void requestAskGroupMembers(const QString& peer);
     void requestSendReaction(const QString& peer, const QString& refId, const QString& emoji);
+    void requestSendPin(const QString& peer, const QString& refId, bool incoming, bool pinned);
     void requestSendCallback(const QString& opId, const QString& peer, const QString& data,
         const QString& ref);
     void requestSendCommand(const QString& opId, const QString& peer, const QString& command,
