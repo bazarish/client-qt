@@ -62,7 +62,7 @@ bool travelsAsTorrent(const QString& path, const qint64 size, const QString& nam
 
 QString savedTakesNoTorrent()
 {
-    return CoreAccount::tr("Files over 500 KB and folders are not kept in Saved messages");
+    return CoreAccount::tr("Files over %1 KiB and folders are not kept in Saved messages").arg(bazarish::kMaxMediaKiB);
 }
 
 QString sendOpId(const qint64 localId)

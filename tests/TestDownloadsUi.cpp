@@ -6,6 +6,8 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QVariantMap>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QTemporaryDir>
@@ -159,6 +161,8 @@ try {
     qmldirFile.close();
 
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(
+        QStringLiteral("I2p"), QVariantMap{{QStringLiteral("transport"), QStringLiteral("embedded")}});
     engine.addImportPath(dir.path());
     engine.load(QUrl::fromLocalFile(dir.filePath(QStringLiteral("Scene.qml"))));
     CHECK(engine.rootObjects().size() == 1);

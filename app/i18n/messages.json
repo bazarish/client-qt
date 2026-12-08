@@ -4895,11 +4895,11 @@
       "zh": "文件已更改，请重新发送",
       "ar": "تغيّر الملف، أرسله من جديد"
     },
-    "Files over 500 KB need the built-in I2P router or a gateway": {
-      "ru": "Для файлов больше 500 КБ нужен встроенный I2P-роутер или шлюз",
-      "es": "Los archivos de más de 500 KB necesitan el router I2P integrado o una pasarela",
-      "zh": "超过 500 KB 的文件需要内置 I2P 路由器或网关",
-      "ar": "تحتاج الملفات الأكبر من 500 كيلوبايت إلى موجّه I2P المدمج أو بوابة"
+    "Files over %1 KiB, folders and torrents need the built-in I2P router or a gateway": {
+      "ru": "Для файлов больше %1 КиБ, папок и торрентов нужен встроенный I2P-роутер или шлюз",
+      "es": "Los archivos de más de %1 KiB, las carpetas y los torrents necesitan el router I2P integrado o una pasarela",
+      "zh": "超过 %1 KiB 的文件、文件夹和种子需要内置 I2P 路由器或网关",
+      "ar": "تحتاج الملفات الأكبر من %1 كيبيبايت والمجلدات والتورنتات إلى موجّه I2P المدمج أو بوابة"
     },
     "This torrent is already in Downloads": {
       "ru": "Эта раздача уже есть в загрузках",
@@ -6899,11 +6899,11 @@
       "zh": "在聊天中显示该文件",
       "ar": "إظهار الملف في محادثته"
     },
-    "Files over 500 KB and folders are not kept in Saved messages": {
-      "ru": "Файлы больше 500 КБ и папки не хранятся в избранном",
-      "es": "Los archivos de más de 500 KB y las carpetas no se guardan en Mensajes guardados",
-      "zh": "超过 500 KB 的文件和文件夹不会保存在已保存的消息中",
-      "ar": "لا تُحفظ الملفات الأكبر من 500 كيلوبايت والمجلدات في الرسائل المحفوظة"
+    "Files over %1 KiB and folders are not kept in Saved messages": {
+      "ru": "Файлы больше %1 КиБ и папки не хранятся в избранном",
+      "es": "Los archivos de más de %1 KiB y las carpetas no se guardan en Mensajes guardados",
+      "zh": "超过 %1 KiB 的文件和文件夹不会保存在已保存的消息中",
+      "ar": "لا تُحفظ الملفات الأكبر من %1 كيبيبايت والمجلدات في الرسائل المحفوظة"
     },
     "This file cannot be saved to the chosen place": {
       "ru": "Этот файл нельзя сохранить в выбранное место",

@@ -5,6 +5,7 @@
 
 #include <ApiClient.hpp>
 #include <LinkFailure.hpp>
+#include <bazarish/Limits.hpp>
 
 #include <QObject>
 
@@ -158,7 +159,10 @@ QString localFailureText(const client::LocalFailure failure)
     case client::LocalFailure::eFileChanged:
         return QObject::tr("The file changed, send it again");
     case client::LocalFailure::eNoTorrents:
-        return QObject::tr("Files over 500 KB need the built-in I2P router or a gateway");
+        return QObject::tr("Files over %1 KiB, folders and torrents need the built-in I2P router or a gateway")
+            .arg(bazarish::kMaxMediaKiB);
+    case client::LocalFailure::eNoSeeder:
+        return QObject::tr("A video story needs a seeder");
     case client::LocalFailure::eTorrentListed:
         return QObject::tr("This torrent is already in Downloads");
     case client::LocalFailure::eFolderEmpty:
