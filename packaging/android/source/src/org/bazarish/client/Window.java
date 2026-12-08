@@ -75,6 +75,7 @@ public final class Window {
     private static volatile boolean resumed = false;
     private static volatile boolean focused = false;
     private static volatile boolean nativesReady = false;
+    private static volatile String[] shown = new String[0];
     private static final int QUARTER_TURN = 90;
     private static final int FULL_TURN = 360;
     private static OrientationEventListener tiltWatch;
@@ -227,8 +228,41 @@ public final class Window {
         return focused;
     }
 
-    public static void nativesRegistered() {
+    // Held under the same lock as a tap's delivery, so a tap during startup is either held or delivered.
+    public static synchronized void nativesRegistered() {
         nativesReady = true;
+    }
+
+    static synchronized void openNotice(Context context, Intent intent) {
+        if (!nativesReady) {
+            hold(context, intent);
+            return;
+        }
+        if (Shade.ACTION_ANSWER.equals(intent.getAction())) {
+            callAnswered();
+            return;
+        }
+        String account = intent.getStringExtra(Shade.EXTRA_ACCOUNT);
+        String peer = intent.getStringExtra(Shade.EXTRA_PEER);
+        if (account != null && peer != null) {
+            conversationOpened(account, peer);
+        }
+    }
+
+    static synchronized void openLink(Context context, String link) {
+        if (!nativesReady) {
+            holdLink(context, link);
+            return;
+        }
+        linkOpened(link);
+    }
+
+    public static void conversationShown(String account, String peer) {
+        shown = peer.isEmpty() ? new String[0] : new String[] {account, peer};
+    }
+
+    static String[] shownConversation() {
+        return shown;
     }
 
     public static boolean resumed() {
@@ -504,6 +538,10 @@ public final class Window {
         if (!answer && (account == null || peer == null)) {
             return;
         }
+        holdConversation(context, account, peer, answer);
+    }
+
+    static void holdConversation(Context context, String account, String peer, boolean answer) {
         if (!context.getSharedPreferences(HELD, Context.MODE_PRIVATE).edit()
                 .putString(Shade.EXTRA_ACCOUNT, account)
                 .putString(Shade.EXTRA_PEER, peer)

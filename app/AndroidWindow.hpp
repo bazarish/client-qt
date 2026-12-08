@@ -48,6 +48,7 @@ signals:
 
 private:
     void followCall();
+    void followShownChat();
     void takeHeld();
 
     AppController& app_;

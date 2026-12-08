@@ -3,6 +3,7 @@
 
 #include "AppController.hpp"
 #include "PostIfHeld.hpp"
+#include "SessionController.hpp"
 
 #include <QGuiApplication>
 #include <QInputDevice>
@@ -200,6 +201,7 @@ AndroidWindow::AndroidWindow(AppController& app, QObject* const parent)
     connect(&app_, &AppController::uiLockChanged, this, clearSeen);
     connect(&app_, &AppController::uiLockChanged, this,
         [this]() { hideRecents(app_.uiLockEnabled()); });
+    connect(&app_, &AppController::sessionChanged, this, &AndroidWindow::followShownChat);
 }
 
 AndroidWindow::~AndroidWindow()
@@ -367,6 +369,19 @@ void AndroidWindow::followCall()
     }
     overLock_ = overLock;
     QJniObject::callStaticMethod<void>(kWindow, "overLockScreen", "(Z)V", jboolean(overLock));
+}
+
+void AndroidWindow::followShownChat()
+{
+    const auto* const session = qobject_cast<SessionController*>(app_.session());
+    if (session != nullptr) {
+        connect(session, &SessionController::activePeerChanged, this, &AndroidWindow::followShownChat,
+            Qt::UniqueConnection);
+    }
+    const QJniObject account = QJniObject::fromString(session != nullptr ? session->accountId() : QString());
+    const QJniObject peer = QJniObject::fromString(session != nullptr ? session->activePeer() : QString());
+    QJniObject::callStaticMethod<void>(kWindow, "conversationShown", "(Ljava/lang/String;Ljava/lang/String;)V",
+        account.object<jstring>(), peer.object<jstring>());
 }
 
 void AndroidWindow::takeHeld()

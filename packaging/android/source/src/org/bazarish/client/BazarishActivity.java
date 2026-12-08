@@ -12,6 +12,9 @@ import org.qtproject.qt.android.bindings.QtActivity;
 public class BazarishActivity extends QtActivity {
     // QtActivityBase's key: a new process that restores it as true never starts Qt.
     private static final String QT_STARTED = "Started";
+    private static final String SHOWN_ACCOUNT = "shownAccount";
+    private static final String SHOWN_PEER = "shownPeer";
+    private static final int ACCOUNT_AND_PEER = 2;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -22,6 +25,9 @@ public class BazarishActivity extends QtActivity {
         if (fromNotice(getIntent())) {
             Window.hold(this, getIntent());
             showForRinging(getIntent());
+        } else if (savedInstanceState != null && savedInstanceState.getString(SHOWN_PEER) != null) {
+            Window.holdConversation(this, savedInstanceState.getString(SHOWN_ACCOUNT),
+                savedInstanceState.getString(SHOWN_PEER), false);
         }
         String link = linkOf(getIntent());
         if (link != null) {
@@ -50,6 +56,16 @@ public class BazarishActivity extends QtActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        String[] shown = Window.shownConversation();
+        if (shown.length == ACCOUNT_AND_PEER) {
+            outState.putString(SHOWN_ACCOUNT, shown[0]);
+            outState.putString(SHOWN_PEER, shown[1]);
+        }
+    }
+
+    @Override
     protected void onRestoreInstanceState(Bundle savedInstanceState) {
         savedInstanceState.remove(QT_STARTED);
         super.onRestoreInstanceState(savedInstanceState);
@@ -60,22 +76,14 @@ public class BazarishActivity extends QtActivity {
         super.onNewIntent(intent);
         String link = linkOf(intent);
         if (link != null) {
-            Window.linkOpened(link);
+            Window.openLink(this, link);
             return;
         }
         if (!fromNotice(intent)) {
             return;
         }
         showForRinging(intent);
-        if (Shade.ACTION_ANSWER.equals(intent.getAction())) {
-            Window.callAnswered();
-            return;
-        }
-        String account = intent.getStringExtra(Shade.EXTRA_ACCOUNT);
-        String peer = intent.getStringExtra(Shade.EXTRA_PEER);
-        if (account != null && peer != null) {
-            Window.conversationOpened(account, peer);
-        }
+        Window.openNotice(this, intent);
     }
 
     @Override
