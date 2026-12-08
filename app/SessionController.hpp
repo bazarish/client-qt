@@ -451,6 +451,26 @@ public:
     Q_PROPERTY(QString ownStatus READ ownStatus NOTIFY ownStatusChanged)
     QString ownStatus() const { return ownStatus_; }
     Q_INVOKABLE void setStatus(const QString& status);
+    Q_PROPERTY(QVariantList stories READ stories NOTIFY storiesChanged)
+    QVariantList stories() const { return stories_; }
+    Q_PROPERTY(bool canPublishStory READ canPublishStory NOTIFY storiesChanged)
+    bool canPublishStory() const { return canPublishStory_; }
+    Q_PROPERTY(bool storySeederReady READ storySeederReady NOTIFY storiesChanged)
+    bool storySeederReady() const { return storySeederReady_; }
+    Q_PROPERTY(QVariantMap lastStoryAudience READ lastStoryAudience NOTIFY storiesChanged)
+    QVariantMap lastStoryAudience() const { return lastStoryAudience_; }
+    Q_INVOKABLE void publishStory(const QString& fileUrl, const QString& text, int lifeDays, bool only,
+        const QStringList& contacts);
+    Q_INVOKABLE void deleteStory(const QString& id);
+    Q_INVOKABLE void openStory(const QString& author, const QString& id);
+    Q_INVOKABLE void replyToStory(const QString& author, const QString& id, const QString& text);
+    Q_INVOKABLE void reactToStory(const QString& author, const QString& id, const QString& emoji);
+    Q_INVOKABLE QString storyThumbUrl(const QString& id);
+    Q_INVOKABLE void fetchStory(const QString& author, const QString& id);
+    Q_INVOKABLE QString storyPictureUrl(const QString& id);
+    Q_INVOKABLE QVariantList storyContacts() const;
+    Q_INVOKABLE bool storyIsVideo(const QString& fileUrl) const;
+    Q_INVOKABLE QString storyFileName(const QString& fileUrl) const;
     Q_INVOKABLE bool statusFits(const QString& status) const;
     Q_INVOKABLE QString contactStatus(const QString& peer) const;
     Q_INVOKABLE QVariantMap seederState(const QString& peer) const;
@@ -595,6 +615,7 @@ signals:
     void avatarChanged();
     void identityChanged();
     void ownStatusChanged();
+    void storiesChanged();
     void connectedChanged();
     void activePeerChanged();
     void activePeerNameChanged();
@@ -725,6 +746,10 @@ private:
     QString fingerprint_;
     QString displayName_;
     QString ownStatus_;
+    QVariantList stories_;
+    bool canPublishStory_ = false;
+    bool storySeederReady_ = false;
+    QVariantMap lastStoryAudience_;
     QStringList downloadIds_;
     bool connected_ = false;
     bool online_ = false;

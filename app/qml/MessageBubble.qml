@@ -157,6 +157,8 @@ Item {
     readonly property var replyInfo: (model.replyTo && model.replyTo.length > 0 && delegate.session)
         ? delegate.session.replyPreview(model.replyTo) : null
     readonly property bool hasReplyQuote: delegate.replyInfo !== null && delegate.replyInfo.found
+    readonly property bool answersStory: model.type === "text" && (model.attRef || "").length > 0
+    readonly property int kStoryThumb: 36
 
     readonly property bool reactable: !delegate.isSystem && !delegate.isContactRequest && !delegate.isSeed
         && model.e2eId && model.e2eId.length > 0
@@ -164,7 +166,7 @@ Item {
     readonly property int kStickerOnePixels: 56
     readonly property int kStickerFewPixels: 40
     readonly property int emojiCount: delegate.isSystem || model.type !== "text"
-        || delegate.isContactRequest || (model.replyTo || "").length > 0
+        || delegate.isContactRequest || (model.replyTo || "").length > 0 || delegate.answersStory
         ? 0 : App.emojiCount(model.text || "")
     readonly property bool sticker: delegate.emojiCount > 0
         && delegate.emojiCount <= delegate.kStickerMaxEmoji
@@ -723,6 +725,44 @@ Item {
                 }
             }
 
+            Rectangle {
+                visible: delegate.answersStory
+                Layout.fillWidth: true
+                implicitWidth: storyRow.implicitWidth + 16
+                Layout.preferredHeight: delegate.answersStory ? storyRow.implicitHeight + 8 : 0
+                radius: 6
+                color: Theme.surface
+                border.color: Theme.border
+                border.width: 1
+                Rectangle { width: 3; height: parent.height - 8; y: 4; x: 0; radius: 1; color: Theme.accent }
+                RowLayout {
+                    id: storyRow
+                    x: 10
+                    y: 4
+                    width: parent.width - 16
+                    spacing: 8
+                    Image {
+                        readonly property string thumb: delegate.answersStory && delegate.session
+                            ? delegate.session.storyThumbUrl(model.attRef) : ""
+                        visible: thumb.length > 0
+                        source: thumb
+                        Layout.preferredWidth: delegate.kStoryThumb
+                        Layout.preferredHeight: delegate.kStoryThumb
+                        sourceSize: Qt.size(delegate.kStoryThumb, delegate.kStoryThumb)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                    Label {
+                        text: model.outgoing ? qsTr("Reply to a story") : qsTr("Reply to your story")
+                        color: Theme.accent
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                }
+            }
+
             ColumnLayout {
                 visible: delegate.isContactRequest
                 Layout.fillWidth: true
@@ -958,6 +998,7 @@ Item {
                     fetching: model.downloading === true || (model.transferStage || "").length > 0
                     sending: model.outgoing && !model.downloading && (model.transferStage || "").length > 0
                     progress: model.uploadProgress
+                    stage: model.outgoing ? (model.transferStage || "") : ""
                     poster: delegate.posterUrl
                     room: delegate.contentRoom
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)

@@ -210,6 +210,11 @@ AppController::AppController(Translations& translations, Relay& relay, QObject* 
                 emit backgroundTasksVisibleChanged();
             }
         });
+    connect(&events_, &AppEvents::storyFetching, this, [this](const bool inBackground, const bool wifiOnly) {
+        storiesInBackground_ = inBackground;
+        storiesWifiOnly_ = wifiOnly;
+        emit storyFetchingChanged();
+    });
     connect(&events_, &AppEvents::ringing, this,
         [this](const QString& account, const QString& peer, const QString& fingerprint,
             const QString& accountName) {
@@ -374,6 +379,20 @@ void AppController::setSystemNotifications(const bool on)
     systemNotifications_ = on;
     emit systemNotificationsChanged();
     emit commands_.setSystemNotifications(on);
+}
+
+void AppController::setStoriesInBackground(const bool on)
+{
+    if (storiesInBackground_ != on) {
+        emit commands_.setStoryFetching(on, storiesWifiOnly_);
+    }
+}
+
+void AppController::setStoriesWifiOnly(const bool on)
+{
+    if (storiesWifiOnly_ != on) {
+        emit commands_.setStoryFetching(storiesInBackground_, on);
+    }
 }
 
 void AppController::setBackgroundTasksVisible(const bool on)
@@ -819,11 +838,32 @@ bool AppController::canPickPictures() const
 #endif
 }
 
-void AppController::pickPictures() const
+void AppController::pickPictures()
 {
+    pickingStory_ = false;
 #ifdef Q_OS_ANDROID
     AndroidWindow::pickPictures();
 #endif
+}
+
+void AppController::pickStoryMedia()
+{
+    pickingStory_ = true;
+#ifdef Q_OS_ANDROID
+    AndroidWindow::pickPictures();
+#endif
+}
+
+void AppController::takePicked(const QStringList& uris)
+{
+    if (!pickingStory_) {
+        emit picturesPicked(uris);
+        return;
+    }
+    pickingStory_ = false;
+    if (!uris.isEmpty()) {
+        emit storyMediaPicked(uris.first());
+    }
 }
 
 void AppController::pickAvatar() const

@@ -256,6 +256,7 @@ ColumnLayout {
             case "too-large": return qsTr("Larger than the quota")
             case "refused": return qsTr("Not accepted")
             case "evicted": return qsTr("Removed by quota")
+            case "no-room": return qsTr("No room on the seeder")
             }
             return ""
         }

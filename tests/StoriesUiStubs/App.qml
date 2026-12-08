@@ -1,0 +1,18 @@
+// Bazarish project (c) 2026
+pragma Singleton
+import QtQuick
+QtObject {
+    property bool lightTheme: true
+    property bool mobile: true
+    property int keyboardInset: 0
+    property bool uiLockEnabled: false
+    property int unreadElsewhere: 0
+    property bool storiesInBackground: false
+    property int picks: 0
+    signal storyMediaPicked(string uri)
+    function pickStoryMedia() { picks += 1 }
+    function holdFeedback() {}
+    function copyText(text) {}
+    function lockUi() {}
+    function markupPlain(text) { return text }
+}

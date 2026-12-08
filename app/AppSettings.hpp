@@ -52,6 +52,10 @@ public:
     bool backgroundTasks() const;
     void setBackgroundTasks(bool on);
 
+    bool storiesInBackground() const { return storiesInBackground_; }
+    bool storiesWifiOnly() const { return storiesWifiOnly_; }
+    void setStoryFetching(bool inBackground, bool wifiOnly);
+
     std::string audioInput() const;
     void setAudioInput(const std::string& id);
     std::string audioOutput() const;
@@ -106,6 +110,8 @@ private:
     bool notificationText_ = true;
     bool systemNotifications_ = false;
     bool backgroundTasks_ = false;
+    bool storiesInBackground_ = true;
+    bool storiesWifiOnly_ = true;
     std::string audioInput_;
     std::string audioOutput_;
     bool i2pLogging_ = false;

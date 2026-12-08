@@ -98,7 +98,7 @@ void picturesPicked(JNIEnv* env, jclass, jobjectArray picked)
         uris << QJniObject::fromLocalRef(env->GetObjectArrayElement(picked, i)).toString();
     }
     inWindowThread<AppController>(gApp, [uris](AppController& app) {
-        emit app.picturesPicked(uris);
+        app.takePicked(uris);
     });
 }
 

@@ -32,6 +32,7 @@
 #include <MediaStore.hpp>
 #include <MessageTypes.hpp>
 
+#include <bazarish/AccountKind.hpp>
 #include <bazarish/Crypto.hpp>
 #include <bazarish/Limits.hpp>
 #include <bazarish/Links.hpp>
@@ -229,6 +230,14 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
             peerPresence_[peer] = {online, typing};
             ++presenceRevision_;
             emit presenceChanged();
+        });
+    connect(&events_, &AccountEvents::stories, this,
+        [this](const QVariantList& rows, const bool canPublish, const bool seederReady, const QVariantMap& audience) {
+            stories_ = rows;
+            canPublishStory_ = canPublish;
+            storySeederReady_ = seederReady;
+            lastStoryAudience_ = audience;
+            emit storiesChanged();
         });
     connect(&events_, &AccountEvents::ownStatus, this, [this](const QString& status) {
         if (status != ownStatus_) {
@@ -1141,6 +1150,100 @@ void SessionController::setStatus(const QString& status)
         return;
     }
     emit commands_.requestSetStatus(trimmed);
+}
+
+void SessionController::publishStory(
+    const QString& fileUrl, const QString& text, const int lifeDays, const bool only, const QStringList& contacts)
+{
+    const QString source = dialogTarget(fileUrl);
+    if (source.isEmpty()) {
+        return;
+    }
+    if (mimeOf(source).startsWith(QStringLiteral("video/"))) {
+        emit commands_.publishVideoStory(source, text, lifeDays, only, contacts);
+        return;
+    }
+    const QPointer<SessionController> self(this);
+    inBackground([self, source, text, lifeDays, only, contacts]() {
+        const PreparedPicture picture = preparePictureFile(source);
+        QMetaObject::invokeMethod(qApp, [self, picture, text, lifeDays, only, contacts]() {
+            if (self.isNull()) {
+                return;
+            }
+            if (picture.isEmpty()) {
+                emit self->actionFailed(tr("that file is not a picture this can send"));
+                return;
+            }
+            emit self->commands_.requestPublishPhotoStory(
+                picture.bytes, picture.name, picture.mime, text, lifeDays, only, contacts);
+        }, Qt::QueuedConnection);
+    });
+}
+
+void SessionController::deleteStory(const QString& id)
+{
+    emit commands_.requestDeleteStory(id);
+}
+
+void SessionController::openStory(const QString& author, const QString& id)
+{
+    emit commands_.requestOpenStory(author, id);
+}
+
+void SessionController::replyToStory(const QString& author, const QString& id, const QString& text)
+{
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty()) {
+        return;
+    }
+    unblockBeforeWriting(author);
+    emit commands_.sendStoryReply(author, trimmed, id, newE2eId());
+}
+
+void SessionController::reactToStory(const QString& author, const QString& id, const QString& emoji)
+{
+    emit commands_.requestReactToStory(author, id, emoji);
+}
+
+QString SessionController::storyThumbUrl(const QString& id)
+{
+    const QString poster = posterUrl(id);
+    return poster.isEmpty() ? storyPictureUrl(id) : poster;
+}
+
+void SessionController::fetchStory(const QString& author, const QString& id)
+{
+    emit commands_.requestFetchStory(author, id);
+}
+
+QString SessionController::storyPictureUrl(const QString& id)
+{
+    refillPicture(id);
+    return PictureStore::instance().has(id) ? QStringLiteral("image://picture/") + id : QString();
+}
+
+bool SessionController::storyIsVideo(const QString& fileUrl) const
+{
+    return mimeOf(dialogTarget(fileUrl)).startsWith(QStringLiteral("video/"));
+}
+
+QString SessionController::storyFileName(const QString& fileUrl) const
+{
+    return factsOf(dialogTarget(fileUrl)).name;
+}
+
+QVariantList SessionController::storyContacts() const
+{
+    QVariantList rows;
+    for (const QString& fingerprint : book_.fingerprints()) {
+        const ContactState state = book_.state(fingerprint);
+        if (state.kind == QString::fromUtf8(bazarish::accountKindName(bazarish::AccountKind::eUser)) && state.writable
+            && fingerprint != fingerprint_ && !book_.isBlocked(fingerprint)) {
+            rows.append(QVariantMap{{QStringLiteral("fingerprint"), fingerprint},
+                {QStringLiteral("name"), book_.peerName(fingerprint)}});
+        }
+    }
+    return rows;
 }
 
 bool SessionController::statusFits(const QString& status) const

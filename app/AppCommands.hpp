@@ -43,6 +43,7 @@ signals:
     void setNotificationText(bool on);
     void setSystemNotifications(bool on);
     void setBackgroundTasksVisible(bool on);
+    void setStoryFetching(bool inBackground, bool wifiOnly);
     void setSpeakerOn(bool on);
     void setPortable(bool on);
     void closeAllSessions();

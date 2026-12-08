@@ -80,6 +80,13 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestRemoveContact", QT_TR_NOOP("Deleting a contact")},
         {"requestClearSaved", QT_TR_NOOP("Clearing saved messages")},
         {"requestSetBlocked", QT_TR_NOOP("Updating the block list")},
+        {"requestPublishPhotoStory", QT_TR_NOOP("Publishing a story")},
+        {"requestPublishVideoStory", QT_TR_NOOP("Publishing a story")},
+        {"requestDeleteStory", QT_TR_NOOP("Deleting a story")},
+        {"requestReactToStory", QT_TR_NOOP("Sending a reaction")},
+        {"requestOpenStory", QT_TR_NOOP("Marking a story seen")},
+        {"requestFetchStory", QT_TR_NOOP("Fetching a story")},
+        {"requestSetStoryFetching", QT_TR_NOOP("Changing how stories are fetched")},
         {"requestSetContactNotifications", QT_TR_NOOP("Changing a contact's notifications")},
         {"requestSetContactCalls", QT_TR_NOOP("Changing whether a contact may call")},
         {"requestClearConnectionLog", QT_TR_NOOP("Clearing the connection log")},
@@ -207,6 +214,14 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestSetDisplayName, worker_,
         &SessionWorker::setDisplayName);
     connect(&commands_, &AccountCommands::requestSetStatus, worker_, &SessionWorker::setStatus);
+    connect(&commands_, &AccountCommands::requestPublishPhotoStory, worker_, &SessionWorker::publishPhotoStory);
+    connect(&commands_, &AccountCommands::requestPublishVideoStory, worker_, &SessionWorker::publishVideoStory);
+    connect(&commands_, &AccountCommands::requestDeleteStory, worker_, &SessionWorker::deleteStory);
+    connect(&commands_, &AccountCommands::requestReactToStory, worker_, &SessionWorker::reactToStory);
+    connect(&commands_, &AccountCommands::requestOpenStory, worker_, &SessionWorker::openStory);
+    connect(&commands_, &AccountCommands::requestFetchStory, worker_, &SessionWorker::fetchStory);
+    connect(&commands_, &AccountCommands::requestSetStoryFetching, worker_, &SessionWorker::setStoryFetching);
+    connect(&commands_, &AccountCommands::publishVideoStory, this, &CoreAccount::publishVideoStory);
     connect(&commands_, &AccountCommands::requestRenameContact, worker_,
         &SessionWorker::renameContact);
     connect(&commands_, &AccountCommands::requestRemoveContact, worker_,
@@ -353,6 +368,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::accountSettings, &events_, &AccountEvents::accountSettings);
     connect(worker_, &SessionWorker::renamed, &events_, &AccountEvents::renamed);
     connect(worker_, &SessionWorker::ownStatus, &events_, &AccountEvents::ownStatus);
+    connect(worker_, &SessionWorker::stories, &events_, &AccountEvents::stories);
     connect(worker_, &SessionWorker::openFailed, &events_, &AccountEvents::openFailed);
     connect(worker_, &SessionWorker::connectionChanged, &events_,
         &AccountEvents::connectionChanged);
@@ -591,6 +607,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&log_, &OperationLog::changed, &events_, &AccountEvents::opChanged);
     connect(&log_, &OperationLog::removed, &events_, &AccountEvents::opRemoved);
     connect(&commands_, &AccountCommands::sendText, this, &CoreAccount::sendText);
+    connect(&commands_, &AccountCommands::sendStoryReply, this, &CoreAccount::sendStoryReply);
     connect(&commands_, &AccountCommands::sendFile, this, &CoreAccount::sendFile);
     connect(&commands_, &AccountCommands::sendMedia, this, &CoreAccount::sendMedia);
     connect(&commands_, &AccountCommands::fetchMedia, &commands_, &AccountCommands::requestFetchMedia);

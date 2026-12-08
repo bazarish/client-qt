@@ -203,6 +203,8 @@ public:
     [[nodiscard]] bool keepMedia(const QString& key, const QByteArray& bytes);
     [[nodiscard]] bool editContent(qint64 id, const QString& text, const QString& keyboard);
     [[nodiscard]] bool setType(qint64 id, const QString& type);
+    [[nodiscard]] bool setAttachmentSource(
+        qint64 id, const QString& path, const QString& name, const QString& mime, qint64 size);
     [[nodiscard]] bool removeById(qint64 id);
     // As (peer, id, e2eId) in one change; nothing when the store failed.
     [[nodiscard]] std::optional<QVector<RemovedRow>> removeExpired(qint64 nowMs);

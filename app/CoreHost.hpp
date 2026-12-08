@@ -114,6 +114,8 @@ private:
     void setWindowShown(bool shown);
     void setCallScreenShown(bool shown);
     void setBackgroundTasksVisible(bool on);
+    void setStoryFetching(bool inBackground, bool wifiOnly);
+    void applyStoryFetching();
     void createAccount(const QString& name, const QString& passphrase);
     void openAccount(const QString& id, const QString& passphrase);
     void switchTo(const QString& id);

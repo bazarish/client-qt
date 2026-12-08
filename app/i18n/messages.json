@@ -6916,6 +6916,198 @@
       "es": "Retirando los archivos del chat",
       "zh": "正在撤回聊天的文件",
       "ar": "جارٍ سحب ملفات المحادثة"
+    },
+    "A video story needs a seeder": {
+      "ru": "Для видеоистории нужен сидер",
+      "es": "Una historia en video necesita un seeder",
+      "zh": "视频动态需要做种节点",
+      "ar": "تحتاج القصة المصورة بالفيديو إلى موزّع"
+    },
+    "My story": {
+      "ru": "Моя история",
+      "es": "Mi historia",
+      "zh": "我的动态",
+      "ar": "قصتي"
+    },
+    "Not published": {
+      "ru": "Не опубликовано",
+      "es": "No publicada",
+      "zh": "未发布",
+      "ar": "لم تُنشر"
+    },
+    "More": {
+      "ru": "Ещё",
+      "es": "Más",
+      "zh": "更多",
+      "ar": "المزيد"
+    },
+    "Seen by %1": {
+      "ru": "Просмотры: %1",
+      "es": "Vistas: %1",
+      "zh": "查看：%1",
+      "ar": "المشاهدات: %1"
+    },
+    "New story": {
+      "ru": "Новая история",
+      "es": "Nueva historia",
+      "zh": "新动态",
+      "ar": "قصة جديدة"
+    },
+    "Publish": {
+      "ru": "Опубликовать",
+      "es": "Publicar",
+      "zh": "发布",
+      "ar": "نشر"
+    },
+    "At most 24 stories at a time, delete one to publish": {
+      "ru": "Не больше 24 историй одновременно, удалите одну, чтобы опубликовать",
+      "es": "Como máximo 24 historias a la vez, elimine una para publicar",
+      "zh": "同时最多 24 条动态，删除一条后再发布",
+      "ar": "24 قصة على الأكثر في وقت واحد، احذف واحدة للنشر"
+    },
+    "Caption": {
+      "ru": "Подпись",
+      "es": "Texto",
+      "zh": "说明",
+      "ar": "تعليق"
+    },
+    "Shown for": {
+      "ru": "Срок показа",
+      "es": "Visible durante",
+      "zh": "显示时长",
+      "ar": "مدة العرض"
+    },
+    "2 days": {
+      "ru": "2 дня",
+      "es": "2 días",
+      "zh": "2 天",
+      "ar": "يومان"
+    },
+    "3 days": {
+      "ru": "3 дня",
+      "es": "3 días",
+      "zh": "3 天",
+      "ar": "3 أيام"
+    },
+    "Who sees it": {
+      "ru": "Кто видит",
+      "es": "Quién la ve",
+      "zh": "谁可以看",
+      "ar": "من يراها"
+    },
+    "Everyone except": {
+      "ru": "Все, кроме",
+      "es": "Todos excepto",
+      "zh": "除以下外所有人",
+      "ar": "الجميع باستثناء"
+    },
+    "Only": {
+      "ru": "Только",
+      "es": "Solo",
+      "zh": "仅限",
+      "ar": "فقط"
+    },
+    "Stories": {
+      "ru": "Истории",
+      "es": "Historias",
+      "zh": "动态",
+      "ar": "القصص"
+    },
+    "Download in the background": {
+      "ru": "Скачивать в фоне",
+      "es": "Descargar en segundo plano",
+      "zh": "后台下载",
+      "ar": "التنزيل في الخلفية"
+    },
+    "Stories download on their own and appear once whole": {
+      "ru": "Загрузка историй происходит автоматически, в интерфейсе отображаются только после полной загрузки",
+      "es": "Las historias se descargan solas y aparecen cuando están completas",
+      "zh": "动态自动下载，完整下载后才显示",
+      "ar": "تُنزَّل القصص تلقائيًا وتظهر بعد اكتمال تنزيلها"
+    },
+    "Download only over Wi-Fi": {
+      "ru": "Скачивать только через Wi-Fi",
+      "es": "Descargar solo con Wi-Fi",
+      "zh": "仅通过 Wi-Fi 下载",
+      "ar": "التنزيل عبر Wi-Fi فقط"
+    },
+    "Publishing a story": {
+      "ru": "Публикация истории",
+      "es": "Publicando una historia",
+      "zh": "正在发布动态",
+      "ar": "نشر قصة"
+    },
+    "Deleting a story": {
+      "ru": "Удаление истории",
+      "es": "Eliminando una historia",
+      "zh": "正在删除动态",
+      "ar": "حذف قصة"
+    },
+    "Marking a story seen": {
+      "ru": "Отметка о просмотре истории",
+      "es": "Marcando una historia como vista",
+      "zh": "正在标记动态为已看",
+      "ar": "تعليم قصة كمشاهدة"
+    },
+    "Fetching a story": {
+      "ru": "Загрузка истории",
+      "es": "Descargando una historia",
+      "zh": "正在下载动态",
+      "ar": "تنزيل قصة"
+    },
+    "Changing how stories are fetched": {
+      "ru": "Изменение загрузки историй",
+      "es": "Cambiando cómo se descargan las historias",
+      "zh": "正在更改动态的下载方式",
+      "ar": "تغيير طريقة تنزيل القصص"
+    },
+    "Reply sent": {
+      "ru": "Ответ отправлен",
+      "es": "Respuesta enviada",
+      "zh": "回复已发送",
+      "ar": "أُرسل الرد"
+    },
+    "Reaction": {
+      "ru": "Реакция",
+      "es": "Reacción",
+      "zh": "回应",
+      "ar": "تفاعل"
+    },
+    "Reply to a story": {
+      "ru": "Ответ на историю",
+      "es": "Respuesta a una historia",
+      "zh": "回复动态",
+      "ar": "رد على قصة"
+    },
+    "Reply to your story": {
+      "ru": "Ответ на вашу историю",
+      "es": "Respuesta a su historia",
+      "zh": "回复了您的动态",
+      "ar": "رد على قصتك"
+    },
+    "No room on the seeder": {
+      "ru": "На сидере нет места",
+      "es": "No hay espacio en el seeder",
+      "zh": "做种节点没有空间",
+      "ar": "لا توجد مساحة على الموزّع"
+    },
+    "Converting...": {
+      "ru": "Конвертация...",
+      "es": "Convirtiendo...",
+      "zh": "正在转换...",
+      "ar": "جارٍ التحويل..."
+    },
+    "The video cannot be converted: %1": {
+      "ru": "Не удалось сконвертировать видео: %1",
+      "es": "No se puede convertir el vídeo: %1",
+      "zh": "无法转换视频：%1",
+      "ar": "تعذّر تحويل الفيديو: %1"
+    },
+    "Story": {
+      "ru": "История",
+      "es": "Historia",
+      "zh": "动态",
+      "ar": "قصة"
     }
   }
 }

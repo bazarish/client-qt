@@ -1,0 +1,92 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import Bazarish
+
+ApplicationWindow {
+    id: window
+    width: 400
+    height: 760
+    visible: true
+    property var toasts: []
+    function showToast(message) { toasts = toasts.concat([message]) }
+
+    readonly property real hourMs: 3600000
+    readonly property real now: Date.now()
+
+    function story(id, author, mine, hoursAgo, video, phase, seen, text) {
+        return { id: id, author: author, mine: mine, sentAt: window.now - hoursAgo * window.hourMs,
+            expiresAt: window.now + 24 * window.hourMs, text: text, video: video, name: video ? "clip.mp4" : "",
+            size: video ? 4194304 : 0, phase: phase, seen: seen, seenBy: mine ? ["fp-bob", "fp-carol"] : [],
+            reactions: mine ? { "fp-bob": "❤️" } : {}, myReaction: "" }
+    }
+
+    QtObject {
+        id: session
+        objectName: "session"
+        property string fingerprint: "fp-me"
+        property string displayName: "Me"
+        property var stories: [
+            window.story("m1", "fp-me", true, 5, false, 0, false, "Morning in Plovdiv"),
+            window.story("m2", "fp-me", true, 1, true, 3, false, ""),
+            window.story("c1", "fp-carol", false, 3, false, 0, true, "Seen already"),
+            window.story("b1", "fp-bob", false, 4, false, 0, true, "First one"),
+            window.story("b2", "fp-bob", false, 2, false, 0, false, "A caption that runs over two lines so the footer has to wrap it nicely"),
+            window.story("b3", "fp-bob", false, 1, true, 1, false, "")
+        ]
+        property bool canPublishStory: true
+        property bool storySeederReady: false
+        property var lastStoryAudience: ({ only: true, contacts: ["fp-carol"] })
+        property var standardReactions: ["👍", "❤️", "😂", "😮", "😢", "🔥"]
+        property var opened: []
+        property var fetched: []
+        property var deleted: []
+        property var replies: []
+        property var reacted: []
+        property var published: []
+        readonly property string pictures: Qt.resolvedUrl("pics/")
+        function contactName(fp) { return fp === "fp-bob" ? "Bob" : fp === "fp-carol" ? "Carol" : fp === "fp-dan" ? "Dan" : fp }
+        function storyPictureUrl(id) { return pictures + (id === "b2" ? "tall.png" : "wide.png") }
+        function posterUrl(id) { return pictures + "poster.png" }
+        function storyThumbUrl(id) { return pictures + "wide.png" }
+        function openStory(author, id) { opened = opened.concat([id]) }
+        function fetchStory(author, id) { fetched = fetched.concat([id]) }
+        function deleteStory(id) { deleted = deleted.concat([id]) }
+        function replyToStory(author, id, text) { replies = replies.concat([id + ":" + text]) }
+        function reactToStory(author, id, emoji) { reacted = reacted.concat([id + ":" + emoji]) }
+        function storyContacts() {
+            return [{ fingerprint: "fp-bob", name: "Bob" }, { fingerprint: "fp-carol", name: "Carol" },
+                { fingerprint: "fp-dan", name: "Dan" }]
+        }
+        function storyIsVideo(url) { return String(url).endsWith(".mp4") }
+        function storyFileName(url) { return "clip.mp4" }
+        function publishStory(url, text, days, only, contacts) {
+            published = published.concat([[String(url), text, days, only, contacts.join(",")].join("|")])
+        }
+        function attachMedia(player, id, size, name) { return false }
+        function releaseMedia(player) {}
+
+        readonly property ListModel chatList: ListModel {
+            ListElement { fingerprint: "fp-bob"; name: "Bob"; saved: false; pinned: false; lastTime: 0; lastText: "See my story"; mentions: 0; unread: 2 }
+            ListElement { fingerprint: "fp-carol"; name: "Carol"; saved: false; pinned: false; lastTime: 0; lastText: "Ok"; mentions: 0; unread: 0 }
+            ListElement { fingerprint: "fp-dan"; name: "Dan"; saved: false; pinned: false; lastTime: 0; lastText: "No stories here"; mentions: 0; unread: 0 }
+        }
+        property int contactsRevision: 0
+        property int presenceRevision: 0
+        property string activePeer: ""
+        property bool syncing: false
+        property bool reachable: true
+        property bool uploading: false
+        property bool downloading: false
+        property real syncProgress: 0
+        function contactKind(fp) { return "user" }
+        function peerOnline(fp) { return false }
+        function peerTyping(fp) { return false }
+        function setChatFilter(text) {}
+        function setVisibleChats(peers) {}
+        function openConversation(fp) {}
+        function pinChat(fp, pinned) {}
+        function openAtFirstMention(fp) {}
+    }
+    ChatList { objectName: "chats"; anchors.fill: parent; session: session }
+}

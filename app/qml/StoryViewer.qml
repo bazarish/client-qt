@@ -1,0 +1,450 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtMultimedia
+import Bazarish
+import "Stories.js" as Stories
+
+Popup {
+    id: root
+    property var session: null
+    property var groups: []
+    property int groupIndex: 0
+    property int storyIndex: 0
+    readonly property var group: root.groupIndex >= 0 && root.groupIndex < root.groups.length
+        ? root.groups[root.groupIndex] : null
+    readonly property var story: root.group && root.storyIndex < root.group.stories.length
+        ? root.group.stories[root.storyIndex] : null
+    readonly property bool video: root.story !== null && root.story.video
+    readonly property bool whole: root.story !== null && Stories.local(root.story)
+    property real elapsed: 0
+    property bool held: false
+    property bool typing: false
+    property bool reacting: false
+    property bool viewersShown: false
+    readonly property bool paused: root.held || root.typing || root.reacting || root.viewersShown
+    readonly property bool replyable: root.story !== null && !root.story.mine && root.whole
+
+    readonly property int kPhotoMs: 5000
+    readonly property int kTickMs: 50
+    readonly property int kSegmentHeight: 3
+    readonly property int kSegmentGap: 4
+    readonly property int kEdge: 12
+    readonly property int kHeaderAvatar: 32
+    readonly property int kDownloadButton: 64
+    readonly property int kSwipeClose: 80
+    readonly property int kSwipeTurn: 60
+    readonly property real kTapShare: 0.33
+    readonly property real kScrim: 0.45
+    readonly property int kReactionSize: 24
+    readonly property int kViewersHeight: 240
+    readonly property real kOtherReaction: 0.5
+
+    function sendReply() {
+        const text = replyField.text.trim()
+        if (text.length === 0) {
+            return
+        }
+        root.session.replyToStory(root.story.author, root.story.id, text)
+        replyField.clear()
+        replyField.focus = false
+        window.showToast(qsTr("Reply sent"))
+    }
+    onPausedChanged: {
+        if (!root.video || !root.whole) {
+            return
+        }
+        if (root.paused) {
+            player.pause()
+        } else {
+            player.play()
+        }
+    }
+
+    parent: Overlay.overlay
+    x: 0
+    y: 0
+    width: parent ? parent.width : 0
+    height: parent ? parent.height : 0
+    modal: true
+    focus: true
+    padding: 0
+    closePolicy: Popup.CloseOnEscape
+    background: Rectangle { color: "black" }
+
+    function show(groups, index) {
+        root.groups = groups
+        root.groupIndex = index
+        root.storyIndex = Stories.firstUnseen(groups[index])
+        root.open()
+        root.begin()
+    }
+    function begin() {
+        root.elapsed = 0
+        root.reacting = false
+        root.viewersShown = false
+        player.stop()
+        if (!root.story) {
+            return
+        }
+        if (!root.story.mine && !root.story.seen && root.whole) {
+            root.session.openStory(root.story.author, root.story.id)
+        }
+        if (root.video && root.whole && root.session.attachMedia(player, root.story.id, root.story.size,
+                root.story.name)) {
+            player.play()
+        }
+    }
+    function step(by) {
+        const next = root.storyIndex + by
+        if (next >= 0 && next < root.group.stories.length) {
+            root.storyIndex = next
+            root.begin()
+        } else {
+            root.turn(by)
+        }
+    }
+    function turn(by) {
+        const next = root.groupIndex + by
+        if (next < 0 || next >= root.groups.length) {
+            root.close()
+            return
+        }
+        root.groupIndex = next
+        root.storyIndex = by > 0 ? Stories.firstUnseen(root.groups[next]) : 0
+        root.begin()
+    }
+
+    onClosed: {
+        player.stop()
+        root.session.releaseMedia(player)
+    }
+
+    Connections {
+        target: root.session
+        function onStoriesChanged() {
+            if (!root.opened || !root.story) {
+                return
+            }
+            const id = root.story.id
+            const author = root.group.author
+            const mine = root.group.mine
+            const groups = Stories.groups(root.session.stories, App.storiesInBackground)
+            const at = groups.findIndex(group => group.author === author && group.mine === mine)
+            if (at < 0) {
+                root.close()
+                return
+            }
+            const wasWhole = root.whole
+            root.groups = groups
+            root.groupIndex = at
+            const index = groups[at].stories.findIndex(story => story.id === id)
+            root.storyIndex = Math.max(0, Math.min(index < 0 ? root.storyIndex : index, groups[at].stories.length - 1))
+            if (!wasWhole && root.whole) {
+                root.begin()
+            }
+        }
+    }
+
+    Timer {
+        interval: root.kTickMs
+        repeat: true
+        running: root.opened && root.story !== null && !root.video && !root.paused
+        onTriggered: {
+            root.elapsed += root.kTickMs
+            if (root.elapsed >= root.kPhotoMs) {
+                root.step(1)
+            }
+        }
+    }
+
+    MediaPlayer {
+        id: player
+        videoOutput: output
+        audioOutput: AudioOutput { }
+        onMediaStatusChanged: if (mediaStatus === MediaPlayer.EndOfMedia) { root.step(1) }
+    }
+
+    contentItem: Item {
+        Image {
+            anchors.fill: parent
+            visible: !root.video
+            fillMode: Image.PreserveAspectFit
+            source: root.story && !root.video ? root.session.storyPictureUrl(root.story.id) : ""
+            asynchronous: true
+        }
+        Image {
+            anchors.fill: parent
+            visible: root.video && player.playbackState !== MediaPlayer.PlayingState
+            fillMode: Image.PreserveAspectFit
+            source: root.video ? root.session.posterUrl(root.story.id) : ""
+            asynchronous: true
+        }
+        VideoOutput {
+            id: output
+            anchors.fill: parent
+            visible: root.video && root.whole
+        }
+
+        Item {
+            id: gestures
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: header.bottom
+            anchors.bottom: footer.top
+            DragHandler {
+                id: swipe
+                target: null
+                onActiveChanged: {
+                    if (active) {
+                        return
+                    }
+                    const dx = translation.x
+                    const dy = translation.y
+                    if (dy > root.kSwipeClose && dy > Math.abs(dx)) {
+                        root.close()
+                    } else if (Math.abs(dx) > root.kSwipeTurn) {
+                        root.turn(dx < 0 ? 1 : -1)
+                    }
+                }
+            }
+            TapHandler {
+                onPressedChanged: root.held = pressed
+                onTapped: (point) => root.step(point.position.x < gestures.width * root.kTapShare ? -1 : 1)
+            }
+        }
+
+        IconButton {
+            anchors.centerIn: parent
+            visible: root.video && !root.whole
+            width: root.kDownloadButton
+            height: root.kDownloadButton
+            iconName: "down"
+            tint: "white"
+            enabled: root.story !== null && root.story.phase !== Stories.kFetching
+            Accessible.name: qsTr("Download")
+            background: Rectangle { radius: width / 2; color: Qt.rgba(0, 0, 0, root.kScrim) }
+            onClicked: root.session.fetchStory(root.story.author, root.story.id)
+        }
+        BusyIndicator {
+            anchors.centerIn: parent
+            visible: root.video && root.story !== null && root.story.phase === Stories.kFetching
+            running: visible
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: header.implicitHeight + 2 * root.kEdge
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, root.kScrim) }
+                GradientStop { position: 1; color: "transparent" }
+            }
+        }
+        ColumnLayout {
+            id: header
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: root.kEdge
+            spacing: root.kEdge
+            Row {
+                Layout.fillWidth: true
+                spacing: root.kSegmentGap
+                Repeater {
+                    model: root.group ? root.group.stories.length : 0
+                    Rectangle {
+                        required property int index
+                        width: (header.width - root.kSegmentGap * (root.group.stories.length - 1))
+                            / root.group.stories.length
+                        height: root.kSegmentHeight
+                        radius: height / 2
+                        color: Qt.rgba(1, 1, 1, root.kScrim)
+                        Rectangle {
+                            height: parent.height
+                            radius: parent.radius
+                            color: "white"
+                            width: parent.width * (index < root.storyIndex ? 1 : index > root.storyIndex ? 0
+                                : root.video ? (player.duration > 0 ? player.position / player.duration : 0)
+                                : Math.min(1, root.elapsed / root.kPhotoMs))
+                        }
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: root.kEdge
+                Avatar {
+                    size: root.kHeaderAvatar
+                    fingerprint: root.group ? (root.group.mine ? root.session.fingerprint : root.group.author) : ""
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: root.group ? (root.group.mine ? root.session.displayName
+                        : root.session.contactName(root.group.author)) : ""
+                    color: "white"
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                }
+                Label {
+                    visible: root.story !== null && root.story.mine && root.story.phase === Stories.kPublishing
+                    text: qsTr("Publishing...")
+                    color: "white"
+                    font.pixelSize: Theme.fontSmall
+                }
+                Label {
+                    visible: root.story !== null && root.story.mine && root.story.phase === Stories.kFailed
+                    text: qsTr("Not published")
+                    color: "white"
+                    font.pixelSize: Theme.fontSmall
+                }
+                IconButton {
+                    id: moreButton
+                    visible: root.story !== null && root.story.mine
+                    iconName: "more"
+                    tint: "white"
+                    Accessible.name: qsTr("More")
+                    onClicked: storyMenu.popup(moreButton, moreButton.width - storyMenu.width, moreButton.height)
+                    ContextMenu {
+                        id: storyMenu
+                        ContextMenuItem {
+                            text: qsTr("Delete")
+                            onTriggered: root.session.deleteStory(root.story.id)
+                        }
+                    }
+                }
+                IconButton {
+                    iconName: "close"
+                    tint: "white"
+                    Accessible.name: qsTr("Close")
+                    onClicked: root.close()
+                }
+            }
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            visible: footer.visible
+            height: footer.implicitHeight + 2 * root.kEdge
+            gradient: Gradient {
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, root.kScrim) }
+            }
+        }
+        ColumnLayout {
+            id: footer
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: root.kEdge
+            spacing: root.kEdge
+            Label {
+                id: caption
+                Layout.fillWidth: true
+                text: root.story ? root.story.text : ""
+                color: "white"
+                wrapMode: Text.Wrap
+                visible: text.length > 0
+            }
+            Label {
+                id: seenBy
+                visible: root.story !== null && root.story.mine
+                text: root.story ? qsTr("Seen by %1").arg(root.story.seenBy.length) : ""
+                color: "white"
+                font.pixelSize: Theme.fontSmall
+                TapHandler { onTapped: root.viewersShown = !root.viewersShown }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+            }
+            ListView {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(root.kViewersHeight, contentHeight)
+                visible: seenBy.visible && root.viewersShown
+                clip: true
+                model: root.story && root.story.mine ? root.story.seenBy : []
+                delegate: RowLayout {
+                    required property string modelData
+                    width: ListView.view.width
+                    spacing: root.kEdge
+                    Avatar { fingerprint: modelData; size: root.kHeaderAvatar }
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.session.contactName(modelData)
+                        color: "white"
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        text: root.story.reactions[modelData] || ""
+                        font.family: Theme.fontFamily
+                        font.pixelSize: root.kReactionSize
+                    }
+                }
+            }
+            Row {
+                visible: root.replyable && root.reacting
+                spacing: root.kEdge
+                Repeater {
+                    model: root.session ? root.session.standardReactions : []
+                    Label {
+                        required property string modelData
+                        text: modelData
+                        font.family: Theme.fontFamily
+                        font.pixelSize: root.kReactionSize
+                        opacity: root.story && root.story.myReaction.length > 0 && root.story.myReaction !== modelData
+                            ? root.kOtherReaction : 1
+                        TapHandler {
+                            onTapped: {
+                                root.session.reactToStory(root.story.author, root.story.id,
+                                    root.story.myReaction === modelData ? "" : modelData)
+                                root.reacting = false
+                            }
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    }
+                }
+            }
+            RowLayout {
+                visible: root.replyable
+                Layout.fillWidth: true
+                spacing: root.kEdge
+                TextField {
+                    id: replyField
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Reply...")
+                    color: "white"
+                    placeholderTextColor: Qt.rgba(1, 1, 1, root.kScrim)
+                    background: Rectangle {
+                        radius: height / 2
+                        color: "transparent"
+                        border.color: Qt.rgba(1, 1, 1, root.kScrim)
+                    }
+                    onActiveFocusChanged: root.typing = activeFocus
+                    onAccepted: root.sendReply()
+                }
+                IconButton {
+                    visible: replyField.text.trim().length > 0
+                    iconName: "send"
+                    tint: "white"
+                    Accessible.name: qsTr("Send")
+                    onClicked: root.sendReply()
+                }
+                Label {
+                    visible: replyField.text.trim().length === 0
+                    text: root.story && root.story.myReaction.length > 0 ? root.story.myReaction : ""
+                    font.family: Theme.fontFamily
+                    font.pixelSize: root.kReactionSize
+                }
+                IconButton {
+                    visible: replyField.text.trim().length === 0
+                    iconName: "smile"
+                    tint: "white"
+                    Accessible.name: qsTr("Reaction")
+                    onClicked: root.reacting = !root.reacting
+                }
+            }
+        }
+    }
+}

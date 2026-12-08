@@ -71,6 +71,7 @@ inline constexpr Latch kAppLatches[] = {
     {"uiLock"},
     {"intruder"},
     {"settings"},
+    {"storyFetching"},
     {"accountList"},
     {"accounts"},
     {"activeChanged"},
@@ -108,6 +109,7 @@ signals:
     void pairingFinished(bool ok);
     void settings(bool notifications, bool notificationText, bool systemNotifications,
         bool backgroundTasks);
+    void storyFetching(bool inBackground, bool wifiOnly);
     void uiLock(bool enabled, bool locked, qint64 waitUntilMs, int autoLockSeconds,
         bool fingerprint, bool hidesAll, bool photo);
     void uiUnlockAnswer(bool unlocked);

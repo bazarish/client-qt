@@ -44,6 +44,7 @@ signals:
     void forgetReactionFlash(const QString& peer);
     void sendText(
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
+    void sendStoryReply(const QString& peer, const QString& text, const QString& story, const QString& e2eId);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
         const QString& e2eId, const QString& text, const QString& partOf);
     void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
@@ -88,7 +89,8 @@ signals:
     void requestConnect(const QStringList& facades, const QString& serverFp,
         const QStringList& reseedUrls);
     void requestSendText(const QString& peer, const QString& text, qint64 localId,
-        const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false);
+        const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false,
+        const QString& story = {});
     void requestSendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
         const QString& text, const QString& partOf, const QString& key, const QByteArray& poster);
@@ -126,6 +128,17 @@ signals:
     void requestClearAvatar();
     void requestSetDisplayName(const QString& name);
     void requestSetStatus(const QString& status);
+    void requestPublishPhotoStory(const QByteArray& bytes, const QString& name, const QString& mime,
+        const QString& text, int lifeDays, bool only, const QStringList& contacts);
+    void requestPublishVideoStory(const QString& localPath, const QByteArray& poster, const QString& text,
+        int lifeDays, bool only, const QStringList& contacts);
+    void requestDeleteStory(const QString& id);
+    void requestReactToStory(const QString& author, const QString& id, const QString& emoji);
+    void requestOpenStory(const QString& author, const QString& id);
+    void requestFetchStory(const QString& author, const QString& id);
+    void requestSetStoryFetching(bool asItComes);
+    void publishVideoStory(const QString& localPath, const QString& text, int lifeDays, bool only,
+        const QStringList& contacts);
     void requestRenameContact(const QString& peer, const QString& name);
     void requestRemoveContact(const QString& peer);
     void requestClearSaved();

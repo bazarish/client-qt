@@ -78,7 +78,8 @@ public slots:
     void rebuildI2pLinks();
     void watchUnsent(const QVariantList& rows);
     void sendText(const QString& peer, const QString& text, qint64 localId,
-        const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false);
+        const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false,
+        const QString& story = {});
     void sendFile(const QString& peer, const QString& localPath, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
         const QString& text, const QString& partOf, const QString& key, const QByteArray& poster);
@@ -112,6 +113,15 @@ public slots:
     void clearAvatar();
     void setDisplayName(const QString& name);
     void setStatus(const QString& status);
+    void publishPhotoStory(const QByteArray& bytes, const QString& name, const QString& mime, const QString& text,
+        int lifeDays, bool only, const QStringList& contacts);
+    void publishVideoStory(const QString& localPath, const QByteArray& poster, const QString& text, int lifeDays,
+        bool only, const QStringList& contacts);
+    void deleteStory(const QString& id);
+    void reactToStory(const QString& author, const QString& id, const QString& emoji);
+    void openStory(const QString& author, const QString& id);
+    void fetchStory(const QString& author, const QString& id);
+    void setStoryFetching(bool asItComes);
     void renameContact(const QString& peer, const QString& name);
     void removeContact(const QString& peer);
     void clearSaved();
@@ -217,6 +227,7 @@ signals:
     void opened(const QString& fingerprint, const QString& displayName, bool connected);
     void renamed(const QString& newName);
     void ownStatus(const QString& status);
+    void stories(const QVariantList& rows, bool canPublish, bool seederReady, const QVariantMap& lastAudience);
     void openFailed(const QString& error);
     void connectionChanged(bool connected, const QString& connectionNote);
     void connectProgress(int percent, const QString& phase);
@@ -299,6 +310,7 @@ private:
     QString lastInviteProblem_;
     void emitContacts();
     void emitOwnStatus();
+    void emitStories();
     Q_INVOKABLE void emitDeviceState();
     Q_INVOKABLE void deviceRevoked();
     QVariantList toldDeviceState_;
@@ -360,6 +372,11 @@ private:
     bool aliasErrandByHand_ = false;
     std::optional<std::pair<QVector<ContactState>, QStringList>> toldContacts_;
     std::optional<QString> toldStatus_;
+    std::optional<QVariantList> toldStories_;
+    bool storyFetching_ = false;
+    // Read by the torrents' thread, which reports a story's fetch.
+    std::mutex storyIdsMutex_;
+    QSet<QString> storyIds_;
     QTimer* maintenanceTimer_ = nullptr;
     bool maintaining_ = false;
     bool sessionDutiesFailed_ = false;

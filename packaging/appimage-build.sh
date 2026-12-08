@@ -24,7 +24,7 @@ esac
 apt-get update -qq
 # qt6-*-dev only pulls in Qt's system libraries; GStreamer 1.24 moved gstphotography to -good.
 apt-get install -y -qq --no-install-recommends \
-  build-essential cmake git ca-certificates wget file rsync patchelf python3-pip tcl \
+  build-essential cmake git ca-certificates wget file rsync patchelf python3-pip tcl nasm pkg-config \
   libssl-dev zlib1g-dev libsqlcipher-dev libopus-dev libqrencode-dev libbrotli-dev \
   libboost1.81-dev libboost-program-options1.81-dev libboost-json1.81-dev libboost-url1.81-dev \
   qt6-base-dev qt6-declarative-dev qt6-multimedia-dev libgl-dev libxkbcommon-dev \
@@ -73,6 +73,8 @@ if [ ! -f /opt/sqlcipher/lib/libsqlcipher.so ]; then
 fi
 export LD_LIBRARY_PATH=/opt/sqlcipher/lib:${LD_LIBRARY_PATH}
 
+/host/packaging/ffmpeg-build.sh /opt/ffmpeg /work-ffmpeg "$kJobs"
+
 # --delete drops files the repository no longer has; the excludes are the receiver's own.
 rsync -a --delete --exclude 'build' --exclude 'build-asan' --exclude 'build-appimage' \
     --exclude 'AppDir' /host/ /src/
@@ -80,7 +82,10 @@ cd /src
 git config --global --add safe.directory '*'
 
 # -U drops cached OpenSSL paths, which OPENSSL_ROOT_DIR would not override.
+# The converter's FFmpeg is static and kept out of the dynamic symbols, where Qt's own would bind to it.
+PKG_CONFIG_PATH=/opt/ffmpeg/lib/pkgconfig \
 cmake -S . -B build-appimage -DCMAKE_BUILD_TYPE=Release -UOPENSSL_* -USQLCIPHER_* \
+    -DPKG_CONFIG_ARGN=--static -DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL \
     -DCMAKE_PREFIX_PATH="$QTDIR" -DOPENSSL_ROOT_DIR=/opt/openssl \
     -DSQLCIPHER_LIBRARY=/opt/sqlcipher/lib/libsqlcipher.so \
     -DSQLCIPHER_INCLUDE_DIR=/opt/sqlcipher/include

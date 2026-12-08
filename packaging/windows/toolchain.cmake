@@ -18,3 +18,7 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
 
 set(QT_HOST_PATH $ENV{BAZARISH_QT_HOST})
+
+# MSYS2's .pc files name /clang64; pkgconf takes the prefix from where each file lies instead.
+set(ENV{PKG_CONFIG_LIBDIR} $ENV{BAZARISH_WIN_SYSROOT}/lib/pkgconfig)
+set(PKG_CONFIG_ARGN --define-prefix)

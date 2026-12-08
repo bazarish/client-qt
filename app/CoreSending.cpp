@@ -7,6 +7,8 @@
 #include "MessageTypes.hpp"
 #include "OutboundCourier.hpp"
 #include "PosterGrabber.hpp"
+#include "Stories.hpp"
+#include "VideoConversion.hpp"
 #include "SessionShared.hpp"
 #include "TorrentShelf.hpp"
 
@@ -28,6 +30,9 @@ namespace bazarish::app {
 namespace {
 
 constexpr std::size_t kPictureReadBytes = 64 * 1024;
+constexpr qint64 kProgressScale = 1000;
+constexpr std::size_t kStoryOpIdBytes = 8;
+constexpr char kConvertedMime[] = "video/mp4";
 
 QString humanDeliveryPhase(const QString& phase)
 {
@@ -92,11 +97,26 @@ bool CoreAccount::isSavedChat(const QString& peer) const
 void CoreAccount::sendText(
     const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId)
 {
-    const bool saved = isSavedChat(peer);
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("text"), e2eId, replyTo,
-        saved ? DeliveryStatus::Delivering : DeliveryStatus::Preparing,
+        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Preparing,
         store_.newestOrderKey(peer));
     m.text = text;
+    sendTextRow(std::move(m));
+}
+
+void CoreAccount::sendStoryReply(const QString& peer, const QString& text, const QString& story, const QString& e2eId)
+{
+    StoredMessage m = outgoing(
+        ownDevice_, peer, QStringLiteral("text"), e2eId, {}, DeliveryStatus::Preparing, store_.newestOrderKey(peer));
+    m.text = text;
+    m.attRef = story;
+    sendTextRow(std::move(m));
+}
+
+void CoreAccount::sendTextRow(StoredMessage m)
+{
+    const QString peer = m.peer;
+    const bool saved = isSavedChat(peer);
     m.id = store_.append(m);
     if (m.id == 0) {
         reportUnsaved();
@@ -110,7 +130,8 @@ void CoreAccount::sendText(
         log_.begin(sendOpId(m.id), QStringLiteral("send"),
             tr("To %1").arg(contacts_.peerName(peer)), tr("Sending..."), peer);
     }
-    emit commands_.requestSendText(peer, text, m.id, e2eId, replyTo, store_.idPlacedBefore(m));
+    emit commands_.requestSendText(
+        peer, m.text, m.id, m.e2eId, m.replyTo, store_.idPlacedBefore(m), false, m.attRef);
 }
 
 qint64 CoreAccount::beginSend(StoredMessage m, const QString& kind, const QString& title)
@@ -160,8 +181,11 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
         emit commands_.requestSendFile(m.peer, m.attSrcPath, m.id, m.e2eId, m.replyTo, after,
             m.forwarded, m.text, m.partOf, store_.mediaKey(m.e2eId), posterOf(m));
     } else if (m.type == QLatin1String(client::kTypeVideo)) {
-        emit commands_.requestSendMedia(m.peer, m.attSrcPath, store_.mediaKey(m.e2eId), m.id, m.e2eId,
-            m.replyTo, after, m.forwarded, posterOf(m));
+        if (store_.mediaKey(m.e2eId).isEmpty() && !isConvertedCopy(m.attSrcPath)) {
+            convertMedia(m.id);
+        } else {
+            shipMedia(m);
+        }
     } else if (m.type == QStringLiteral("audio")) {
         emit commands_.requestSendVoice(
             m.peer, media, m.attDurationMs, m.id, m.e2eId, m.replyTo, after, m.forwarded);
@@ -170,7 +194,7 @@ void CoreAccount::dispatchSend(const StoredMessage& m, const QByteArray& media)
             m.replyTo, after, m.forwarded, m.text, m.partOf);
     } else {
         emit commands_.requestSendText(
-            m.peer, m.text, m.id, m.e2eId, m.replyTo, after, m.forwarded);
+            m.peer, m.text, m.id, m.e2eId, m.replyTo, after, m.forwarded, m.attRef);
     }
 }
 
@@ -222,25 +246,110 @@ void CoreAccount::sendMedia(const QString& peer, const QString& path, const QStr
     m.attSize = facts.size;
     m.attMime = QMimeDatabase().mimeTypeForFile(facts.name, QMimeDatabase::MatchExtension).name();
     m.attSrcPath = path;
-    const QString key = QString::fromStdString(toHex(randomBytes(client::kTorrentKeyBytes)));
-    const bool torrent = facts.size > static_cast<qint64>(bazarish::kMaxMediaBytes);
-    if (torrent && !store_.setMediaKey(e2eId, key)) {
-        reportUnsaved();
-        return;
-    }
     m.id = beginSend(m, QStringLiteral("file-up"), m.attName);
     if (m.id == 0) {
         return;
     }
-    const auto send = [this, peer, path, key, id = m.id, e2eId, replyTo, after = store_.idPlacedBefore(m)](
-                          const QByteArray& poster) {
-        emit commands_.requestSendMedia(peer, path, key, id, e2eId, replyTo, after, false, poster);
-    };
-    if (torrent) {
-        withPoster(m, path, send);
-    } else {
-        send({});
+    withPoster(m, path, [this, id = m.id](const QByteArray&) { convertMedia(id); });
+}
+
+void CoreAccount::convertMedia(const qint64 id)
+{
+    const StoredMessage m = store_.messageById(id);
+    auto* const conversion = new VideoConversion(m.attSrcPath, m.attName, std::nullopt, this);
+    connect(conversion, &VideoConversion::converting, this, [this, peer = m.peer, e2eId = m.e2eId, id] {
+        emit events_.transferStage(peer, e2eId, tr("Converting..."));
+        log_.update(sendOpId(id), tr("Converting..."));
+    });
+    connect(conversion, &VideoConversion::progress, this, [this, peer = m.peer, e2eId = m.e2eId, id](double fraction) {
+        emit events_.servedProgress(peer, e2eId, static_cast<qint64>(fraction * kProgressScale), kProgressScale, false);
+        log_.update(sendOpId(id), tr("Converting..."), {}, fraction);
+    });
+    connect(conversion, &VideoConversion::ready, this, [this, conversion, id, from = m.attSrcPath](const QString& path) {
+        conversion->deleteLater();
+        StoredMessage row = store_.messageById(id);
+        if (row.id != id) {
+            return;
+        }
+        if (path != from) {
+            const QFileInfo converted(path);
+            row.attSrcPath = path;
+            row.attName = converted.fileName();
+            row.attMime = QString::fromLatin1(kConvertedMime);
+            row.attSize = converted.size();
+            if (!store_.setAttachmentSource(id, row.attSrcPath, row.attName, row.attMime, row.attSize)) {
+                reportUnsaved();
+                return;
+            }
+            emit events_.servedFinished(row.peer, row.e2eId, true, {}, false);
+            emit events_.rowChanged(row.peer, id);
+        }
+        shipMedia(row);
+    });
+    connect(conversion, &VideoConversion::failed, this, [this, conversion, id](const QString& error) {
+        conversion->deleteLater();
+        onSendResult(id, false, tr("The video cannot be converted: %1").arg(error));
+    });
+    conversion->start();
+}
+
+void CoreAccount::shipMedia(const StoredMessage& m)
+{
+    QString key = store_.mediaKey(m.e2eId);
+    const bool torrent = m.attSize > static_cast<qint64>(bazarish::kMaxMediaBytes);
+    if (torrent && key.isEmpty()) {
+        key = QString::fromStdString(toHex(randomBytes(client::kTorrentKeyBytes)));
+        if (!store_.setMediaKey(m.e2eId, key)) {
+            reportUnsaved();
+            return;
+        }
     }
+    const auto send = [this, m, key](const QByteArray& poster) {
+        emit commands_.requestSendMedia(
+            m.peer, m.attSrcPath, key, m.id, m.e2eId, m.replyTo, store_.idPlacedBefore(m), m.forwarded, poster);
+    };
+    const QByteArray poster = posterOf(m);
+    if (torrent && poster.isEmpty()) {
+        withPoster(m, m.attSrcPath, send);
+    } else {
+        send(poster);
+    }
+}
+
+void CoreAccount::publishVideoStory(
+    const QString& path, const QString& text, const int lifeDays, const bool only, const QStringList& contacts)
+{
+    const auto* const grabber = new PosterGrabber(path, this);
+    connect(grabber, &PosterGrabber::done, this, [this, path, text, lifeDays, only, contacts](
+                                                     const QByteArray& poster) {
+        const QString opId = QStringLiteral("story-") + QString::fromStdString(toHex(randomBytes(kStoryOpIdBytes)));
+        // ownership: allowed - this account is the conversion's Qt parent
+        auto* const conversion = new VideoConversion(
+            path, factsOf(path).name, std::chrono::seconds(client::kMaxStoryVideoSeconds), this);
+        connect(conversion, &VideoConversion::converting, this, [this, opId] {
+            log_.begin(opId, QStringLiteral("convert"), tr("Story"), tr("Converting..."));
+        });
+        connect(conversion, &VideoConversion::progress, this, [this, opId](const double fraction) {
+            log_.update(opId, tr("Converting..."), {}, fraction);
+        });
+        connect(conversion, &VideoConversion::ready, this,
+            [this, conversion, opId, poster, text, lifeDays, only, contacts](const QString& ready) {
+                conversion->deleteLater();
+                if (log_.has(opId)) {
+                    log_.finish(opId, true, tr("Done"));
+                }
+                emit commands_.requestPublishVideoStory(ready, poster, text, lifeDays, only, contacts);
+            });
+        connect(conversion, &VideoConversion::failed, this, [this, conversion, opId](const QString& error) {
+            conversion->deleteLater();
+            const QString text = tr("The video cannot be converted: %1").arg(error);
+            if (log_.has(opId)) {
+                log_.finish(opId, false, text);
+            }
+            emit events_.actionFailed(text);
+        });
+        conversion->start();
+    });
 }
 
 void CoreAccount::withPoster(

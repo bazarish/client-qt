@@ -91,6 +91,23 @@ if(Qt6_FOUND)
         Qt6::Core Qt6::Multimedia Qt6::Network)
     target_compile_options(bazarish_app_shared PRIVATE -Wall -Wextra)
 
+    set(kFfmpegLibraries avformat avcodec avutil swscale swresample)
+    add_library(bazarish_ffmpeg INTERFACE)
+    if(ANDROID)
+        # Qt for Android ships these libraries without headers.
+        find_path(FFMPEG_INCLUDE_DIR libavcodec/avcodec.h REQUIRED)
+        target_include_directories(bazarish_ffmpeg INTERFACE ${FFMPEG_INCLUDE_DIR})
+        foreach(library IN LISTS kFfmpegLibraries)
+            find_library(FFMPEG_${library}_LIBRARY ${library} REQUIRED)
+            target_link_libraries(bazarish_ffmpeg INTERFACE ${FFMPEG_${library}_LIBRARY})
+        endforeach()
+    else()
+        find_package(PkgConfig REQUIRED)
+        list(TRANSFORM kFfmpegLibraries PREPEND lib OUTPUT_VARIABLE kFfmpegModules)
+        pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET ${kFfmpegModules})
+        target_link_libraries(bazarish_ffmpeg INTERFACE PkgConfig::FFMPEG)
+    endif()
+
     add_library(bazarish_app_core STATIC
         app/CoreMain.cpp
         app/CoreMain.hpp
@@ -111,6 +128,10 @@ if(Qt6_FOUND)
         app/CoreTransfers.cpp
         app/PosterGrabber.cpp
         app/PosterGrabber.hpp
+        app/VideoConverter.cpp
+        app/VideoConverter.hpp
+        app/VideoConversion.cpp
+        app/VideoConversion.hpp
         app/MessageIngest.cpp
         app/MessageIngest.hpp
         app/OperationLog.cpp
@@ -127,6 +148,7 @@ if(Qt6_FOUND)
         app/Ringtone.hpp
     )
     target_link_libraries(bazarish_app_core PUBLIC bazarish_app_shared Qt6::QmlIntegration)
+    target_link_libraries(bazarish_app_core PRIVATE bazarish_ffmpeg)
     if(ANDROID)
         target_link_libraries(bazarish_app_core PRIVATE Qt6::CorePrivate)
     endif()
@@ -317,11 +339,15 @@ if(Qt6_FOUND)
             app/qml/Format.js
             app/qml/Placement.js
             app/qml/Emoji.js
+            app/qml/Stories.js
             app/qml/AccountPicker.qml
             app/qml/CreateAccountWizard.qml
             app/qml/ConnectServerPage.qml
             app/qml/MainView.qml
             app/qml/ChatList.qml
+            app/qml/StoryStrip.qml
+            app/qml/StoryViewer.qml
+            app/qml/StoryComposer.qml
             app/qml/AccountSwitcher.qml
             app/qml/ConversationView.qml
             app/qml/ImageViewer.qml
@@ -479,6 +505,13 @@ if(Qt6_FOUND)
     target_compile_options(TestLicenses PRIVATE -Wall -Wextra -Werror)
     add_test(NAME TestLicenses COMMAND TestLicenses)
 
+    add_executable(TestVideoConverter tests/TestVideoConverter.cpp app/VideoConverter.cpp app/VideoConverter.hpp)
+    target_include_directories(TestVideoConverter PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+    target_link_libraries(TestVideoConverter PRIVATE bazarish_test_util bazarish_client Qt6::Core bazarish_ffmpeg)
+    target_compile_definitions(TestVideoConverter PRIVATE BAZARISH_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
+    target_compile_options(TestVideoConverter PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestVideoConverter COMMAND TestVideoConverter)
+
     add_executable(TestPosterGrabber tests/TestPosterGrabber.cpp app/PosterGrabber.cpp app/PosterGrabber.hpp)
     target_include_directories(TestPosterGrabber PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
     target_link_libraries(TestPosterGrabber PRIVATE bazarish_test_util bazarish_client Qt6::Gui Qt6::Multimedia)
@@ -632,6 +665,17 @@ if(Qt6_FOUND)
         target_compile_options(TestDownloadsUi PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestDownloadsUi COMMAND TestDownloadsUi)
         set_tests_properties(TestDownloadsUi PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
+
+        add_executable(TestStoriesUi tests/TestStoriesUi.cpp)
+        target_compile_definitions(TestStoriesUi PRIVATE
+            BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
+            BAZARISH_STORIES_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/StoriesUiStubs")
+        target_link_libraries(TestStoriesUi PRIVATE bazarish_test_util
+            Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
+        target_compile_options(TestStoriesUi PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestStoriesUi COMMAND TestStoriesUi)
+        set_tests_properties(TestStoriesUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
         add_executable(TestFingerprintLine tests/TestFingerprintLine.cpp)

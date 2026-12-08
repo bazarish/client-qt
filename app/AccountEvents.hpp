@@ -95,6 +95,7 @@ inline constexpr Latch kAccountLatches[] = {
     {"renamed"},
     {"accountRenamed"},
     {"ownStatus"},
+    {"stories"},
     {"presence"},
     {"connectionChanged"},
     {"connectProgress"},
@@ -136,6 +137,7 @@ signals:
     void opened(const QString& fingerprint, const QString& displayName, bool connected);
     void renamed(const QString& newName);
     void ownStatus(const QString& status);
+    void stories(const QVariantList& rows, bool canPublish, bool seederReady, const QVariantMap& lastAudience);
     void openFailed(const QString& error);
     void connectionChanged(bool connected, const QString& connectionNote);
     void connectProgress(int percent, const QString& phase);

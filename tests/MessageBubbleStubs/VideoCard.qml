@@ -17,6 +17,7 @@ Item {
     property string poster
     property bool sending
     property real progress
+    property string stage
     property real room
     signal saveRequested()
     signal refused()

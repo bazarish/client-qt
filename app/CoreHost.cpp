@@ -1,5 +1,6 @@
 // Bazarish project (c) 2026
 #include "CoreHost.hpp"
+#include "VideoConversion.hpp"
 #include "Background.hpp"
 
 #include "AccountKey.hpp"
@@ -29,6 +30,7 @@
 
 #include <QDateTime>
 #include <QMetaType>
+#include <QNetworkInformation>
 #include <QStringList>
 
 #include <algorithm>
@@ -137,6 +139,7 @@ CoreHost::CoreHost(QObject* const parent)
         lockUi();
     });
     manager_->discardInterruptedImports();
+    clearConvertedCopies();
     connect(&ringtone_, &Ringtone::levelChanged, &events_, &AppEvents::ringLevel);
     connect(&i2p_, &I2pService::tunnelsNeedRebuild, this, &CoreHost::rebuildI2pLinks);
     connect(&log_, &OperationLog::changed, &events_, &AppEvents::opChanged);
@@ -176,6 +179,7 @@ CoreHost::CoreHost(QObject* const parent)
         &CoreHost::setSystemNotifications);
     connect(&commands_, &AppCommands::setBackgroundTasksVisible, this,
         &CoreHost::setBackgroundTasksVisible);
+    connect(&commands_, &AppCommands::setStoryFetching, this, &CoreHost::setStoryFetching);
     connect(&commands_, &AppCommands::setSpeakerOn, this, &CoreHost::setSpeakerOn);
     connect(&commands_, &AppCommands::setPortable, this, &CoreHost::setPortable);
     connect(&commands_, &AppCommands::closeAllSessions, this, &CoreHost::closeAllSessions);
@@ -479,6 +483,14 @@ void CoreHost::start()
     backgroundTasks_ = AppSettings::instance().backgroundTasks();
     emit events_.settings(
         notifications_, notificationText_, systemNotifications_, backgroundTasks_);
+    emit events_.storyFetching(
+        AppSettings::instance().storiesInBackground(), AppSettings::instance().storiesWifiOnly());
+    if (QNetworkInformation::loadBackendByFeatures(QNetworkInformation::Feature::TransportMedium)) {
+        connect(QNetworkInformation::instance(), &QNetworkInformation::transportMediumChanged, this,
+            &CoreHost::applyStoryFetching);
+    } else {
+        bazarish::log::warn("no network information backend: stories wait for Wi-Fi until it is set off");
+    }
     refreshAccountList();
     loadOfflineSet();
     openAllAccounts();
@@ -553,6 +565,26 @@ void CoreHost::setSystemNotifications(const bool on)
     emit events_.settings(
         notifications_, notificationText_, systemNotifications_, backgroundTasks_);
     emit systemNotificationsChanged();
+}
+
+void CoreHost::setStoryFetching(const bool inBackground, const bool wifiOnly)
+{
+    AppSettings::instance().setStoryFetching(inBackground, wifiOnly);
+    emit events_.storyFetching(inBackground, wifiOnly);
+    applyStoryFetching();
+}
+
+void CoreHost::applyStoryFetching()
+{
+    const AppSettings& settings = AppSettings::instance();
+    const QNetworkInformation* const network = QNetworkInformation::instance();
+    const bool unmetered = network != nullptr
+        && (network->transportMedium() == QNetworkInformation::TransportMedium::WiFi
+            || network->transportMedium() == QNetworkInformation::TransportMedium::Ethernet);
+    const bool fetching = settings.storiesInBackground() && (!settings.storiesWifiOnly() || unmetered);
+    for (CoreAccount* const account : sessions_) {
+        emit account->commands().requestSetStoryFetching(fetching);
+    }
 }
 
 void CoreHost::setBackgroundTasksVisible(const bool on)
@@ -796,6 +828,7 @@ void CoreHost::openSession(const QString& id, const QString& passphrase, const b
     sessions_.append(account);
     relay_.sendFrom(id, account->events(), kAccountLatches);
     relay_.deliverTo(id, account->commands());
+    applyStoryFetching();
     emit events_.sessionStarted(id);
 
     connect(&account->events(), &AccountEvents::opened, this, [this, id, makeActive]() {

@@ -1,8 +1,10 @@
 // Bazarish project (c) 2026
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import Bazarish
+import "Stories.js" as Stories
 
 Item {
     id: root
@@ -46,6 +48,14 @@ Item {
     readonly property int kPreviewChars: 200
     readonly property int kMillisPerDay: 86400000
     readonly property int kDayTurnGraceMs: 1000
+    readonly property int kStoryRing: 2
+    readonly property int kStoryRingGap: 2
+    readonly property var storyGroups: Stories.groups(root.session ? root.session.stories : [],
+        App.storiesInBackground)
+
+    function storyGroupOf(peer) {
+        return root.storyGroups.find(group => !group.mine && group.author === peer)
+    }
 
     property date today: new Date()
     readonly property string yesterdayLabel: qsTr("yesterday")
@@ -164,6 +174,14 @@ Item {
                     }
                 }
             }
+        }
+        Hairline { }
+
+        StoryStrip {
+            Layout.fillWidth: true
+            session: root.session
+            onPublishRequested: App.mobile ? App.pickStoryMedia() : storyDialog.open()
+            onOpened: (groups, index) => storyViewer.show(groups, index)
         }
         Hairline { }
 
@@ -323,6 +341,17 @@ Item {
                             ? root.session.contactKind(model.fingerprint) : ""
                         size: 44
                         Rectangle {
+                            readonly property var stories: root.storyGroupOf(chatRow.peer)
+                            visible: stories !== undefined
+                            anchors.centerIn: parent
+                            width: parent.width + 2 * (root.kStoryRing + root.kStoryRingGap)
+                            height: width
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: root.kStoryRing
+                            border.color: stories !== undefined && stories.unseen ? Theme.accent : Theme.border2
+                        }
+                        Rectangle {
                             readonly property bool online: root.session !== null
                                 && root.session.presenceRevision >= 0
                                 && root.session.peerOnline(chatRow.peer)
@@ -456,6 +485,20 @@ Item {
             }
         }
     }
+    FileDialog {
+        id: storyDialog
+        title: qsTr("New story")
+        fileMode: FileDialog.OpenFile
+        nameFilters: [qsTr("Photos and videos") + " (*.png *.jpg *.jpeg *.mp4 *.m4v *.mov *.webm *.mkv *.avi)"]
+        onAccepted: storyComposer.start(String(selectedFile))
+    }
+    Connections {
+        target: App
+        function onStoryMediaPicked(uri) { storyComposer.start(uri) }
+    }
+    StoryComposer { id: storyComposer; session: root.session }
+    StoryViewer { id: storyViewer; session: root.session }
+
     component BarButton: Item {
         id: barButton
         property string iconName: ""

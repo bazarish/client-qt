@@ -20,7 +20,8 @@ client.
 ## Build
 
 CMake >= 3.20, C++20, a C compiler and assembler, OpenSSL >= 3.5, **SQLCipher 4**,
-Opus, libqrencode, Boost and brotli (the decoder). Qt6 (Quick, QuickControls2, Qml,
+Opus, libqrencode, Boost, brotli (the decoder) and FFmpeg with an H.264 encoder (x264),
+found through pkg-config. Qt6 (Quick, QuickControls2, Qml,
 Gui, Multimedia, Widgets, Network) is what builds the application; without it only
 the core library and its tests are built. `common` is a submodule, and BoringSSL is
 a submodule of `common`: it is built with the client, for the TLS of a private
@@ -45,6 +46,8 @@ one. A tree without git does not build.
 
 `packaging/appimage-build.sh` builds the portable Linux AppImage, x86_64 on a Debian 12
 base and aarch64 on an Ubuntu 24.04 one, carrying its own Qt, OpenSSL and SQLCipher.
+The video converter links FFmpeg and x264 statically from `packaging/ffmpeg-build.sh`,
+here and in the static musl build; Qt keeps its own FFmpeg for playback.
 
 `packaging/windows/build.sh <x86_64|aarch64> <work dir> <output zip>` cross-builds the
 portable Windows folder on a Linux host, x86_64 or aarch64: llvm-mingw with the UCRT,

@@ -15,6 +15,8 @@ readonly kSqlCipher=4.19.0
 readonly kOpus=1.5.2
 readonly kQrencode=4.1.1
 readonly kBrotli=1.1.0
+# The FFmpeg Qt 6.8.3 ships for Android: libavcodec 61.19.100.
+readonly kFfmpeg=7.1
 
 readonly kNdk=${ANDROID_NDK_ROOT:?the NDK, as ANDROID_NDK_ROOT}
 readonly kPrefix=${1:?usage: deps.sh <prefix> <work dir>}
@@ -134,6 +136,16 @@ if step sqlcipher; then
     cp sqlite3.h sqlite3ext.h "$kPrefix/include/sqlcipher/"
     cd "$kWork" && rm -rf "sqlcipher-$kSqlCipher"
     done_with sqlcipher
+fi
+
+# Headers only: the libraries come with Qt, and avconfig.h says the same on any little-endian host.
+if step "ffmpeg-headers-$kFfmpeg"; then
+    fetch "https://ffmpeg.org/releases/ffmpeg-$kFfmpeg.tar.xz" "ffmpeg-$kFfmpeg.tar.xz"
+    unpack "ffmpeg-$kFfmpeg.tar.xz" "ffmpeg-$kFfmpeg"
+    ./configure --prefix="$kPrefix" --disable-everything --disable-programs --disable-doc --disable-x86asm
+    make install-headers
+    cd "$kWork" && rm -rf "ffmpeg-$kFfmpeg"
+    done_with "ffmpeg-headers-$kFfmpeg"
 fi
 
 echo "== the prefix"

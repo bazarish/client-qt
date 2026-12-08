@@ -7,6 +7,7 @@
 #include <QMap>
 #include <QFile>
 #include <QGuiApplication>
+#include <QImage>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -28,6 +29,7 @@ using bazarish::app::ViewLanding;
 
 namespace {
 
+constexpr double kConvertedShare = 0.4;
 constexpr int kPageRows = 25;
 constexpr int kShortRows = 2;
 constexpr int kSettleMs = 400;
@@ -302,6 +304,70 @@ try {
         CHECK(QMetaObject::invokeMethod(bubble, "onTappablePart", Q_RETURN_ARG(QVariant, tappable),
             Q_ARG(QVariant, QVariant::fromValue(card->mapToScene(QPointF(card->width() / 2, card->height() / 2))))));
         expect(tappable.toBool(), "a tap on a video plays it and asks for no reaction");
+    }
+
+    {
+        QVector<StoredMessage> replies = rowsFrom(kFirstChat, kShortRows);
+        replies.last().attRef = QStringLiteral("story-1");
+        replies.last().text = QStringLiteral("Nice view");
+        replies[replies.size() - 2].attRef = QStringLiteral("story-2");
+        replies[replies.size() - 2].text = QStringLiteral("\U0001F525");
+        constexpr int kThumbEdge = 96;
+        QImage thumb(kThumbEdge, kThumbEdge, QImage::Format_RGB32);
+        thumb.fill(QColor(0x2e, 0x7d, 0x6b));
+        const QString thumbPath = dir.filePath(QStringLiteral("thumb.png"));
+        CHECK(thumb.save(thumbPath));
+        CHECK(session->setProperty("picture", QUrl::fromLocalFile(thumbPath).toString()));
+        rows.setMessages(replies, {ViewLanding::eEnd, 0});
+        QTest::qWait(kSettleMs);
+        int quotes = 0;
+        std::function<void(QQuickItem*)> count = [&](QQuickItem* const item) {
+            const QString text = item->property("text").toString();
+            if (item->isVisible() && (text == QStringLiteral("Reply to a story") || text == QStringLiteral("Reply to your story"))) {
+                ++quotes;
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                count(child);
+            }
+        };
+        count(list->property("contentItem").value<QQuickItem*>());
+        expect(quotes == 2, "a reply to a story names the story above its text");
+        expect(takeWarnings() == 0, "a reply to a story draws without a warning");
+        const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+        if (!shots.isEmpty()) {
+            expect(view.grabWindow().save(shots + QStringLiteral("/7-story-reply.png")), "the story reply is shot");
+        }
+    }
+
+    {
+        QVector<StoredMessage> converting = rowsFrom(kFirstChat, kShortRows);
+        StoredMessage& clip = converting.last();
+        clip.type = QStringLiteral("video");
+        clip.outgoing = true;
+        clip.text.clear();
+        clip.attName = QStringLiteral("holiday.mov");
+        clip.attMime = QStringLiteral("video/quicktime");
+        clip.attSize = 734003200;
+        rows.setMessages(converting, {ViewLanding::eEnd, 0});
+        const QString stage = QStringLiteral("Converting...");
+        rows.setTransferStageForId(clip.id, stage);
+        rows.setUploadProgressForId(clip.id, kConvertedShare);
+        QTest::qWait(kSettleMs);
+        QQuickItem* card = nullptr;
+        std::function<void(QQuickItem*)> seek = [&](QQuickItem* const item) {
+            if (item->objectName() == QStringLiteral("videoCard") && item->isVisible()) {
+                card = item;
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                seek(child);
+            }
+        };
+        seek(list->property("contentItem").value<QQuickItem*>());
+        CHECK(card != nullptr);
+        expect(card->property("stage").toString() == stage && card->property("sending").toBool()
+                && card->property("progress").toDouble() == kConvertedShare,
+            "a video being converted hands its stage and progress to its card");
+        expect(takeWarnings() == 0, "a video being converted draws without a warning");
     }
 
     {

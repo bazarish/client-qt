@@ -545,6 +545,12 @@ bool TranscriptStore::editContent(const qint64 id, const QString& text, const QS
     return store().editContent(id, utf8(text), utf8(keyboard));
 }
 
+bool TranscriptStore::setAttachmentSource(
+    const qint64 id, const QString& path, const QString& name, const QString& mime, const qint64 size)
+{
+    return store().setAttachmentSource(id, utf8(path), utf8(name), utf8(mime), size);
+}
+
 bool TranscriptStore::setType(const qint64 id, const QString& type)
 {
     return store().setType(id, utf8(type));

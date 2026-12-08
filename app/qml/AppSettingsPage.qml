@@ -523,6 +523,57 @@ WindowPopup {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.margins: Theme.contentInset
+                    spacing: 8
+
+                    Label {
+                        text: qsTr("Stories")
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                        Layout.fillWidth: true
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Label {
+                                text: qsTr("Download in the background")
+                                color: Theme.text
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: qsTr("Stories download on their own and appear once whole")
+                                color: Theme.textDim; font.pixelSize: Theme.fontSmall
+                                wrapMode: Text.Wrap; Layout.fillWidth: true
+                            }
+                        }
+                        Toggle {
+                            checked: App.storiesInBackground
+                            onToggled: App.storiesInBackground = checked
+                        }
+                    }
+                    RowLayout {
+                        visible: App.mobile
+                        Layout.fillWidth: true
+                        Label {
+                            text: qsTr("Download only over Wi-Fi")
+                            color: Theme.text
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                        Toggle {
+                            enabled: App.storiesInBackground
+                            checked: App.storiesWifiOnly
+                            onToggled: App.storiesWifiOnly = checked
+                        }
+                    }
+                }
+
+                Hairline { }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.margins: Theme.contentInset
                     spacing: 10
 
                     RowLayout {

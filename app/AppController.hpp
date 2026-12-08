@@ -67,6 +67,9 @@ class AppController : public QObject {
     Q_PROPERTY(bool backgroundTasksVisible READ backgroundTasksVisible
             WRITE setBackgroundTasksVisible NOTIFY backgroundTasksVisibleChanged)
     Q_PROPERTY(bool lightTheme READ lightTheme WRITE setLightTheme NOTIFY lightThemeChanged)
+    Q_PROPERTY(bool storiesInBackground READ storiesInBackground WRITE setStoriesInBackground
+            NOTIFY storyFetchingChanged)
+    Q_PROPERTY(bool storiesWifiOnly READ storiesWifiOnly WRITE setStoriesWifiOnly NOTIFY storyFetchingChanged)
     Q_PROPERTY(QString camera READ camera WRITE setCamera NOTIFY cameraChanged)
     Q_PROPERTY(bool cameraSupported READ cameraSupported CONSTANT)
     Q_PROPERTY(bool screenCapture READ screenCapture WRITE setScreenCapture
@@ -175,6 +178,10 @@ public:
     void setSystemNotifications(bool on);
     bool backgroundTasksVisible() const { return backgroundTasks_; }
     void setBackgroundTasksVisible(bool on);
+    bool storiesInBackground() const { return storiesInBackground_; }
+    void setStoriesInBackground(bool on);
+    bool storiesWifiOnly() const { return storiesWifiOnly_; }
+    void setStoriesWifiOnly(bool on);
 
     bool lightTheme() const { return lightTheme_; }
     void setLightTheme(bool on);
@@ -220,7 +227,9 @@ public:
     Q_INVOKABLE void askNotifications() const;
     Q_PROPERTY(bool canPickPictures READ canPickPictures CONSTANT)
     bool canPickPictures() const;
-    Q_INVOKABLE void pickPictures() const;
+    Q_INVOKABLE void pickPictures();
+    Q_INVOKABLE void pickStoryMedia();
+    void takePicked(const QStringList& uris);
     Q_INVOKABLE void pickAvatar() const;
     Q_INVOKABLE bool closeTopPopup(QQuickWindow* window) const;
     Q_INVOKABLE void forgetFocusOnClose(QQuickItem* overlay) const;
@@ -308,6 +317,7 @@ signals:
     void callSessionChanged();
     void unlocked();
     void picturesPicked(const QStringList& uris);
+    void storyMediaPicked(const QString& uri);
     void avatarPicked(const QString& uri);
     void avatarPickFailed(const QString& reason);
     void speakerOnChanged();
@@ -318,6 +328,7 @@ signals:
     void notificationTextChanged();
     void systemNotificationsChanged();
     void backgroundTasksVisibleChanged();
+    void storyFetchingChanged();
     void lightThemeChanged();
     void cameraChanged();
     void screenCaptureChanged();
@@ -386,6 +397,9 @@ private:
     bool notificationText_ = true;
     bool systemNotifications_ = false;
     bool backgroundTasks_ = false;
+    bool pickingStory_ = false;
+    bool storiesInBackground_ = true;
+    bool storiesWifiOnly_ = true;
     bool lightTheme_ = true;
     QString camera_;
     bool screenCapture_ = false;

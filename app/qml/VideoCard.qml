@@ -17,6 +17,7 @@ Rectangle {
     property string poster: ""
     property bool sending: false
     property real progress: -1
+    property string stage: ""
     property real room: root.kMaxEdge
     readonly property int kMaxEdge: 320
     readonly property real kWide: 16 / 9
@@ -25,6 +26,7 @@ Rectangle {
     readonly property int kRing: 64
     readonly property int kBeam: 3
     readonly property int kBarHeight: 4
+    readonly property int kBandPadding: 6
     readonly property real aspect: shot.status === Image.Ready && shot.implicitHeight > 0
         ? shot.implicitWidth / shot.implicitHeight : root.kWide
     signal saveRequested()
@@ -50,6 +52,25 @@ Rectangle {
         height: root.kRing
         visible: root.sending && !(root.progress >= 0)
         beam: root.kBeam
+    }
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        visible: root.sending && root.stage.length > 0
+        height: stageLabel.implicitHeight + 2 * root.kBandPadding + root.kBarHeight
+        color: Qt.rgba(0, 0, 0, root.kShade)
+        Label {
+            id: stageLabel
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: root.kBandPadding
+            text: root.stage
+            color: "white"
+            font.pixelSize: Theme.fontSmall
+            elide: Text.ElideRight
+        }
     }
     ProgressBar {
         anchors.left: parent.left

@@ -132,6 +132,10 @@ private:
     bool isSavedChat(const QString& peer) const;
     void sendText(
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
+    void convertMedia(qint64 id);
+    void shipMedia(const StoredMessage& m);
+    void sendStoryReply(const QString& peer, const QString& text, const QString& story, const QString& e2eId);
+    void sendTextRow(StoredMessage m);
     qint64 beginSend(StoredMessage m, const QString& kind, const QString& title);
     static QString mediaKeyOf(const StoredMessage& m);
     QByteArray mediaOf(const StoredMessage& m) const;
@@ -140,6 +144,8 @@ private:
     void forwardTorrent(const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf);
     std::optional<QString> keepNewTorrentKey(const QString& e2eId);
     void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
+    void publishVideoStory(const QString& path, const QString& text, int lifeDays, bool only,
+        const QStringList& contacts);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
         const QString& e2eId, const QString& text, const QString& partOf);
     bool keepPoster(const QString& e2eId, const QByteArray& poster);

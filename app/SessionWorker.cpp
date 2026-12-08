@@ -1,5 +1,6 @@
 // Bazarish project (c) 2026
 #include "SessionWorker.hpp"
+#include "VideoConversion.hpp"
 #include "Background.hpp"
 
 #include "PathText.hpp"
@@ -968,6 +969,7 @@ void SessionWorker::openAccount(
         std::unique_ptr<Session> opened = Session::open(toPath(dir), passphrase.toStdString(), deviceFiles());
         const std::lock_guard<std::mutex> lock(sessionLife_);
         session_ = std::move(opened);
+        setStoryFetching(storyFetching_);
     } catch (const std::exception& e) {
         emit openFailed(QString::fromUtf8(e.what()));
         return;
@@ -1058,6 +1060,18 @@ void SessionWorker::openAccount(
     session_->setTransferHandler([this](const bazarish::client::TransferEvent& event) {
         const QString id = QString::fromStdString(event.e2eId);
         const QString peer = QString::fromStdString(event.peer);
+        bool story = false;
+        {
+            const std::lock_guard<std::mutex> lock(storyIdsMutex_);
+            story = storyIds_.contains(id);
+        }
+        if (story) {
+            if (event.state == bazarish::client::TransferState::eDone
+                || event.state == bazarish::client::TransferState::eFailed) {
+                QMetaObject::invokeMethod(this, &SessionWorker::emitStories, Qt::QueuedConnection);
+            }
+            return;
+        }
         if (const QString seed = seedStateOf(event.stage, event.peers, event.rate); !seed.isEmpty()) {
             emit seedState(peer, id, seed);
             return;
@@ -1244,6 +1258,163 @@ void SessionWorker::emitContacts()
     }
     toldContacts_.emplace(contacts, blocked);
     emit contactsRefreshed(contacts, blocked);
+}
+
+void SessionWorker::emitStories()
+{
+    if (!session_) {
+        return;
+    }
+    using bazarish::client::Session;
+    QVariantList rows;
+    QSet<QString> ids;
+    const std::string own = session_->fingerprint();
+    for (const Session::StoryItem& item : session_->stories()) {
+        const bazarish::client::Story& story = item.story;
+        const bool video = story.kind == bazarish::client::StoryKind::eVideo;
+        QStringList seenBy;
+        for (const std::string& viewer : story.seenBy) {
+            seenBy.append(QString::fromStdString(viewer));
+        }
+        QVariantMap reactions;
+        for (const auto& [reactor, emoji] : story.reactions) {
+            reactions.insert(QString::fromStdString(reactor), QString::fromStdString(emoji));
+        }
+        const QString id = QString::fromStdString(story.id);
+        ids.insert(id);
+        rows.append(QVariantMap{
+            {QStringLiteral("id"), id},
+            {QStringLiteral("author"), QString::fromStdString(story.author)},
+            {QStringLiteral("mine"), story.author == own},
+            {QStringLiteral("sentAt"), static_cast<qint64>(story.sentAt)},
+            {QStringLiteral("expiresAt"), static_cast<qint64>(story.expiresAt)},
+            {QStringLiteral("text"), QString::fromStdString(story.text)},
+            {QStringLiteral("video"), video},
+            {QStringLiteral("name"), video ? QString::fromStdString(story.video.value("name", std::string())) : QString()},
+            {QStringLiteral("size"), video ? static_cast<qint64>(story.video.value("size", std::uint64_t{0})) : qint64{0}},
+            {QStringLiteral("phase"), static_cast<int>(item.phase)},
+            {QStringLiteral("seen"), story.seen},
+            {QStringLiteral("seenBy"), seenBy},
+            {QStringLiteral("reactions"), reactions},
+            {QStringLiteral("myReaction"),
+                QString::fromStdString(story.reactions.contains(own) ? story.reactions.at(own) : std::string())},
+        });
+    }
+    {
+        const std::lock_guard<std::mutex> lock(storyIdsMutex_);
+        storyIds_ = ids;
+    }
+    if (toldStories_ == rows) {
+        return;
+    }
+    toldStories_ = rows;
+    QVariantMap audience;
+    if (const std::optional<bazarish::client::StoryAudience> last = session_->lastStoryAudience()) {
+        QStringList contacts;
+        for (const std::string& contact : last->contacts) {
+            contacts.append(QString::fromStdString(contact));
+        }
+        audience = {{QStringLiteral("only"), last->mode == bazarish::client::StoryAudienceMode::eOnly},
+            {QStringLiteral("contacts"), contacts}};
+    }
+    emit stories(rows, session_->canPublishStory(), session_->storySeederReady(), audience);
+}
+
+namespace {
+
+bazarish::client::Session::SourceCopy sourceCopyOf(const QString& path)
+{
+    return isConvertedCopy(path) ? bazarish::client::Session::SourceCopy::eConverted
+                                 : bazarish::client::Session::SourceCopy::eOriginal;
+}
+
+bazarish::client::StoryAudience storyAudienceOf(const bool only, const QStringList& contacts)
+{
+    bazarish::client::StoryAudience audience;
+    audience.mode = only ? bazarish::client::StoryAudienceMode::eOnly : bazarish::client::StoryAudienceMode::eExcept;
+    for (const QString& contact : contacts) {
+        audience.contacts.insert(contact.toStdString());
+    }
+    return audience;
+}
+
+}  // namespace
+
+void SessionWorker::publishPhotoStory(const QByteArray& bytes, const QString& name, const QString& mime,
+    const QString& text, const int lifeDays, const bool only, const QStringList& contacts)
+{
+    try {
+        openSession().publishPhotoStory(Bytes(bytes.begin(), bytes.end()), name.toStdString(), mime.toStdString(),
+            text.toStdString(), lifeDays, storyAudienceOf(only, contacts));
+    } catch (const std::exception& e) {
+        emit actionFailed(failureText(e, FarSide::eContact));
+    }
+    emitStories();
+}
+
+void SessionWorker::publishVideoStory(const QString& localPath, const QByteArray& poster, const QString& text,
+    const int lifeDays, const bool only, const QStringList& contacts)
+{
+    try {
+        openSession().publishVideoStory(localPath.toStdString(), sourceCopyOf(localPath), Bytes(poster.begin(), poster.end()),
+            text.toStdString(), lifeDays, storyAudienceOf(only, contacts));
+    } catch (const std::exception& e) {
+        emit actionFailed(failureText(e, FarSide::eContact));
+    }
+    emitStories();
+}
+
+void SessionWorker::deleteStory(const QString& id)
+{
+    try {
+        openSession().deleteStory(id.toStdString());
+    } catch (const std::exception& e) {
+        emit actionFailed(failureText(e, FarSide::eContact));
+    }
+    emitStories();
+}
+
+void SessionWorker::reactToStory(const QString& author, const QString& id, const QString& emoji)
+{
+    try {
+        openSession().reactToStory(author.toStdString(), id.toStdString(), emoji.toStdString());
+    } catch (const std::exception& e) {
+        emit actionFailed(failureText(e, FarSide::eContact));
+    }
+    emitStories();
+}
+
+void SessionWorker::openStory(const QString& author, const QString& id)
+{
+    try {
+        openSession().openStory(author.toStdString(), id.toStdString());
+    } catch (const std::exception& e) {
+        bazarish::log::warn("story seen not told: {}", e.what());
+    }
+    emitStories();
+}
+
+void SessionWorker::fetchStory(const QString& author, const QString& id)
+{
+    try {
+        openSession().fetchStory(author.toStdString(), id.toStdString());
+    } catch (const std::exception& e) {
+        emit actionFailed(failureText(e, FarSide::eContact));
+    }
+    emitStories();
+}
+
+void SessionWorker::setStoryFetching(const bool asItComes)
+{
+    storyFetching_ = asItComes;
+    if (!session_) {
+        return;
+    }
+    try {
+        session_->setStoryFetching(asItComes);
+    } catch (const std::exception& e) {
+        bazarish::log::warn("story fetching not changed: {}", e.what());
+    }
 }
 
 void SessionWorker::emitOwnStatus()
@@ -1484,7 +1655,8 @@ void SessionWorker::drainMailbox()
             continue;
         }
         if (m.contentType == "file.request" || m.contentType == "file.offer"
-            || m.contentType == "file.unavailable" || m.contentType == "file.cancel") {
+            || m.contentType == "file.unavailable" || m.contentType == "file.cancel"
+            || m.contentType == bazarish::client::kTypeStory || m.contentType == bazarish::client::kTypeStorySeen) {
             ackPending(QString::fromStdString(m.pendingId));
             continue;
         }
@@ -1492,6 +1664,7 @@ void SessionWorker::drainMailbox()
     }
     emitContacts();
     emitOwnStatus();
+    emitStories();
     emitDeviceState();
     emitFacadeInfo();
     refreshCalls();
@@ -1538,6 +1711,13 @@ void SessionWorker::maintain()
         return;
     }
     const bazarish::log::Slow timed("the maintenance pass", kSlowPass);
+    try {
+        session_->sweepStories();
+        emitStories();
+    } catch (const std::exception& error) {
+        bazarish::log::warn("ended stories not swept: {}", error.what());
+        sessionDutiesFailed_ = true;
+    }
     try {
         const bazarish::log::Slow timedEchoes("telling our own devices", kSlowStretch);
         session_->flushPendingEchoes();
@@ -1717,12 +1897,13 @@ void SessionWorker::watchUnsent(const QVariantList& rows)
 }
 
 void SessionWorker::sendText(const QString& peer, const QString& text, qint64 localId,
-    const QString& e2eId, const QString& replyTo, const QString& after, const bool forwarded)
+    const QString& e2eId, const QString& replyTo, const QString& after, const bool forwarded,
+    const QString& story)
 {
     try {
         openSession().sendMessage(peer.toStdString(), text.toStdString(), e2eId.toStdString(),
             watchFor(*this, localId), replyTo.toStdString(), forwarded,
-            after.toStdString());
+            after.toStdString(), story.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
@@ -1914,7 +2095,8 @@ void SessionWorker::sendMedia(const QString& peer, const QString& localPath, con
     const bool forwarded, const QByteArray& poster)
 {
     try {
-        openSession().sendMedia(peer.toStdString(), localPath.toStdString(), bazarish::client::kTypeVideo,
+        openSession().sendMedia(peer.toStdString(), localPath.toStdString(), sourceCopyOf(localPath),
+            bazarish::client::kTypeVideo,
             SecretBytes(fromHex(key.toStdString())), e2eId.toStdString(), watchFor(*this, localId),
             replyTo.toStdString(), forwarded, after.toStdString(), Bytes(poster.begin(), poster.end()));
         emitContacts();

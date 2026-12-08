@@ -232,6 +232,8 @@ qt_module qtdeclarative
 qt_module qtmultimedia
 qt_module qtsvg
 
+/host/packaging/ffmpeg-build.sh "$kPrefix" "$kWork/ffmpeg" "$kJobs"
+
 if step app; then
     rm -rf /out/build
     # git reads the version only in a repository it trusts, and /host is another user's.

@@ -87,6 +87,9 @@ void AppSettings::load()
         notificationText_ = document.value("notificationText", true);
         systemNotifications_ = document.value("systemNotifications", false);
         backgroundTasks_ = document.value("backgroundTasks", false);
+        const nlohmann::json stories = document.value("stories", nlohmann::json::object());
+        storiesInBackground_ = stories.value("inBackground", true);
+        storiesWifiOnly_ = stories.value("wifiOnly", true);
         const nlohmann::json audio = document.value("audio", nlohmann::json::object());
         audioInput_ = audio.value("input", std::string());
         audioOutput_ = audio.value("output", std::string());
@@ -179,6 +182,7 @@ void AppSettings::save() const
         {"notificationText", notificationText_},
         {"systemNotifications", systemNotifications_},
         {"backgroundTasks", backgroundTasks_},
+        {"stories", {{"inBackground", storiesInBackground_}, {"wifiOnly", storiesWifiOnly_}}},
         {"audio", {{"input", audioInput_}, {"output", audioOutput_}}},
         {"i2p", i2p},
         {"lock", lock},
@@ -290,6 +294,16 @@ void AppSettings::setSystemNotifications(const bool on)
 }
 
 bool AppSettings::backgroundTasks() const { return backgroundTasks_; }
+
+void AppSettings::setStoryFetching(const bool inBackground, const bool wifiOnly)
+{
+    if (storiesInBackground_ == inBackground && storiesWifiOnly_ == wifiOnly) {
+        return;
+    }
+    storiesInBackground_ = inBackground;
+    storiesWifiOnly_ = wifiOnly;
+    save();
+}
 
 void AppSettings::setBackgroundTasks(const bool on)
 {

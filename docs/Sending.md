@@ -181,10 +181,14 @@ protocol's 512 KiB payload.
 | Picture | Scaled to a long edge of 1600 and re-encoded - JPEG at quality 85, or PNG when the image has an alpha channel. Quality and then the long edge are stepped down, to quality 45 and an edge of 640, until the result is at most 256 KiB |
 | Voice message | Opus at the call format - 48 kHz mono, 20 ms frames, each length-prefixed - at most two minutes long, and bounded by the payload limit less an 8 KiB envelope reserve |
 
-"Media" sends photos and videos. A video in MP4 or MOV goes with its `moov` box
-first, so it plays while it arrives; the frames are not re-encoded
-(`docs-main/api/FileTransfer.md`, *Video*). A sound or video sent as a file plays in
-its message, from where it is kept, while it arrives (*Files that play*).
+"Media" sends photos and videos. A video over 20 MiB or longer than 60 s is converted
+first, its message showing *Converting...* over the poster: H.264 at 2.25 Mbit/s with
+the short side at most 720, AAC at 128 kbit/s, in MP4. The encoder is x264 on a desktop
+and the phone's own (`h264_mediacodec`) on Android. A smaller and shorter video goes as
+it is. Either way the `moov` box goes first, so the video plays while it arrives
+(`docs-main/api/FileTransfer.md`, *Video*). A story's video is converted by the same
+rule and cut to its first 60 s (`docs-main/Stories.md`). A sound or video sent as a
+file plays in its message, from where it is kept, while it arrives (*Files that play*).
 
 A file over the payload limit travels as an encrypted torrent between the clients
 (`docs-main/api/FileTransfer.md`). The client hands it to every seeder that serves the
