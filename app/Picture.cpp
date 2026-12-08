@@ -4,6 +4,7 @@
 #include <bazarish/Limits.hpp>
 
 #include <QBuffer>
+#include <QColorSpace>
 #include <QFileInfo>
 #include <QImageReader>
 
@@ -25,8 +26,22 @@ struct Encoded {
     QString format;
 };
 
+// Pixels in sRGB and nothing else: Qt writes an image's text (comments, XMP) and colour profile back out.
+QImage bareImage(const QImage& image)
+{
+    QImage pixels = image.convertToFormat(
+        image.hasAlphaChannel() ? QImage::Format_ARGB32 : QImage::Format_RGB32);
+    if (pixels.colorSpace().isValid() && pixels.colorSpace() != QColorSpace(QColorSpace::SRgb)) {
+        pixels.convertToColorSpace(QColorSpace(QColorSpace::SRgb));
+    }
+    const QImage view(pixels.constBits(), pixels.width(), pixels.height(), pixels.bytesPerLine(),
+        pixels.format());
+    return view.copy();
+}
+
 Encoded encodedImage(QImage image)
 {
+    image = bareImage(image);
     if (image.width() > kMaxImageEdge || image.height() > kMaxImageEdge) {
         image = image.scaled(kMaxImageEdge, kMaxImageEdge, Qt::KeepAspectRatio,
             Qt::SmoothTransformation);

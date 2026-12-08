@@ -17,6 +17,28 @@ using bazarish::test::kTurnedWide;
 namespace {
 
 constexpr int kRedLeast = 200;
+constexpr int kTaggedEdge = 64;
+
+void checkNoMetadata(const QString& folder, const char* const format, const QImage::Format pixels)
+{
+    const QByteArray marker = QByteArrayLiteral("where-it-was-taken");
+    QImage tagged(kTaggedEdge, kTaggedEdge, pixels);
+    tagged.fill(Qt::red);
+    tagged.setText(QStringLiteral("Comment"), QString::fromLatin1(marker));
+    tagged.setText(QStringLiteral("XML:com.adobe.xmp"), QString::fromLatin1(marker));
+    const QString path = folder + QStringLiteral("/tagged.") + QString::fromLatin1(format).toLower();
+    CHECK(tagged.save(path, format));
+    QFile written(path);
+    CHECK(written.open(QIODevice::ReadOnly));
+    CHECK(written.readAll().contains(marker));
+
+    const bazarish::app::PreparedPicture picture = bazarish::app::preparePictureFile(path);
+    CHECK(!picture.isEmpty());
+    CHECK(!picture.bytes.contains(marker));
+    QImage sent;
+    CHECK(sent.loadFromData(picture.bytes));
+    CHECK(sent.textKeys().isEmpty());
+}
 
 }  // namespace
 
@@ -42,6 +64,10 @@ try {
     CHECK(sent.width() == kTurnedHigh && sent.height() == kTurnedWide);
     CHECK(qRed(sent.pixel(kTurnedHigh / 2, kTurnedWide / 4)) > kRedLeast);
     CHECK(qRed(sent.pixel(kTurnedHigh / 2, kTurnedWide * 3 / 4)) < kRedLeast);
+
+    CHECK(!picture.bytes.contains(QByteArrayLiteral("Exif")));
+    checkNoMetadata(folder.path(), "JPEG", QImage::Format_RGB32);
+    checkNoMetadata(folder.path(), "PNG", QImage::Format_ARGB32);
 
     std::printf("TestPicture: all checks passed\n");
     return 0;
