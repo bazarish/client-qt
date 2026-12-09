@@ -3902,6 +3902,13 @@ void SessionWorker::drainAliasErrands()
         } catch (const std::exception& error) {
             bazarish::log::info("aliases not updated: {}", error.what());
         }
+        try {
+            if (const std::size_t exchanged = session_->refreshAliasTokens(); exchanged != 0) {
+                bazarish::log::info("alias wallet: {} tokens moved to the current keys", exchanged);
+            }
+        } catch (const std::exception& error) {
+            bazarish::log::info("alias wallet tokens not refreshed: {}", error.what());
+        }
         const auto held = session_->aliasNames();
         const QVariantList rows = aliasHoldingRows(held);
         emit aliasHoldings(rows, aliasHoldingsNote(held, aliasBalanceUsd_));
