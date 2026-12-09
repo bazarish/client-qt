@@ -264,8 +264,6 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestStartPairing, worker_,
         &SessionWorker::startPairing);
     connect(&commands_, &AccountCommands::requestStopPairing, worker_, &SessionWorker::stopPairing);
-    connect(&commands_, &AccountCommands::requestActivateAliasServicing, worker_,
-        &SessionWorker::activateAliasServicing);
     connect(&commands_, &AccountCommands::requestSetSync, worker_, &SessionWorker::setSyncEnabled);
     connect(&commands_, &AccountCommands::requestRebuildI2p, worker_,
         &SessionWorker::rebuildI2pLinks);
@@ -373,8 +371,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::aliasHoldings, &events_, &AccountEvents::aliasHoldings);
     connect(worker_, &SessionWorker::aliasWallet, &events_, &AccountEvents::aliasWallet);
     connect(worker_, &SessionWorker::aliasCode, &events_, &AccountEvents::aliasCode);
-    connect(worker_, &SessionWorker::aliasActivationDone, &events_,
-        &AccountEvents::aliasActivationDone);
+    connect(worker_, &SessionWorker::aliasWalletSettled, &events_, &AccountEvents::aliasWalletSettled);
     connect(worker_, &SessionWorker::opened, &events_, &AccountEvents::opened);
     connect(worker_, &SessionWorker::accountSettings, &events_, &AccountEvents::accountSettings);
     connect(worker_, &SessionWorker::renamed, &events_, &AccountEvents::renamed);
@@ -665,10 +662,6 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::trim, this, &CoreAccount::trim);
     connect(&commands_, &AccountCommands::compact, this, &CoreAccount::compact);
     connect(&commands_, &AccountCommands::requestConnect, this, &CoreAccount::onConnectRequested);
-    connect(&commands_, &AccountCommands::requestActivateAliasServicing, this, [this]() {
-        log_.begin(kAliasOperationId, QStringLiteral("alias"), tr("Checking your aliases"),
-            tr("Asking the registry over I2P..."));
-    });
     connect(&commands_, &AccountCommands::requestExport, this, [this]() {
         log_.begin(QStringLiteral("export"), QStringLiteral("account"),
             tr("Exporting your backup"), tr("Waiting for this account..."));
@@ -682,8 +675,6 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::connectionChanged, this, &CoreAccount::settleConnect);
     connect(worker_, &SessionWorker::actionFailed, this,
         [this](const QString& reason) { settleConnect(false, reason); });
-    connect(worker_, &SessionWorker::aliasActivationDone, this,
-        [this](const bool ok, const QString& text) { log_.finish(kAliasOperationId, ok, text); });
     connect(worker_, &SessionWorker::transferStage, this, &CoreAccount::onTransferStage);
     connect(worker_, &SessionWorker::servedProgress, this, &CoreAccount::onServedProgress);
     connect(worker_, &SessionWorker::servedFinished, this, &CoreAccount::onServedFinished);

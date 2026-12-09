@@ -548,7 +548,7 @@ void SessionWorker::armSchedule()
 void SessionWorker::serviceAliasesIfDue()
 {
     if (session_ && session_->isConnected() && session_->aliasServicingDue()) {
-        startAliasErrand(/*byHand=*/false);
+        startAliasErrand();
     }
 }
 
@@ -1760,7 +1760,7 @@ void SessionWorker::maintain()
     }
     const std::optional<qint64> aliasAt = aliasAttemptAtMs();
     if (aliasAt.has_value() && nowMillis() >= *aliasAt) {
-        startAliasErrand(/*byHand=*/false);
+        startAliasErrand();
     }
     emitDeviceState();
     armSchedule();
@@ -3404,14 +3404,19 @@ void SessionWorker::setAliasBinding(const QString& alias, const bool on)
 void SessionWorker::refreshAliasWallet()
 {
     if (!session_) {
+        emit aliasWalletSettled();
         return;
     }
     runOp(QStringLiteral("alias-wallet"), QStringLiteral("alias"), tr("Checking the alias wallet"),
         tr("Asking the alias registry..."), [this]() {
+            if (session_->isPrimary()) {
+                (void)session_->aliasRereadNow();
+            }
             emitAliasWallet(true);
             return tr("Checked");
         },
         FarSide::eRegistry);
+    emit aliasWalletSettled();
 }
 
 void SessionWorker::openAliasDeposit()
@@ -3843,21 +3848,9 @@ void SessionWorker::exportAccount(
     }
 }
 
-void SessionWorker::activateAliasServicing()
+void SessionWorker::startAliasErrand()
 {
-    startAliasErrand(/*byHand=*/true);
-}
-
-void SessionWorker::startAliasErrand(const bool byHand)
-{
-    if (session_ == nullptr) {
-        if (byHand) {
-            emit aliasActivationDone(false, tr("No account is open"));
-        }
-        return;
-    }
-    if (aliasErrandRunning_) {
-        aliasErrandByHand_ = aliasErrandByHand_ || byHand;
+    if (session_ == nullptr || aliasErrandRunning_) {
         return;
     }
     // Snapshotted here, on the thread that owns the session; the thread below touches nothing of it.
@@ -3865,9 +3858,7 @@ void SessionWorker::startAliasErrand(const bool byHand)
     try {
         context = session_->aliasErrandContext();
     } catch (const std::exception& e) {
-        if (byHand) {
-            emit aliasActivationDone(false, QString::fromUtf8(e.what()));
-        }
+        bazarish::log::info("name servicing not started: {}", e.what());
         return;
     }
     if (!aliasErrands_) {
@@ -3875,7 +3866,6 @@ void SessionWorker::startAliasErrand(const bool byHand)
     }
     std::shared_ptr<AliasErrandQueue> queue = aliasErrands_;
     aliasErrandRunning_ = true;
-    aliasErrandByHand_ = byHand;
     lastAliasServiceMs_ = nowMillis();
     try {
         inBackground([context = std::move(context), queue = std::move(queue),
@@ -3890,10 +3880,7 @@ void SessionWorker::startAliasErrand(const bool byHand)
         });
     } catch (const std::exception& e) {
         aliasErrandRunning_ = false;
-        aliasErrandByHand_ = false;
-        if (byHand) {
-            emit aliasActivationDone(false, QString::fromUtf8(e.what()));
-        }
+        bazarish::log::info("name servicing not started: {}", e.what());
     }
 }
 
@@ -3908,22 +3895,20 @@ void SessionWorker::drainAliasErrands()
         ready.swap(aliasErrands_->results);
     }
     for (const bazarish::client::Session::AliasErrandResult& result : ready) {
-        const bool byHand = aliasErrandByHand_;
         aliasErrandRunning_ = false;
-        aliasErrandByHand_ = false;
         if (!result.ok) {
-            if (byHand) {
-                bazarish::log::info("name servicing failed: {}", result.error);
-                emit aliasActivationDone(false, causeText(result.cause, FarSide::eRegistry));
-            } else {
-                bazarish::log::info("name servicing will try again: {}", result.error);
-            }
+            bazarish::log::info("name servicing will try again: {}", result.error);
             continue;
         }
         session_->applyAliasErrand(result);
-        bool pointed = false;
+        bool reread = false;
         try {
-            pointed = session_->pushAliasDescriptor();
+            reread = session_->rereadAliasCellIfDue();
+        } catch (const std::exception& error) {
+            bazarish::log::info("alias wallet cell not reread: {}", error.what());
+        }
+        try {
+            (void)session_->pushAliasDescriptor();
         } catch (const std::exception& error) {
             bazarish::log::info("aliases not updated: {}", error.what());
         }
@@ -3941,21 +3926,15 @@ void SessionWorker::drainAliasErrands()
         } catch (const std::exception& error) {
             bazarish::log::info("alias wallet cell not written: {}", error.what());
         }
-        const auto held = session_->aliasNames();
-        const QVariantList rows = aliasHoldingRows(held);
-        emit aliasHoldings(rows, aliasHoldingsNote(held, aliasBalanceUsd_));
-        if (!byHand) {
-            continue;
-        }
-        if (held.empty()) {
-            emit aliasActivationDone(true, tr("No alias is registered to this account"));
-        } else if (pointed) {
-            emit aliasActivationDone(true, tr("Your aliases now point here"));
-        } else if (session_->aliasUpdatePending()) {
-            emit aliasActivationDone(
-                false, tr("The registry did not take the update. It will be tried again."));
+        if (reread) {
+            bazarish::log::info("alias wallet: cell reread after another device wrote it");
+            try {
+                emitAliasWallet(false);
+            } catch (const std::exception& error) {
+                bazarish::log::info("alias wallet not shown: {}", error.what());
+            }
         } else {
-            emit aliasActivationDone(true, tr("Your aliases are up to date"));
+            emitAliasHoldings();
         }
     }
 }

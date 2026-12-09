@@ -431,12 +431,6 @@
       "zh": "正在询问别名登记处...",
       "ar": "جارٍ الاستعلام من سجل الأسماء المستعارة..."
     },
-    "Asking the registry over I2P...": {
-      "ru": "Реестр опрашивается через I2P...",
-      "es": "Consultando el registro por I2P...",
-      "zh": "正在通过 I2P 询问登记处...",
-      "ar": "جارٍ الاستعلام من السجل عبر I2P..."
-    },
     "Asking your other devices": {
       "ru": "Запрос к вашим устройствам",
       "es": "Preguntando a tus otros dispositivos",
@@ -454,12 +448,6 @@
       "es": "Preguntando a tu servidor...",
       "zh": "正在询问服务器...",
       "ar": "جارٍ الاستعلام من خادمك..."
-    },
-    "Asking...": {
-      "ru": "Запрашивается...",
-      "es": "Preguntando...",
-      "zh": "正在询问...",
-      "ar": "جارٍ الاستعلام..."
     },
     "Encrypting...": {
       "ru": "Шифрование...",
@@ -767,23 +755,11 @@
       "zh": "更改密码",
       "ar": "تغيير كلمة المرور"
     },
-    "Check my aliases": {
-      "ru": "Проверить мои алиасы",
-      "es": "Comprobar mis alias",
-      "zh": "检查我的别名",
-      "ar": "تحقق من أسمائي المستعارة"
-    },
     "Checking the address your server serves": {
       "ru": "Проверка адреса, который обслуживает сервер",
       "es": "Comprobando la dirección que sirve tu servidor",
       "zh": "正在检查服务器所服务的地址",
       "ar": "جارٍ فحص العنوان الذي يخدمه خادمك"
-    },
-    "Checking your aliases": {
-      "ru": "Проверка ваших алиасов",
-      "es": "Comprobando tus alias",
-      "zh": "正在检查你的别名",
-      "ar": "جارٍ التحقق من أسمائك المستعارة"
     },
     "Checking your destination": {
       "ru": "Проверка назначения",
@@ -1996,12 +1972,6 @@
       "es": "Todavía no hay ninguna dirección de este contacto",
       "zh": "尚未持有这个联系人的地址",
       "ar": "لا يوجد بعدُ عنوان لجهة الاتصال هذه"
-    },
-    "No alias is registered to this account": {
-      "ru": "На этот аккаунт не зарегистрирован ни один алиас",
-      "es": "No hay ningún alias registrado en esta cuenta",
-      "zh": "该账号未注册任何别名",
-      "ar": "لا اسم مستعار مسجّل لهذا الحساب"
     },
     "No audio output device": {
       "ru": "Нет устройства вывода звука",
@@ -3413,12 +3383,6 @@
       "zh": "该代理需要身份验证",
       "ar": "يتطلّب الوسيط مصادقة"
     },
-    "The registry did not take the update. It will be tried again.": {
-      "ru": "Реестр не принял обновление. Попытка повторится.",
-      "es": "El registro no aceptó la actualización. Se intentará de nuevo.",
-      "zh": "登记处未接受此次更新。稍后会重试。",
-      "ar": "لم يقبل السجل التحديث. ستُعاد المحاولة."
-    },
     "The request was refused - their server is busy": {
       "ru": "Запрос отклонён — сервер контакта занят",
       "es": "La solicitud ha sido rechazada: su servidor está ocupado",
@@ -3940,18 +3904,6 @@
       "es": "Tu dirección cambia. Todos los enlaces de invitación que hayas repartido dejan de funcionar y la dirección anterior deja de responder de inmediato. Tus contactos reciben los datos nuevos automáticamente y tus alias se reapuntan por sí solos. Esto ayuda en el caso poco frecuente de quitarse el spam de encima. No lo hagas si no tienes claro para qué.",
       "zh": "你的地址会改变。已经发出的邀请链接全部失效，旧地址立即停止回应。新的联系资料会自动发给你的联系人，别名也会自行重新指向。这在少数需要摆脱垃圾信息的情况下有用。若不清楚为何需要，请不要这样做。",
       "ar": "سيتغيّر عنوانك. تتوقف كل روابط الدعوة التي وزّعتها عن العمل، ويتوقف العنوان القديم عن الإجابة فورًا. تُرسل بياناتك الجديدة إلى جهات اتصالك تلقائيًا، وتُعاد أسماؤك المستعارة إلى العنوان الجديد من تلقاء نفسها. يفيد هذا في الحالة النادرة التي تحتاج فيها إلى التخلص من الرسائل المزعجة. لا تفعل ذلك إن لم تكن واثقًا من سببه."
-    },
-    "Your aliases are up to date": {
-      "ru": "Алиасы актуальны",
-      "es": "Tus alias están al día",
-      "zh": "你的别名已是最新",
-      "ar": "أسماؤك المستعارة محدّثة"
-    },
-    "Your aliases now point here": {
-      "ru": "Алиасы теперь указывают сюда",
-      "es": "Tus alias ahora apuntan aquí",
-      "zh": "你的别名现在指向这里",
-      "ar": "تشير أسماؤك المستعارة إلى هنا الآن"
     },
     "You and your contacts see the generated picture again": {
       "ru": "У вас и у ваших контактов снова будет сгенерированный аватар",
@@ -7169,12 +7121,6 @@
       "zh": "要接收的别名",
       "ar": "الاسم المستعار المراد استلامه"
     },
-    "Alias to take": {
-      "ru": "Алиас, который нужно принять",
-      "es": "Alias que se va a aceptar",
-      "zh": "要接受的别名",
-      "ar": "الاسم المستعار المراد قبوله"
-    },
     "Alias, with a word after a dash if wanted": {
       "ru": "Алиас, при желании со словом через дефис",
       "es": "Alias, con una palabra tras un guion si se desea",
@@ -7222,12 +7168,6 @@
       "es": "Comprobando el monedero de alias",
       "zh": "正在检查别名钱包",
       "ar": "جارٍ التحقق من محفظة الأسماء المستعارة"
-    },
-    "Deposits": {
-      "ru": "Депозиты",
-      "es": "Depósitos",
-      "zh": "充值",
-      "ar": "الإيداعات"
     },
     "Giving %1 away": {
       "ru": "Передача %1",
@@ -7289,12 +7229,6 @@
       "zh": "正在开启充值",
       "ar": "جارٍ فتح إيداع"
     },
-    "Own alias to give away": {
-      "ru": "Свой алиас для передачи",
-      "es": "Alias propio que se va a ceder",
-      "zh": "要转让的自有别名",
-      "ar": "اسمك المستعار المراد التنازل عنه"
-    },
     "Ready": {
       "ru": "Готово",
       "es": "Listo",
@@ -7355,12 +7289,6 @@
       "zh": "正在将充值存入钱包",
       "ar": "جارٍ إضافة الإيداع إلى المحفظة"
     },
-    "The receiver makes a receiving code, the holder turns it into an offer code, the receiver takes the alias with it": {
-      "ru": "Получатель создаёт код получения, владелец превращает его в код передачи, получатель принимает алиас по нему",
-      "es": "Quien recibe crea un código de recepción, quien lo posee lo convierte en un código de oferta y quien recibe acepta el alias con él",
-      "zh": "接收方生成接收码，持有方据此生成转让码，接收方用转让码接受别名",
-      "ar": "ينشئ المستلم رمز استلام، ويحوّله المالك إلى رمز عرض، ثم يقبل المستلم الاسم المستعار به"
-    },
     "The wallet does not cover the next renewal": {
       "ru": "В кошельке не хватает на следующее продление",
       "es": "El monedero no cubre la próxima renovación",
@@ -7372,12 +7300,6 @@
       "es": "El monedero se recarga en Monero mediante una dirección de depósito",
       "zh": "钱包通过充值地址以 Monero 充值",
       "ar": "تُموَّل المحفظة بعملة Monero عبر عنوان إيداع"
-    },
-    "Transfer": {
-      "ru": "Передача",
-      "es": "Transferencia",
-      "zh": "转让",
-      "ar": "النقل"
     },
     "Wallet: %1 USD": {
       "ru": "Кошелёк: %1 USD",
@@ -7420,18 +7342,6 @@
       "es": "El registro de alias necesita una versión más reciente de la app",
       "zh": "别名注册表需要更新版本的应用",
       "ar": "يحتاج سجل الأسماء المستعارة إلى إصدار أحدث من التطبيق"
-    },
-    "Alias registry": {
-      "ru": "Реестр алиасов",
-      "es": "Registro de alias",
-      "zh": "别名注册表",
-      "ar": "سجل الأسماء المستعارة"
-    },
-    "Open registry": {
-      "ru": "Открыть реестр",
-      "es": "Abrir el registro",
-      "zh": "打开注册表",
-      "ar": "فتح السجل"
     },
     "Deposit address": {
       "ru": "Адрес депозита",
@@ -7486,6 +7396,84 @@
       "es": "Incluye un pago único de %1 USD por la cartera",
       "zh": "含一次性 %1 USD 钱包费用",
       "ar": "يشمل %1 USD لمرة واحدة مقابل المحفظة"
+    },
+    "%1 USD": {
+      "ru": "%1 USD",
+      "es": "%1 USD",
+      "zh": "%1 美元",
+      "ar": "%1 دولار"
+    },
+    "Aliases": {
+      "ru": "Алиасы",
+      "es": "Alias",
+      "zh": "别名",
+      "ar": "الأسماء المستعارة"
+    },
+    "Give away": {
+      "ru": "Передать",
+      "es": "Ceder",
+      "zh": "转让",
+      "ar": "التنازل"
+    },
+    "Give the receiving code to the holder, take the alias with the offer code they return": {
+      "ru": "Передайте код получения владельцу и примите алиас по коду передачи, который он вернёт",
+      "es": "Entregue el código de recepción al titular y tome el alias con el código de oferta que devuelva",
+      "zh": "把接收码交给持有者，再用其返回的转让码取得别名",
+      "ar": "أعطِ رمز الاستلام للمالك، ثم خذ الاسم المستعار برمز العرض الذي يعيده"
+    },
+    "Leads to this account": {
+      "ru": "Ведёт на этот аккаунт",
+      "es": "Lleva a esta cuenta",
+      "zh": "指向此账户",
+      "ar": "يقود إلى هذا الحساب"
+    },
+    "My aliases": {
+      "ru": "Мои алиасы",
+      "es": "Mis alias",
+      "zh": "我的别名",
+      "ar": "أسمائي المستعارة"
+    },
+    "No aliases yet": {
+      "ru": "Алиасов пока нет",
+      "es": "Aún no hay alias",
+      "zh": "还没有别名",
+      "ar": "لا توجد أسماء مستعارة بعد"
+    },
+    "Other devices of the account see changes within 5 minutes": {
+      "ru": "Другие устройства аккаунта увидят изменения в течение 5 минут",
+      "es": "Los demás dispositivos de la cuenta ven los cambios en 5 minutos como máximo",
+      "zh": "账户的其他设备会在 5 分钟内看到变更",
+      "ar": "ترى الأجهزة الأخرى للحساب التغييرات خلال 5 دقائق"
+    },
+    "Receive an alias": {
+      "ru": "Получить алиас",
+      "es": "Recibir un alias",
+      "zh": "接收别名",
+      "ar": "استلام اسم مستعار"
+    },
+    "The receiver sends a receiving code, the offer code made from it hands the alias over": {
+      "ru": "Получатель присылает код получения, код передачи из него передаёт алиас",
+      "es": "El receptor envía un código de recepción y el código de oferta hecho con él entrega el alias",
+      "zh": "接收者发来接收码，用它生成的转让码即可交出别名",
+      "ar": "يرسل المستلم رمز استلام، ورمز العرض المصنوع منه يسلّم الاسم المستعار"
+    },
+    "Top up": {
+      "ru": "Пополнить",
+      "es": "Recargar",
+      "zh": "充值",
+      "ar": "شحن"
+    },
+    "Wallet": {
+      "ru": "Кошелёк",
+      "es": "Monedero",
+      "zh": "钱包",
+      "ar": "المحفظة"
+    },
+    "leads here": {
+      "ru": "ведёт сюда",
+      "es": "lleva aquí",
+      "zh": "指向这里",
+      "ar": "يقود إلى هنا"
     }
   }
 }

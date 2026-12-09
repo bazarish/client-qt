@@ -18,6 +18,7 @@ WindowPopup {
     readonly property bool hasAliases: aliasRows.length > 0
     property bool showQr: false
     readonly property int kLinkLines: 4
+    hugsContent: true
     margins: Theme.spacing
     onOpened: {
         publishing = ""
@@ -226,24 +227,13 @@ WindowPopup {
                 }
                 MenuButton {
                     Layout.fillWidth: inviteActions.columns === 1
+                    visible: root.session !== null && root.session.primaryDevice
                     iconName: "bang"
-                    text: root.session && root.session.aliasBusy
-                        ? qsTr("Asking...")
-                        : qsTr("Check my aliases")
-                    enabled: root.session && root.session.connected && !root.session.aliasBusy
-                        && root.session.primaryDevice
-                    onClicked: root.session.activateAliasServicing()
-                }
-            }
-
-            MenuButton {
-                Layout.fillWidth: true
-                visible: root.session !== null && root.session.primaryDevice
-                iconName: "plus"
-                text: qsTr("Open registry")
-                onClicked: {
-                    root.close()
-                    root.aliasesPage.open()
+                    text: qsTr("Aliases")
+                    onClicked: {
+                        root.close()
+                        root.aliasesPage.openFrom(root)
+                    }
                 }
             }
         }

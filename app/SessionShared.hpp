@@ -28,6 +28,5 @@ bool hasAliasSigil(const QString& text);
 QString reactionFlashKey(const QString& peer, const QString& target);
 const QStringList& standardReactions();
 
-inline const QString kAliasOperationId = QStringLiteral("alias");
 
 }  // namespace bazarish::app

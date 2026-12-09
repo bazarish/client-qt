@@ -203,15 +203,9 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         emit aliasWalletChanged();
     });
     connect(&events_, &AccountEvents::aliasCode, this, &SessionController::aliasCodeReady);
-    connect(&events_, &AccountEvents::aliasActivationDone, this, [this](const bool ok,
-                                                                   const QString& text) {
+    connect(&events_, &AccountEvents::aliasWalletSettled, this, [this]() {
         aliasBusy_ = false;
         emit aliasChanged();
-        if (ok) {
-            emit actionOk(text);
-        } else {
-            emit actionFailed(text);
-        }
     });
 
     connect(&events_, &AccountEvents::opened, this, &SessionController::onOpened);
@@ -2291,6 +2285,11 @@ void SessionController::setAliasBinding(const QString& alias, const bool on)
 
 void SessionController::refreshAliasWallet()
 {
+    if (aliasBusy_) {
+        return;
+    }
+    aliasBusy_ = true;
+    emit aliasChanged();
     emit commands_.requestAliasWallet();
 }
 

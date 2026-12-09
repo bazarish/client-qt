@@ -37,16 +37,6 @@
 
 namespace bazarish::app {
 
-void SessionController::activateAliasServicing()
-{
-    if (aliasBusy_) {
-        return;
-    }
-    aliasBusy_ = true;
-    emit aliasChanged();
-    emit commands_.requestActivateAliasServicing();
-}
-
 QString SessionController::inviteProblem(const QString& uri) const
 {
     try {

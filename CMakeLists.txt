@@ -377,6 +377,12 @@ if(Qt6_FOUND)
         app/qml/PairThisDeviceSheet.qml
             app/qml/InviteSheet.qml
             app/qml/AliasesPage.qml
+            app/qml/AliasWalletWindow.qml
+            app/qml/AliasBuyWindow.qml
+            app/qml/AliasReceiveWindow.qml
+            app/qml/AliasWindow.qml
+            app/qml/AliasCodeBox.qml
+            app/qml/AliasSyncNote.qml
             app/qml/SignWithKeySheet.qml
             app/qml/ContactInfo.qml
             app/qml/ContactShareSheet.qml

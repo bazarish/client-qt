@@ -157,7 +157,6 @@ public slots:
     void exportAccount(const QString& path, const QString& password, bool primary);
     void startPairing(bool primary);
     void stopPairing();
-    void activateAliasServicing();
     void generatePersonalKey();
     void loadPersonalKey(const QString& path);
     void replacePersonalKey();
@@ -234,7 +233,7 @@ signals:
     void peerPresence(const QString& peer, bool online, bool typing);
     void aliasHoldings(const QVariantList& rows, const QString& note);
     void routingTold(const QString& peer, bool delivered);
-    void aliasActivationDone(bool ok, const QString& text);
+    void aliasWalletSettled();
     void aliasWallet(const QVariantMap& wallet);
     void aliasCode(const QString& kind, const QString& code);
     void opened(const QString& fingerprint, const QString& displayName, bool connected);
@@ -375,14 +374,13 @@ private:
     Q_INVOKABLE void takeCourierNews();
     void refreshCalls();
     Q_INVOKABLE void drainResolvedAdds();
-    void startAliasErrand(bool byHand);
+    void startAliasErrand();
     Q_INVOKABLE void drainAliasErrands();
     std::unique_ptr<bazarish::client::Session> session_;
     std::mutex sessionLife_;
     std::shared_ptr<ResolvedContactAddQueue> resolvedAdds_;
     std::shared_ptr<AliasErrandQueue> aliasErrands_;
     bool aliasErrandRunning_ = false;
-    bool aliasErrandByHand_ = false;
     std::optional<std::pair<QVector<ContactState>, QStringList>> toldContacts_;
     std::optional<QString> toldStatus_;
     std::optional<QVariantList> toldStories_;

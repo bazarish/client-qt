@@ -267,7 +267,6 @@ public:
     QVariantList aliasHoldings() const { return aliasHoldings_; }
     QString aliasNote() const { return aliasNote_; }
     bool aliasBusy() const { return aliasBusy_; }
-    Q_INVOKABLE void activateAliasServicing();
     int delegationDays() const { return delegationDays_; }
     static int minDelegationDays() { return static_cast<int>(bazarish::kMinDelegationDays); }
     static int maxDelegationDays() { return static_cast<int>(bazarish::kMaxDelegationDays); }

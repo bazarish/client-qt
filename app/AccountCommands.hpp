@@ -15,7 +15,7 @@ inline const QSet<QByteArray> kSelfDescribingCommands = {
     "requestConnect", "requestSendText", "requestSendFile", "requestSendFileBytes", "requestSendMedia",
     "requestSendPicture", "requestSendVoice", "requestSendCallback", "requestSendCommand",
     "requestAddByInvite", "requestAddByAlias", "requestAcceptContact", "requestQuoteAliasDeposit",
-    "requestExport", "requestSaveAttachment", "requestActivateAliasServicing",
+    "requestExport", "requestSaveAttachment",
     "requestPublishThisDeviceAddress", "requestPublishFreshAddress",
     "requestRevokeDevice", "requestClearDeviceQueue", "requestLeaveAccount", "requestReviewDevices",
     "requestCloseAccountOnServer", "requestGeneratePersonalKey", "requestLoadPersonalKey",
@@ -175,7 +175,6 @@ signals:
     void requestExport(const QString& path, const QString& password, bool primary);
     void requestStartPairing(bool primary);
     void requestStopPairing();
-    void requestActivateAliasServicing();
     void requestSetSync(bool on);
     void requestRebuildI2p();
     void requestCancelTransfer(const QString& e2eId);
