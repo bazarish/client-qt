@@ -7480,6 +7480,12 @@
       "es": "Fijado",
       "zh": "已锁定",
       "ar": "تم التثبيت"
+    },
+    "Including a one-time %1 USD for the wallet": {
+      "ru": "Включая разовые %1 USD за создание кошелька",
+      "es": "Incluye un pago único de %1 USD por la cartera",
+      "zh": "含一次性 %1 USD 钱包费用",
+      "ar": "يشمل %1 USD لمرة واحدة مقابل المحفظة"
     }
   }
 }

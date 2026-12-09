@@ -173,6 +173,7 @@ WindowPopup {
             SectionTitle { text: qsTr("Deposits") }
             FormField {
                 id: depositUsd
+                visible: root.deposits.length > 0
                 Layout.fillWidth: true
                 label: qsTr("USD into the wallet")
                 text: root.kDefaultDepositUsd
@@ -222,6 +223,10 @@ WindowPopup {
                             }
                         }
                     }
+                    Hint {
+                        visible: depositRow.modelData.known
+                        text: qsTr("Received: %1 USD").arg(depositRow.modelData.credited)
+                    }
                     RowLayout {
                         visible: depositRow.xmr.length > 0
                         Layout.fillWidth: true
@@ -249,6 +254,10 @@ WindowPopup {
                         }
                     }
                     Hint {
+                        visible: depositRow.xmr.length > 0 && depositRow.modelData.feeUsd > 0
+                        text: qsTr("Including a one-time %1 USD for the wallet").arg(depositRow.modelData.feeUsd)
+                    }
+                    Hint {
                         visible: depositRow.quoted
                         text: qsTr("1 XMR = %1 USD, fixed for %2").arg(depositRow.modelData.rateText ? depositRow.modelData.rateText : "")
                             .arg(root.countdown(depositRow.modelData.quoteUntil ? depositRow.modelData.quoteUntil : 0))
@@ -256,10 +265,6 @@ WindowPopup {
                     Hint {
                         visible: depositRow.modelData.known && !depositRow.quoted
                         text: qsTr("No fixed rate yet")
-                    }
-                    Hint {
-                        visible: depositRow.modelData.known
-                        text: qsTr("Received: %1 USD").arg(depositRow.modelData.credited)
                     }
                     MenuButton {
                         visible: depositRow.modelData.known && depositRow.modelData.takeable > 0
