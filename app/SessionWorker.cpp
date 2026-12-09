@@ -2876,8 +2876,7 @@ void SessionWorker::emitAliasWallet(const bool withDeposits)
         row[QStringLiteral("address")] = QString::fromStdString(deposit.address);
         row[QStringLiteral("known")] = withDeposits;
         row[QStringLiteral("credited")] = usdText(deposit.creditedMicroUsd);
-        row[QStringLiteral("takeable")]
-            = static_cast<qint64>((deposit.creditedMicroUsd - deposit.redeemedMicroUsd) / kMicroUsdPerUsd);
+        row[QStringLiteral("takeable")] = static_cast<qint64>(deposit.takeableUsd);
         deposits << row;
     }
     wallet[QStringLiteral("deposits")] = deposits;
