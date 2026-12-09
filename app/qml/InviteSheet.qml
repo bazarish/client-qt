@@ -240,10 +240,10 @@ WindowPopup {
                 Layout.fillWidth: true
                 visible: root.session !== null && root.session.primaryDevice
                 iconName: "plus"
-                text: qsTr("Aliases")
+                text: qsTr("Open registry")
                 onClicked: {
                     root.close()
-                    root.aliasesPage.openFrom(root)
+                    root.aliasesPage.open()
                 }
             }
         }

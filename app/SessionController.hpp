@@ -572,6 +572,8 @@ public:
     Q_INVOKABLE void refreshAliasWallet();
     Q_INVOKABLE void openAliasDeposit();
     Q_INVOKABLE void redeemAliasDeposit(const QString& id);
+    Q_INVOKABLE void quoteAliasDeposit(const QString& id);
+    Q_INVOKABLE QString aliasDepositXmr(qint64 microUsdPerXmr, qint64 leftoverMicroUsd, qint64 feeUsd, int usd) const;
     Q_INVOKABLE int aliasPriceUsd(const QString& nameWithWord) const;
     Q_INVOKABLE void buyAlias(const QString& nameWithWord, int years);
     Q_INVOKABLE void renewAlias(const QString& alias);

@@ -2877,6 +2877,15 @@ void SessionWorker::emitAliasWallet(const bool withDeposits)
         row[QStringLiteral("known")] = withDeposits;
         row[QStringLiteral("credited")] = usdText(deposit.creditedMicroUsd);
         row[QStringLiteral("takeable")] = static_cast<qint64>(deposit.takeableUsd);
+        row[QStringLiteral("feeUsd")] = static_cast<qint64>(deposit.cellFeeDueUsd);
+        row[QStringLiteral("leftoverMicroUsd")]
+            = static_cast<qint64>(deposit.creditedMicroUsd - deposit.redeemedMicroUsd);
+        const auto quoted = aliasQuotes_.find(deposit.id);
+        if (quoted != aliasQuotes_.end() && quoted->second.untilSecs > QDateTime::currentSecsSinceEpoch()) {
+            row[QStringLiteral("rate")] = static_cast<qint64>(quoted->second.microUsdPerXmr);
+            row[QStringLiteral("rateText")] = usdText(quoted->second.microUsdPerXmr);
+            row[QStringLiteral("quoteUntil")] = quoted->second.untilSecs;
+        }
         deposits << row;
     }
     wallet[QStringLiteral("deposits")] = deposits;
@@ -3415,6 +3424,23 @@ void SessionWorker::openAliasDeposit()
             (void)session_->aliasOpenDeposit();
             emitAliasWallet(true);
             return tr("Opened");
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::quoteAliasDeposit(const QString& id)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-quote-") + id, QStringLiteral("alias"), tr("Fixing the XMR rate"),
+        tr("Asking the alias registry..."), [this, id]() {
+            const qint64 askedAt = QDateTime::currentSecsSinceEpoch();
+            const bazarish::client::Session::AliasQuote quoted = session_->aliasDepositQuote(id.toStdString());
+            aliasQuotes_[id.toStdString()]
+                = HeldQuote{quoted.microUsdPerXmr, askedAt + static_cast<qint64>(quoted.seconds)};
+            emitAliasWallet(true);
+            return tr("Fixed");
         },
         FarSide::eRegistry);
 }

@@ -7181,12 +7181,6 @@
       "zh": "别名，可在连字符后加一个词",
       "ar": "الاسم المستعار، مع كلمة بعد شرطة إن أردت"
     },
-    "Aliases": {
-      "ru": "Алиасы",
-      "es": "Alias",
-      "zh": "别名",
-      "ar": "الأسماء المستعارة"
-    },
     "Bought": {
       "ru": "Куплено",
       "es": "Comprado",
@@ -7426,6 +7420,66 @@
       "es": "El registro de alias necesita una versión más reciente de la app",
       "zh": "别名注册表需要更新版本的应用",
       "ar": "يحتاج سجل الأسماء المستعارة إلى إصدار أحدث من التطبيق"
+    },
+    "Alias registry": {
+      "ru": "Реестр алиасов",
+      "es": "Registro de alias",
+      "zh": "别名注册表",
+      "ar": "سجل الأسماء المستعارة"
+    },
+    "Open registry": {
+      "ru": "Открыть реестр",
+      "es": "Abrir el registro",
+      "zh": "打开注册表",
+      "ar": "فتح السجل"
+    },
+    "Deposit address": {
+      "ru": "Адрес депозита",
+      "es": "Dirección del depósito",
+      "zh": "充值地址",
+      "ar": "عنوان الإيداع"
+    },
+    "A Monero wallet reads this code": {
+      "ru": "Этот код читает кошелёк Monero",
+      "es": "Una cartera de Monero lee este código",
+      "zh": "Monero 钱包可读取此码",
+      "ar": "تقرأ محفظة Monero هذا الرمز"
+    },
+    "USD into the wallet": {
+      "ru": "USD в кошелёк",
+      "es": "USD a la cartera",
+      "zh": "存入钱包的美元",
+      "ar": "دولارات إلى المحفظة"
+    },
+    "Send exactly %1 XMR": {
+      "ru": "Отправить ровно %1 XMR",
+      "es": "Enviar exactamente %1 XMR",
+      "zh": "准确发送 %1 XMR",
+      "ar": "أرسل %1 XMR بالضبط"
+    },
+    "1 XMR = %1 USD, fixed for %2": {
+      "ru": "1 XMR = %1 USD, курс зафиксирован на %2",
+      "es": "1 XMR = %1 USD, fijado durante %2",
+      "zh": "1 XMR = %1 USD，锁定 %2",
+      "ar": "1 XMR = %1 USD، مثبت لمدة %2"
+    },
+    "No fixed rate yet": {
+      "ru": "Курс ещё не зафиксирован",
+      "es": "Aún no hay tipo fijado",
+      "zh": "汇率尚未锁定",
+      "ar": "لم يُثبَّت السعر بعد"
+    },
+    "Fixing the XMR rate": {
+      "ru": "Фиксация курса XMR",
+      "es": "Fijando el tipo de XMR",
+      "zh": "正在锁定 XMR 汇率",
+      "ar": "تثبيت سعر XMR"
+    },
+    "Fixed": {
+      "ru": "Зафиксирован",
+      "es": "Fijado",
+      "zh": "已锁定",
+      "ar": "تم التثبيت"
     }
   }
 }

@@ -23,6 +23,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <map>
 #include <optional>
 #include <string>
 #include <thread>
@@ -164,6 +165,7 @@ public slots:
     void refreshAliasWallet();
     void openAliasDeposit();
     void redeemAliasDeposit(const QString& id);
+    void quoteAliasDeposit(const QString& id);
     void buyAlias(const QString& nameWithWord, int years);
     void renewAlias(const QString& alias);
     void aliasReceivingCode(const QString& nameWithWord);
@@ -452,6 +454,11 @@ private:
     qint64 lastTransientCheckMs_ = 0;
     qint64 lastAliasServiceMs_ = 0;
     std::optional<std::uint64_t> aliasBalanceUsd_;
+    struct HeldQuote {
+        std::uint64_t microUsdPerXmr = 0;
+        qint64 untilSecs = 0;
+    };
+    std::map<std::string, HeldQuote> aliasQuotes_;
 };
 
 }  // namespace bazarish::app

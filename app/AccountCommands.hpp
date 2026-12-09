@@ -14,7 +14,7 @@ namespace bazarish::app {
 inline const QSet<QByteArray> kSelfDescribingCommands = {
     "requestConnect", "requestSendText", "requestSendFile", "requestSendFileBytes", "requestSendMedia",
     "requestSendPicture", "requestSendVoice", "requestSendCallback", "requestSendCommand",
-    "requestAddByInvite", "requestAddByAlias", "requestAcceptContact",
+    "requestAddByInvite", "requestAddByAlias", "requestAcceptContact", "requestQuoteAliasDeposit",
     "requestExport", "requestSaveAttachment", "requestActivateAliasServicing",
     "requestPublishThisDeviceAddress", "requestPublishFreshAddress",
     "requestRevokeDevice", "requestClearDeviceQueue", "requestLeaveAccount", "requestReviewDevices",
@@ -194,6 +194,7 @@ signals:
     void requestAliasWallet();
     void requestOpenAliasDeposit();
     void requestRedeemAliasDeposit(const QString& id);
+    void requestQuoteAliasDeposit(const QString& id);
     void requestBuyAlias(const QString& nameWithWord, int years);
     void requestRenewAlias(const QString& alias);
     void requestAliasReceivingCode(const QString& nameWithWord);

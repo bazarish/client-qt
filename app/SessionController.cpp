@@ -38,6 +38,7 @@
 #include <bazarish/Descriptor.hpp>
 #include <bazarish/Portal.hpp>
 #include <bazarish/PairLink.hpp>
+#include <bazarish/RegistryWallet.hpp>
 #include <bazarish/ServerDescriptor.hpp>
 
 #pragma push_macro("emit")
@@ -2301,6 +2302,23 @@ void SessionController::openAliasDeposit()
 void SessionController::redeemAliasDeposit(const QString& id)
 {
     emit commands_.requestRedeemAliasDeposit(id);
+}
+
+void SessionController::quoteAliasDeposit(const QString& id)
+{
+    emit commands_.requestQuoteAliasDeposit(id);
+}
+
+QString SessionController::aliasDepositXmr(
+    const qint64 microUsdPerXmr, const qint64 leftoverMicroUsd, const qint64 feeUsd, const int usd) const
+{
+    if (microUsdPerXmr <= 0 || leftoverMicroUsd < 0 || feeUsd < 0 || usd <= 0) {
+        return QString();
+    }
+    const std::uint64_t piconero = bazarish::registry::piconeroToPay(static_cast<std::uint64_t>(usd),
+        static_cast<std::uint64_t>(feeUsd), static_cast<std::uint64_t>(leftoverMicroUsd),
+        static_cast<std::uint64_t>(microUsdPerXmr));
+    return piconero == 0 ? QString() : QString::fromStdString(bazarish::registry::xmrText(piconero));
 }
 
 int SessionController::aliasPriceUsd(const QString& nameWithWord) const

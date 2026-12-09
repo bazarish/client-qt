@@ -299,6 +299,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestAliasWallet, worker_, &SessionWorker::refreshAliasWallet);
     connect(&commands_, &AccountCommands::requestOpenAliasDeposit, worker_, &SessionWorker::openAliasDeposit);
     connect(&commands_, &AccountCommands::requestRedeemAliasDeposit, worker_, &SessionWorker::redeemAliasDeposit);
+    connect(&commands_, &AccountCommands::requestQuoteAliasDeposit, worker_, &SessionWorker::quoteAliasDeposit);
     connect(&commands_, &AccountCommands::requestBuyAlias, worker_, &SessionWorker::buyAlias);
     connect(&commands_, &AccountCommands::requestRenewAlias, worker_, &SessionWorker::renewAlias);
     connect(&commands_, &AccountCommands::requestAliasReceivingCode, worker_, &SessionWorker::aliasReceivingCode);
