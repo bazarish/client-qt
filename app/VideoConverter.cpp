@@ -18,6 +18,7 @@ extern "C" {
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -480,6 +481,9 @@ private:
 
     void use(Writer& writer, const std::int64_t origin, const std::optional<std::int64_t> cut) override
     {
+        if (stamp(origin, 0) < 0) {
+            return;
+        }
         if (!next_.has_value()) {
             next_ = std::max<std::int64_t>(0,
                 av_rescale_q(stamp(origin, 0), in_->time_base, encoder_->time_base));
@@ -559,8 +563,13 @@ bool needsConversion(const VideoFacts& facts)
         || *facts.length > std::chrono::seconds(kMaxStoryVideoSeconds);
 }
 
-bool convertVideo(const QString& from, const QString& to, const std::optional<std::chrono::milliseconds> cut,
-    const ConversionProgress& progress)
+bool needsConversion(const VideoFacts& facts, const VideoSpan& span)
+{
+    return needsConversion(facts) || span.from.count() > 0
+        || (span.length.has_value() && *facts.length > *span.length);
+}
+
+bool convertVideo(const QString& from, const QString& to, const VideoSpan& span, const ConversionProgress& progress)
 {
     const Input input(from);
     AVFormatContext* const in = input.format();
@@ -575,19 +584,27 @@ bool convertVideo(const QString& from, const QString& to, const std::optional<st
     }
     writer.start();
 
-    const std::int64_t start = in->start_time == AV_NOPTS_VALUE ? 0 : in->start_time;
+    const std::int64_t start = (in->start_time == AV_NOPTS_VALUE ? 0 : in->start_time)
+        + av_rescale_q(span.from.count(), kMillisecond, AV_TIME_BASE_Q);
+    if (span.from.count() > 0) {
+        check(avformat_seek_file(in, -1, std::numeric_limits<std::int64_t>::min(), start, start, 0), "seeking");
+    }
     const auto originOf = [&](const AVStream* stream) { return av_rescale_q(start, AV_TIME_BASE_Q, stream->time_base); };
     const auto cutOf = [&](const AVStream* stream) -> std::optional<std::int64_t> {
-        if (!cut.has_value()) {
+        if (!span.length.has_value()) {
             return std::nullopt;
         }
-        return av_rescale_q(cut->count(), kMillisecond, stream->time_base);
+        return av_rescale_q(span.length->count(), kMillisecond, stream->time_base);
     };
     const AVStream* const videoStream = in->streams[videoIndex];
     const AVStream* const audioStream = audio.has_value() ? in->streams[audioIndex] : nullptr;
-    const std::optional<std::chrono::milliseconds> length = lengthOf(in);
-    const std::optional<std::chrono::milliseconds> whole
-        = cut.has_value() && length.has_value() ? std::min(*cut, *length) : length.has_value() ? length : cut;
+    std::optional<std::chrono::milliseconds> whole = lengthOf(in);
+    if (whole.has_value()) {
+        whole = std::max(std::chrono::milliseconds(0), *whole - span.from);
+    }
+    if (span.length.has_value()) {
+        whole = whole.has_value() ? std::min(*whole, *span.length) : span.length;
+    }
 
     const Packet packet(made(av_packet_alloc(), "packet"));
     double told = 0;

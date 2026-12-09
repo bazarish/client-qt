@@ -22,6 +22,11 @@ constexpr int kSettleMs = 400;
 constexpr int kPictureEdge = 64;
 constexpr int kWide = 1280;
 constexpr int kNarrow = 720;
+constexpr double kDoubleZoom = 2.0;
+constexpr qreal kStoryCell = 68;
+constexpr int kLoadMs = 10000;
+constexpr int kTrimFromMs = 1500;
+constexpr int kTrimLengthMs = 1500;
 
 QList<QQuickItem*> descendants(QQuickItem* root)
 {
@@ -143,7 +148,8 @@ try {
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
     QStringList reals{QStringLiteral("ChatList.qml"), QStringLiteral("StoryStrip.qml"),
-        QStringLiteral("StoryViewer.qml"), QStringLiteral("StoryComposer.qml"), QStringLiteral("Theme.qml"),
+        QStringLiteral("StoryViewer.qml"), QStringLiteral("StoryComposer.qml"), QStringLiteral("StoryAudienceWindow.qml"),
+        QStringLiteral("StoryTrimBar.qml"), QStringLiteral("Theme.qml"),
         QStringLiteral("ImageViewer.qml")};
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
         reals << QStringLiteral("components/") + name;
@@ -192,8 +198,15 @@ try {
     QObject* const composer = findTyped(window, "StoryComposer");
     QQuickItem* const strip = findItemTyped(window->contentItem(), "StoryStrip");
 
+    QObject* const chats = window->findChild<QObject*>(QStringLiteral("chats"));
+    CHECK(chats != nullptr);
+    CHECK(!chats->property("storiesOpen").toBool());
+    CHECK(chats->property("unseenStories").toInt() == 2);
+    shoot(window, QStringLiteral("0-folded"));
+    CHECK(QMetaObject::invokeMethod(chats, "setStoriesOpen", Q_ARG(QVariant, true)));
+    QTest::qWait(kSettleMs);
     shoot(window, QStringLiteral("1-list"));
-    const QQuickItem* const mine = shownWithText(strip, QStringLiteral("My story"));
+    const QQuickItem* const mine = shownWithText(strip, QStringLiteral("Me"));
     QQuickItem* const bob = shownWithText(strip, QStringLiteral("Bob"));
     QQuickItem* const carol = shownWithText(strip, QStringLiteral("Carol"));
     CHECK(mine != nullptr && bob != nullptr && carol != nullptr);
@@ -267,7 +280,12 @@ try {
     QTest::qWait(kSettleMs);
 
     CHECK(appStub->property("picks").toInt() == 0);
-    click(window, shownWithText(strip, QStringLiteral("My story")));
+    QQuickItem* const me = shownWithText(strip, QStringLiteral("Me"));
+    CHECK(me != nullptr);
+    clickAt(window, me->mapToScene(QPointF(me->width() / 2 - kStoryCell, -me->height())));
+    CHECK(appStub->property("picks").toInt() == 1);
+    CHECK(!viewer->property("opened").toBool());
+    click(window, me);
     CHECK(viewer->property("opened").toBool());
     CHECK(QMetaObject::invokeMethod(viewer, "close"));
     QTest::qWait(kSettleMs);
@@ -277,23 +295,64 @@ try {
     QTest::qWait(kSettleMs);
     CHECK(composer->property("opened").toBool());
     CHECK(composer->property("only").toBool());
-    shoot(window, QStringLiteral("10-composer"));
+    CHECK(composer->property("step").toInt() == 0);
+    shoot(window, QStringLiteral("10-composer-media"));
     QQuickItem* const composed = popupContent(composer);
+    click(window, shownWithText(composed, QStringLiteral("Next")));
+    CHECK(composer->property("step").toInt() == 1);
     click(window, shownWithText(composed, QStringLiteral("2 days")));
-    click(window, shownWithText(composed, QStringLiteral("Dan")));
-    shoot(window, QStringLiteral("11-composer-chosen"));
-    CHECK(QMetaObject::invokeMethod(composer, "accept"));
+    shoot(window, QStringLiteral("11-composer-details"));
+    click(window, shownWithText(composed, QStringLiteral("Contacts")));
+    QObject* const audience = findTyped(window, "StoryAudienceWindow");
+    CHECK(audience->property("opened").toBool());
+    click(window, shownWithText(popupContent(audience), QStringLiteral("Dan")));
+    shoot(window, QStringLiteral("12-composer-audience"));
+    CHECK(QMetaObject::invokeMethod(audience, "close"));
     QTest::qWait(kSettleMs);
-    CHECK(list(session, "published") == QStringList{photo + QStringLiteral("||2|true|fp-carol,fp-dan")});
+    click(window, shownWithText(composed, QStringLiteral("Publish")));
+    CHECK(!composer->property("opened").toBool());
+    CHECK(list(session, "published")
+        == QStringList{photo + QStringLiteral("||2|true|fp-carol,fp-dan|0.000,0.000,1.000,1.000")});
+
+    const QString widePhoto = QUrl::fromLocalFile(dir.filePath(QStringLiteral("pics/wide.png"))).toString();
+    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, widePhoto)));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(composer, "zoomCentred", Q_ARG(QVariant, kDoubleZoom)));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("13-composer-zoomed"));
+    click(window, shownWithText(composed, QStringLiteral("Next")));
+    click(window, shownWithText(composed, QStringLiteral("Publish")));
+    CHECK(list(session, "published").size() == 2);
+    CHECK(list(session, "published").last()
+        == widePhoto + QStringLiteral("||1|true|fp-carol|0.421,0.250,0.158,0.500"));
 
     session->setProperty("canPublishStory", false);
     CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, QStringLiteral("file:///tmp/clip.mp4"))));
     QTest::qWait(kSettleMs);
     CHECK(shownWithText(popupContent(composer), QStringLiteral("At most 24 stories at a time, delete one to publish")) != nullptr);
     CHECK(shownWithText(popupContent(composer), QStringLiteral("A video story needs a seeder")) != nullptr);
-    shoot(window, QStringLiteral("12-composer-refused"));
+    shoot(window, QStringLiteral("14-composer-refused"));
     CHECK(QMetaObject::invokeMethod(composer, "close"));
     QTest::qWait(kSettleMs);
+
+    const QString clipPath = dir.filePath(QStringLiteral("pics/clip.mp4"));
+    CHECK(QFile::copy(QStringLiteral(BAZARISH_TEST_DATA) + QStringLiteral("/turned.mkv"), clipPath));
+    session->setProperty("canPublishStory", true);
+    session->setProperty("storySeederReady", true);
+    const QString clip = QUrl::fromLocalFile(clipPath).toString();
+    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, clip)));
+    QQuickItem* const trim = findItemTyped(popupContent(composer), "StoryTrimBar");
+    CHECK(QTest::qWaitFor([trim]() { return trim->property("duration").toDouble() > 0; }, kLoadMs));
+    CHECK(trim->property("to").toDouble() == trim->property("duration").toDouble());
+    CHECK(QMetaObject::invokeMethod(trim, "moveStart", Q_ARG(QVariant, kTrimFromMs)));
+    CHECK(QMetaObject::invokeMethod(trim, "moveEnd", Q_ARG(QVariant, kTrimFromMs + kTrimLengthMs)));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("15-composer-video"));
+    click(window, shownWithText(composed, QStringLiteral("Next")));
+    click(window, shownWithText(composed, QStringLiteral("Publish")));
+    CHECK(list(session, "published").last()
+        == clip + QStringLiteral("||1|true|fp-carol|") + QString::number(kTrimFromMs) + QLatin1Char('+')
+            + QString::number(kTrimLengthMs));
 
     QObject* const pictures = findTyped(window, "ImageViewer");
     CHECK(appStub->setProperty("mobile", false));
@@ -308,7 +367,7 @@ try {
         return button;
     };
     CHECK(pageButton("previousPicture")->isVisible() && pageButton("nextPicture")->isVisible());
-    shoot(window, QStringLiteral("13-pictures"));
+    shoot(window, QStringLiteral("16-pictures"));
     QTest::keyClick(window, Qt::Key_Right, Qt::ControlModifier);
     QTest::qWait(kSettleMs);
     CHECK(pictures->property("e2eId").toString() == QStringLiteral("p3"));

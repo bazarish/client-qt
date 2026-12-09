@@ -12,6 +12,7 @@ QtObject {
     signal storyMediaPicked(string uri)
     function pickStoryMedia() { picks += 1 }
     function holdFeedback() {}
+    function tapFeedback() {}
     function copyText(text) {}
     function lockUi() {}
     function markupPlain(text) { return text }

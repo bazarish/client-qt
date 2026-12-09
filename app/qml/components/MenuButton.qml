@@ -10,7 +10,8 @@ Button {
     property bool danger: false
     property bool positive: false
     property bool primary: false
-    readonly property bool filled: primary && enabled
+    property bool green: false
+    readonly property bool filled: (primary || green) && enabled
     readonly property real kDisabledOpacity: 0.4
     opacity: enabled ? 1 : kDisabledOpacity
     property string iconName: ""
@@ -19,12 +20,14 @@ Button {
     rightPadding: 14
     background: Rectangle {
         radius: Theme.radiusSmall
-        color: control.filled
+        color: control.filled && control.green
+            ? (control.down ? Theme.greenFillDown : (control.hovered ? Theme.greenFillHover : Theme.greenFill))
+            : control.filled
             ? (control.down ? Theme.accentDown : (control.hovered ? Theme.accentHover : Theme.accent))
             : control.positive ? Theme.bubbleOut
             : (control.down ? Theme.pressed : (control.hovered ? Theme.controlHover : Theme.control))
         border.width: 1
-        border.color: control.filled ? Theme.accent
+        border.color: control.filled ? (control.green ? Theme.greenFill : Theme.accent)
             : control.positive ? Theme.green
             : (control.hovered ? (control.danger ? Theme.danger : Theme.green)
                                : (control.danger ? Theme.danger : Theme.controlEdge))
@@ -34,7 +37,7 @@ Button {
     contentItem: IconLabel {
         name: control.iconName
         color: !control.enabled ? Theme.textDim
-            : control.filled ? Theme.accentText
+            : control.filled ? (control.green ? Theme.greenInk : Theme.accentText)
             : (control.positive ? Theme.green : (control.danger ? Theme.danger : Theme.text))
         available: control.availableWidth
         iconSize: control.iconSize

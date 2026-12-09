@@ -256,7 +256,7 @@ void CoreAccount::sendMedia(const QString& peer, const QString& path, const QStr
 void CoreAccount::convertMedia(const qint64 id)
 {
     const StoredMessage m = store_.messageById(id);
-    auto* const conversion = new VideoConversion(m.attSrcPath, m.attName, std::nullopt, this);
+    auto* const conversion = new VideoConversion(m.attSrcPath, m.attName, {}, this);
     connect(conversion, &VideoConversion::converting, this, [this, peer = m.peer, e2eId = m.e2eId, id] {
         emit events_.transferStage(peer, e2eId, tr("Converting..."));
         log_.update(sendOpId(id), tr("Converting..."));
@@ -316,40 +316,42 @@ void CoreAccount::shipMedia(const StoredMessage& m)
     }
 }
 
-void CoreAccount::publishVideoStory(
-    const QString& path, const QString& text, const int lifeDays, const bool only, const QStringList& contacts)
+void CoreAccount::publishVideoStory(const QString& path, const qint64 fromMs, const qint64 lengthMs,
+    const QString& text, const int lifeDays, const bool only, const QStringList& contacts)
 {
-    const auto* const grabber = new PosterGrabber(path, this);
-    connect(grabber, &PosterGrabber::done, this, [this, path, text, lifeDays, only, contacts](
-                                                     const QByteArray& poster) {
-        const QString opId = QStringLiteral("story-") + QString::fromStdString(toHex(randomBytes(kStoryOpIdBytes)));
-        // ownership: allowed - this account is the conversion's Qt parent
-        auto* const conversion = new VideoConversion(
-            path, factsOf(path).name, std::chrono::seconds(client::kMaxStoryVideoSeconds), this);
-        connect(conversion, &VideoConversion::converting, this, [this, opId] {
-            log_.begin(opId, QStringLiteral("convert"), tr("Story"), tr("Converting..."));
-        });
-        connect(conversion, &VideoConversion::progress, this, [this, opId](const double fraction) {
-            log_.update(opId, tr("Converting..."), {}, fraction);
-        });
-        connect(conversion, &VideoConversion::ready, this,
-            [this, conversion, opId, poster, text, lifeDays, only, contacts](const QString& ready) {
-                conversion->deleteLater();
-                if (log_.has(opId)) {
-                    log_.finish(opId, true, tr("Done"));
-                }
-                emit commands_.requestPublishVideoStory(ready, poster, text, lifeDays, only, contacts);
-            });
-        connect(conversion, &VideoConversion::failed, this, [this, conversion, opId](const QString& error) {
-            conversion->deleteLater();
-            const QString text = tr("The video cannot be converted: %1").arg(error);
-            if (log_.has(opId)) {
-                log_.finish(opId, false, text);
-            }
-            emit events_.actionFailed(text);
-        });
-        conversion->start();
+    const std::chrono::milliseconds most = std::chrono::seconds(client::kMaxStoryVideoSeconds);
+    const VideoSpan span{std::chrono::milliseconds(std::max<qint64>(0, fromMs)),
+        lengthMs > 0 ? std::min(std::chrono::milliseconds(lengthMs), most) : most};
+    const QString opId = QStringLiteral("story-") + QString::fromStdString(toHex(randomBytes(kStoryOpIdBytes)));
+    // ownership: allowed - this account is the conversion's Qt parent
+    auto* const conversion = new VideoConversion(path, factsOf(path).name, span, this);
+    connect(conversion, &VideoConversion::converting, this, [this, opId] {
+        log_.begin(opId, QStringLiteral("convert"), tr("Story"), tr("Converting..."));
     });
+    connect(conversion, &VideoConversion::progress, this, [this, opId](const double fraction) {
+        log_.update(opId, tr("Converting..."), {}, fraction);
+    });
+    connect(conversion, &VideoConversion::ready, this,
+        [this, conversion, opId, text, lifeDays, only, contacts](const QString& ready) {
+            conversion->deleteLater();
+            if (log_.has(opId)) {
+                log_.finish(opId, true, tr("Done"));
+            }
+            const auto* const grabber = new PosterGrabber(ready, this);
+            connect(grabber, &PosterGrabber::done, this,
+                [this, ready, text, lifeDays, only, contacts](const QByteArray& poster) {
+                    emit commands_.requestPublishVideoStory(ready, poster, text, lifeDays, only, contacts);
+                });
+        });
+    connect(conversion, &VideoConversion::failed, this, [this, conversion, opId](const QString& error) {
+        conversion->deleteLater();
+        const QString text = tr("The video cannot be converted: %1").arg(error);
+        if (log_.has(opId)) {
+            log_.finish(opId, false, text);
+        }
+        emit events_.actionFailed(text);
+    });
+    conversion->start();
 }
 
 void CoreAccount::withPoster(

@@ -464,7 +464,7 @@ public:
     Q_PROPERTY(QVariantMap lastStoryAudience READ lastStoryAudience NOTIFY storiesChanged)
     QVariantMap lastStoryAudience() const { return lastStoryAudience_; }
     Q_INVOKABLE void publishStory(const QString& fileUrl, const QString& text, int lifeDays, bool only,
-        const QStringList& contacts);
+        const QStringList& contacts, const QVariantMap& edit);
     Q_INVOKABLE void deleteStory(const QString& id);
     Q_INVOKABLE void openStory(const QString& author, const QString& id);
     Q_INVOKABLE void replyToStory(const QString& author, const QString& id, const QString& text);

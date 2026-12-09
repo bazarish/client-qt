@@ -139,8 +139,8 @@ signals:
     void requestOpenStory(const QString& author, const QString& id);
     void requestFetchStory(const QString& author, const QString& id);
     void requestSetStoryFetching(bool asItComes);
-    void publishVideoStory(const QString& localPath, const QString& text, int lifeDays, bool only,
-        const QStringList& contacts);
+    void publishVideoStory(const QString& localPath, qint64 fromMs, qint64 lengthMs, const QString& text,
+        int lifeDays, bool only, const QStringList& contacts);
     void requestRenameContact(const QString& peer, const QString& name);
     void requestRemoveContact(const QString& peer);
     void requestClearSaved();

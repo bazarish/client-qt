@@ -28,6 +28,8 @@ QtObject {
     // A filled area: the lightest green under white ink that still holds 4.5:1.
     readonly property color greenFill: light ? "#228716" : green
     readonly property color greenInk:  light ? "#ffffff" : accentInk
+    readonly property color greenFillHover: Qt.darker(greenFill, 1.12)
+    readonly property color greenFillDown: Qt.darker(greenFill, 1.2)
     readonly property color accentInk: light ? "#f2f4f2" : "#11151a"
     readonly property color accent:    light ? "#1b2026" : "#f2f4f2"
     readonly property color accentText: accentInk

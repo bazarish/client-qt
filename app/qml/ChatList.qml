@@ -247,7 +247,7 @@ Item {
                             - (unseenBar.segments - 1) * root.kUnseenBarGap) / unseenBar.segments
                         height: root.kUnseenBarHeight
                         radius: height / 2
-                        color: Theme.accent
+                        color: Theme.green
                     }
                 }
             }
@@ -445,7 +445,7 @@ Item {
                             radius: width / 2
                             color: "transparent"
                             border.width: root.kStoryRing
-                            border.color: stories !== undefined && stories.unseen ? Theme.accent : Theme.border2
+                            border.color: stories !== undefined && stories.unseen ? Theme.green : Theme.border2
                         }
                         Rectangle {
                             readonly property bool online: root.session !== null

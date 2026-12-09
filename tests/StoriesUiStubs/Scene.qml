@@ -60,8 +60,10 @@ ApplicationWindow {
         }
         function storyIsVideo(url) { return String(url).endsWith(".mp4") }
         function storyFileName(url) { return "clip.mp4" }
-        function publishStory(url, text, days, only, contacts) {
-            published = published.concat([[String(url), text, days, only, contacts.join(",")].join("|")])
+        function publishStory(url, text, days, only, contacts, edit) {
+            const part = edit.part ? [edit.part.x, edit.part.y, edit.part.width, edit.part.height]
+                .map(value => value.toFixed(3)).join(",") : edit.fromMs + "+" + edit.lengthMs
+            published = published.concat([[String(url), text, days, only, contacts.join(","), part].join("|")])
         }
         readonly property var pictureOrder: ["p1", "p2", "p3"]
         function pictureBeside(e2eId, step) {

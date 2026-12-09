@@ -1,6 +1,5 @@
 // Bazarish project (c) 2026
 #include "VideoConversion.hpp"
-#include "VideoConverter.hpp"
 #include "AppSettings.hpp"
 #include "PathText.hpp"
 
@@ -53,12 +52,11 @@ bool isConvertedCopy(const QString& path)
     return QFileInfo(path).absolutePath().startsWith(convertedRoot() + QLatin1Char('/'));
 }
 
-VideoConversion::VideoConversion(
-    const QString& from, const QString& name, const std::optional<std::chrono::milliseconds> cut, QObject* parent)
+VideoConversion::VideoConversion(const QString& from, const QString& name, const VideoSpan& span, QObject* parent)
     : QObject(parent)
     , from_(from)
     , name_(name)
-    , cut_(cut)
+    , span_(span)
 {
 }
 
@@ -72,14 +70,14 @@ void VideoConversion::start()
     worker_ = std::jthread([this](const std::stop_token& stop) {
         QString folder;
         try {
-            if (!needsConversion(probeVideo(from_))) {
+            if (!needsConversion(probeVideo(from_), span_)) {
                 Q_EMIT ready(from_);
                 return;
             }
             folder = newJobFolder();
             const QString to = QDir(folder).filePath(QFileInfo(name_).completeBaseName() + kConvertedSuffix);
             Q_EMIT converting();
-            const bool whole = convertVideo(from_, to, cut_, [&](const double fraction) {
+            const bool whole = convertVideo(from_, to, span_, [&](const double fraction) {
                 Q_EMIT progress(fraction);
                 return !stop.stop_requested();
             });

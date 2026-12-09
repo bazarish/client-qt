@@ -3,6 +3,7 @@
 
 #include <QByteArray>
 #include <QImage>
+#include <QRectF>
 #include <QString>
 
 namespace bazarish::app {
@@ -18,5 +19,7 @@ struct PreparedPicture {
 PreparedPicture preparePicture(const QImage& image, const QString& baseName);
 // Applies the camera's orientation tag: the re-encoded bytes carry none.
 PreparedPicture preparePictureFile(const QString& location);
+// part is in fractions of the upright picture.
+PreparedPicture preparePictureFile(const QString& location, const QRectF& part);
 
 }  // namespace bazarish::app

@@ -53,6 +53,7 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QPointer>
+#include <QRectF>
 #include <QMetaMethod>
 #include <QSet>
 #include <QImage>
@@ -1192,20 +1193,22 @@ void SessionController::setStatus(const QString& status)
     emit commands_.requestSetStatus(trimmed);
 }
 
-void SessionController::publishStory(
-    const QString& fileUrl, const QString& text, const int lifeDays, const bool only, const QStringList& contacts)
+void SessionController::publishStory(const QString& fileUrl, const QString& text, const int lifeDays, const bool only,
+    const QStringList& contacts, const QVariantMap& edit)
 {
     const QString source = dialogTarget(fileUrl);
     if (source.isEmpty()) {
         return;
     }
     if (mimeOf(source).startsWith(QStringLiteral("video/"))) {
-        emit commands_.publishVideoStory(source, text, lifeDays, only, contacts);
+        emit commands_.publishVideoStory(source, edit.value(QStringLiteral("fromMs")).toLongLong(),
+            edit.value(QStringLiteral("lengthMs")).toLongLong(), text, lifeDays, only, contacts);
         return;
     }
+    const QRectF part = edit.value(QStringLiteral("part")).toRectF();
     const QPointer<SessionController> self(this);
-    inBackground([self, source, text, lifeDays, only, contacts]() {
-        const PreparedPicture picture = preparePictureFile(source);
+    inBackground([self, source, part, text, lifeDays, only, contacts]() {
+        const PreparedPicture picture = preparePictureFile(source, part);
         QMetaObject::invokeMethod(qApp, [self, picture, text, lifeDays, only, contacts]() {
             if (self.isNull()) {
                 return;

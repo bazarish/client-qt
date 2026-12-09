@@ -65,6 +65,18 @@ try {
     CHECK(qRed(sent.pixel(kTurnedHigh / 2, kTurnedWide / 4)) > kRedLeast);
     CHECK(qRed(sent.pixel(kTurnedHigh / 2, kTurnedWide * 3 / 4)) < kRedLeast);
 
+    const QRectF upperHalf(0, 0, 1, 0.5);
+    const bazarish::app::PreparedPicture upper = bazarish::app::preparePictureFile(path, upperHalf);
+    QImage cropped;
+    CHECK(cropped.loadFromData(upper.bytes));
+    CHECK(cropped.width() == kTurnedHigh && cropped.height() == kTurnedWide / 2);
+    CHECK(qRed(cropped.pixel(kTurnedHigh / 2, kTurnedWide / 4)) > kRedLeast);
+    const bazarish::app::PreparedPicture lower
+        = bazarish::app::preparePictureFile(path, upperHalf.translated(0, upperHalf.height()));
+    CHECK(cropped.loadFromData(lower.bytes));
+    CHECK(qRed(cropped.pixel(kTurnedHigh / 2, kTurnedWide / 4)) < kRedLeast);
+    CHECK(bazarish::app::preparePictureFile(path, QRectF()).isEmpty());
+
     CHECK(!picture.bytes.contains(QByteArrayLiteral("Exif")));
     checkNoMetadata(folder.path(), "JPEG", QImage::Format_RGB32);
     checkNoMetadata(folder.path(), "PNG", QImage::Format_ARGB32);

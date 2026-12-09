@@ -4,8 +4,8 @@
 #include <QObject>
 #include <QString>
 
-#include <chrono>
-#include <optional>
+#include "VideoConverter.hpp"
+
 #include <thread>
 
 namespace bazarish::app {
@@ -16,8 +16,7 @@ bool isConvertedCopy(const QString& path);
 class VideoConversion : public QObject {
     Q_OBJECT
 public:
-    VideoConversion(const QString& from, const QString& name, std::optional<std::chrono::milliseconds> cut,
-        QObject* parent);
+    VideoConversion(const QString& from, const QString& name, const VideoSpan& span, QObject* parent);
     ~VideoConversion() override;
     void start();
 
@@ -30,7 +29,7 @@ signals:
 private:
     QString from_;
     QString name_;
-    std::optional<std::chrono::milliseconds> cut_;
+    VideoSpan span_;
     std::jthread worker_;
 };
 

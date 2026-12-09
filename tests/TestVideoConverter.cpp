@@ -24,6 +24,7 @@ using std::chrono::seconds;
 constexpr std::int64_t kMiB = 1024 * 1024;
 constexpr milliseconds kSourceLength{4000};
 constexpr milliseconds kCut{2000};
+constexpr milliseconds kSkip{1500};
 constexpr milliseconds kSlack{150};
 constexpr int kScaledWidth = 1280;
 constexpr int kScaledHeight = 720;
@@ -92,7 +93,7 @@ try {
     CHECK(dir.isValid());
     const QString cutPath = dir.filePath(QStringLiteral("cut.mp4"));
     std::vector<double> told;
-    CHECK(bazarish::app::convertVideo(source, cutPath, kCut, [&](const double fraction) {
+    CHECK(bazarish::app::convertVideo(source, cutPath, {milliseconds(0), kCut}, [&](const double fraction) {
         told.push_back(fraction);
         return true;
     }));
@@ -110,11 +111,22 @@ try {
     CHECK(cut.streams[1].sampleRate == kSourceRate && cut.streams[1].channels == kStereo);
 
     const QString wholePath = dir.filePath(QStringLiteral("whole.mp4"));
-    CHECK(bazarish::app::convertVideo(source, wholePath, std::nullopt, [](double) { return true; }));
+    CHECK(bazarish::app::convertVideo(source, wholePath, {}, [](double) { return true; }));
     CHECK(near(probe(wholePath).length, kSourceLength));
 
+    const QString middlePath = dir.filePath(QStringLiteral("middle.mp4"));
+    CHECK(bazarish::app::convertVideo(source, middlePath, {kSkip, kCut}, [](double) { return true; }));
+    CHECK(near(probe(middlePath).length, kCut));
+    const QString tailPath = dir.filePath(QStringLiteral("tail.mp4"));
+    CHECK(bazarish::app::convertVideo(source, tailPath, {kSkip, std::nullopt}, [](double) { return true; }));
+    CHECK(near(probe(tailPath).length, kSourceLength - kSkip));
+    CHECK(!bazarish::app::needsConversion({kMiB, seconds(4)}, {}));
+    CHECK(bazarish::app::needsConversion({kMiB, seconds(4)}, {kSkip, std::nullopt}));
+    CHECK(bazarish::app::needsConversion({kMiB, seconds(4)}, {milliseconds(0), kCut}));
+    CHECK(!bazarish::app::needsConversion({kMiB, seconds(4)}, {milliseconds(0), seconds(60)}));
+
     CHECK(!bazarish::app::convertVideo(
-        source, dir.filePath(QStringLiteral("stopped.mp4")), std::nullopt, [](double) { return false; }));
+        source, dir.filePath(QStringLiteral("stopped.mp4")), {}, [](double) { return false; }));
 
     std::fprintf(stderr, "TestVideoConverter passed\n");
     return 0;

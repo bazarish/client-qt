@@ -144,8 +144,8 @@ private:
     void forwardTorrent(const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf);
     std::optional<QString> keepNewTorrentKey(const QString& e2eId);
     void sendMedia(const QString& peer, const QString& path, const QString& replyTo, const QString& e2eId);
-    void publishVideoStory(const QString& path, const QString& text, int lifeDays, bool only,
-        const QStringList& contacts);
+    void publishVideoStory(const QString& path, qint64 fromMs, qint64 lengthMs, const QString& text, int lifeDays,
+        bool only, const QStringList& contacts);
     void sendFile(const QString& peer, const QString& path, const QString& replyTo,
         const QString& e2eId, const QString& text, const QString& partOf);
     bool keepPoster(const QString& e2eId, const QByteArray& poster);

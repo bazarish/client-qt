@@ -348,6 +348,8 @@ if(Qt6_FOUND)
             app/qml/StoryStrip.qml
             app/qml/StoryViewer.qml
             app/qml/StoryComposer.qml
+            app/qml/StoryAudienceWindow.qml
+            app/qml/StoryTrimBar.qml
             app/qml/AccountSwitcher.qml
             app/qml/ConversationView.qml
             app/qml/ImageViewer.qml
@@ -670,7 +672,8 @@ if(Qt6_FOUND)
         add_executable(TestStoriesUi tests/TestStoriesUi.cpp)
         target_compile_definitions(TestStoriesUi PRIVATE
             BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
-            BAZARISH_STORIES_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/StoriesUiStubs")
+            BAZARISH_STORIES_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/StoriesUiStubs"
+            BAZARISH_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
         target_link_libraries(TestStoriesUi PRIVATE bazarish_test_util
             Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
         target_compile_options(TestStoriesUi PRIVATE -Wall -Wextra -Werror)

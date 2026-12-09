@@ -187,7 +187,9 @@ the short side at most 720, AAC at 128 kbit/s, in MP4. The encoder is x264 on a 
 and the phone's own (`h264_mediacodec`) on Android. A smaller and shorter video goes as
 it is. Either way the `moov` box goes first, so the video plays while it arrives
 (`docs-main/api/FileTransfer.md`, *Video*). A story's video is converted by the same
-rule and cut to its first 60 s (`docs-main/Stories.md`). A sound or video sent as a
+rule and keeps the span its author chose, at most 60 s; a span shorter than the whole
+video is always converted (`docs-main/Stories.md`). A story's photo keeps the 9:16 part
+its author framed. A sound or video sent as a
 file plays in its message, from where it is kept, while it arrives (*Files that play*).
 
 A file over the payload limit travels as an encrypted torrent between the clients

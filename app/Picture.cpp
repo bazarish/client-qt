@@ -105,4 +105,18 @@ PreparedPicture preparePictureFile(const QString& location)
     return preparePicture(reader.read(), QFileInfo(location).completeBaseName());
 }
 
+PreparedPicture preparePictureFile(const QString& location, const QRectF& part)
+{
+    QImageReader reader(location);
+    reader.setAutoTransform(true);
+    const QImage image = reader.read();
+    const QRect area = QRect(qRound(part.x() * image.width()), qRound(part.y() * image.height()),
+        qRound(part.width() * image.width()), qRound(part.height() * image.height()))
+                           .intersected(image.rect());
+    if (area.isEmpty()) {
+        return {};
+    }
+    return preparePicture(image.copy(area), QFileInfo(location).completeBaseName());
+}
+
 }  // namespace bazarish::app
