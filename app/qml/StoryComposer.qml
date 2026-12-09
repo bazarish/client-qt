@@ -117,10 +117,10 @@ WindowPopup {
         videoOutput: output
         audioOutput: AudioOutput { }
         loops: MediaPlayer.Infinite
-        onDurationChanged: if (duration > 0 && trim.duration === 0) { trim.reset(duration) }
+        onDurationChanged: if (player.duration > 0 && trim.duration === 0) { trim.reset(player.duration) }
         onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && root.opened && root.step === 0) { player.play() }
         onPositionChanged: {
-            if (!trim.dragging && trim.duration > 0 && (position >= trim.to || position < trim.from)) {
+            if (!trim.dragging && trim.duration > 0 && (player.position >= trim.to || player.position < trim.from)) {
                 player.position = trim.from
             }
         }

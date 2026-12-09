@@ -436,16 +436,14 @@ Item {
                         kind: root.session && root.session.contactsRevision >= 0
                             ? root.session.contactKind(model.fingerprint) : ""
                         size: 44
-                        Rectangle {
-                            readonly property var stories: root.storyGroupOf(chatRow.peer)
-                            visible: stories !== undefined
+                        StoryRing {
+                            readonly property var group: root.storyGroupOf(chatRow.peer)
+                            visible: group !== undefined
                             anchors.centerIn: parent
                             width: parent.width + 2 * (root.kStoryRing + root.kStoryRingGap)
                             height: width
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: root.kStoryRing
-                            border.color: stories !== undefined && stories.unseen ? Theme.green : Theme.border2
+                            thickness: root.kStoryRing
+                            stories: group !== undefined ? group.stories : []
                         }
                         Rectangle {
                             readonly property bool online: root.session !== null

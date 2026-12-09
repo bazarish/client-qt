@@ -213,6 +213,13 @@ try {
     CHECK(mine->mapToScene({}).x() < bob->mapToScene({}).x());
     CHECK(bob->mapToScene({}).x() < carol->mapToScene({}).x());
     CHECK(shownWithText(strip, QStringLiteral("Dan")) == nullptr);
+    QList<int> rings;
+    for (QQuickItem* const item : descendants(strip)) {
+        if (isA(item, "StoryRing") && item->isVisible()) {
+            rings << item->property("count").toInt();
+        }
+    }
+    CHECK((rings == QList<int>{2, 3, 1}));
 
     click(window, bob);
     CHECK(viewer->property("opened").toBool());

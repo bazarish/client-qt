@@ -420,6 +420,7 @@ if(Qt6_FOUND)
             app/qml/components/QrScanButton.qml
             app/qml/components/AvatarCropDialog.qml
             app/qml/components/Toggle.qml
+            app/qml/components/StoryRing.qml
             app/qml/components/ContextMenu.qml
             app/qml/components/Fingerprint.qml
             app/qml/components/MiddleElided.qml

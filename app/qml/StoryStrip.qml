@@ -56,13 +56,11 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: root.kCircle + 2 * (root.kRing + root.kRingGap)
                     implicitHeight: implicitWidth
-                    Rectangle {
+                    StoryRing {
                         anchors.fill: parent
-                        radius: width / 2
-                        color: "transparent"
                         visible: !cell.add
-                        border.width: root.kRing
-                        border.color: cell.modelData.unseen ? Theme.green : Theme.border2
+                        thickness: root.kRing
+                        stories: cell.modelData.stories
                     }
                     Avatar {
                         visible: !cell.add
