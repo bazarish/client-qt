@@ -52,6 +52,29 @@ Item {
     readonly property int kStoryRingGap: 2
     readonly property var storyGroups: Stories.groups(root.session ? root.session.stories : [],
         App.storiesInBackground)
+    readonly property int unseenStories: root.storyGroups.reduce((sum, group) => sum
+        + (group.mine ? 0 : group.stories.filter(story => !story.seen).length), 0)
+    readonly property int kFoldMs: 180
+    readonly property real kFoldOpenShare: 0.5
+    readonly property int kFoldCloseScroll: 4
+    readonly property int kUnseenBarHeight: 3
+    readonly property int kUnseenBarGap: 3
+    readonly property int kUnseenBarMinSegment: 6
+    readonly property int kUnseenBarMargin: 8
+    property bool storiesOpen: false
+    property real storyPull: 0
+    onSessionChanged: {
+        root.storiesOpen = false
+        root.storyPull = 0
+    }
+
+    function setStoriesOpen(open) {
+        if (root.storiesOpen === open) {
+            return
+        }
+        root.storiesOpen = open
+        App.tapFeedback()
+    }
 
     function storyGroupOf(peer) {
         return root.storyGroups.find(group => !group.mine && group.author === peer)
@@ -177,13 +200,58 @@ Item {
         }
         Hairline { }
 
-        StoryStrip {
+        Item {
+            id: storyFold
             Layout.fillWidth: true
-            session: root.session
-            onPublishRequested: App.mobile ? App.pickStoryMedia() : storyDialog.open()
-            onOpened: (groups, index) => storyViewer.show(groups, index)
+            property real shown: root.storiesOpen ? strip.implicitHeight
+                : Math.min(strip.implicitHeight, root.storyPull)
+            Layout.preferredHeight: shown
+            visible: shown > 0
+            clip: true
+            Behavior on shown {
+                enabled: !list.dragging
+                NumberAnimation { duration: root.kFoldMs; easing.type: Easing.OutCubic }
+            }
+            StoryStrip {
+                id: strip
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: implicitHeight
+                session: root.session
+                onPublishRequested: App.mobile ? App.pickStoryMedia() : storyDialog.open()
+                onOpened: (groups, index) => storyViewer.show(groups, index)
+            }
         }
-        Hairline { }
+        Hairline { visible: storyFold.visible }
+
+        Item {
+            id: unseenBar
+            Layout.fillWidth: true
+            visible: !root.storiesOpen && root.unseenStories > 0
+            implicitHeight: root.kUnseenBarHeight + root.kUnseenBarMargin
+            readonly property int segments: Math.max(1, Math.min(root.unseenStories,
+                Math.floor((width - 2 * root.kUnseenBarMargin + root.kUnseenBarGap)
+                    / (root.kUnseenBarMinSegment + root.kUnseenBarGap))))
+            Row {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: root.kUnseenBarMargin
+                anchors.rightMargin: root.kUnseenBarMargin
+                spacing: root.kUnseenBarGap
+                Repeater {
+                    model: unseenBar.segments
+                    delegate: Rectangle {
+                        width: (unseenBar.width - 2 * root.kUnseenBarMargin
+                            - (unseenBar.segments - 1) * root.kUnseenBarGap) / unseenBar.segments
+                        height: root.kUnseenBarHeight
+                        radius: height / 2
+                        color: Theme.accent
+                    }
+                }
+            }
+        }
 
         Rectangle {
             Layout.fillWidth: true
@@ -259,7 +327,30 @@ Item {
             Layout.fillHeight: true
             clip: true
             model: root.session ? root.session.chatList : null
-            ScrollBoost { flickable: list }
+            boundsMovement: Flickable.StopAtBounds
+            ScrollBoost {
+                flickable: list
+                onWheeledAtEdge: up => root.setStoriesOpen(up)
+            }
+            onVerticalOvershootChanged: {
+                if (!list.dragging) {
+                    return
+                }
+                if (list.verticalOvershoot < 0 && !root.storiesOpen) {
+                    root.storyPull = -list.verticalOvershoot
+                } else if (list.verticalOvershoot > root.kFoldCloseScroll && root.storiesOpen) {
+                    root.setStoriesOpen(false)
+                }
+            }
+            onDraggingChanged: {
+                if (list.dragging) {
+                    return
+                }
+                if (root.storyPull >= strip.implicitHeight * root.kFoldOpenShare) {
+                    root.setStoriesOpen(true)
+                }
+                root.storyPull = 0
+            }
             topMargin: Theme.rowInset / 2
             bottomMargin: Theme.rowInset / 2
             readonly property real gutter: chatBar.visible ? chatBar.width : 0
@@ -283,7 +374,12 @@ Item {
                 root.session.setVisibleChats(peers)
             }
             Timer { id: visibleSettle; interval: root.kVisibleSettleMs; onTriggered: list.reportVisible() }
-            onContentYChanged: visibleSettle.restart()
+            onContentYChanged: {
+                visibleSettle.restart()
+                if (root.storiesOpen && list.contentY - (list.originY - list.topMargin) > root.kFoldCloseScroll) {
+                    root.setStoriesOpen(false)
+                }
+            }
             onHeightChanged: visibleSettle.restart()
             onCountChanged: visibleSettle.restart()
             onVisibleChanged: visibleSettle.restart()

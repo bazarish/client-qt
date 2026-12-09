@@ -25,6 +25,7 @@ public:
     static bool copyPicture(const QByteArray& bytes, const QString& suffix);
     static QString clipboardPicture();
     static void holdFeedback();
+    static void tapFeedback();
     static void openFullScreenCallsSettings();
     static bool linksHandled();
     static void openLinkSettings();

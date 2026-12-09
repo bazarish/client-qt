@@ -1088,6 +1088,13 @@ void AppController::holdFeedback() const
 #endif
 }
 
+void AppController::tapFeedback() const
+{
+#ifdef Q_OS_ANDROID
+    AndroidWindow::tapFeedback();
+#endif
+}
+
 bool AppController::clipboardOffersPaste(const bool pictures) const
 {
 #ifdef Q_OS_ANDROID

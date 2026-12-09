@@ -5,6 +5,7 @@ import Bazarish
 Item {
     id: boost
     required property Flickable flickable
+    signal wheeledAtEdge(bool up)
 
     readonly property int kStreakMs: 700
     readonly property real kStreakGain: 0.5
@@ -97,6 +98,10 @@ Item {
             if (event.angleDelta.y === 0) {
                 event.accepted = false
                 return
+            }
+            const up = event.angleDelta.y > 0
+            if (boost.gliding === 0 && (up ? boost.flickable.atYBeginning : boost.flickable.atYEnd)) {
+                boost.wheeledAtEdge(up)
             }
             boost.flickable.cancelFlick()
             boost.gliding -= boost.kNotchPixels * event.angleDelta.y / boost.kNotchAngle

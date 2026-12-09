@@ -484,6 +484,15 @@ public final class Window {
             .performHapticFeedback(HapticFeedbackConstants.LONG_PRESS));
     }
 
+    public static void tapFeedback() {
+        Activity activity = window.get();
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(() -> activity.getWindow().getDecorView()
+            .performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
+    }
+
     public static boolean fullScreenCallsRestricted() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
             && !app.getSystemService(NotificationManager.class).canUseFullScreenIntent();

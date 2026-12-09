@@ -257,6 +257,11 @@ void AndroidWindow::holdFeedback()
     QJniObject::callStaticMethod<void>(kWindow, "holdFeedback", "()V");
 }
 
+void AndroidWindow::tapFeedback()
+{
+    QJniObject::callStaticMethod<void>(kWindow, "tapFeedback", "()V");
+}
+
 bool AndroidWindow::fullScreenCallsRestricted()
 {
     return QJniObject::callStaticMethod<jboolean>(kWindow, "fullScreenCallsRestricted", "()Z");
