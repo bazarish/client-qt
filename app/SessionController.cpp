@@ -365,10 +365,12 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
     connect(&events_, &AccountEvents::opChanged, this, [this](const OperationRow& row) {
         operations_.upsert(row);
         emit operationsChanged();
+        emit aliasChanged();
     });
     connect(&events_, &AccountEvents::opRemoved, this, [this](const QString& id) {
         operations_.remove(id);
         emit operationsChanged();
+        emit aliasChanged();
     });
     connect(&events_, &AccountEvents::presence, this,
         [this](const bool online, const bool reachable, const QString& gatewayRefusal,
@@ -2283,6 +2285,11 @@ void SessionController::setAliasBinding(const QString& alias, const bool on)
     emit commands_.requestSetAliasBinding(alias, on);
 }
 
+bool SessionController::aliasBusy() const
+{
+    return aliasBusy_ || operations_.runningCount(kAliasOpKind) > 0;
+}
+
 void SessionController::refreshAliasWallet()
 {
     if (aliasBusy_) {
@@ -2306,6 +2313,11 @@ void SessionController::redeemAliasDeposit(const QString& id)
 void SessionController::quoteAliasDeposit(const QString& id)
 {
     emit commands_.requestQuoteAliasDeposit(id);
+}
+
+void SessionController::checkAliasDeposit(const QString& id)
+{
+    emit commands_.requestCheckAliasDeposit(id);
 }
 
 QString SessionController::aliasDepositXmr(

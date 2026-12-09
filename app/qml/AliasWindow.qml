@@ -17,14 +17,19 @@ WindowPopup {
         }
         return null
     }
-    readonly property bool canAct: session !== null && session.connected && session.primaryDevice
+    readonly property bool busy: session !== null && session.aliasBusy
+    readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
     readonly property int kRenewYears: 1
     property string offerCode: ""
+    property string offerFor: ""
     hugsContent: true
     margins: Theme.spacing
     onOpened: {
-        offerCode = ""
-        offerReceiving.text = ""
+        if (root.offerFor !== root.alias) {
+            root.offerCode = ""
+            root.offerFor = ""
+            offerReceiving.text = ""
+        }
     }
     onHoldingChanged: {
         if (root.opened && root.holding === null) {
@@ -38,6 +43,7 @@ WindowPopup {
         function onAliasCodeReady(kind, code) {
             if (kind !== "receive") {
                 root.offerCode = code
+                root.offerFor = root.alias
             }
         }
     }
@@ -114,6 +120,7 @@ WindowPopup {
                 onClicked: root.session.offerAlias(root.alias, offerReceiving.displayText)
             }
             AliasCodeBox { code: root.offerCode }
+            AliasBusyNote { busy: root.busy }
             AliasSyncNote { }
         }
     }

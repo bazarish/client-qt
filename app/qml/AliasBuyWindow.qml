@@ -8,15 +8,30 @@ WindowPopup {
     id: root
     property var session: null
     readonly property var wallet: session ? session.aliasWallet : ({})
-    readonly property bool canAct: session !== null && session.connected && session.primaryDevice
+    readonly property bool busy: session !== null && session.aliasBusy
+    readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
     readonly property int kBuyYears: 1
     readonly property string typed: buyName.displayText.trim()
     readonly property string problem: session && typed.length > 0 ? session.aliasProblem(typed) : ""
     readonly property int price: session && typed.length > 0 && problem.length === 0
         ? session.aliasPriceUsd(typed) : 0
+    readonly property var held: session ? session.aliasHoldings : []
+    property string buying: ""
     hugsContent: true
     margins: Theme.spacing
-    onOpened: buyName.text = ""
+    onOpened: {
+        if (root.buying.length === 0) {
+            buyName.text = ""
+        }
+    }
+    onHeldChanged: {
+        const bought = root.held.some(row => row.alias + (row.word.length > 0 ? "-" + row.word : "") === root.buying)
+        if (root.buying.length > 0 && bought) {
+            root.buying = ""
+            buyName.text = ""
+            root.close()
+        }
+    }
 
     contentItem: ColumnLayout {
         spacing: 0
@@ -49,7 +64,7 @@ WindowPopup {
                     : (root.price > 0 ? qsTr("%1 USD a year").arg(root.price) : "")
             }
             Label {
-                text: qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd !== undefined ? root.wallet.balanceUsd : "...")
+                text: root.wallet.balanceUsd !== undefined ? qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd) : "..."
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true
@@ -61,10 +76,11 @@ WindowPopup {
                 enabled: root.canAct && root.price > 0 && root.wallet.balanceUsd !== undefined
                     && root.wallet.balanceUsd >= root.price
                 onClicked: {
+                    root.buying = root.typed.toLowerCase()
                     root.session.buyAlias(buyName.displayText, root.kBuyYears)
-                    root.close()
                 }
             }
+            AliasBusyNote { busy: root.busy }
             AliasSyncNote { }
         }
     }

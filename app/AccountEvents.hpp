@@ -39,6 +39,8 @@ struct ContactState {
     friend bool operator==(const ContactState&, const ContactState&) = default;
 };
 
+inline const QString kAliasOpKind = QStringLiteral("alias");
+
 struct OperationRow {
     QString id;
     QString kind;

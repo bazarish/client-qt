@@ -9,34 +9,48 @@ WindowPopup {
     property var session: null
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property var deposits: wallet.deposits ? wallet.deposits : []
-    readonly property bool canAct: session !== null && session.connected && session.primaryDevice
+    readonly property var newest: deposits.length > 0 ? deposits[0] : null
+    readonly property var earlier: deposits.slice(1)
+    readonly property bool busy: session !== null && session.aliasBusy
+    readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
     readonly property int kCopiedMs: 1500
     readonly property int kSecondsPerMinute: 60
     readonly property int kTickMs: 1000
     readonly property int kMsPerSecond: 1000
+    readonly property int kPollMs: 30000
     readonly property int kClockDigits: 2
     readonly property string kDefaultDepositUsd: "10"
     readonly property int kMaxDepositUsd: 100000
     property int nowSecs: 0
-    property var askedFor: ({})
+    property var askedQuote: ({})
+    property var askedState: ({})
     hugsContent: true
     margins: Theme.spacing
 
     function tick() {
         root.nowSecs = Math.floor(Date.now() / root.kMsPerSecond)
     }
-    function refreshQuotes() {
-        if (!root.opened || !root.canAct) {
+    function quoted(deposit) {
+        return deposit !== null && deposit.quoteUntil !== undefined && deposit.quoteUntil > root.nowSecs
+    }
+    function refreshQuote() {
+        const deposit = root.newest
+        if (!root.opened || !root.canAct || deposit === null || !deposit.known || root.quoted(deposit)) {
             return
         }
-        for (const deposit of root.deposits) {
-            const until = deposit.quoteUntil !== undefined ? deposit.quoteUntil : 0
-            if (!deposit.known || until > root.nowSecs || root.askedFor[deposit.id] === until) {
-                continue
-            }
-            root.askedFor[deposit.id] = until
-            root.session.quoteAliasDeposit(deposit.id)
+        const until = deposit.quoteUntil !== undefined ? deposit.quoteUntil : 0
+        if (root.askedQuote[deposit.id] === until) {
+            return
         }
+        root.askedQuote[deposit.id] = until
+        root.session.quoteAliasDeposit(deposit.id)
+    }
+    function askState(deposit) {
+        if (root.askedState[deposit.id] === true) {
+            return
+        }
+        root.askedState[deposit.id] = true
+        root.session.checkAliasDeposit(deposit.id)
     }
     function countdown(until) {
         const left = Math.max(0, until - root.nowSecs)
@@ -47,11 +61,14 @@ WindowPopup {
         return "monero:" + address + (xmr.length > 0 ? "?tx_amount=" + xmr : "")
     }
 
-    onDepositsChanged: root.refreshQuotes()
+    onDepositsChanged: root.refreshQuote()
+    onAboutToShow: {
+        root.askedQuote = ({})
+        root.askedState = ({})
+    }
     onOpened: {
-        root.askedFor = ({})
         root.tick()
-        root.refreshQuotes()
+        root.refreshQuote()
     }
 
     Timer {
@@ -60,7 +77,17 @@ WindowPopup {
         running: root.opened
         onTriggered: {
             root.tick()
-            root.refreshQuotes()
+            root.refreshQuote()
+        }
+    }
+    Timer {
+        interval: root.kPollMs
+        repeat: true
+        running: root.opened && root.quoted(root.newest)
+        onTriggered: {
+            if (root.canAct) {
+                root.session.checkAliasDeposit(root.newest.id)
+            }
         }
     }
 
@@ -77,6 +104,21 @@ WindowPopup {
         Layout.fillWidth: true
     }
 
+    component CopyButton: IconButton {
+        id: copyButton
+        property string value: ""
+        property bool copied: false
+        iconName: copied ? "check" : "copy"
+        tint: copied ? Theme.success : Theme.textDim
+        Accessible.name: qsTr("Copy")
+        onClicked: {
+            App.copyText(copyButton.value)
+            copyButton.copied = true
+            copiedTimer.restart()
+        }
+        Timer { id: copiedTimer; interval: root.kCopiedMs; onTriggered: copyButton.copied = false }
+    }
+
     contentItem: ColumnLayout {
         spacing: 0
 
@@ -85,138 +127,216 @@ WindowPopup {
             onCloseClicked: root.close()
         }
 
-        ScrollColumn {
+        ListView {
+            id: list
             Layout.fillWidth: true
             Layout.fillHeight: true
-            inset: Theme.contentInset
+            implicitHeight: contentHeight + topMargin + bottomMargin
+            clip: true
+            topMargin: Theme.contentInset
+            bottomMargin: Theme.contentInset
             spacing: 8
+            model: root.earlier
+            ScrollBar.vertical: ScrollBar { }
 
-            Label {
-                text: qsTr("%1 USD").arg(root.wallet.balanceUsd !== undefined ? root.wallet.balanceUsd : "...")
-                color: Theme.text
-                font.pixelSize: Theme.fontLarge
-                Layout.fillWidth: true
-            }
-            Hint {
-                text: qsTr("The wallet is paid in Monero through a deposit address")
-            }
-            FormField {
-                id: depositUsd
-                visible: root.deposits.length > 0
-                Layout.fillWidth: true
-                label: qsTr("USD into the wallet")
-                text: root.kDefaultDepositUsd
-                validator: IntValidator { bottom: 1; top: root.kMaxDepositUsd }
-                inputField.inputMethodHints: Qt.ImhDigitsOnly
-            }
-            Repeater {
-                model: root.deposits
-                delegate: ColumnLayout {
-                    id: depositRow
-                    required property var modelData
-                    property bool copied: false
-                    property bool amountCopied: false
-                    readonly property bool quoted: modelData.quoteUntil !== undefined
-                        && modelData.quoteUntil > root.nowSecs
-                    readonly property string xmr: quoted
-                        ? root.session.aliasDepositXmr(modelData.rate, modelData.leftoverMicroUsd,
-                            modelData.feeUsd, parseInt(depositUsd.text) || 0)
-                        : ""
+            header: ColumnLayout {
+                id: head
+                readonly property var deposit: root.newest
+                readonly property bool quoted: root.quoted(deposit)
+                readonly property string xmr: quoted
+                    ? root.session.aliasDepositXmr(deposit.rate, deposit.leftoverMicroUsd,
+                        deposit.feeUsd, parseInt(depositUsd.text) || 0)
+                    : ""
+                x: Theme.contentInset
+                width: list.width - 2 * Theme.contentInset
+                spacing: 8
+
+                Label {
+                    text: root.wallet.balanceUsd !== undefined ? qsTr("%1 USD").arg(root.wallet.balanceUsd) : "..."
+                    color: Theme.text
+                    font.pixelSize: Theme.fontLarge
                     Layout.fillWidth: true
-                    spacing: 4
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 4
-                        MiddleElided {
-                            full: depositRow.modelData.address
-                            color: Theme.text
+                }
+                Hint {
+                    text: qsTr("The wallet is paid in Monero through a deposit address")
+                }
+                Hint {
+                    visible: head.deposit === null
+                    text: qsTr("No deposits yet")
+                }
+                MenuButton {
+                    visible: head.deposit === null
+                    Layout.fillWidth: true
+                    primary: true
+                    iconName: "plus"
+                    text: qsTr("New deposit address")
+                    enabled: root.canAct
+                    onClicked: root.session.openAliasDeposit()
+                }
+
+                Rectangle {
+                    visible: head.deposit !== null
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    implicitHeight: payColumn.implicitHeight + 2 * Theme.contentInset
+                    radius: 10
+                    color: Theme.surface
+                    border.color: Theme.controlEdge
+                    ColumnLayout {
+                        id: payColumn
+                        anchors.fill: parent
+                        anchors.margins: Theme.contentInset
+                        spacing: 8
+                        FormField {
+                            id: depositUsd
                             Layout.fillWidth: true
+                            label: qsTr("USD into the wallet")
+                            text: root.kDefaultDepositUsd
+                            validator: IntValidator { bottom: 1; top: root.kMaxDepositUsd }
+                            inputField.inputMethodHints: Qt.ImhDigitsOnly
                         }
-                        IconButton {
-                            iconName: depositRow.copied ? "check" : "copy"
-                            tint: depositRow.copied ? Theme.success : Theme.textDim
-                            Accessible.name: qsTr("Copy")
-                            onClicked: {
-                                App.copyText(depositRow.modelData.address)
-                                depositRow.copied = true
-                                addressCopied.restart()
-                            }
-                            Timer { id: addressCopied; interval: root.kCopiedMs; onTriggered: depositRow.copied = false }
-                        }
-                        IconButton {
-                            iconName: "qr"
-                            tint: Theme.textDim
-                            onClicked: {
-                                depositQr.link = root.moneroUri(depositRow.modelData.address, depositRow.xmr)
-                                depositQr.open()
-                            }
-                        }
-                    }
-                    Hint {
-                        visible: depositRow.modelData.known
-                        text: qsTr("Received: %1 USD").arg(depositRow.modelData.credited)
-                    }
-                    RowLayout {
-                        visible: depositRow.xmr.length > 0
-                        Layout.fillWidth: true
-                        spacing: 4
-                        Label {
-                            text: qsTr("Send exactly %1 XMR").arg(depositRow.xmr)
-                            color: Theme.text
-                            wrapMode: Text.WrapAnywhere
+                        RowLayout {
+                            visible: head.xmr.length > 0
                             Layout.fillWidth: true
-                        }
-                        IconButton {
-                            iconName: depositRow.amountCopied ? "check" : "copy"
-                            tint: depositRow.amountCopied ? Theme.success : Theme.textDim
-                            Accessible.name: qsTr("Copy")
-                            onClicked: {
-                                App.copyText(depositRow.xmr)
-                                depositRow.amountCopied = true
-                                amountCopiedTimer.restart()
+                            spacing: 4
+                            Label {
+                                text: qsTr("Send exactly %1 XMR").arg(head.xmr)
+                                color: Theme.text
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.WrapAnywhere
+                                Layout.fillWidth: true
                             }
-                            Timer {
-                                id: amountCopiedTimer
-                                interval: root.kCopiedMs
-                                onTriggered: depositRow.amountCopied = false
+                            CopyButton { value: head.xmr }
+                        }
+                        Hint {
+                            visible: head.xmr.length > 0 && head.deposit.feeUsd > 0
+                            text: visible ? qsTr("Including a one-time %1 USD for the wallet").arg(head.deposit.feeUsd) : ""
+                        }
+                        Hint {
+                            visible: head.deposit !== null && head.deposit.known && !head.quoted
+                            text: qsTr("No fixed rate yet")
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            MiddleElided {
+                                full: head.deposit !== null ? head.deposit.address : ""
+                                color: Theme.text
+                                Layout.fillWidth: true
+                            }
+                            CopyButton { value: head.deposit !== null ? head.deposit.address : "" }
+                            IconButton {
+                                iconName: "qr"
+                                tint: Theme.textDim
+                                Accessible.name: qsTr("Deposit address")
+                                onClicked: {
+                                    depositQr.link = root.moneroUri(head.deposit.address, head.xmr)
+                                    depositQr.open()
+                                }
                             }
                         }
+                        Hint {
+                            visible: head.quoted
+                            text: head.quoted
+                                ? qsTr("1 XMR = %1 USD, fixed for %2").arg(head.deposit.rateText)
+                                    .arg(root.countdown(head.deposit.quoteUntil))
+                                : ""
+                        }
+                        Hint {
+                            visible: head.deposit !== null && head.deposit.known
+                            text: visible ? qsTr("Received: %1 USD").arg(head.deposit.credited) : ""
+                        }
+                        MenuButton {
+                            visible: head.deposit !== null && head.deposit.known && head.deposit.takeable > 0
+                            Layout.fillWidth: true
+                            primary: true
+                            text: visible ? qsTr("Take %1 USD into the wallet").arg(head.deposit.takeable) : ""
+                            enabled: root.canAct
+                            onClicked: root.session.redeemAliasDeposit(head.deposit.id)
+                        }
                     }
-                    Hint {
-                        visible: depositRow.xmr.length > 0 && depositRow.modelData.feeUsd > 0
-                        text: qsTr("Including a one-time %1 USD for the wallet").arg(depositRow.modelData.feeUsd)
+                }
+                AliasBusyNote { busy: root.busy }
+                Label {
+                    visible: root.earlier.length > 0
+                    text: qsTr("Earlier deposits")
+                    color: Theme.text
+                    font.weight: Font.DemiBold
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                }
+            }
+
+            delegate: Item {
+                id: depositRow
+                required property var modelData
+                width: ListView.view.width
+                implicitHeight: depositCard.implicitHeight
+                readonly property bool wanted: root.opened && !depositRow.modelData.known
+                onWantedChanged: {
+                    if (depositRow.wanted) {
+                        root.askState(depositRow.modelData)
                     }
-                    Hint {
-                        visible: depositRow.quoted
-                        text: qsTr("1 XMR = %1 USD, fixed for %2").arg(depositRow.modelData.rateText ? depositRow.modelData.rateText : "")
-                            .arg(root.countdown(depositRow.modelData.quoteUntil ? depositRow.modelData.quoteUntil : 0))
+                }
+                Component.onCompleted: {
+                    if (depositRow.wanted) {
+                        root.askState(depositRow.modelData)
                     }
-                    Hint {
-                        visible: depositRow.modelData.known && !depositRow.quoted
-                        text: qsTr("No fixed rate yet")
-                    }
-                    MenuButton {
-                        visible: depositRow.modelData.known && depositRow.modelData.takeable > 0
-                        Layout.fillWidth: true
-                        positive: true
-                        text: qsTr("Take %1 USD into the wallet").arg(depositRow.modelData.takeable)
-                        enabled: root.canAct
-                        onClicked: root.session.redeemAliasDeposit(depositRow.modelData.id)
+                }
+                Rectangle {
+                    id: depositCard
+                    x: Theme.contentInset
+                    width: parent.width - 2 * Theme.contentInset
+                    implicitHeight: rowColumn.implicitHeight + 2 * Theme.contentInset
+                    radius: 10
+                    color: Theme.surface
+                    border.color: Theme.controlEdge
+                    ColumnLayout {
+                        id: rowColumn
+                        anchors.fill: parent
+                        anchors.margins: Theme.contentInset
+                        spacing: 4
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            MiddleElided {
+                                full: depositRow.modelData.address
+                                color: Theme.text
+                                Layout.fillWidth: true
+                            }
+                            CopyButton { value: depositRow.modelData.address }
+                        }
+                        Hint {
+                            text: depositRow.modelData.known
+                                ? qsTr("Received: %1 USD").arg(depositRow.modelData.credited) : "..."
+                        }
+                        MenuButton {
+                            visible: depositRow.modelData.known && depositRow.modelData.takeable > 0
+                            Layout.fillWidth: true
+                            positive: true
+                            text: qsTr("Take %1 USD into the wallet").arg(depositRow.modelData.takeable)
+                            enabled: root.canAct
+                            onClicked: root.session.redeemAliasDeposit(depositRow.modelData.id)
+                        }
                     }
                 }
             }
-            Hint {
-                visible: root.deposits.length === 0
-                text: qsTr("No deposits yet")
+
+            footer: ColumnLayout {
+                x: Theme.contentInset
+                width: list.width - 2 * Theme.contentInset
+                spacing: 8
+                MenuButton {
+                    visible: root.newest !== null
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    iconName: "plus"
+                    text: qsTr("New deposit address")
+                    enabled: root.canAct
+                    onClicked: root.session.openAliasDeposit()
+                }
+                AliasSyncNote { Layout.topMargin: 8 }
             }
-            MenuButton {
-                Layout.fillWidth: true
-                iconName: "plus"
-                text: qsTr("New deposit address")
-                enabled: root.canAct
-                onClicked: root.session.openAliasDeposit()
-            }
-            AliasSyncNote { }
         }
     }
 }

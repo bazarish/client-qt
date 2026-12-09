@@ -1,0 +1,63 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import Bazarish
+
+ApplicationWindow {
+    width: 600
+    height: 700
+    visible: true
+    readonly property int kAliases: 500
+    readonly property int kDeposits: 300
+    readonly property int kQuoteSeconds: 3600
+    readonly property int kMsPerSecond: 1000
+
+    function heldRows() {
+        const rows = []
+        for (let i = 0; i < kAliases; ++i) {
+            rows.push({ alias: "name" + i, word: i % 2 === 0 ? "" : "word", term: "until 2027-12-09",
+                resolving: i % 3 === 0 })
+        }
+        return rows
+    }
+    function depositRows() {
+        const rows = []
+        for (let i = 0; i < kDeposits; ++i) {
+            rows.push({ id: "dep" + i, address: "8" + "A".repeat(80) + i, known: i === 0, credited: "0.00",
+                takeable: 0, feeUsd: 0, leftoverMicroUsd: 0 })
+        }
+        rows[0].rate = 346600000
+        rows[0].rateText = "346.60"
+        rows[0].quoteUntil = Math.floor(Date.now() / kMsPerSecond) + kQuoteSeconds
+        return rows
+    }
+
+    QtObject {
+        id: session
+        objectName: "session"
+        property bool connected: true
+        property bool primaryDevice: true
+        property bool aliasBusy: false
+        property string aliasNote: ""
+        property var aliasHoldings: heldRows()
+        property var aliasWallet: ({ balanceUsd: 90, ready: true, deposits: depositRows() })
+        property var checked: []
+        property int refreshes: 0
+        signal aliasCodeReady(string kind, string code)
+        function refreshAliasWallet() { refreshes += 1 }
+        function checkAliasDeposit(id) { checked = checked.concat([id]) }
+        function quoteAliasDeposit(id) {}
+        function openAliasDeposit() {}
+        function redeemAliasDeposit(id) {}
+        function aliasDepositXmr(rate, leftover, fee, usd) { return "0.028851702" }
+        function aliasProblem(name) { return "" }
+        function aliasPriceUsd(name) { return 5 }
+        function buyAlias(name, years) {}
+        function renewAlias(alias) {}
+        function setAliasBinding(alias, on) {}
+        function makeAliasReceivingCode(name) {}
+        function offerAlias(alias, code) {}
+        function acceptAlias(name, code) {}
+    }
+    AliasesPage { objectName: "aliases"; session: session }
+}

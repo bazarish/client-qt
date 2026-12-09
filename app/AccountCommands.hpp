@@ -15,6 +15,7 @@ inline const QSet<QByteArray> kSelfDescribingCommands = {
     "requestConnect", "requestSendText", "requestSendFile", "requestSendFileBytes", "requestSendMedia",
     "requestSendPicture", "requestSendVoice", "requestSendCallback", "requestSendCommand",
     "requestAddByInvite", "requestAddByAlias", "requestAcceptContact", "requestQuoteAliasDeposit",
+    "requestCheckAliasDeposit",
     "requestExport", "requestSaveAttachment",
     "requestPublishThisDeviceAddress", "requestPublishFreshAddress",
     "requestRevokeDevice", "requestClearDeviceQueue", "requestLeaveAccount", "requestReviewDevices",
@@ -194,6 +195,7 @@ signals:
     void requestOpenAliasDeposit();
     void requestRedeemAliasDeposit(const QString& id);
     void requestQuoteAliasDeposit(const QString& id);
+    void requestCheckAliasDeposit(const QString& id);
     void requestBuyAlias(const QString& nameWithWord, int years);
     void requestRenewAlias(const QString& alias);
     void requestAliasReceivingCode(const QString& nameWithWord);

@@ -7474,6 +7474,24 @@
       "es": "lleva aquí",
       "zh": "指向这里",
       "ar": "يقود إلى هنا"
+    },
+    "Waiting for the registry": {
+      "ru": "Ждём ответа реестра",
+      "es": "Esperando al registro",
+      "zh": "正在等待注册表",
+      "ar": "بانتظار السجل"
+    },
+    "An alias is received into the wallet, it opens with the first deposit": {
+      "ru": "Алиас принимается в кошелёк, он открывается с первым депозитом",
+      "es": "El alias se recibe en el monedero, que se abre con el primer depósito",
+      "zh": "别名会收入钱包，钱包随首次充值开通",
+      "ar": "يُستلم الاسم المستعار في المحفظة، وهي تُفتح مع أول إيداع"
+    },
+    "Earlier deposits": {
+      "ru": "Прежние депозиты",
+      "es": "Depósitos anteriores",
+      "zh": "以前的充值",
+      "ar": "إيداعات سابقة"
     }
   }
 }

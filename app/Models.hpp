@@ -191,7 +191,7 @@ public:
 
     void upsert(const OperationRow& row);
     void remove(const QString& id);
-    int runningCount() const;
+    int runningCount(const QString& kind = {}) const;
 
 private:
     int indexOf(const QString& id) const;

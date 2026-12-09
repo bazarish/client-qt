@@ -12,16 +12,10 @@ WindowPopup {
     readonly property string note: session ? session.aliasNote : ""
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice
     readonly property bool busy: session !== null && session.aliasBusy
-    readonly property string query: filter.text.trim().toLowerCase()
+    property string query: ""
     readonly property var shown: held.filter(row => root.query.length === 0
         || root.fullName(row).toLowerCase().indexOf(root.query) >= 0)
-
-    x: 0
-    y: 0
-    width: parent ? parent.width : implicitWidth
-    height: parent ? parent.height : implicitHeight
-    margins: 0
-    background: Rectangle { color: Theme.bg }
+    margins: Theme.spacing
 
     function fullName(row) {
         return row.alias + (row.word.length > 0 ? "-" + row.word : "")
@@ -33,13 +27,17 @@ WindowPopup {
     }
 
     onOpened: {
-        filter.text = ""
+        root.query = ""
         root.refresh()
     }
 
     AliasWalletWindow { id: walletWindow; session: root.session }
     AliasBuyWindow { id: buyWindow; session: root.session }
-    AliasReceiveWindow { id: receiveWindow; session: root.session }
+    AliasReceiveWindow {
+        id: receiveWindow
+        session: root.session
+        onTopUpWanted: walletWindow.open()
+    }
     AliasWindow { id: aliasWindow; session: root.session }
 
     contentItem: ColumnLayout {
@@ -75,76 +73,115 @@ WindowPopup {
             }
         }
 
-        ScrollColumn {
+        ListView {
+            id: list
             Layout.fillWidth: true
             Layout.fillHeight: true
-            inset: Theme.contentInset
+            clip: true
+            topMargin: Theme.contentInset
+            bottomMargin: Theme.contentInset
             spacing: 8
+            model: root.shown
+            ScrollBar.vertical: ScrollBar { }
 
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: walletColumn.implicitHeight + 2 * Theme.contentInset
-                radius: 10
-                color: Theme.surface
-                border.color: Theme.controlEdge
-                ColumnLayout {
-                    id: walletColumn
-                    anchors.fill: parent
-                    anchors.margins: Theme.contentInset
-                    spacing: 8
-                    Label {
-                        text: qsTr("Wallet")
-                        color: Theme.textDim
-                        font.pixelSize: Theme.fontSmall
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
+            header: ColumnLayout {
+                x: Theme.contentInset
+                width: list.width - 2 * Theme.contentInset
+                spacing: 8
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: walletColumn.implicitHeight + 2 * Theme.contentInset
+                    radius: 10
+                    color: Theme.surface
+                    border.color: Theme.controlEdge
+                    ColumnLayout {
+                        id: walletColumn
+                        anchors.fill: parent
+                        anchors.margins: Theme.contentInset
                         spacing: 8
                         Label {
-                            text: qsTr("%1 USD").arg(root.wallet.balanceUsd !== undefined ? root.wallet.balanceUsd : "...")
-                            color: Theme.text
-                            font.pixelSize: Theme.fontLarge
+                            text: qsTr("Wallet")
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Label {
+                                text: root.wallet.balanceUsd !== undefined ? qsTr("%1 USD").arg(root.wallet.balanceUsd) : "..."
+                                color: Theme.text
+                                font.pixelSize: Theme.fontLarge
+                                Layout.fillWidth: true
+                            }
+                            MenuButton {
+                                iconName: "plus"
+                                text: qsTr("Top up")
+                                enabled: root.canAct
+                                onClicked: walletWindow.open()
+                            }
+                        }
+                        Label {
+                            visible: root.note.length > 0
+                            text: root.note
+                            color: Theme.warn
+                            font.pixelSize: Theme.fontSmall
+                            wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
-                        MenuButton {
-                            iconName: "plus"
-                            text: qsTr("Top up")
-                            enabled: root.canAct
-                            onClicked: walletWindow.open()
-                        }
                     }
-                    Label {
-                        visible: root.note.length > 0
-                        text: root.note
-                        color: Theme.warn
-                        font.pixelSize: Theme.fontSmall
-                        wrapMode: Text.Wrap
+                }
+                ButtonRow {
+                    Layout.fillWidth: true
+                    MenuButton {
                         Layout.fillWidth: true
+                        primary: true
+                        iconName: "plus"
+                        text: qsTr("Buy an alias")
+                        enabled: root.canAct
+                        onClicked: buyWindow.open()
                     }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Receive an alias")
+                        enabled: root.canAct
+                        onClicked: receiveWindow.open()
+                    }
+                }
+                Label {
+                    text: qsTr("My aliases")
+                    color: Theme.text
+                    font.weight: Font.DemiBold
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                }
+                TextField {
+                    visible: root.held.length > 0
+                    Layout.fillWidth: true
+                    text: root.query
+                    placeholderText: qsTr("Search")
+                    color: Theme.text
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                    onTextEdited: root.query = text.trim().toLowerCase()
+                }
+                Label {
+                    visible: root.held.length === 0 || root.shown.length === 0
+                    text: root.held.length === 0 ? qsTr("No aliases yet") : qsTr("Nothing found")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    Layout.fillWidth: true
                 }
             }
 
-            Label {
-                text: qsTr("My aliases")
-                color: Theme.text
-                font.weight: Font.DemiBold
-                Layout.fillWidth: true
-                Layout.topMargin: 8
-            }
-            TextField {
-                id: filter
-                visible: root.held.length > 0
-                Layout.fillWidth: true
-                placeholderText: qsTr("Search")
-                color: Theme.text
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-            }
-            Repeater {
-                model: root.shown
-                delegate: Rectangle {
-                    id: aliasRow
-                    required property var modelData
-                    Layout.fillWidth: true
+            delegate: Item {
+                id: aliasRow
+                required property var modelData
+                width: ListView.view.width
+                implicitHeight: aliasCard.implicitHeight
+                Rectangle {
+                    id: aliasCard
+                    x: Theme.contentInset
+                    width: parent.width - 2 * Theme.contentInset
                     implicitHeight: aliasColumn.implicitHeight + 2 * Theme.contentInset
                     radius: 10
                     color: rowHover.hovered ? Theme.surfaceAlt : Theme.surface
@@ -178,32 +215,13 @@ WindowPopup {
                     }
                 }
             }
-            Label {
-                visible: root.held.length === 0 || root.shown.length === 0
-                text: root.held.length === 0 ? qsTr("No aliases yet") : qsTr("Nothing found")
-                color: Theme.textDim
-                font.pixelSize: Theme.fontSmall
-                Layout.fillWidth: true
+
+            footer: ColumnLayout {
+                x: Theme.contentInset
+                width: list.width - 2 * Theme.contentInset
+                spacing: 8
+                AliasSyncNote { Layout.topMargin: 8 }
             }
-            ButtonRow {
-                Layout.fillWidth: true
-                Layout.topMargin: 8
-                MenuButton {
-                    Layout.fillWidth: true
-                    primary: true
-                    iconName: "plus"
-                    text: qsTr("Buy an alias")
-                    enabled: root.canAct
-                    onClicked: buyWindow.open()
-                }
-                MenuButton {
-                    Layout.fillWidth: true
-                    text: qsTr("Receive an alias")
-                    enabled: root.canAct
-                    onClicked: receiveWindow.open()
-                }
-            }
-            AliasSyncNote { }
         }
     }
 }

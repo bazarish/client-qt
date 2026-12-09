@@ -266,7 +266,7 @@ public:
     bool acceptCalls() const { return acceptCalls_; }
     QVariantList aliasHoldings() const { return aliasHoldings_; }
     QString aliasNote() const { return aliasNote_; }
-    bool aliasBusy() const { return aliasBusy_; }
+    bool aliasBusy() const;
     int delegationDays() const { return delegationDays_; }
     static int minDelegationDays() { return static_cast<int>(bazarish::kMinDelegationDays); }
     static int maxDelegationDays() { return static_cast<int>(bazarish::kMaxDelegationDays); }
@@ -572,6 +572,7 @@ public:
     Q_INVOKABLE void openAliasDeposit();
     Q_INVOKABLE void redeemAliasDeposit(const QString& id);
     Q_INVOKABLE void quoteAliasDeposit(const QString& id);
+    Q_INVOKABLE void checkAliasDeposit(const QString& id);
     Q_INVOKABLE QString aliasDepositXmr(qint64 microUsdPerXmr, qint64 leftoverMicroUsd, qint64 feeUsd, int usd) const;
     Q_INVOKABLE int aliasPriceUsd(const QString& nameWithWord) const;
     Q_INVOKABLE void buyAlias(const QString& nameWithWord, int years);

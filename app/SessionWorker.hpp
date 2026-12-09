@@ -165,6 +165,7 @@ public slots:
     void openAliasDeposit();
     void redeemAliasDeposit(const QString& id);
     void quoteAliasDeposit(const QString& id);
+    void checkAliasDeposit(const QString& id);
     void buyAlias(const QString& nameWithWord, int years);
     void renewAlias(const QString& alias);
     void aliasReceivingCode(const QString& nameWithWord);
@@ -198,7 +199,7 @@ public slots:
         const QString& status, const std::function<QString()>& work,
         FarSide side = FarSide::eServer);
     void emitAliasHoldings();
-    void emitAliasWallet(bool withDeposits);
+    void emitAliasWallet(bool withNewest);
     void refreshContacts();
     void publishThisDeviceAddress();
     void publishFreshAddress();
@@ -457,6 +458,7 @@ private:
         qint64 untilSecs = 0;
     };
     std::map<std::string, HeldQuote> aliasQuotes_;
+    std::map<std::string, bazarish::client::Session::AliasDeposit> aliasDepositStates_;
 };
 
 }  // namespace bazarish::app
