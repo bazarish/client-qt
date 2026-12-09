@@ -20,7 +20,8 @@ inline const QSet<QByteArray> kSelfDescribingCommands = {
     "requestRevokeDevice", "requestClearDeviceQueue", "requestLeaveAccount", "requestReviewDevices",
     "requestCloseAccountOnServer", "requestGeneratePersonalKey", "requestLoadPersonalKey",
     "requestReplacePersonalKey", "requestPublishPersonalDest", "requestSetAliasBinding",
-    "requestSetAliasWord",
+    "requestAliasWallet", "requestOpenAliasDeposit", "requestRedeemAliasDeposit", "requestBuyAlias",
+    "requestRenewAlias", "requestAliasReceivingCode", "requestOfferAlias", "requestAcceptAlias",
     "requestSetAvatar", "requestClearAvatar", "requestSetStatus", "requestShareDownload",
 };
 
@@ -190,7 +191,14 @@ signals:
     void requestLoadPersonalKey(const QString& path);
     void requestReplacePersonalKey();
     void requestSetAliasBinding(const QString& alias, bool on);
-    void requestSetAliasWord(const QString& alias, const QString& word);
+    void requestAliasWallet();
+    void requestOpenAliasDeposit();
+    void requestRedeemAliasDeposit(const QString& id);
+    void requestBuyAlias(const QString& nameWithWord, int years);
+    void requestRenewAlias(const QString& alias);
+    void requestAliasReceivingCode(const QString& nameWithWord);
+    void requestOfferAlias(const QString& alias, const QString& receivingCode);
+    void requestAcceptAlias(const QString& nameWithWord, const QString& offerCode);
     void requestRetryRoutingTo(const QString& peer);
     void requestSetAcceptCalls(bool accept);
     void requestSetSendReceipts(bool on);

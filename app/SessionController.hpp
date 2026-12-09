@@ -147,6 +147,7 @@ class SessionController : public QObject {
     Q_PROPERTY(QVariantList aliasHoldings READ aliasHoldings NOTIFY aliasChanged)
     Q_PROPERTY(QString aliasNote READ aliasNote NOTIFY aliasChanged)
     Q_PROPERTY(bool aliasBusy READ aliasBusy NOTIFY aliasChanged)
+    Q_PROPERTY(QVariantMap aliasWallet READ aliasWallet NOTIFY aliasWalletChanged)
     Q_PROPERTY(int delegationDays READ delegationDays WRITE setDelegationDays
             NOTIFY delegationDaysChanged)
     Q_PROPERTY(int minDelegationDays READ minDelegationDays CONSTANT)
@@ -489,10 +490,6 @@ public:
     Q_INVOKABLE void renameContact(const QString& fp, const QString& name);
     Q_INVOKABLE QString contactInvite(const QString& fp) const;
     Q_INVOKABLE bool canWriteTo(const QString& fp) const;
-    Q_PROPERTY(QString registryBot READ registryBot CONSTANT)
-    Q_PROPERTY(QStringList registrySites READ registrySites CONSTANT)
-    QString registryBot() const;
-    QStringList registrySites() const;
     Q_PROPERTY(QString ownInvite READ ownInvite NOTIFY ownInviteChanged)
     QString ownInvite() const { return ownInvite_; }
     Q_PROPERTY(QString ownInviteProblem READ ownInviteProblem NOTIFY ownInviteChanged)
@@ -571,8 +568,16 @@ public:
     Q_INVOKABLE void loadPersonalKey(const QString& fileUrl);
     Q_INVOKABLE void replacePersonalKey();
     Q_INVOKABLE void setAliasBinding(const QString& alias, bool on);
-    Q_INVOKABLE void setAliasWord(const QString& alias, const QString& word);
-    Q_INVOKABLE QString aliasWordProblem(const QString& word) const;
+    QVariantMap aliasWallet() const { return aliasWallet_; }
+    Q_INVOKABLE void refreshAliasWallet();
+    Q_INVOKABLE void openAliasDeposit();
+    Q_INVOKABLE void redeemAliasDeposit(const QString& id);
+    Q_INVOKABLE int aliasPriceUsd(const QString& nameWithWord) const;
+    Q_INVOKABLE void buyAlias(const QString& nameWithWord, int years);
+    Q_INVOKABLE void renewAlias(const QString& alias);
+    Q_INVOKABLE void makeAliasReceivingCode(const QString& nameWithWord);
+    Q_INVOKABLE void offerAlias(const QString& alias, const QString& receivingCode);
+    Q_INVOKABLE void acceptAlias(const QString& nameWithWord, const QString& offerCode);
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);
     Q_INVOKABLE void seedAgain(const QString& e2eId);
@@ -689,6 +694,8 @@ signals:
     void loginFetchChanged();
     void pairingFinished(bool ok);
     void aliasChanged();
+    void aliasWalletChanged();
+    void aliasCodeReady(const QString& kind, const QString& code);
 
 private slots:
     void onOpened(const QString& fingerprint, const QString& displayName, bool connected);
@@ -806,6 +813,7 @@ private:
     QVariantList aliasHoldings_;
     QString aliasNote_;
     bool aliasBusy_ = false;
+    QVariantMap aliasWallet_;
     int delegationDays_ = static_cast<int>(bazarish::kDefaultDelegationDays);
     bool editing_ = false;
     qint64 editingLocalId_ = 0;

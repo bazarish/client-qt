@@ -6,6 +6,7 @@
 #include <ApiClient.hpp>
 #include <LinkFailure.hpp>
 #include <bazarish/Limits.hpp>
+#include <bazarish/RegistryWallet.hpp>
 
 #include <QObject>
 
@@ -177,6 +178,31 @@ QString localFailureText(const client::LocalFailure failure)
     throw std::logic_error("no words for this local failure");
 }
 
+namespace {
+
+std::optional<QString> registryRefusalText(const registry::RegistryRefused& refused)
+{
+    const std::string& code = refused.code();
+    if (code == "TAKEN") {
+        return QObject::tr("This alias is taken");
+    }
+    if (code == "FUNDS") {
+        return QObject::tr("The wallet does not hold enough");
+    }
+    if (code == "NO_CELL") {
+        return QObject::tr("The wallet starts with its first deposit");
+    }
+    if (code == "KEY") {
+        return QObject::tr("The alias registry takes no payment right now");
+    }
+    if (code == "RULES") {
+        return QObject::tr("The alias registry needs a newer version of the app");
+    }
+    return std::nullopt;
+}
+
+}  // namespace
+
 QString causeText(const client::FailureCause& cause, const FarSide side)
 {
     if (cause.link != client::LinkFailure::eNone) {
@@ -191,6 +217,11 @@ QString failureText(const std::exception& error, const FarSide side)
     if (const auto* const answer = dynamic_cast<const client::ApiError*>(&error);
         answer != nullptr && answer->code.has_value()) {
         return QString::fromUtf8(error.what());
+    }
+    if (const auto* const refused = dynamic_cast<const registry::RegistryRefused*>(&error); refused != nullptr) {
+        if (const std::optional<QString> text = registryRefusalText(*refused); text.has_value()) {
+            return *text;
+        }
     }
     const std::optional<client::FailureCause> cause = client::carriedCause(error);
     if (!cause.has_value()) {

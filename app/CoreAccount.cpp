@@ -296,8 +296,14 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         &SessionWorker::replacePersonalKey);
     connect(&commands_, &AccountCommands::requestSetAliasBinding, worker_,
         &SessionWorker::setAliasBinding);
-    connect(&commands_, &AccountCommands::requestSetAliasWord, worker_,
-        &SessionWorker::setAliasWord);
+    connect(&commands_, &AccountCommands::requestAliasWallet, worker_, &SessionWorker::refreshAliasWallet);
+    connect(&commands_, &AccountCommands::requestOpenAliasDeposit, worker_, &SessionWorker::openAliasDeposit);
+    connect(&commands_, &AccountCommands::requestRedeemAliasDeposit, worker_, &SessionWorker::redeemAliasDeposit);
+    connect(&commands_, &AccountCommands::requestBuyAlias, worker_, &SessionWorker::buyAlias);
+    connect(&commands_, &AccountCommands::requestRenewAlias, worker_, &SessionWorker::renewAlias);
+    connect(&commands_, &AccountCommands::requestAliasReceivingCode, worker_, &SessionWorker::aliasReceivingCode);
+    connect(&commands_, &AccountCommands::requestOfferAlias, worker_, &SessionWorker::offerAlias);
+    connect(&commands_, &AccountCommands::requestAcceptAlias, worker_, &SessionWorker::acceptAlias);
     connect(&commands_, &AccountCommands::requestRetryRoutingTo, worker_,
         &SessionWorker::retryRoutingTo);
     connect(&commands_, &AccountCommands::requestPublishPersonalDest, worker_,
@@ -364,6 +370,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::pairStage, &events_, &AccountEvents::pairStage);
     connect(worker_, &SessionWorker::pairFinished, &events_, &AccountEvents::pairFinished);
     connect(worker_, &SessionWorker::aliasHoldings, &events_, &AccountEvents::aliasHoldings);
+    connect(worker_, &SessionWorker::aliasWallet, &events_, &AccountEvents::aliasWallet);
+    connect(worker_, &SessionWorker::aliasCode, &events_, &AccountEvents::aliasCode);
     connect(worker_, &SessionWorker::aliasActivationDone, &events_,
         &AccountEvents::aliasActivationDone);
     connect(worker_, &SessionWorker::opened, &events_, &AccountEvents::opened);

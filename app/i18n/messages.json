@@ -89,12 +89,6 @@
       "zh": "允许在应用中打开 bazari.sh 链接",
       "ar": "اسمح بفتح روابط ⁦bazari.sh⁩ في التطبيق"
     },
-    "A short name (alias) can be bought in the registry:": {
-      "ru": "Короткое имя (алиас) можно купить в реестре:",
-      "es": "Un nombre corto (alias) se compra en el registro:",
-      "zh": "短名称（别名）可以在登记处购买：",
-      "ar": "يمكن شراء اسم قصير (اسم مستعار) من السجل:"
-    },
     "Clear here": {
       "ru": "Удалить здесь",
       "es": "Vaciar aquí",
@@ -137,12 +131,6 @@
       "zh": "服务器的应答不正确",
       "ar": "ردّ الخادم بشكل غير صحيح"
     },
-    "I2P": {
-      "ru": "I2P",
-      "es": "I2P",
-      "zh": "I2P",
-      "ar": "I2P"
-    },
     "No connection to the I2P network": {
       "ru": "Нет связи с сетью I2P",
       "es": "Sin conexión con la red I2P",
@@ -166,18 +154,6 @@
       "es": "Esperando respuesta...",
       "zh": "正在等待回复...",
       "ar": "بانتظار الرد..."
-    },
-    "WWW": {
-      "ru": "WWW",
-      "es": "WWW",
-      "zh": "WWW",
-      "ar": "WWW"
-    },
-    "Bot": {
-      "ru": "Бот",
-      "es": "Bot",
-      "zh": "机器人",
-      "ar": "بوت"
     },
     "Apr": {
       "ru": "апр",
@@ -3995,12 +3971,6 @@
       "zh": "数据现在存放在应用旁边。要使用它们，请重新启动 Bazarish。",
       "ar": "صارت بياناتك بجوار التطبيق. ولاستعمالها شغّل Bazarish من جديد."
     },
-    "Your deposit will not cover the next renewal": {
-      "ru": "Депозита не хватит на следующее продление",
-      "es": "Tu saldo no cubrirá la próxima renovación",
-      "zh": "余额不足以支付下次续期",
-      "ar": "لن يغطي رصيدك التجديد القادم"
-    },
     "Your account is a key pair": {
       "ru": "Ваш аккаунт — это пара ключей",
       "es": "Tu cuenta es un par de claves",
@@ -4133,12 +4103,6 @@
       "zh": "已过期",
       "ar": "انتهت صلاحيته"
     },
-    "expires %1": {
-      "ru": "истекает %1",
-      "es": "expira el %1",
-      "zh": "%1 到期",
-      "ar": "ينتهي ⁦%1⁩"
-    },
     "file": {
       "ru": "файл",
       "es": "archivo",
@@ -4258,12 +4222,6 @@
       "es": "publicando",
       "zh": "正在发布",
       "ar": "جارٍ النشر"
-    },
-    "renews %1": {
-      "ru": "продление %1",
-      "es": "renueva el %1",
-      "zh": "%1 续期",
-      "ar": "يُجدَّد ⁦%1⁩"
     },
     "repeat it": {
       "ru": "повторите его",
@@ -5171,42 +5129,6 @@
       "zh": "弹出通知会显示消息文本",
       "ar": "تعرض الإشعارات المنبثقة نص الرسالة"
     },
-    "A word is up to %1 Latin letters and digits": {
-      "ru": "Слово может содержать до %1 латинских букв и цифр",
-      "es": "Una palabra puede tener hasta %1 letras latinas y dígitos",
-      "zh": "口令最多 %1 个拉丁字母和数字",
-      "ar": "يمكن أن تتكون الكلمة من ⁦%1⁩ أحرف لاتينية وأرقام كحد أقصى"
-    },
-    "No word": {
-      "ru": "Без слова",
-      "es": "Sin palabra",
-      "zh": "无口令",
-      "ar": "بلا كلمة"
-    },
-    "Setting the word of %1": {
-      "ru": "Установка слова для %1",
-      "es": "Fijando la palabra de %1",
-      "zh": "正在设置 %1 的口令",
-      "ar": "جارٍ تعيين كلمة ⁦%1⁩"
-    },
-    "Taking the word off %1": {
-      "ru": "Снятие слова с %1",
-      "es": "Quitando la palabra de %1",
-      "zh": "正在移除 %1 的口令",
-      "ar": "جارٍ إزالة كلمة ⁦%1⁩"
-    },
-    "The alias is then found only with the word after a dash. Empty takes it off.": {
-      "ru": "Тогда алиас находится только со словом через тире. Пустое поле снимает слово.",
-      "es": "Entonces el alias solo se encuentra con la palabra tras un guion. Vacío la quita.",
-      "zh": "此后只有在别名后加连字符和口令才能找到它。留空则移除口令。",
-      "ar": "عندها لا يُعثر على الاسم المستعار إلا مع الكلمة بعد شرطة. الحقل الفارغ يزيلها."
-    },
-    "The alias registry is busy: completing its check...": {
-      "ru": "Реестр алиасов занят: идёт проверка...",
-      "es": "El registro de alias está ocupado: completando su comprobación...",
-      "zh": "别名登记处繁忙：正在完成验证...",
-      "ar": "سجل الأسماء مشغول: جارٍ إكمال التحقق..."
-    },
     "The word after the dash is 1 to %1 Latin letters and digits": {
       "ru": "Слово после тире — от 1 до %1 латинских букв и цифр",
       "es": "La palabra tras el guion tiene de 1 a %1 letras latinas y dígitos",
@@ -5218,24 +5140,6 @@
       "es": "Este enlace de invitación está dañado",
       "zh": "此邀请链接已损坏",
       "ar": "رابط الدعوة هذا تالف"
-    },
-    "Word": {
-      "ru": "Слово",
-      "es": "Palabra",
-      "zh": "口令",
-      "ar": "الكلمة"
-    },
-    "Word for %1": {
-      "ru": "Слово для %1",
-      "es": "Palabra para %1",
-      "zh": "%1 的口令",
-      "ar": "كلمة ⁦%1⁩"
-    },
-    "Word set": {
-      "ru": "Слово задано",
-      "es": "Palabra fijada",
-      "zh": "口令已设置",
-      "ar": "عُيّنت الكلمة"
     },
     "%1 (%2)": {
       "ru": "%1 (%2)",
@@ -7246,6 +7150,282 @@
       "es": "No publicada: la aplicación se cerró mientras se preparaba el archivo",
       "zh": "未发布：准备文件时应用已关闭",
       "ar": "لم تُنشر: أُغلق التطبيق أثناء تجهيز الملف"
+    },
+    "%1 USD a year": {
+      "ru": "%1 USD в год",
+      "es": "%1 USD al año",
+      "zh": "每年 %1 USD",
+      "ar": "⁦%1⁩ دولار سنويًا"
+    },
+    "%1 USD taken": {
+      "ru": "Зачислено %1 USD",
+      "es": "Se han abonado %1 USD",
+      "zh": "已入账 %1 USD",
+      "ar": "أُضيف ⁦%1⁩ دولار"
+    },
+    "Alias to receive": {
+      "ru": "Алиас, который нужно получить",
+      "es": "Alias que se va a recibir",
+      "zh": "要接收的别名",
+      "ar": "الاسم المستعار المراد استلامه"
+    },
+    "Alias to take": {
+      "ru": "Алиас, который нужно принять",
+      "es": "Alias que se va a aceptar",
+      "zh": "要接受的别名",
+      "ar": "الاسم المستعار المراد قبوله"
+    },
+    "Alias, with a word after a dash if wanted": {
+      "ru": "Алиас, при желании со словом через дефис",
+      "es": "Alias, con una palabra tras un guion si se desea",
+      "zh": "别名，可在连字符后加一个词",
+      "ar": "الاسم المستعار، مع كلمة بعد شرطة إن أردت"
+    },
+    "Aliases": {
+      "ru": "Алиасы",
+      "es": "Alias",
+      "zh": "别名",
+      "ar": "الأسماء المستعارة"
+    },
+    "Bought": {
+      "ru": "Куплено",
+      "es": "Comprado",
+      "zh": "已购买",
+      "ar": "تم الشراء"
+    },
+    "Buy an alias": {
+      "ru": "Купить алиас",
+      "es": "Comprar un alias",
+      "zh": "购买别名",
+      "ar": "شراء اسم مستعار"
+    },
+    "Buy for one year": {
+      "ru": "Купить на год",
+      "es": "Comprar por un año",
+      "zh": "购买一年",
+      "ar": "شراء لمدة سنة"
+    },
+    "Buying %1": {
+      "ru": "Покупка %1",
+      "es": "Comprando %1",
+      "zh": "正在购买 %1",
+      "ar": "جارٍ شراء ⁦%1⁩"
+    },
+    "Check": {
+      "ru": "Проверить",
+      "es": "Comprobar",
+      "zh": "检查",
+      "ar": "تحقق"
+    },
+    "Checked": {
+      "ru": "Проверено",
+      "es": "Comprobado",
+      "zh": "已检查",
+      "ar": "تم التحقق"
+    },
+    "Checking the alias wallet": {
+      "ru": "Проверка кошелька алиасов",
+      "es": "Comprobando el monedero de alias",
+      "zh": "正在检查别名钱包",
+      "ar": "جارٍ التحقق من محفظة الأسماء المستعارة"
+    },
+    "Deposits": {
+      "ru": "Депозиты",
+      "es": "Depósitos",
+      "zh": "充值",
+      "ar": "الإيداعات"
+    },
+    "Giving %1 away": {
+      "ru": "Передача %1",
+      "es": "Cediendo %1",
+      "zh": "正在转让 %1",
+      "ar": "جارٍ التنازل عن ⁦%1⁩"
+    },
+    "Make a receiving code": {
+      "ru": "Создать код получения",
+      "es": "Crear un código de recepción",
+      "zh": "生成接收码",
+      "ar": "إنشاء رمز استلام"
+    },
+    "Make an offer code": {
+      "ru": "Создать код передачи",
+      "es": "Crear un código de oferta",
+      "zh": "生成转让码",
+      "ar": "إنشاء رمز عرض"
+    },
+    "Making a receiving code for %1": {
+      "ru": "Создание кода получения для %1",
+      "es": "Creando un código de recepción para %1",
+      "zh": "正在为 %1 生成接收码",
+      "ar": "جارٍ إنشاء رمز استلام لـ ⁦%1⁩"
+    },
+    "New deposit address": {
+      "ru": "Новый адрес депозита",
+      "es": "Nueva dirección de depósito",
+      "zh": "新的充值地址",
+      "ar": "عنوان إيداع جديد"
+    },
+    "No deposits yet": {
+      "ru": "Депозитов пока нет",
+      "es": "Aún no hay depósitos",
+      "zh": "还没有充值",
+      "ar": "لا توجد إيداعات بعد"
+    },
+    "Offer code": {
+      "ru": "Код передачи",
+      "es": "Código de oferta",
+      "zh": "转让码",
+      "ar": "رمز العرض"
+    },
+    "Offered": {
+      "ru": "Предложено",
+      "es": "Ofrecido",
+      "zh": "已发出转让",
+      "ar": "تم العرض"
+    },
+    "Opened": {
+      "ru": "Открыт",
+      "es": "Abierto",
+      "zh": "已开启",
+      "ar": "تم الفتح"
+    },
+    "Opening a deposit": {
+      "ru": "Открытие депозита",
+      "es": "Abriendo un depósito",
+      "zh": "正在开启充值",
+      "ar": "جارٍ فتح إيداع"
+    },
+    "Own alias to give away": {
+      "ru": "Свой алиас для передачи",
+      "es": "Alias propio que se va a ceder",
+      "zh": "要转让的自有别名",
+      "ar": "اسمك المستعار المراد التنازل عنه"
+    },
+    "Ready": {
+      "ru": "Готово",
+      "es": "Listo",
+      "zh": "已就绪",
+      "ar": "جاهز"
+    },
+    "Received: %1 USD": {
+      "ru": "Получено: %1 USD",
+      "es": "Recibido: %1 USD",
+      "zh": "已收到：%1 USD",
+      "ar": "المستلم: ⁦%1⁩ دولار"
+    },
+    "Receiving code": {
+      "ru": "Код получения",
+      "es": "Código de recepción",
+      "zh": "接收码",
+      "ar": "رمز الاستلام"
+    },
+    "Renew for a year": {
+      "ru": "Продлить на год",
+      "es": "Renovar por un año",
+      "zh": "续期一年",
+      "ar": "التجديد لمدة سنة"
+    },
+    "Renewing %1": {
+      "ru": "Продление %1",
+      "es": "Renovando %1",
+      "zh": "正在续期 %1",
+      "ar": "جارٍ تجديد ⁦%1⁩"
+    },
+    "Take %1 USD into the wallet": {
+      "ru": "Зачислить %1 USD в кошелёк",
+      "es": "Abonar %1 USD al monedero",
+      "zh": "将 %1 USD 存入钱包",
+      "ar": "إضافة ⁦%1⁩ دولار إلى المحفظة"
+    },
+    "Take the alias": {
+      "ru": "Принять алиас",
+      "es": "Aceptar el alias",
+      "zh": "接受别名",
+      "ar": "قبول الاسم المستعار"
+    },
+    "Taken": {
+      "ru": "Принято",
+      "es": "Aceptado",
+      "zh": "已接受",
+      "ar": "تم القبول"
+    },
+    "Taking %1": {
+      "ru": "Приём %1",
+      "es": "Aceptando %1",
+      "zh": "正在接受 %1",
+      "ar": "جارٍ قبول ⁦%1⁩"
+    },
+    "Taking the deposit into the wallet": {
+      "ru": "Зачисление депозита в кошелёк",
+      "es": "Abonando el depósito al monedero",
+      "zh": "正在将充值存入钱包",
+      "ar": "جارٍ إضافة الإيداع إلى المحفظة"
+    },
+    "The receiver makes a receiving code, the holder turns it into an offer code, the receiver takes the alias with it": {
+      "ru": "Получатель создаёт код получения, владелец превращает его в код передачи, получатель принимает алиас по нему",
+      "es": "Quien recibe crea un código de recepción, quien lo posee lo convierte en un código de oferta y quien recibe acepta el alias con él",
+      "zh": "接收方生成接收码，持有方据此生成转让码，接收方用转让码接受别名",
+      "ar": "ينشئ المستلم رمز استلام، ويحوّله المالك إلى رمز عرض، ثم يقبل المستلم الاسم المستعار به"
+    },
+    "The wallet does not cover the next renewal": {
+      "ru": "В кошельке не хватает на следующее продление",
+      "es": "El monedero no cubre la próxima renovación",
+      "zh": "钱包余额不足以支付下次续期",
+      "ar": "المحفظة لا تغطي التجديد القادم"
+    },
+    "The wallet is paid in Monero through a deposit address": {
+      "ru": "Кошелёк пополняется в Monero через адрес депозита",
+      "es": "El monedero se recarga en Monero mediante una dirección de depósito",
+      "zh": "钱包通过充值地址以 Monero 充值",
+      "ar": "تُموَّل المحفظة بعملة Monero عبر عنوان إيداع"
+    },
+    "Transfer": {
+      "ru": "Передача",
+      "es": "Transferencia",
+      "zh": "转让",
+      "ar": "النقل"
+    },
+    "Wallet: %1 USD": {
+      "ru": "Кошелёк: %1 USD",
+      "es": "Monedero: %1 USD",
+      "zh": "钱包：%1 USD",
+      "ar": "المحفظة: ⁦%1⁩ دولار"
+    },
+    "name or name-word": {
+      "ru": "имя или имя-слово",
+      "es": "nombre o nombre-palabra",
+      "zh": "名称或名称-词",
+      "ar": "الاسم أو الاسم-الكلمة"
+    },
+    "This alias is taken": {
+      "ru": "Этот алиас занят",
+      "es": "Este alias está ocupado",
+      "zh": "此别名已被占用",
+      "ar": "هذا الاسم المستعار محجوز"
+    },
+    "The wallet does not hold enough": {
+      "ru": "В кошельке недостаточно средств",
+      "es": "El monedero no tiene suficiente",
+      "zh": "钱包余额不足",
+      "ar": "لا تحتوي المحفظة على ما يكفي"
+    },
+    "The wallet starts with its first deposit": {
+      "ru": "Кошелёк появляется с первым депозитом",
+      "es": "El monedero empieza con su primer depósito",
+      "zh": "钱包在首次充值后开通",
+      "ar": "تبدأ المحفظة مع أول إيداع"
+    },
+    "The alias registry takes no payment right now": {
+      "ru": "Реестр алиасов сейчас не принимает оплату",
+      "es": "El registro de alias no acepta pagos ahora",
+      "zh": "别名注册表目前不接受付款",
+      "ar": "لا يقبل سجل الأسماء المستعارة الدفع الآن"
+    },
+    "The alias registry needs a newer version of the app": {
+      "ru": "Для реестра алиасов нужна более новая версия приложения",
+      "es": "El registro de alias necesita una versión más reciente de la app",
+      "zh": "别名注册表需要更新版本的应用",
+      "ar": "يحتاج سجل الأسماء المستعارة إلى إصدار أحدث من التطبيق"
     }
   }
 }

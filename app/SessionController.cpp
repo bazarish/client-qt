@@ -26,7 +26,6 @@
 #include "PictureStore.hpp"
 #include "LetterAvatar.hpp"
 #include "PhotoShot.hpp"
-#include "ResolverConfig.hpp"
 #include "Session.hpp"
 
 #include <MediaStore.hpp>
@@ -198,6 +197,11 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
             aliasNote_ = note;
             emit aliasChanged();
         });
+    connect(&events_, &AccountEvents::aliasWallet, this, [this](const QVariantMap& wallet) {
+        aliasWallet_ = wallet;
+        emit aliasWalletChanged();
+    });
+    connect(&events_, &AccountEvents::aliasCode, this, &SessionController::aliasCodeReady);
     connect(&events_, &AccountEvents::aliasActivationDone, this, [this](const bool ok,
                                                                    const QString& text) {
         aliasBusy_ = false;
@@ -636,17 +640,6 @@ QString SessionController::letterOf(const QString& name) const
 QColor SessionController::letterFill(const QString& name) const
 {
     return bazarish::app::letterFill(name);
-}
-
-QString SessionController::registryBot() const
-{
-    return aliasChatPeer(QString::fromLatin1(bazarish::client::kRegistryBotAlias));
-}
-
-QStringList SessionController::registrySites() const
-{
-    return {QString::fromLatin1(bazarish::client::kRegistrySite),
-        QString::fromLatin1(bazarish::client::kRegistrySiteI2p)};
 }
 
 QColor SessionController::letterInk(const QString& name) const
@@ -2295,12 +2288,61 @@ void SessionController::setAliasBinding(const QString& alias, const bool on)
     emit commands_.requestSetAliasBinding(alias, on);
 }
 
-void SessionController::setAliasWord(const QString& alias, const QString& word)
+void SessionController::refreshAliasWallet()
 {
-    if (!aliasWordProblem(word).isEmpty()) {
+    emit commands_.requestAliasWallet();
+}
+
+void SessionController::openAliasDeposit()
+{
+    emit commands_.requestOpenAliasDeposit();
+}
+
+void SessionController::redeemAliasDeposit(const QString& id)
+{
+    emit commands_.requestRedeemAliasDeposit(id);
+}
+
+int SessionController::aliasPriceUsd(const QString& nameWithWord) const
+{
+    if (!aliasProblem(nameWithWord).isEmpty()) {
+        return 0;
+    }
+    return static_cast<int>(bazarish::client::Session::aliasPriceUsd(nameWithWord.trimmed().toStdString()));
+}
+
+void SessionController::buyAlias(const QString& nameWithWord, const int years)
+{
+    if (!aliasProblem(nameWithWord).isEmpty()) {
         return;
     }
-    emit commands_.requestSetAliasWord(alias, word.trimmed().toLower());
+    emit commands_.requestBuyAlias(nameWithWord.trimmed(), years);
+}
+
+void SessionController::renewAlias(const QString& alias)
+{
+    emit commands_.requestRenewAlias(alias);
+}
+
+void SessionController::makeAliasReceivingCode(const QString& nameWithWord)
+{
+    if (!aliasProblem(nameWithWord).isEmpty()) {
+        return;
+    }
+    emit commands_.requestAliasReceivingCode(nameWithWord.trimmed());
+}
+
+void SessionController::offerAlias(const QString& alias, const QString& receivingCode)
+{
+    emit commands_.requestOfferAlias(alias, receivingCode);
+}
+
+void SessionController::acceptAlias(const QString& nameWithWord, const QString& offerCode)
+{
+    if (!aliasProblem(nameWithWord).isEmpty()) {
+        return;
+    }
+    emit commands_.requestAcceptAlias(nameWithWord.trimmed(), offerCode);
 }
 
 void SessionController::retryRoutingTo(const QString& peer)

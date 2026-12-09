@@ -184,7 +184,8 @@ Item {
     }
 
     NewChatSheet { id: newChat; session: root.session }
-    InviteSheet { id: inviteSheet; session: root.session }
+    InviteSheet { id: inviteSheet; session: root.session; aliasesPage: aliasesPage }
+    AliasesPage { id: aliasesPage; session: root.session }
     SignWithKeySheet { id: signWithKeySheet; session: root.session }
     Connections {
         target: root.session

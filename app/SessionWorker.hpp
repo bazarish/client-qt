@@ -161,7 +161,14 @@ public slots:
     void loadPersonalKey(const QString& path);
     void replacePersonalKey();
     void setAliasBinding(const QString& alias, bool on);
-    void setAliasWord(const QString& alias, const QString& word);
+    void refreshAliasWallet();
+    void openAliasDeposit();
+    void redeemAliasDeposit(const QString& id);
+    void buyAlias(const QString& nameWithWord, int years);
+    void renewAlias(const QString& alias);
+    void aliasReceivingCode(const QString& nameWithWord);
+    void offerAlias(const QString& alias, const QString& receivingCode);
+    void acceptAlias(const QString& nameWithWord, const QString& offerCode);
     void retryRoutingTo(const QString& peer);
     void setAcceptCalls(bool accept);
     void setSendReceipts(bool on);
@@ -190,6 +197,7 @@ public slots:
         const QString& status, const std::function<QString()>& work,
         FarSide side = FarSide::eServer);
     void emitAliasHoldings();
+    void emitAliasWallet(bool withDeposits);
     void refreshContacts();
     void publishThisDeviceAddress();
     void publishFreshAddress();
@@ -225,6 +233,8 @@ signals:
     void aliasHoldings(const QVariantList& rows, const QString& note);
     void routingTold(const QString& peer, bool delivered);
     void aliasActivationDone(bool ok, const QString& text);
+    void aliasWallet(const QVariantMap& wallet);
+    void aliasCode(const QString& kind, const QString& code);
     void opened(const QString& fingerprint, const QString& displayName, bool connected);
     void renamed(const QString& newName);
     void ownStatus(const QString& status);
@@ -441,6 +451,7 @@ private:
     std::uint64_t takenBytes_ = 0;
     qint64 lastTransientCheckMs_ = 0;
     qint64 lastAliasServiceMs_ = 0;
+    std::optional<std::uint64_t> aliasBalanceUsd_;
 };
 
 }  // namespace bazarish::app

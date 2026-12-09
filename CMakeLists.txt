@@ -376,6 +376,7 @@ if(Qt6_FOUND)
         app/qml/PairDeviceSheet.qml
         app/qml/PairThisDeviceSheet.qml
             app/qml/InviteSheet.qml
+            app/qml/AliasesPage.qml
             app/qml/SignWithKeySheet.qml
             app/qml/ContactInfo.qml
             app/qml/ContactShareSheet.qml

@@ -11,6 +11,7 @@
 
 #include <bazarish/Errors.hpp>
 #include <bazarish/I2p.hpp>
+#include <bazarish/RegistryWallet.hpp>
 
 #include <stdexcept>
 
@@ -167,6 +168,14 @@ void aGatewayRefusalNamesTheGateway()
         == QStringLiteral("The gateway refused a link to the server"));
 }
 
+void aRegistryRefusalSaysWhy()
+{
+    const bazarish::registry::RegistryRefused taken("TAKEN", "this name is taken", nullptr);
+    CHECK(failureText(taken, FarSide::eRegistry) == QStringLiteral("This alias is taken"));
+    const bazarish::registry::RegistryRefused other("REFUSED", "no one holds this name", nullptr);
+    CHECK(failureText(other, FarSide::eRegistry) == QStringLiteral("The alias registry refused the request"));
+}
+
 }  // namespace
 
 int main()
@@ -178,6 +187,7 @@ try {
     aFailedFetchSaysWhetherTheFarSideWasSilent();
     aLocalErrorKeepsItsOwnText();
     aGatewayRefusalNamesTheGateway();
+    aRegistryRefusalSaysWhy();
     everyLocalFailureHasWords();
     aCarriedCauseNamesItsSide();
     aLocalErrorWithACauseIsNamed();

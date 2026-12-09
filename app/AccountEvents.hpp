@@ -112,6 +112,7 @@ inline constexpr Latch kAccountLatches[] = {
     {"recentReactions"},
     {"recentEmoji"},
     {"aliasHoldings"},
+    {"aliasWallet"},
     {"deviceState"},
     {"avatarReady", 1},
     {"peerPresence", 1},
@@ -134,6 +135,8 @@ signals:
     void peerPresence(const QString& peer, bool online, bool typing);
     void aliasHoldings(const QVariantList& rows, const QString& note);
     void aliasActivationDone(bool ok, const QString& text);
+    void aliasWallet(const QVariantMap& wallet);
+    void aliasCode(const QString& kind, const QString& code);
     void opened(const QString& fingerprint, const QString& displayName, bool connected);
     void renamed(const QString& newName);
     void ownStatus(const QString& status);

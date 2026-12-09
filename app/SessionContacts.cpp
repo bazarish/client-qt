@@ -94,14 +94,6 @@ QString SessionController::aliasProblem(const QString& typed) const
     throw std::logic_error("unknown alias problem");
 }
 
-QString SessionController::aliasWordProblem(const QString& word) const
-{
-    if (!bazarish::aliasWordProblem(word.trimmed().toStdString()).has_value()) {
-        return {};
-    }
-    return tr("A word is up to %1 Latin letters and digits").arg(bazarish::kAliasWordMaxLength);
-}
-
 bool SessionController::typedAlias(const QString& typed) const
 {
     return bazarish::linkQuery(typed.trimmed().toStdString(), bazarish::kInviteKind).empty();

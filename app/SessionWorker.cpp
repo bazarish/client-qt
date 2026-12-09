@@ -28,6 +28,7 @@
 #include <bazarish/Descriptor.hpp>
 #include <bazarish/Devices.hpp>
 #include <bazarish/Errors.hpp>
+#include <bazarish/RegistryChannel.hpp>
 #include <bazarish/I2p.hpp>
 #include <bazarish/I2pAddress.hpp>
 #include <bazarish/Limits.hpp>
@@ -189,8 +190,6 @@ QString noteForCardStep(const bazarish::client::Session::CardStep step, const QS
             ? encodeSystemNote(QT_TR_NOOP("Looking up %1 in the alias registry..."), {alias})
             : encodeSystemNote(QT_TR_NOOP("Looking up %1 in the alias registry: %2"),
                 {alias, fetchStage});
-    case Step::eSolvingPuzzle:
-        return encodeSystemNote(QT_TR_NOOP("The alias registry is busy: completing its check..."));
     case Step::eFetchingCard:
         return fetchStage.isEmpty()
             ? encodeSystemNote(QT_TR_NOOP("Fetching the contact card..."))
@@ -309,6 +308,10 @@ constexpr int kFirstServerError = 500;
 constexpr qint64 kTransientRenewLeadSeconds = 5 * 24 * 3600;
 
 constexpr qint64 kTransientJitterSeconds = 6 * 3600;
+constexpr qint64 kAliasRenewNoticeSeconds = 30 * 24 * 3600;
+constexpr std::uint64_t kAliasRenewYears = 1;
+constexpr int kUsdShownDecimals = 2;
+using bazarish::registry::kMicroUsdPerUsd;
 
 constexpr int kCallWatchIntervalMs = 100;
 // A router that has just started cannot find the server yet; it is asked again quietly.
@@ -335,30 +338,40 @@ QVariantList aliasHoldingRows(const std::vector<bazarish::client::Session::Alias
 {
     QVariantList rows;
     for (const bazarish::client::Session::AliasHolding& holding : held) {
-        if (!holding.inApp) {
-            continue;
-        }
         QVariantMap row;
         row[QStringLiteral("alias")] = QString::fromStdString(holding.alias);
         row[QStringLiteral("word")] = QString::fromStdString(holding.word);
-        row[QStringLiteral("resolving")] = holding.bindingWanted;
-        row[QStringLiteral("live")] = holding.bindingWanted && holding.bound;
-        const QString when = QDateTime::fromSecsSinceEpoch(holding.notAfter).date().toString(
-            QStringLiteral("yyyy-MM-dd"));
-        row[QStringLiteral("term")] = holding.autoRenew
-            ? SessionWorker::tr("renews %1").arg(when)
-            : SessionWorker::tr("expires %1").arg(when);
+        row[QStringLiteral("resolving")] = holding.bound;
+        row[QStringLiteral("live")] = holding.bound && holding.live;
+        row[QStringLiteral("term")] = SessionWorker::tr("until %1").arg(
+            QDateTime::fromSecsSinceEpoch(holding.notAfter).date().toString(QStringLiteral("yyyy-MM-dd")));
         rows << row;
     }
     return rows;
 }
 
-QString aliasHoldingsNote(const QVariantList& rows, const bool depositCovers)
+QString aliasHoldingsNote(const std::vector<bazarish::client::Session::AliasHolding>& held,
+    const std::optional<std::uint64_t>& balanceUsd)
 {
-    if (rows.isEmpty() || depositCovers) {
+    if (!balanceUsd.has_value()) {
         return QString();
     }
-    return SessionWorker::tr("Your deposit will not cover the next renewal");
+    const qint64 renewingBy = QDateTime::currentSecsSinceEpoch() + kAliasRenewNoticeSeconds;
+    std::uint64_t due = 0;
+    for (const bazarish::client::Session::AliasHolding& holding : held) {
+        if (holding.notAfter <= renewingBy) {
+            due += bazarish::client::Session::aliasPriceUsd(holding.alias);
+        }
+    }
+    if (due <= *balanceUsd) {
+        return QString();
+    }
+    return SessionWorker::tr("The wallet does not cover the next renewal");
+}
+
+QString usdText(const std::uint64_t microUsd)
+{
+    return QString::number(static_cast<double>(microUsd) / kMicroUsdPerUsd, 'f', kUsdShownDecimals);
 }
 
 // The recipient's server answers in its own English; what it means is said in the app's language.
@@ -398,7 +411,6 @@ FarSide cardStepSide(const bazarish::client::Session::CardStep step)
     using Step = bazarish::client::Session::CardStep;
     switch (step) {
     case Step::eLookingUpAlias:
-    case Step::eSolvingPuzzle:
         return FarSide::eRegistry;
     case Step::eFetchingCard:
         return FarSide::eContactServer;
@@ -1033,7 +1045,7 @@ void SessionWorker::openAccount(
     {
         const QVariantList rows = aliasHoldingRows(session_->aliasNames());
         if (!rows.isEmpty()) {
-            emit aliasHoldings(rows, aliasHoldingsNote(rows, session_->aliasDepositCovers()));
+            emit aliasHoldings(rows, aliasHoldingsNote(session_->aliasNames(), aliasBalanceUsd_));
         }
     }
     emitContacts();
@@ -2841,8 +2853,36 @@ QString SessionWorker::loggedFailureText(const std::exception& error)
 
 void SessionWorker::emitAliasHoldings()
 {
-    const QVariantList rows = aliasHoldingRows(session_->aliasNames());
-    emit aliasHoldings(rows, aliasHoldingsNote(rows, session_->aliasDepositCovers()));
+    emit aliasHoldings(
+        aliasHoldingRows(session_->aliasNames()), aliasHoldingsNote(session_->aliasNames(), aliasBalanceUsd_));
+}
+
+void SessionWorker::emitAliasWallet(const bool withDeposits)
+{
+    if (!session_->isPrimary()) {
+        return;
+    }
+    QVariantMap wallet;
+    const std::uint64_t balance = session_->aliasBalanceUsd();
+    aliasBalanceUsd_ = balance;
+    wallet[QStringLiteral("balanceUsd")] = static_cast<qint64>(balance);
+    wallet[QStringLiteral("ready")] = session_->aliasWalletReady();
+    QVariantList deposits;
+    for (const bazarish::client::Session::AliasDeposit& listed : session_->aliasDeposits()) {
+        const bazarish::client::Session::AliasDeposit deposit
+            = withDeposits ? session_->aliasDepositState(listed.id) : listed;
+        QVariantMap row;
+        row[QStringLiteral("id")] = QString::fromStdString(deposit.id);
+        row[QStringLiteral("address")] = QString::fromStdString(deposit.address);
+        row[QStringLiteral("known")] = withDeposits;
+        row[QStringLiteral("credited")] = usdText(deposit.creditedMicroUsd);
+        row[QStringLiteral("takeable")]
+            = static_cast<qint64>((deposit.creditedMicroUsd - deposit.redeemedMicroUsd) / kMicroUsdPerUsd);
+        deposits << row;
+    }
+    wallet[QStringLiteral("deposits")] = deposits;
+    emit aliasWallet(wallet);
+    emitAliasHoldings();
 }
 
 void SessionWorker::publishThisDeviceAddress()
@@ -3353,20 +3393,117 @@ void SessionWorker::setAliasBinding(const QString& alias, const bool on)
     emitAliasHoldings();
 }
 
-void SessionWorker::setAliasWord(const QString& alias, const QString& word)
+void SessionWorker::refreshAliasWallet()
 {
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-word-") + alias, QStringLiteral("alias"),
-        word.isEmpty() ? tr("Taking the word off %1").arg(alias)
-                       : tr("Setting the word of %1").arg(alias),
-        tr("Asking the alias registry..."), [this, &alias, &word]() {
-            session_->setAliasWord(alias.toStdString(), word.toStdString());
-            return word.isEmpty() ? tr("No word") : tr("Word set");
+    runOp(QStringLiteral("alias-wallet"), QStringLiteral("alias"), tr("Checking the alias wallet"),
+        tr("Asking the alias registry..."), [this]() {
+            emitAliasWallet(true);
+            return tr("Checked");
         },
         FarSide::eRegistry);
-    emitAliasHoldings();
+}
+
+void SessionWorker::openAliasDeposit()
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-deposit"), QStringLiteral("alias"), tr("Opening a deposit"),
+        tr("Asking the alias registry..."), [this]() {
+            (void)session_->aliasOpenDeposit();
+            emitAliasWallet(true);
+            return tr("Opened");
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::redeemAliasDeposit(const QString& id)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-redeem-") + id, QStringLiteral("alias"), tr("Taking the deposit into the wallet"),
+        tr("Asking the alias registry..."), [this, &id]() {
+            const std::uint64_t taken = session_->aliasRedeem(id.toStdString());
+            emitAliasWallet(true);
+            return tr("%1 USD taken").arg(static_cast<qint64>(taken));
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::buyAlias(const QString& nameWithWord, const int years)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-buy-") + nameWithWord, QStringLiteral("alias"), tr("Buying %1").arg(nameWithWord),
+        tr("Asking the alias registry..."), [this, &nameWithWord, years]() {
+            session_->aliasBuy(nameWithWord.toStdString(), static_cast<std::uint64_t>(years));
+            emitAliasWallet(false);
+            return tr("Bought");
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::renewAlias(const QString& alias)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-renew-") + alias, QStringLiteral("alias"), tr("Renewing %1").arg(alias),
+        tr("Asking the alias registry..."), [this, &alias]() {
+            session_->aliasRenew(alias.toStdString(), kAliasRenewYears);
+            emitAliasWallet(false);
+            return tr("Renewed");
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::aliasReceivingCode(const QString& nameWithWord)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-receive-") + nameWithWord, QStringLiteral("alias"),
+        tr("Making a receiving code for %1").arg(nameWithWord), tr("Asking the alias registry..."),
+        [this, &nameWithWord]() {
+            emit aliasCode(QStringLiteral("receive"),
+                QString::fromStdString(session_->aliasReceivingCode(nameWithWord.toStdString())));
+            return tr("Ready");
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::offerAlias(const QString& alias, const QString& receivingCode)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-offer-") + alias, QStringLiteral("alias"), tr("Giving %1 away").arg(alias),
+        tr("Asking the alias registry..."), [this, &alias, &receivingCode]() {
+            emit aliasCode(QStringLiteral("offer"),
+                QString::fromStdString(
+                    session_->aliasOffer(alias.toStdString(), receivingCode.trimmed().toStdString())));
+            return tr("Offered");
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::acceptAlias(const QString& nameWithWord, const QString& offerCode)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-accept-") + nameWithWord, QStringLiteral("alias"),
+        tr("Taking %1").arg(nameWithWord), tr("Asking the alias registry..."), [this, &nameWithWord, &offerCode]() {
+            session_->aliasAccept(nameWithWord.toStdString(), offerCode.trimmed().toStdString());
+            emitAliasWallet(false);
+            return tr("Taken");
+        },
+        FarSide::eRegistry);
 }
 
 void SessionWorker::retryRoutingTo(const QString& peer)
@@ -3759,15 +3896,21 @@ void SessionWorker::drainAliasErrands()
             continue;
         }
         session_->applyAliasErrand(result);
+        bool pointed = false;
+        try {
+            pointed = session_->pushAliasDescriptor();
+        } catch (const std::exception& error) {
+            bazarish::log::info("aliases not updated: {}", error.what());
+        }
         const auto held = session_->aliasNames();
         const QVariantList rows = aliasHoldingRows(held);
-        emit aliasHoldings(rows, aliasHoldingsNote(rows, session_->aliasDepositCovers()));
+        emit aliasHoldings(rows, aliasHoldingsNote(held, aliasBalanceUsd_));
         if (!byHand) {
             continue;
         }
         if (held.empty()) {
             emit aliasActivationDone(true, tr("No alias is registered to this account"));
-        } else if (result.pointed) {
+        } else if (pointed) {
             emit aliasActivationDone(true, tr("Your aliases now point here"));
         } else if (session_->aliasUpdatePending()) {
             emit aliasActivationDone(

@@ -146,9 +146,10 @@ try {
         bool serverless = false;
         bool rekeying = false;
         bool openWhileRekeying = false;
+        const QObject blockScope;
         QStringList ended;
         QStringList asked;
-        QObject::connect(&second.events, &AppEvents::accountList,
+        QObject::connect(&second.events, &AppEvents::accountList, &blockScope,
             [&](const QVector<AccountListRow>& rows) {
                 for (const AccountListRow& row : rows) {
                     if (id.isEmpty() && row.name == QLatin1String(kLockedName)) {
@@ -163,13 +164,13 @@ try {
                     }
                 }
             });
-        QObject::connect(&second.events, &AppEvents::sessionEnded,
+        QObject::connect(&second.events, &AppEvents::sessionEnded, &blockScope,
             [&](const QString& gone) { ended << gone; });
-        QObject::connect(&second.events, &AppEvents::needPassphrase,
+        QObject::connect(&second.events, &AppEvents::needPassphrase, &blockScope,
             [&](const QString& locked, const QString&) { asked << locked; });
         int unlockFailures = 0;
         QObject::connect(
-            &second.events, &AppEvents::unlockFailed, [&](const QString&) { ++unlockFailures; });
+            &second.events, &AppEvents::unlockFailed, &blockScope, [&](const QString&) { ++unlockFailures; });
 
         emit second.commands.createAccount(
             QLatin1String(kLockedName), QLatin1String(kLockedPassphrase));
