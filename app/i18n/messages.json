@@ -7505,12 +7505,6 @@
       "zh": "别名会收入钱包，钱包随首次充值开通",
       "ar": "يُستلم الاسم المستعار في المحفظة، وهي تُفتح مع أول إيداع"
     },
-    "Earlier deposits": {
-      "ru": "Прежние депозиты",
-      "es": "Depósitos anteriores",
-      "zh": "以前的充值",
-      "ar": "إيداعات سابقة"
-    },
     "Transfer code": {
       "ru": "Код перевода",
       "es": "Código de transferencia",
@@ -7595,12 +7589,6 @@
       "zh": "此码只显示一次",
       "ar": "يظهر الرمز مرة واحدة فقط"
     },
-    "Sent, not received": {
-      "ru": "Отправлено, не принято",
-      "es": "Enviado, sin recibir",
-      "zh": "已发送，未接收",
-      "ar": "أُرسل ولم يُستلم"
-    },
     "%1 USD, valid until %2": {
       "ru": "%1 USD, действует до %2",
       "es": "%1 USD, válido hasta el %2",
@@ -7636,6 +7624,54 @@
       "es": "Devueltos %1 USD",
       "zh": "已退回 %1 USD",
       "ar": "أُعيد ⁦%1⁩ دولار"
+    },
+    "Recent transfers": {
+      "ru": "Последние переводы",
+      "es": "Transferencias recientes",
+      "zh": "最近的转账",
+      "ar": "التحويلات الأخيرة"
+    },
+    "Deposits: %1": {
+      "ru": "Депозиты: %1",
+      "es": "Depósitos: %1",
+      "zh": "充值：%1",
+      "ar": "الإيداعات: ⁦%1⁩"
+    },
+    "At most %1 deposits": {
+      "ru": "Не больше %1 депозитов",
+      "es": "Como máximo %1 depósitos",
+      "zh": "最多 %1 个充值",
+      "ar": "⁦%1⁩ إيداعات كحد أقصى"
+    },
+    "Deposits": {
+      "ru": "Депозиты",
+      "es": "Depósitos",
+      "zh": "充值",
+      "ar": "الإيداعات"
+    },
+    "Delete the deposit?": {
+      "ru": "Удалить депозит?",
+      "es": "¿Eliminar el depósito?",
+      "zh": "删除此充值？",
+      "ar": "حذف الإيداع؟"
+    },
+    "Payments to this address will no longer show in the wallet.": {
+      "ru": "Платежи на этот адрес больше не будут видны в кошельке.",
+      "es": "Los pagos a esta dirección ya no aparecerán en el monedero.",
+      "zh": "此地址收到的付款将不再显示在钱包中。",
+      "ar": "لن تظهر المدفوعات إلى هذا العنوان في المحفظة بعد الآن."
+    },
+    "Deleting the deposit": {
+      "ru": "Удаление депозита",
+      "es": "Eliminando el depósito",
+      "zh": "正在删除充值",
+      "ar": "جارٍ حذف الإيداع"
+    },
+    "Deleted": {
+      "ru": "Удалено",
+      "es": "Eliminado",
+      "zh": "已删除",
+      "ar": "تم الحذف"
     }
   }
 }

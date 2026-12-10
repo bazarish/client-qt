@@ -29,6 +29,7 @@
 #include <bazarish/Devices.hpp>
 #include <bazarish/Errors.hpp>
 #include <bazarish/RegistryChannel.hpp>
+#include <bazarish/RegistryWallet.hpp>
 #include <bazarish/I2p.hpp>
 #include <bazarish/I2pAddress.hpp>
 #include <bazarish/Limits.hpp>
@@ -2903,6 +2904,7 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
             {QStringLiteral("until"), static_cast<qint64>(gift.until)}};
     }
     wallet[QStringLiteral("gifts")] = gifts;
+    wallet[QStringLiteral("maxDeposits")] = static_cast<qint64>(bazarish::registry::kMaxDeposits);
     emit aliasWallet(wallet);
     emitAliasHoldings();
 }
@@ -3578,6 +3580,21 @@ void SessionWorker::takeAliasTokens(const QString& code)
             emitAliasWallet(false);
             emit aliasCode(QStringLiteral("taken"), QString::number(taken));
             return tr("%1 USD received").arg(static_cast<qint64>(taken));
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::removeAliasDeposit(const QString& id)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-deposit-remove-") + id, kAliasOpKind, tr("Deleting the deposit"),
+        tr("Asking the alias registry..."), [this, &id]() {
+            session_->aliasRemoveDeposit(id.toStdString());
+            aliasDepositStates_.erase(id.toStdString());
+            emitAliasWallet(false);
+            return tr("Deleted");
         },
         FarSide::eRegistry);
 }

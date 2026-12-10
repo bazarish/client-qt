@@ -226,15 +226,34 @@ try {
     QObject* const wallet = popupOf(page, "AliasWalletWindow");
     CHECK(QMetaObject::invokeMethod(wallet, "open"));
     QTest::qWait(kSettleMs);
-    QQuickItem* const depositList = listIn(contentOf(wallet));
-    CHECK(depositList->property("count").toInt() == kDeposits - 1);
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Send exactly 0.028851702 XMR to get 10 USD")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Deposits: 300")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("At most 10 deposits")));
+    CHECK(session->property("checked").toStringList().isEmpty());
+    shoot(window, QStringLiteral("4-wallet-top"));
+
+    QObject* const depositsWindow = popupOf(wallet, "AliasDepositsWindow");
+    CHECK(QMetaObject::invokeMethod(depositsWindow, "open"));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const depositList = listIn(contentOf(depositsWindow));
+    CHECK(depositList->property("count").toInt() == kDeposits);
     const QStringList checkedAtTop = session->property("checked").toStringList();
     CHECK(!checkedAtTop.isEmpty() && checkedAtTop.size() < kMostRowsMade);
-    CHECK(checkedAtTop.size() == rowsOf(depositList).size());
+    CHECK(checkedAtTop.size() == rowsOf(depositList).size() - 1);
     CHECK(!checkedAtTop.contains(QStringLiteral("dep0")));
-    CHECK(showsText(contentOf(wallet), QStringLiteral("Send exactly 0.028851702 XMR to get 10 USD")));
     checkRowsInset(depositList, inset);
-    shoot(window, QStringLiteral("4-wallet-top"));
+    shoot(window, QStringLiteral("5-deposits-top"));
+
+    QQuickItem* const trash = itemWith(contentOf(depositsWindow), "iconName", QStringLiteral("trash"));
+    CHECK(trash->isVisible());
+    CHECK(QMetaObject::invokeMethod(trash, "clicked"));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("5a-deposit-delete"));
+    QObject* const sure = popupOf(depositsWindow, "Dialog");
+    CHECK(sure->property("opened").toBool());
+    CHECK(QMetaObject::invokeMethod(sure, "accept"));
+    QTest::qWait(kSettleMs);
+    CHECK(session->property("removedDeposit").toString() == QStringLiteral("dep0"));
 
     toEnd(depositList);
     const QStringList checkedAtEnd = session->property("checked").toStringList();
@@ -242,7 +261,9 @@ try {
     CHECK(checkedAtEnd.size() < kDeposits / 2);
     CHECK(QSet<QString>(checkedAtEnd.begin(), checkedAtEnd.end()).size() == checkedAtEnd.size());
     checkRowsInset(depositList, inset);
-    shoot(window, QStringLiteral("5-wallet-end"));
+    shoot(window, QStringLiteral("5b-deposits-end"));
+    CHECK(QMetaObject::invokeMethod(depositsWindow, "close"));
+    QTest::qWait(kSettleMs);
 
     constexpr int kSentUsd = 7;
     QObject* const send = popupOf(wallet, "AliasSendWindow");
@@ -263,8 +284,7 @@ try {
     CHECK(QMetaObject::invokeMethod(send, "close"));
     QTest::qWait(kSettleMs);
 
-    toEnd(depositList);
-    CHECK(showsText(contentOf(wallet), QStringLiteral("Sent, not received")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Recent transfers")));
     shoot(window, QStringLiteral("8a-wallet-sent"));
     CHECK(QMetaObject::invokeMethod(itemWith(contentOf(wallet), "text", QStringLiteral("Show the code")), "clicked"));
     QTest::qWait(kSettleMs);

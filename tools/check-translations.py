@@ -72,6 +72,7 @@ STOP_KEPT = (
     "A messenger where your anonymity is as natural as sending a message.",
     "One or two transit routers, chosen at random.",
     "Calls always use the shortest tunnel to keep latency down.",
+    "Payments to this address will no longer show in the wallet.",
 )
 
 

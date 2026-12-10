@@ -1,0 +1,161 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Bazarish
+
+WindowPopup {
+    id: root
+    property var session: null
+    readonly property var wallet: session ? session.aliasWallet : ({})
+    readonly property var deposits: wallet.deposits ? wallet.deposits : []
+    readonly property bool canAct: session !== null && session.connected && session.primaryDevice
+        && !session.aliasBusy
+    readonly property int kCopiedMs: 1500
+    property var askedState: ({})
+    property string removing: ""
+    margins: Theme.spacing
+
+    function askState(deposit) {
+        if (root.askedState[deposit.id] === true) {
+            return
+        }
+        root.askedState[deposit.id] = true
+        root.session.checkAliasDeposit(deposit.id)
+    }
+
+    onAboutToShow: root.askedState = ({})
+
+    component CopyButton: IconButton {
+        id: copyButton
+        property string value: ""
+        property bool copied: false
+        iconName: copied ? "check" : "copy"
+        tint: copied ? Theme.success : Theme.textDim
+        Accessible.name: qsTr("Copy")
+        onClicked: {
+            App.copyText(copyButton.value)
+            copyButton.copied = true
+            copiedTimer.restart()
+        }
+        Timer { id: copiedTimer; interval: root.kCopiedMs; onTriggered: copyButton.copied = false }
+    }
+
+    Dialog {
+        id: sure
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
+        background: DialogFrame { destructive: true }
+        header: WindowHeader {
+            title: qsTr("Delete the deposit?")
+            showClose: false
+        }
+        contentItem: Label {
+            text: qsTr("Payments to this address will no longer show in the wallet.")
+            color: Theme.text
+            wrapMode: Text.Wrap
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("Delete")
+            danger: true
+            onAccepted: sure.accept()
+            onRejected: sure.reject()
+        }
+        onAccepted: root.session.removeAliasDeposit(root.removing)
+    }
+
+    contentItem: ColumnLayout {
+        spacing: 0
+
+        WindowHeader {
+            title: qsTr("Deposits")
+            onCloseClicked: root.close()
+        }
+
+        ListView {
+            id: list
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            topMargin: Theme.contentInset
+            bottomMargin: Theme.contentInset
+            spacing: 8
+            model: root.deposits
+            ScrollBar.vertical: ScrollBar { }
+
+            delegate: Item {
+                id: depositRow
+                required property var modelData
+                width: ListView.view.width
+                implicitHeight: depositCard.implicitHeight
+                readonly property bool wanted: root.opened && !depositRow.modelData.known
+                readonly property bool empty: depositRow.modelData.known
+                    && depositRow.modelData.leftoverMicroUsd === 0
+                onWantedChanged: {
+                    if (depositRow.wanted) {
+                        root.askState(depositRow.modelData)
+                    }
+                }
+                Component.onCompleted: {
+                    if (depositRow.wanted) {
+                        root.askState(depositRow.modelData)
+                    }
+                }
+                Rectangle {
+                    id: depositCard
+                    x: Theme.contentInset
+                    width: parent.width - 2 * Theme.contentInset
+                    implicitHeight: rowColumn.implicitHeight + 2 * Theme.contentInset
+                    radius: 10
+                    color: Theme.surface
+                    border.color: Theme.controlEdge
+                    ColumnLayout {
+                        id: rowColumn
+                        anchors.fill: parent
+                        anchors.margins: Theme.contentInset
+                        spacing: 4
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            MiddleElided {
+                                full: depositRow.modelData.address
+                                color: Theme.text
+                                Layout.fillWidth: true
+                            }
+                            CopyButton { value: depositRow.modelData.address }
+                            IconButton {
+                                visible: depositRow.empty
+                                iconName: "trash"
+                                tint: Theme.textDim
+                                enabled: root.canAct
+                                Accessible.name: qsTr("Delete")
+                                onClicked: {
+                                    root.removing = depositRow.modelData.id
+                                    sure.open()
+                                }
+                            }
+                        }
+                        Label {
+                            text: depositRow.modelData.known
+                                ? qsTr("Received: %1 USD").arg(depositRow.modelData.credited) : "..."
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                            Layout.fillWidth: true
+                        }
+                        MenuButton {
+                            visible: depositRow.modelData.known && depositRow.modelData.takeable > 0
+                            Layout.fillWidth: true
+                            positive: true
+                            text: qsTr("Take %1 USD into the wallet").arg(depositRow.modelData.takeable)
+                            enabled: root.canAct
+                            onClicked: root.session.redeemAliasDeposit(depositRow.modelData.id)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

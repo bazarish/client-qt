@@ -583,6 +583,7 @@ public:
     Q_INVOKABLE void giveAliasTokens(int usd);
     Q_INVOKABLE void takeAliasTokens(const QString& code);
     Q_INVOKABLE void showAliasGift(const QString& id);
+    Q_INVOKABLE void removeAliasDeposit(const QString& id);
     Q_INVOKABLE void returnAliasGift(const QString& id, int usd);
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);

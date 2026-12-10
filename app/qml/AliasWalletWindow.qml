@@ -10,7 +10,8 @@ WindowPopup {
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property var deposits: wallet.deposits ? wallet.deposits : []
     readonly property var newest: deposits.length > 0 ? deposits[0] : null
-    readonly property var earlier: deposits.slice(1)
+    readonly property int maxDeposits: wallet.maxDeposits !== undefined ? wallet.maxDeposits : 0
+    readonly property bool depositsFull: deposits.length >= maxDeposits
     readonly property var gifts: wallet.gifts ? wallet.gifts : []
     readonly property bool busy: session !== null && session.aliasBusy
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
@@ -25,7 +26,6 @@ WindowPopup {
     readonly property int kMaxDepositUsd: 100000
     property int nowSecs: 0
     property var askedQuote: ({})
-    property var askedState: ({})
     hugsContent: true
     margins: Theme.spacing
 
@@ -47,13 +47,6 @@ WindowPopup {
         root.askedQuote[deposit.id] = until
         root.session.quoteAliasDeposit(deposit.id)
     }
-    function askState(deposit) {
-        if (root.askedState[deposit.id] === true) {
-            return
-        }
-        root.askedState[deposit.id] = true
-        root.session.checkAliasDeposit(deposit.id)
-    }
     function countdown(until) {
         const left = Math.max(0, until - root.nowSecs)
         const seconds = left % root.kSecondsPerMinute
@@ -66,7 +59,6 @@ WindowPopup {
     onDepositsChanged: root.refreshQuote()
     onAboutToShow: {
         root.askedQuote = ({})
-        root.askedState = ({})
     }
     onOpened: {
         root.tick()
@@ -94,6 +86,7 @@ WindowPopup {
     }
 
     AliasSendWindow { id: sendWindow; session: root.session }
+    AliasDepositsWindow { id: depositsWindow; session: root.session }
     AliasTakeWindow { id: takeWindow; session: root.session }
 
     ShareLinkSheet {
@@ -132,19 +125,13 @@ WindowPopup {
             onCloseClicked: root.close()
         }
 
-        ListView {
-            id: list
+        ScrollColumn {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            implicitHeight: contentHeight + topMargin + bottomMargin
-            clip: true
-            topMargin: Theme.contentInset
-            bottomMargin: Theme.contentInset
+            inset: Theme.contentInset
             spacing: 8
-            model: root.earlier
-            ScrollBar.vertical: ScrollBar { }
 
-            header: ColumnLayout {
+            ColumnLayout {
                 id: head
                 readonly property var deposit: root.newest
                 readonly property bool quoted: root.quoted(deposit)
@@ -152,8 +139,7 @@ WindowPopup {
                     ? root.session.aliasDepositXmr(deposit.rate, deposit.leftoverMicroUsd,
                         deposit.feeUsd, parseInt(depositUsd.text) || 0)
                     : ""
-                x: Theme.contentInset
-                width: list.width - 2 * Theme.contentInset
+                Layout.fillWidth: true
                 spacing: 8
 
                 Label {
@@ -175,7 +161,7 @@ WindowPopup {
                     primary: true
                     iconName: "plus"
                     text: qsTr("New deposit address")
-                    enabled: root.canAct
+                    enabled: root.canAct && !root.depositsFull
                     onClicked: root.session.openAliasDeposit()
                 }
 
@@ -262,83 +248,36 @@ WindowPopup {
                     }
                 }
                 AliasBusyNote { busy: root.busy }
-                Label {
-                    visible: root.earlier.length > 0
-                    text: qsTr("Earlier deposits")
-                    color: Theme.text
-                    font.weight: Font.DemiBold
-                    Layout.fillWidth: true
-                    Layout.topMargin: 8
-                }
             }
 
-            delegate: Item {
-                id: depositRow
-                required property var modelData
-                width: ListView.view.width
-                implicitHeight: depositCard.implicitHeight
-                readonly property bool wanted: root.opened && !depositRow.modelData.known
-                onWantedChanged: {
-                    if (depositRow.wanted) {
-                        root.askState(depositRow.modelData)
-                    }
-                }
-                Component.onCompleted: {
-                    if (depositRow.wanted) {
-                        root.askState(depositRow.modelData)
-                    }
-                }
-                Rectangle {
-                    id: depositCard
-                    x: Theme.contentInset
-                    width: parent.width - 2 * Theme.contentInset
-                    implicitHeight: rowColumn.implicitHeight + 2 * Theme.contentInset
-                    radius: 10
-                    color: Theme.surface
-                    border.color: Theme.controlEdge
-                    ColumnLayout {
-                        id: rowColumn
-                        anchors.fill: parent
-                        anchors.margins: Theme.contentInset
-                        spacing: 4
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 4
-                            MiddleElided {
-                                full: depositRow.modelData.address
-                                color: Theme.text
-                                Layout.fillWidth: true
-                            }
-                            CopyButton { value: depositRow.modelData.address }
-                        }
-                        Hint {
-                            text: depositRow.modelData.known
-                                ? qsTr("Received: %1 USD").arg(depositRow.modelData.credited) : "..."
-                        }
-                        MenuButton {
-                            visible: depositRow.modelData.known && depositRow.modelData.takeable > 0
-                            Layout.fillWidth: true
-                            positive: true
-                            text: qsTr("Take %1 USD into the wallet").arg(depositRow.modelData.takeable)
-                            enabled: root.canAct
-                            onClicked: root.session.redeemAliasDeposit(depositRow.modelData.id)
-                        }
-                    }
-                }
-            }
-
-            footer: ColumnLayout {
-                x: Theme.contentInset
-                width: list.width - 2 * Theme.contentInset
+            ColumnLayout {
+                Layout.fillWidth: true
                 spacing: 8
-                MenuButton {
+                RowLayout {
                     visible: root.newest !== null
                     Layout.fillWidth: true
-                    Layout.topMargin: 8
-                    iconName: "plus"
-                    text: qsTr("New deposit address")
-                    enabled: root.canAct
-                    onClicked: root.session.openAliasDeposit()
+                    spacing: 8
+                    MenuButton {
+                        Layout.fillWidth: true
+                        iconName: "plus"
+                        text: qsTr("New deposit address")
+                        enabled: root.canAct && !root.depositsFull
+                        onClicked: root.session.openAliasDeposit()
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        iconName: "list"
+                        text: qsTr("Deposits: %1").arg(root.deposits.length)
+                        onClicked: depositsWindow.open()
+                    }
+                }
+                Label {
+                    visible: root.depositsFull
+                    text: qsTr("At most %1 deposits").arg(root.maxDeposits)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -360,7 +299,7 @@ WindowPopup {
                 }
                 Label {
                     visible: root.gifts.length > 0
-                    text: qsTr("Sent, not received")
+                    text: qsTr("Recent transfers")
                     color: Theme.text
                     font.weight: Font.DemiBold
                     Layout.fillWidth: true

@@ -2387,6 +2387,11 @@ void SessionController::takeAliasTokens(const QString& code)
     emit commands_.requestTakeAliasTokens(code);
 }
 
+void SessionController::removeAliasDeposit(const QString& id)
+{
+    emit commands_.requestRemoveAliasDeposit(id);
+}
+
 void SessionController::showAliasGift(const QString& id)
 {
     emit commands_.requestShowAliasGift(id);

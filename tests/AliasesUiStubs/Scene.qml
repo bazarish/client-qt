@@ -51,13 +51,14 @@ ApplicationWindow {
         property bool aliasBusy: false
         property string aliasNote: ""
         property var aliasHoldings: heldRows()
-        property var aliasWallet: ({ balanceUsd: 90, ready: true, deposits: depositRows() })
+        property var aliasWallet: ({ balanceUsd: 90, ready: true, maxDeposits: 10, deposits: depositRows() })
         property var checked: []
         property int refreshes: 0
         property int givenUsd: 0
         property string takenCode: ""
         property string shownGift: ""
         property string returnedGift: ""
+        property string removedDeposit: ""
         signal aliasCodeReady(string kind, string code)
         function refreshAliasWallet() { refreshes += 1 }
         function checkAliasDeposit(id) { checked = checked.concat([id]) }
@@ -85,6 +86,7 @@ ApplicationWindow {
             aliasCodeReady("tokens", codeOf(kCodeChars))
         }
         function returnAliasGift(id, usd) { returnedGift = id }
+        function removeAliasDeposit(id) { removedDeposit = id }
         function takeAliasTokens(code) {
             takenCode = code
             aliasCodeReady("taken", String(givenUsd))
