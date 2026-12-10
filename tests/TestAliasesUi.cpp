@@ -119,6 +119,17 @@ bool showsText(QQuickItem* root, const QString& text)
     });
 }
 
+QQuickItem* itemWith(QQuickItem* root, const char* property, const QString& value)
+{
+    for (QQuickItem* const item : descendants(root)) {
+        if (item->property(property).toString() == value) {
+            return item;
+        }
+    }
+    CHECK(false);
+    return nullptr;
+}
+
 void toEnd(QQuickItem* list)
 {
     CHECK(QMetaObject::invokeMethod(list, "positionViewAtEnd"));
@@ -232,6 +243,39 @@ try {
     CHECK(QSet<QString>(checkedAtEnd.begin(), checkedAtEnd.end()).size() == checkedAtEnd.size());
     checkRowsInset(depositList, inset);
     shoot(window, QStringLiteral("5-wallet-end"));
+
+    constexpr int kSentUsd = 7;
+    QObject* const send = popupOf(wallet, "AliasSendWindow");
+    CHECK(QMetaObject::invokeMethod(send, "open"));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const makeCode = itemWith(contentOf(send), "text", QStringLiteral("Make a code"));
+    CHECK(!makeCode->isEnabled());
+    CHECK(itemWith(contentOf(send), "label", QStringLiteral("Sum, USD"))->setProperty("text", QString::number(kSentUsd)));
+    QTest::qWait(kSettleMs);
+    CHECK(makeCode->isEnabled());
+    shoot(window, QStringLiteral("7-send-sum"));
+    CHECK(QMetaObject::invokeMethod(makeCode, "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(session->property("givenUsd").toInt() == kSentUsd);
+    CHECK(showsText(contentOf(send), QStringLiteral("7 USD left the wallet")));
+    CHECK(!makeCode->isVisible());
+    shoot(window, QStringLiteral("8-send-code"));
+    CHECK(QMetaObject::invokeMethod(send, "close"));
+    QTest::qWait(kSettleMs);
+
+    QObject* const take = popupOf(wallet, "AliasTakeWindow");
+    CHECK(QMetaObject::invokeMethod(take, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(itemWith(contentOf(take), "label", QStringLiteral("Transfer code"))->setProperty("text", QStringLiteral("code")));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(itemWith(contentOf(take), "text", QStringLiteral("Receive")), "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(session->property("takenCode").toString() == QStringLiteral("code"));
+    CHECK(showsText(contentOf(take), QStringLiteral("7 USD received")));
+    shoot(window, QStringLiteral("9-take-done"));
+    CHECK(QMetaObject::invokeMethod(take, "close"));
+    QTest::qWait(kSettleMs);
+
     CHECK(QMetaObject::invokeMethod(wallet, "close"));
     QTest::qWait(kSettleMs);
 

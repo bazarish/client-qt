@@ -23,6 +23,7 @@ inline const QSet<QByteArray> kSelfDescribingCommands = {
     "requestReplacePersonalKey", "requestPublishPersonalDest", "requestSetAliasBinding",
     "requestAliasWallet", "requestOpenAliasDeposit", "requestRedeemAliasDeposit", "requestBuyAlias",
     "requestRenewAlias", "requestAliasReceivingCode", "requestOfferAlias", "requestAcceptAlias",
+    "requestGiveAliasTokens", "requestTakeAliasTokens",
     "requestSetAvatar", "requestClearAvatar", "requestSetStatus", "requestShareDownload",
 };
 
@@ -201,6 +202,8 @@ signals:
     void requestAliasReceivingCode(const QString& nameWithWord);
     void requestOfferAlias(const QString& alias, const QString& receivingCode);
     void requestAcceptAlias(const QString& nameWithWord, const QString& offerCode);
+    void requestGiveAliasTokens(int usd);
+    void requestTakeAliasTokens(const QString& code);
     void requestRetryRoutingTo(const QString& peer);
     void requestSetAcceptCalls(bool accept);
     void requestSetSendReceipts(bool on);

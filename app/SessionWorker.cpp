@@ -3544,6 +3544,36 @@ void SessionWorker::offerAlias(const QString& alias, const QString& receivingCod
         FarSide::eRegistry);
 }
 
+void SessionWorker::giveAliasTokens(const int usd)
+{
+    if (!session_ || usd <= 0) {
+        return;
+    }
+    runOp(QStringLiteral("alias-give-tokens"), kAliasOpKind, tr("Sending %1 USD").arg(usd),
+        tr("Asking the alias registry..."), [this, usd]() {
+            emit aliasCode(QStringLiteral("tokens"),
+                QString::fromStdString(session_->aliasGiveTokens(static_cast<std::uint64_t>(usd))));
+            emitAliasWallet(false);
+            return tr("Code ready");
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::takeAliasTokens(const QString& code)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-take-tokens"), kAliasOpKind, tr("Receiving into the wallet"),
+        tr("Asking the alias registry..."), [this, &code]() {
+            const std::uint64_t taken = session_->aliasTakeTokens(code.trimmed().toStdString());
+            emitAliasWallet(false);
+            emit aliasCode(QStringLiteral("taken"), QString::number(taken));
+            return tr("%1 USD received").arg(static_cast<qint64>(taken));
+        },
+        FarSide::eRegistry);
+}
+
 void SessionWorker::acceptAlias(const QString& nameWithWord, const QString& offerCode)
 {
     if (!session_) {

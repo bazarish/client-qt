@@ -91,6 +91,9 @@ WindowPopup {
         }
     }
 
+    AliasSendWindow { id: sendWindow; session: root.session }
+    AliasTakeWindow { id: takeWindow; session: root.session }
+
     ShareLinkSheet {
         id: depositQr
         title: qsTr("Deposit address")
@@ -334,6 +337,24 @@ WindowPopup {
                     text: qsTr("New deposit address")
                     enabled: root.canAct
                     onClicked: root.session.openAliasDeposit()
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    MenuButton {
+                        Layout.fillWidth: true
+                        iconName: "send"
+                        text: qsTr("Send")
+                        enabled: root.canAct && root.wallet.balanceUsd > 0
+                        onClicked: sendWindow.open()
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        iconName: "down"
+                        text: qsTr("Receive")
+                        enabled: root.canAct
+                        onClicked: takeWindow.open()
+                    }
                 }
                 AliasSyncNote { Layout.topMargin: 8 }
             }

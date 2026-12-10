@@ -2377,6 +2377,16 @@ void SessionController::acceptAlias(const QString& nameWithWord, const QString& 
     emit commands_.requestAcceptAlias(nameWithWord.trimmed(), offerCode);
 }
 
+void SessionController::giveAliasTokens(const int usd)
+{
+    emit commands_.requestGiveAliasTokens(usd);
+}
+
+void SessionController::takeAliasTokens(const QString& code)
+{
+    emit commands_.requestTakeAliasTokens(code);
+}
+
 void SessionController::retryRoutingTo(const QString& peer)
 {
     emit commands_.requestRetryRoutingTo(peer);

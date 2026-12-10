@@ -580,6 +580,8 @@ public:
     Q_INVOKABLE void makeAliasReceivingCode(const QString& nameWithWord);
     Q_INVOKABLE void offerAlias(const QString& alias, const QString& receivingCode);
     Q_INVOKABLE void acceptAlias(const QString& nameWithWord, const QString& offerCode);
+    Q_INVOKABLE void giveAliasTokens(int usd);
+    Q_INVOKABLE void takeAliasTokens(const QString& code);
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);
     Q_INVOKABLE void seedAgain(const QString& e2eId);

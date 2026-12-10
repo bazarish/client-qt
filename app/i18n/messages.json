@@ -7510,6 +7510,90 @@
       "es": "Depósitos anteriores",
       "zh": "以前的充值",
       "ar": "إيداعات سابقة"
+    },
+    "Transfer code": {
+      "ru": "Код перевода",
+      "es": "Código de transferencia",
+      "zh": "转账码",
+      "ar": "رمز التحويل"
+    },
+    "The code works once": {
+      "ru": "Код срабатывает один раз",
+      "es": "El código funciona una sola vez",
+      "zh": "此码只能使用一次",
+      "ar": "يعمل الرمز مرة واحدة"
+    },
+    "Send from the wallet": {
+      "ru": "Отправить из кошелька",
+      "es": "Enviar desde el monedero",
+      "zh": "从钱包发送",
+      "ar": "إرسال من المحفظة"
+    },
+    "The sum goes into a code, whoever enters it first receives the sum": {
+      "ru": "Сумма уходит в код, её получает тот, кто первым введёт код",
+      "es": "La suma pasa a un código, la recibe quien lo introduzca primero",
+      "zh": "金额转入一个码，先输入此码的人收到这笔金额",
+      "ar": "يتحول المبلغ إلى رمز، ويستلمه أول من يُدخل الرمز"
+    },
+    "Sum, USD": {
+      "ru": "Сумма, USD",
+      "es": "Importe, USD",
+      "zh": "金额，USD",
+      "ar": "المبلغ، دولار"
+    },
+    "Make a code": {
+      "ru": "Создать код",
+      "es": "Crear el código",
+      "zh": "生成码",
+      "ar": "إنشاء الرمز"
+    },
+    "%1 USD left the wallet": {
+      "ru": "Из кошелька списано %1 USD",
+      "es": "Han salido %1 USD del monedero",
+      "zh": "已从钱包转出 %1 USD",
+      "ar": "خرج ⁦%1⁩ دولار من المحفظة"
+    },
+    "The code is shown only now": {
+      "ru": "Код показан только сейчас",
+      "es": "El código solo se muestra ahora",
+      "zh": "此码仅此时显示",
+      "ar": "يظهر الرمز الآن فقط"
+    },
+    "QR code": {
+      "ru": "QR-код",
+      "es": "Código QR",
+      "zh": "二维码",
+      "ar": "رمز QR"
+    },
+    "Receive into the wallet": {
+      "ru": "Получить в кошелёк",
+      "es": "Recibir en el monedero",
+      "zh": "收入钱包",
+      "ar": "استلام في المحفظة"
+    },
+    "%1 USD received": {
+      "ru": "Получено %1 USD",
+      "es": "Recibidos %1 USD",
+      "zh": "已收到 %1 USD",
+      "ar": "تم استلام ⁦%1⁩ دولار"
+    },
+    "Sending %1 USD": {
+      "ru": "Отправка %1 USD",
+      "es": "Enviando %1 USD",
+      "zh": "正在发送 %1 USD",
+      "ar": "جارٍ إرسال ⁦%1⁩ دولار"
+    },
+    "Code ready": {
+      "ru": "Код готов",
+      "es": "Código listo",
+      "zh": "码已生成",
+      "ar": "الرمز جاهز"
+    },
+    "Receiving into the wallet": {
+      "ru": "Зачисление в кошелёк",
+      "es": "Recibiendo en el monedero",
+      "zh": "正在收入钱包",
+      "ar": "جارٍ الاستلام في المحفظة"
     }
   }
 }

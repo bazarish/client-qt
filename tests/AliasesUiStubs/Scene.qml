@@ -11,6 +11,8 @@ ApplicationWindow {
     readonly property int kDeposits: 300
     readonly property int kQuoteSeconds: 3600
     readonly property int kMsPerSecond: 1000
+    readonly property int kCodeChars: 780
+    readonly property string kCodeAlphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
     function heldRows() {
         const rows = []
@@ -32,6 +34,14 @@ ApplicationWindow {
         return rows
     }
 
+    function codeOf(length) {
+        let code = ""
+        for (let i = 0; i < length; ++i) {
+            code += kCodeAlphabet[(i * 37 + 11) % kCodeAlphabet.length]
+        }
+        return code
+    }
+
     QtObject {
         id: session
         objectName: "session"
@@ -43,6 +53,8 @@ ApplicationWindow {
         property var aliasWallet: ({ balanceUsd: 90, ready: true, deposits: depositRows() })
         property var checked: []
         property int refreshes: 0
+        property int givenUsd: 0
+        property string takenCode: ""
         signal aliasCodeReady(string kind, string code)
         function refreshAliasWallet() { refreshes += 1 }
         function checkAliasDeposit(id) { checked = checked.concat([id]) }
@@ -58,6 +70,15 @@ ApplicationWindow {
         function makeAliasReceivingCode(name) {}
         function offerAlias(alias, code) {}
         function acceptAlias(name, code) {}
+        function giveAliasTokens(usd) {
+            givenUsd = usd
+            aliasWallet = Object.assign({}, aliasWallet, { balanceUsd: aliasWallet.balanceUsd - usd })
+            aliasCodeReady("tokens", codeOf(kCodeChars))
+        }
+        function takeAliasTokens(code) {
+            takenCode = code
+            aliasCodeReady("taken", String(givenUsd))
+        }
     }
     AliasesPage { objectName: "aliases"; session: session }
 }

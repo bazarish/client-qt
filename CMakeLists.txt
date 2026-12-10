@@ -382,6 +382,8 @@ if(Qt6_FOUND)
             app/qml/AliasWalletWindow.qml
             app/qml/AliasBuyWindow.qml
             app/qml/AliasReceiveWindow.qml
+            app/qml/AliasSendWindow.qml
+            app/qml/AliasTakeWindow.qml
             app/qml/AliasWindow.qml
             app/qml/AliasCodeBox.qml
             app/qml/AliasSyncNote.qml

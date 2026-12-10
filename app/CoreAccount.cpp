@@ -304,6 +304,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestAliasReceivingCode, worker_, &SessionWorker::aliasReceivingCode);
     connect(&commands_, &AccountCommands::requestOfferAlias, worker_, &SessionWorker::offerAlias);
     connect(&commands_, &AccountCommands::requestAcceptAlias, worker_, &SessionWorker::acceptAlias);
+    connect(&commands_, &AccountCommands::requestGiveAliasTokens, worker_, &SessionWorker::giveAliasTokens);
+    connect(&commands_, &AccountCommands::requestTakeAliasTokens, worker_, &SessionWorker::takeAliasTokens);
     connect(&commands_, &AccountCommands::requestRetryRoutingTo, worker_,
         &SessionWorker::retryRoutingTo);
     connect(&commands_, &AccountCommands::requestPublishPersonalDest, worker_,
