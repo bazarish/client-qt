@@ -194,7 +194,7 @@ WindowPopup {
                                 text: qsTr("Send exactly %1 XMR to get %2 USD").arg(head.xmr).arg(parseInt(depositUsd.text) || 0)
                                 color: Theme.text
                                 font.weight: Font.DemiBold
-                                wrapMode: Text.WrapAnywhere
+                                wrapMode: Text.WordWrap
                                 Layout.fillWidth: true
                             }
                             CopyButton { value: head.xmr }
