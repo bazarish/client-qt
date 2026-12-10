@@ -1,0 +1,257 @@
+// Bazarish project (c) 2026
+#include "TestUtil.hpp"
+
+#include <QDir>
+#include <QFile>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QSet>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QVariantMap>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+
+namespace {
+
+constexpr int kSettleMs = 300;
+constexpr int kAliases = 500;
+constexpr int kDeposits = 300;
+constexpr int kMostRowsMade = 60;
+constexpr qreal kPixelSlack = 0.5;
+
+QList<QQuickItem*> descendants(QQuickItem* root)
+{
+    QList<QQuickItem*> found;
+    for (QQuickItem* const child : root->childItems()) {
+        found << child << descendants(child);
+    }
+    return found;
+}
+
+void shoot(QQuickWindow* window, const QString& name)
+{
+    const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+    if (!shots.isEmpty()) {
+        CHECK(window->grabWindow().save(shots + '/' + name + QStringLiteral(".png")));
+    }
+}
+
+QObject* popupOf(QObject* parent, const char* type)
+{
+    for (QObject* const child : parent->findChildren<QObject*>()) {
+        if (QString::fromLatin1(child->metaObject()->className()).startsWith(QLatin1String(type))) {
+            return child;
+        }
+    }
+    CHECK(false);
+    return nullptr;
+}
+
+QQuickItem* contentOf(QObject* popup)
+{
+    auto* const content = popup->property("contentItem").value<QQuickItem*>();
+    CHECK(content != nullptr);
+    return content;
+}
+
+QQuickItem* listIn(QQuickItem* content)
+{
+    for (QQuickItem* const item : descendants(content)) {
+        if (item->inherits("QQuickListView")) {
+            return item;
+        }
+    }
+    CHECK(false);
+    return nullptr;
+}
+
+QList<QQuickItem*> rowsOf(QQuickItem* list)
+{
+    auto* const flicked = list->property("contentItem").value<QQuickItem*>();
+    CHECK(flicked != nullptr);
+    QList<QQuickItem*> rows;
+    for (QQuickItem* const child : flicked->childItems()) {
+        if (child->property("modelData").isValid()) {
+            rows << child;
+        }
+    }
+    return rows;
+}
+
+void checkRowsInset(QQuickItem* list, const qreal inset)
+{
+    for (QQuickItem* const row : rowsOf(list)) {
+        CHECK(!row->childItems().isEmpty());
+        QQuickItem* const card = row->childItems().first();
+        const QRectF placed = card->mapRectToItem(list, QRectF(0, 0, card->width(), card->height()));
+        CHECK(std::abs(placed.left() - inset) < kPixelSlack);
+        CHECK(std::abs(list->width() - placed.right() - inset) < kPixelSlack);
+    }
+}
+
+bool rowShows(QQuickItem* list, const QString& key, const QString& value)
+{
+    const QList<QQuickItem*> rows = rowsOf(list);
+    return std::any_of(rows.begin(), rows.end(), [&](QQuickItem* const row) {
+        return row->property("modelData").toMap().value(key).toString() == value;
+    });
+}
+
+bool showsText(QQuickItem* root, const QString& text)
+{
+    const QList<QQuickItem*> items = descendants(root);
+    return std::any_of(items.begin(), items.end(), [&](QQuickItem* const item) {
+        if (item->property("text").toString() != text) {
+            return false;
+        }
+        for (QQuickItem* up = item; up != root; up = up->parentItem()) {
+            if (!up->isVisible()) {
+                return false;
+            }
+        }
+        return true;
+    });
+}
+
+void toEnd(QQuickItem* list)
+{
+    CHECK(QMetaObject::invokeMethod(list, "positionViewAtEnd"));
+    QTest::qWait(kSettleMs);
+}
+
+}  // namespace
+
+int main(int argc, char** argv)
+try {
+    QGuiApplication app(argc, argv);
+    const QString qmlDir = QStringLiteral(BAZARISH_QML_DIR);
+    const QString stubDir = QStringLiteral(BAZARISH_ALIASES_STUBS);
+
+    const QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("Bazarish"));
+    CHECK(QDir().mkpath(module));
+    QString qmldir = QStringLiteral("module Bazarish\n");
+    const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
+    QStringList reals{QStringLiteral("Theme.qml")};
+    for (const QString& name : QDir(qmlDir).entryList({QStringLiteral("Alias*.qml")})) {
+        reals << name;
+    }
+    for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
+        reals << QStringLiteral("components/") + name;
+    }
+    for (const QString& real : reals) {
+        const QString name = real.section('/', -1);
+        if (stubs.contains(name)) {
+            continue;
+        }
+        CHECK(QFile::copy(qmlDir + '/' + real, module + '/' + name));
+        const QString type = name.chopped(4);
+        qmldir += (type == QStringLiteral("Theme") ? QStringLiteral("singleton ") : QString()) + type
+            + QStringLiteral(" 1.0 ") + name + '\n';
+    }
+    for (const QString& name : stubs) {
+        if (name == QStringLiteral("Scene.qml")) {
+            CHECK(QFile::copy(stubDir + '/' + name, dir.filePath(name)));
+            continue;
+        }
+        CHECK(QFile::copy(stubDir + '/' + name, module + '/' + name));
+        const QString type = name.chopped(4);
+        const bool singleton = type == QStringLiteral("App") || type == QStringLiteral("Tr");
+        qmldir += (singleton ? QStringLiteral("singleton ") : QString()) + type + QStringLiteral(" 1.0 ") + name
+            + '\n';
+    }
+    QFile qmldirFile(module + QStringLiteral("/qmldir"));
+    CHECK(qmldirFile.open(QIODevice::WriteOnly));
+    CHECK(qmldirFile.write(qmldir.toUtf8()) == qmldir.toUtf8().size());
+    qmldirFile.close();
+
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(
+        QStringLiteral("I2p"), QVariantMap{{QStringLiteral("transport"), QStringLiteral("embedded")}});
+    engine.addImportPath(dir.path());
+    engine.load(QUrl::fromLocalFile(dir.filePath(QStringLiteral("Scene.qml"))));
+    CHECK(engine.rootObjects().size() == 1);
+    auto* const window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    CHECK(window != nullptr);
+    CHECK(QTest::qWaitForWindowExposed(window));
+    QObject* const session = window->findChild<QObject*>(QStringLiteral("session"));
+    QObject* const page = window->findChild<QObject*>(QStringLiteral("aliases"));
+    CHECK(session != nullptr && page != nullptr);
+    QObject* const theme = engine.singletonInstance<QObject*>(QStringLiteral("Bazarish"), QStringLiteral("Theme"));
+    CHECK(theme != nullptr);
+    const qreal inset = theme->property("contentInset").toReal();
+
+    CHECK(QMetaObject::invokeMethod(page, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(session->property("refreshes").toInt() == 1);
+    QQuickItem* const aliasList = listIn(contentOf(page));
+    CHECK(aliasList->property("count").toInt() == kAliases);
+    const qsizetype madeAtTop = rowsOf(aliasList).size();
+    CHECK(madeAtTop > 0 && madeAtTop < kMostRowsMade);
+    CHECK(rowShows(aliasList, QStringLiteral("alias"), QStringLiteral("name0")));
+    checkRowsInset(aliasList, inset);
+    shoot(window, QStringLiteral("1-aliases-top"));
+
+    toEnd(aliasList);
+    CHECK(rowShows(aliasList, QStringLiteral("alias"), QStringLiteral("name499")));
+    CHECK(rowsOf(aliasList).size() < kMostRowsMade);
+    checkRowsInset(aliasList, inset);
+    shoot(window, QStringLiteral("2-aliases-end"));
+
+    CHECK(page->setProperty("query", QStringLiteral("name42")));
+    QTest::qWait(kSettleMs);
+    CHECK(aliasList->property("count").toInt() == 11);
+    shoot(window, QStringLiteral("3-aliases-search"));
+    CHECK(page->setProperty("query", QString()));
+    QTest::qWait(kSettleMs);
+
+    QObject* const wallet = popupOf(page, "AliasWalletWindow");
+    CHECK(QMetaObject::invokeMethod(wallet, "open"));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const depositList = listIn(contentOf(wallet));
+    CHECK(depositList->property("count").toInt() == kDeposits - 1);
+    const QStringList checkedAtTop = session->property("checked").toStringList();
+    CHECK(!checkedAtTop.isEmpty() && checkedAtTop.size() < kMostRowsMade);
+    CHECK(checkedAtTop.size() == rowsOf(depositList).size());
+    CHECK(!checkedAtTop.contains(QStringLiteral("dep0")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Send exactly 0.028851702 XMR to get 10 USD")));
+    checkRowsInset(depositList, inset);
+    shoot(window, QStringLiteral("4-wallet-top"));
+
+    toEnd(depositList);
+    const QStringList checkedAtEnd = session->property("checked").toStringList();
+    CHECK(checkedAtEnd.contains(QStringLiteral("dep299")));
+    CHECK(checkedAtEnd.size() < kDeposits / 2);
+    CHECK(QSet<QString>(checkedAtEnd.begin(), checkedAtEnd.end()).size() == checkedAtEnd.size());
+    checkRowsInset(depositList, inset);
+    shoot(window, QStringLiteral("5-wallet-end"));
+    CHECK(QMetaObject::invokeMethod(wallet, "close"));
+    QTest::qWait(kSettleMs);
+
+    CHECK(session->setProperty("aliasWallet",
+        QVariantMap{{QStringLiteral("balanceUsd"), 0}, {QStringLiteral("ready"), false},
+            {QStringLiteral("deposits"), QVariantList{}}}));
+    QObject* const receive = popupOf(page, "AliasReceiveWindow");
+    CHECK(QMetaObject::invokeMethod(receive, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(receive), QStringLiteral("Top up")));
+    CHECK(!showsText(contentOf(receive), QStringLiteral("Make a receiving code")));
+    shoot(window, QStringLiteral("6-receive-without-wallet"));
+    for (QObject* const popup : window->findChildren<QObject*>()) {
+        if (popup->inherits("QQuickPopup")) {
+            popup->deleteLater();
+        }
+    }
+    QTest::qWait(kSettleMs);
+    std::fprintf(stderr, "TestAliasesUi passed\n");
+    return 0;
+} catch (...) {
+    return testutil::failed();
+}

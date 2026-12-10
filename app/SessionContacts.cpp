@@ -37,16 +37,6 @@
 
 namespace bazarish::app {
 
-void SessionController::activateAliasServicing()
-{
-    if (aliasBusy_) {
-        return;
-    }
-    aliasBusy_ = true;
-    emit aliasChanged();
-    emit commands_.requestActivateAliasServicing();
-}
-
 QString SessionController::inviteProblem(const QString& uri) const
 {
     try {
@@ -92,14 +82,6 @@ QString SessionController::aliasProblem(const QString& typed) const
             .arg(bazarish::kAliasWordMaxLength);
     }
     throw std::logic_error("unknown alias problem");
-}
-
-QString SessionController::aliasWordProblem(const QString& word) const
-{
-    if (!bazarish::aliasWordProblem(word.trimmed().toStdString()).has_value()) {
-        return {};
-    }
-    return tr("A word is up to %1 Latin letters and digits").arg(bazarish::kAliasWordMaxLength);
 }
 
 bool SessionController::typedAlias(const QString& typed) const

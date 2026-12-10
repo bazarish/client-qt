@@ -7,6 +7,7 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
+    property var aliasesPage: null
     readonly property string uri: session ? session.ownInvite : ""
     property string publishing: ""
     readonly property string unavailable: root.publishing.length > 0 ? root.publishing
@@ -17,88 +18,7 @@ WindowPopup {
     readonly property bool hasAliases: aliasRows.length > 0
     property bool showQr: false
     readonly property int kLinkLines: 4
-    readonly property int kTagPadding: 10
-    readonly property string kI2pHost: ".i2p"
-    readonly property int tagWidth: Math.ceil(Math.max(botTag.advanceWidth, wwwTag.advanceWidth,
-        i2pTag.advanceWidth)) + 2 * kTagPadding
-
-    component RegistryItem: Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 44
-        radius: 8
-        color: Theme.surface
-        border.color: Theme.border
-    }
-
-    component RegistryTag: Rectangle {
-        property alias text: tagLabel.text
-        Layout.preferredWidth: root.tagWidth
-        Layout.fillHeight: true
-        radius: 8
-        color: Theme.surfaceAlt
-        border.color: Theme.border
-        Label {
-            id: tagLabel
-            anchors.centerIn: parent
-            color: Theme.textDim
-            font.pixelSize: Theme.fontSmall
-            font.weight: Font.DemiBold
-        }
-    }
-
-    component TagMetrics: TextMetrics {
-        font.pixelSize: Theme.fontSmall
-        font.weight: Font.DemiBold
-    }
-    TagMetrics { id: botTag; text: qsTr("Bot") }
-    TagMetrics { id: wwwTag; text: qsTr("WWW") }
-    TagMetrics { id: i2pTag; text: qsTr("I2P") }
-
-    component RegistrySite: RegistryItem {
-        id: site
-        property string address: ""
-        property bool copied: false
-        readonly property int kCopiedMs: 2000
-        RowLayout {
-            id: siteRow
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 4
-            spacing: 2
-            MiddleElided {
-                full: site.address.replace(/^https?:\/\//, "")
-                color: Theme.text
-                Layout.rightMargin: 6
-                Layout.maximumWidth: siteRow.width - copySite.width - openSite.width
-                    - siteRow.spacing * 2 - Layout.rightMargin
-            }
-            IconButton {
-                id: copySite
-                implicitWidth: 36
-                implicitHeight: 36
-                iconName: site.copied ? "check" : "copy"
-                tint: site.copied ? Theme.success : Theme.textDim
-                Accessible.name: qsTr("Copy")
-                onClicked: {
-                    App.copyText(site.address)
-                    site.copied = true
-                    copiedAgo.restart()
-                }
-                Timer { id: copiedAgo; interval: site.kCopiedMs; onTriggered: site.copied = false }
-            }
-            IconButton {
-                id: openSite
-                implicitWidth: 36
-                implicitHeight: 36
-                iconName: "external"
-                tint: Theme.textDim
-                Accessible.name: qsTr("Open")
-                onClicked: Qt.openUrlExternally(site.address)
-            }
-            Item { Layout.fillWidth: true }
-        }
-    }
-
+    hugsContent: true
     margins: Theme.spacing
     onOpened: {
         publishing = ""
@@ -227,12 +147,6 @@ WindowPopup {
                             color: aliasRow.copied ? Theme.green : Theme.textDim
                             font.pixelSize: Theme.fontSmall
                         }
-                        IconButton {
-                            iconName: "key"
-                            enabled: root.session !== null && root.session.connected
-                                && !root.session.aliasBusy && root.session.primaryDevice
-                            onClicked: wordDialog.ask(aliasRow.modelData.alias, aliasRow.modelData.word)
-                        }
                         Toggle {
                             checked: aliasRow.modelData.resolving
                             enabled: root.session !== null && root.session.connected
@@ -313,112 +227,13 @@ WindowPopup {
                 }
                 MenuButton {
                     Layout.fillWidth: inviteActions.columns === 1
+                    visible: root.session !== null && root.session.primaryDevice
                     iconName: "bang"
-                    text: root.session && root.session.aliasBusy
-                        ? qsTr("Asking...")
-                        : qsTr("Check my aliases")
-                    enabled: root.session && root.session.connected && !root.session.aliasBusy
-                        && root.session.primaryDevice
-                    onClicked: root.session.activateAliasServicing()
-                }
-            }
-
-            Hairline {
-                visible: root.session !== null
-            }
-            Label {
-                visible: root.session !== null
-                text: qsTr("A short name (alias) can be bought in the registry:")
-                color: Theme.textDim
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            RowLayout {
-                visible: root.session !== null
-                Layout.fillWidth: true
-                RegistryTag { text: qsTr("Bot") }
-                RegistryItem {
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: 12
-                        text: root.session ? root.session.registryBot : ""
-                        color: Theme.accent
-                        font.underline: botHover.hovered
-                        HoverHandler { id: botHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler {
-                            onTapped: {
-                                root.session.addByAlias(root.session.registryBot, "")
-                                root.close()
-                            }
-                        }
+                    text: qsTr("Aliases")
+                    onClicked: {
+                        root.close()
+                        root.aliasesPage.openFrom(root)
                     }
-                }
-            }
-            Repeater {
-                model: root.session ? root.session.registrySites : []
-                RowLayout {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    RegistryTag { text: modelData.includes(root.kI2pHost) ? i2pTag.text : wwwTag.text }
-                    RegistrySite { address: modelData }
-                }
-            }
-        }
-    }
-
-    // The word gates every lookup of the name: without it the registry answers as for a free name.
-    Dialog {
-        id: wordDialog
-        property string alias: ""
-        function ask(name, word) {
-            alias = name
-            wordField.text = word
-            open()
-        }
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        focus: true
-        width: Math.min(Theme.dialogWidth, root.width)
-        background: DialogFrame { }
-        header: WindowHeader {
-            title: qsTr("Word for %1").arg("!" + wordDialog.alias)
-            showClose: false
-        }
-        footer: DialogButtons {
-            acceptText: qsTr("Save")
-            onAccepted: wordDialog.accept()
-            onRejected: wordDialog.reject()
-        }
-        onAccepted: if (root.session) {
-            root.session.setAliasWord(wordDialog.alias, wordField.text)
-        }
-        contentItem: ColumnLayout {
-            spacing: 8
-            Label {
-                Layout.fillWidth: true
-                Layout.margins: 14
-                Layout.bottomMargin: 0
-                wrapMode: Text.Wrap
-                color: Theme.textDim
-                font.pixelSize: Theme.fontSmall
-                text: qsTr("The alias is then found only with the word after a dash. Empty takes it off.")
-            }
-            TextField {
-                id: wordField
-                Layout.fillWidth: true
-                Layout.margins: 14
-                Layout.topMargin: 0
-                maximumLength: App.aliasWordMaxLength
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                validator: RegularExpressionValidator { regularExpression: /[A-Za-z0-9]*/ }
-                placeholderText: qsTr("Word")
-                color: Theme.text
-                placeholderTextColor: Theme.textDim
-                background: Rectangle {
-                    radius: Theme.radiusSmall
-                    color: Theme.control
-                    border.color: wordField.activeFocus ? Theme.green : Theme.controlEdge
                 }
             }
         }

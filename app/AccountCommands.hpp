@@ -14,13 +14,15 @@ namespace bazarish::app {
 inline const QSet<QByteArray> kSelfDescribingCommands = {
     "requestConnect", "requestSendText", "requestSendFile", "requestSendFileBytes", "requestSendMedia",
     "requestSendPicture", "requestSendVoice", "requestSendCallback", "requestSendCommand",
-    "requestAddByInvite", "requestAddByAlias", "requestAcceptContact",
-    "requestExport", "requestSaveAttachment", "requestActivateAliasServicing",
+    "requestAddByInvite", "requestAddByAlias", "requestAcceptContact", "requestQuoteAliasDeposit",
+    "requestCheckAliasDeposit",
+    "requestExport", "requestSaveAttachment",
     "requestPublishThisDeviceAddress", "requestPublishFreshAddress",
     "requestRevokeDevice", "requestClearDeviceQueue", "requestLeaveAccount", "requestReviewDevices",
     "requestCloseAccountOnServer", "requestGeneratePersonalKey", "requestLoadPersonalKey",
     "requestReplacePersonalKey", "requestPublishPersonalDest", "requestSetAliasBinding",
-    "requestSetAliasWord",
+    "requestAliasWallet", "requestOpenAliasDeposit", "requestRedeemAliasDeposit", "requestBuyAlias",
+    "requestRenewAlias", "requestAliasReceivingCode", "requestOfferAlias", "requestAcceptAlias",
     "requestSetAvatar", "requestClearAvatar", "requestSetStatus", "requestShareDownload",
 };
 
@@ -174,7 +176,6 @@ signals:
     void requestExport(const QString& path, const QString& password, bool primary);
     void requestStartPairing(bool primary);
     void requestStopPairing();
-    void requestActivateAliasServicing();
     void requestSetSync(bool on);
     void requestRebuildI2p();
     void requestCancelTransfer(const QString& e2eId);
@@ -190,7 +191,16 @@ signals:
     void requestLoadPersonalKey(const QString& path);
     void requestReplacePersonalKey();
     void requestSetAliasBinding(const QString& alias, bool on);
-    void requestSetAliasWord(const QString& alias, const QString& word);
+    void requestAliasWallet();
+    void requestOpenAliasDeposit();
+    void requestRedeemAliasDeposit(const QString& id);
+    void requestQuoteAliasDeposit(const QString& id);
+    void requestCheckAliasDeposit(const QString& id);
+    void requestBuyAlias(const QString& nameWithWord, int years);
+    void requestRenewAlias(const QString& alias);
+    void requestAliasReceivingCode(const QString& nameWithWord);
+    void requestOfferAlias(const QString& alias, const QString& receivingCode);
+    void requestAcceptAlias(const QString& nameWithWord, const QString& offerCode);
     void requestRetryRoutingTo(const QString& peer);
     void requestSetAcceptCalls(bool accept);
     void requestSetSendReceipts(bool on);

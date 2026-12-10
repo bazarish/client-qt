@@ -56,7 +56,6 @@ class AppController : public QObject {
     Q_PROPERTY(int maxStatusChars READ maxStatusChars CONSTANT)
     Q_PROPERTY(QString reservedPassphrase READ reservedPassphrase CONSTANT)
     Q_PROPERTY(QString aliasSigil READ aliasSigil CONSTANT)
-    Q_PROPERTY(int aliasWordMaxLength READ aliasWordMaxLength CONSTANT)
     Q_PROPERTY(int maxReactionChars READ maxReactionChars CONSTANT)
     Q_PROPERTY(bool mobile READ mobile CONSTANT)
     Q_PROPERTY(bool notificationsEnabled READ notificationsEnabled WRITE setNotificationsEnabled
@@ -119,7 +118,6 @@ public:
         return QString::fromUtf8(bazarish::client::accountkey::kOpenSecret);
     }
     static QString aliasSigil() { return QString(QChar(bazarish::kAliasSigil)); }
-    static int aliasWordMaxLength() { return static_cast<int>(bazarish::kAliasWordMaxLength); }
     static int maxReactionChars() { return static_cast<int>(bazarish::kMaxReactionChars); }
     static bool mobile()
     {

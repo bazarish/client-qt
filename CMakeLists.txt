@@ -378,6 +378,14 @@ if(Qt6_FOUND)
         app/qml/PairDeviceSheet.qml
         app/qml/PairThisDeviceSheet.qml
             app/qml/InviteSheet.qml
+            app/qml/AliasesPage.qml
+            app/qml/AliasWalletWindow.qml
+            app/qml/AliasBuyWindow.qml
+            app/qml/AliasReceiveWindow.qml
+            app/qml/AliasWindow.qml
+            app/qml/AliasCodeBox.qml
+            app/qml/AliasSyncNote.qml
+            app/qml/AliasBusyNote.qml
             app/qml/SignWithKeySheet.qml
             app/qml/ContactInfo.qml
             app/qml/ContactShareSheet.qml
@@ -668,6 +676,17 @@ if(Qt6_FOUND)
         target_compile_options(TestDownloadsUi PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestDownloadsUi COMMAND TestDownloadsUi)
         set_tests_properties(TestDownloadsUi PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
+
+        add_executable(TestAliasesUi tests/TestAliasesUi.cpp)
+        target_compile_definitions(TestAliasesUi PRIVATE
+            BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
+            BAZARISH_ALIASES_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/AliasesUiStubs")
+        target_link_libraries(TestAliasesUi PRIVATE bazarish_test_util
+            Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
+        target_compile_options(TestAliasesUi PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestAliasesUi COMMAND TestAliasesUi)
+        set_tests_properties(TestAliasesUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
         add_executable(TestStoriesUi tests/TestStoriesUi.cpp)

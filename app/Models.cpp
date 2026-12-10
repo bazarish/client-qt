@@ -778,11 +778,11 @@ void OperationListModel::remove(const QString& id)
     endRemoveRows();
 }
 
-int OperationListModel::runningCount() const
+int OperationListModel::runningCount(const QString& kind) const
 {
     int n = 0;
     for (const OperationRow& o : ops_) {
-        if (o.state == eOpRunning) {
+        if (o.state == eOpRunning && (kind.isEmpty() || o.kind == kind)) {
             ++n;
         }
     }

@@ -23,6 +23,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <map>
 #include <optional>
 #include <string>
 #include <thread>
@@ -156,12 +157,20 @@ public slots:
     void exportAccount(const QString& path, const QString& password, bool primary);
     void startPairing(bool primary);
     void stopPairing();
-    void activateAliasServicing();
     void generatePersonalKey();
     void loadPersonalKey(const QString& path);
     void replacePersonalKey();
     void setAliasBinding(const QString& alias, bool on);
-    void setAliasWord(const QString& alias, const QString& word);
+    void refreshAliasWallet();
+    void openAliasDeposit();
+    void redeemAliasDeposit(const QString& id);
+    void quoteAliasDeposit(const QString& id);
+    void checkAliasDeposit(const QString& id);
+    void buyAlias(const QString& nameWithWord, int years);
+    void renewAlias(const QString& alias);
+    void aliasReceivingCode(const QString& nameWithWord);
+    void offerAlias(const QString& alias, const QString& receivingCode);
+    void acceptAlias(const QString& nameWithWord, const QString& offerCode);
     void retryRoutingTo(const QString& peer);
     void setAcceptCalls(bool accept);
     void setSendReceipts(bool on);
@@ -190,6 +199,7 @@ public slots:
         const QString& status, const std::function<QString()>& work,
         FarSide side = FarSide::eServer);
     void emitAliasHoldings();
+    void emitAliasWallet(bool withNewest);
     void refreshContacts();
     void publishThisDeviceAddress();
     void publishFreshAddress();
@@ -224,7 +234,9 @@ signals:
     void peerPresence(const QString& peer, bool online, bool typing);
     void aliasHoldings(const QVariantList& rows, const QString& note);
     void routingTold(const QString& peer, bool delivered);
-    void aliasActivationDone(bool ok, const QString& text);
+    void aliasWalletSettled();
+    void aliasWallet(const QVariantMap& wallet);
+    void aliasCode(const QString& kind, const QString& code);
     void opened(const QString& fingerprint, const QString& displayName, bool connected);
     void renamed(const QString& newName);
     void ownStatus(const QString& status);
@@ -363,14 +375,13 @@ private:
     Q_INVOKABLE void takeCourierNews();
     void refreshCalls();
     Q_INVOKABLE void drainResolvedAdds();
-    void startAliasErrand(bool byHand);
+    void startAliasErrand();
     Q_INVOKABLE void drainAliasErrands();
     std::unique_ptr<bazarish::client::Session> session_;
     std::mutex sessionLife_;
     std::shared_ptr<ResolvedContactAddQueue> resolvedAdds_;
     std::shared_ptr<AliasErrandQueue> aliasErrands_;
     bool aliasErrandRunning_ = false;
-    bool aliasErrandByHand_ = false;
     std::optional<std::pair<QVector<ContactState>, QStringList>> toldContacts_;
     std::optional<QString> toldStatus_;
     std::optional<QVariantList> toldStories_;
@@ -441,6 +452,13 @@ private:
     std::uint64_t takenBytes_ = 0;
     qint64 lastTransientCheckMs_ = 0;
     qint64 lastAliasServiceMs_ = 0;
+    std::optional<std::uint64_t> aliasBalanceUsd_;
+    struct HeldQuote {
+        std::uint64_t microUsdPerXmr = 0;
+        qint64 untilSecs = 0;
+    };
+    std::map<std::string, HeldQuote> aliasQuotes_;
+    std::map<std::string, bazarish::client::Session::AliasDeposit> aliasDepositStates_;
 };
 
 }  // namespace bazarish::app
