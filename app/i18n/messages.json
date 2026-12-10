@@ -7594,6 +7594,48 @@
       "es": "El código se muestra una sola vez",
       "zh": "此码只显示一次",
       "ar": "يظهر الرمز مرة واحدة فقط"
+    },
+    "Sent, not received": {
+      "ru": "Отправлено, не принято",
+      "es": "Enviado, sin recibir",
+      "zh": "已发送，未接收",
+      "ar": "أُرسل ولم يُستلم"
+    },
+    "%1 USD, valid until %2": {
+      "ru": "%1 USD, действует до %2",
+      "es": "%1 USD, válido hasta el %2",
+      "zh": "%1 USD，有效期至 %2",
+      "ar": "⁦%1⁩ دولار، صالح حتى ⁦%2⁩"
+    },
+    "Show the code": {
+      "ru": "Показать код",
+      "es": "Mostrar el código",
+      "zh": "显示此码",
+      "ar": "عرض الرمز"
+    },
+    "Return to the wallet": {
+      "ru": "Вернуть в кошелёк",
+      "es": "Devolver al monedero",
+      "zh": "退回钱包",
+      "ar": "إعادة إلى المحفظة"
+    },
+    "Returning %1 USD": {
+      "ru": "Возврат %1 USD",
+      "es": "Devolviendo %1 USD",
+      "zh": "正在退回 %1 USD",
+      "ar": "جارٍ إعادة ⁦%1⁩ دولار"
+    },
+    "The code was already used": {
+      "ru": "Код уже использован",
+      "es": "El código ya se ha usado",
+      "zh": "此码已被使用",
+      "ar": "تم استخدام الرمز بالفعل"
+    },
+    "%1 USD returned": {
+      "ru": "Возвращено %1 USD",
+      "es": "Devueltos %1 USD",
+      "zh": "已退回 %1 USD",
+      "ar": "أُعيد ⁦%1⁩ دولار"
     }
   }
 }

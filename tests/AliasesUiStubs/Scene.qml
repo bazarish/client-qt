@@ -12,6 +12,7 @@ ApplicationWindow {
     readonly property int kQuoteSeconds: 3600
     readonly property int kMsPerSecond: 1000
     readonly property int kCodeChars: 780
+    readonly property int kGiftSeconds: 63072000
     readonly property string kCodeAlphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
     function heldRows() {
@@ -55,6 +56,8 @@ ApplicationWindow {
         property int refreshes: 0
         property int givenUsd: 0
         property string takenCode: ""
+        property string shownGift: ""
+        property string returnedGift: ""
         signal aliasCodeReady(string kind, string code)
         function refreshAliasWallet() { refreshes += 1 }
         function checkAliasDeposit(id) { checked = checked.concat([id]) }
@@ -72,9 +75,16 @@ ApplicationWindow {
         function acceptAlias(name, code) {}
         function giveAliasTokens(usd) {
             givenUsd = usd
-            aliasWallet = Object.assign({}, aliasWallet, { balanceUsd: aliasWallet.balanceUsd - usd })
+            const now = Math.floor(Date.now() / kMsPerSecond)
+            aliasWallet = Object.assign({}, aliasWallet, { balanceUsd: aliasWallet.balanceUsd - usd,
+                gifts: [{ id: "gift0", usd: usd, at: now, until: now + kGiftSeconds }] })
             aliasCodeReady("tokens", codeOf(kCodeChars))
         }
+        function showAliasGift(id) {
+            shownGift = id
+            aliasCodeReady("tokens", codeOf(kCodeChars))
+        }
+        function returnAliasGift(id, usd) { returnedGift = id }
         function takeAliasTokens(code) {
             takenCode = code
             aliasCodeReady("taken", String(givenUsd))

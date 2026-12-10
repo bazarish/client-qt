@@ -173,6 +173,8 @@ public slots:
     void acceptAlias(const QString& nameWithWord, const QString& offerCode);
     void giveAliasTokens(int usd);
     void takeAliasTokens(const QString& code);
+    void showAliasGift(const QString& id);
+    void returnAliasGift(const QString& id, int usd);
     void retryRoutingTo(const QString& peer);
     void setAcceptCalls(bool accept);
     void setSendReceipts(bool on);

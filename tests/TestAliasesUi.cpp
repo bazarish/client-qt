@@ -263,6 +263,20 @@ try {
     CHECK(QMetaObject::invokeMethod(send, "close"));
     QTest::qWait(kSettleMs);
 
+    toEnd(depositList);
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Sent, not received")));
+    shoot(window, QStringLiteral("8a-wallet-sent"));
+    CHECK(QMetaObject::invokeMethod(itemWith(contentOf(wallet), "text", QStringLiteral("Show the code")), "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(session->property("shownGift").toString() == QStringLiteral("gift0"));
+    CHECK(send->property("opened").toBool());
+    CHECK(showsText(contentOf(send), QStringLiteral("7 USD left the wallet")));
+    CHECK(QMetaObject::invokeMethod(send, "close"));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(
+        itemWith(contentOf(wallet), "text", QStringLiteral("Return to the wallet")), "clicked"));
+    CHECK(session->property("returnedGift").toString() == QStringLiteral("gift0"));
+
     QObject* const take = popupOf(wallet, "AliasTakeWindow");
     CHECK(QMetaObject::invokeMethod(take, "open"));
     QTest::qWait(kSettleMs);

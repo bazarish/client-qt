@@ -2895,6 +2895,14 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
         deposits << row;
     }
     wallet[QStringLiteral("deposits")] = deposits;
+    QVariantList gifts;
+    for (const bazarish::client::Session::AliasGift& gift : session_->aliasGifts()) {
+        gifts << QVariantMap{{QStringLiteral("id"), QString::fromStdString(gift.id)},
+            {QStringLiteral("usd"), static_cast<qint64>(gift.usd)},
+            {QStringLiteral("at"), static_cast<qint64>(gift.at)},
+            {QStringLiteral("until"), static_cast<qint64>(gift.until)}};
+    }
+    wallet[QStringLiteral("gifts")] = gifts;
     emit aliasWallet(wallet);
     emitAliasHoldings();
 }
@@ -3570,6 +3578,34 @@ void SessionWorker::takeAliasTokens(const QString& code)
             emitAliasWallet(false);
             emit aliasCode(QStringLiteral("taken"), QString::number(taken));
             return tr("%1 USD received").arg(static_cast<qint64>(taken));
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::showAliasGift(const QString& id)
+{
+    if (!session_) {
+        return;
+    }
+    try {
+        emit aliasCode(QStringLiteral("tokens"), QString::fromStdString(session_->aliasGiftCode(id.toStdString())));
+    } catch (const std::exception& error) {
+        emit actionFailed(QString::fromStdString(error.what()));
+        emitAliasWallet(false);
+    }
+}
+
+void SessionWorker::returnAliasGift(const QString& id, const int usd)
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-return-") + id, kAliasOpKind, tr("Returning %1 USD").arg(usd),
+        tr("Asking the alias registry..."), [this, &id]() {
+            const std::uint64_t returned = session_->aliasTakeBack(id.toStdString());
+            emitAliasWallet(false);
+            return returned == 0 ? tr("The code was already used")
+                                 : tr("%1 USD returned").arg(static_cast<qint64>(returned));
         },
         FarSide::eRegistry);
 }

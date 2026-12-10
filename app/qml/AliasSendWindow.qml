@@ -18,6 +18,13 @@ WindowPopup {
     hugsContent: true
     margins: Theme.spacing
 
+    function showGift(id, usd) {
+        root.open()
+        root.sentUsd = usd
+        root.asked = true
+        root.session.showAliasGift(id)
+    }
+
     onAboutToShow: {
         root.code = ""
         root.asked = false

@@ -11,12 +11,14 @@ WindowPopup {
     readonly property var deposits: wallet.deposits ? wallet.deposits : []
     readonly property var newest: deposits.length > 0 ? deposits[0] : null
     readonly property var earlier: deposits.slice(1)
+    readonly property var gifts: wallet.gifts ? wallet.gifts : []
     readonly property bool busy: session !== null && session.aliasBusy
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
     readonly property int kCopiedMs: 1500
     readonly property int kSecondsPerMinute: 60
     readonly property int kTickMs: 1000
     readonly property int kMsPerSecond: 1000
+    readonly property string kDateFormat: "yyyy-MM-dd"
     readonly property int kPollMs: 30000
     readonly property int kClockDigits: 2
     readonly property string kDefaultDepositUsd: "10"
@@ -354,6 +356,57 @@ WindowPopup {
                         text: qsTr("Receive")
                         enabled: root.canAct
                         onClicked: takeWindow.open()
+                    }
+                }
+                Label {
+                    visible: root.gifts.length > 0
+                    text: qsTr("Sent, not received")
+                    color: Theme.text
+                    font.weight: Font.DemiBold
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                }
+                Repeater {
+                    model: root.gifts
+                    delegate: Rectangle {
+                        id: giftCard
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: giftColumn.implicitHeight + 2 * Theme.contentInset
+                        radius: 10
+                        color: Theme.surface
+                        border.color: Theme.controlEdge
+                        ColumnLayout {
+                            id: giftColumn
+                            anchors.fill: parent
+                            anchors.margins: Theme.contentInset
+                            spacing: 8
+                            Label {
+                                text: qsTr("%1 USD, valid until %2").arg(giftCard.modelData.usd)
+                                    .arg(Qt.formatDate(new Date(giftCard.modelData.until * root.kMsPerSecond),
+                                        root.kDateFormat))
+                                color: Theme.text
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                MenuButton {
+                                    Layout.fillWidth: true
+                                    iconName: "qr"
+                                    text: qsTr("Show the code")
+                                    onClicked: sendWindow.showGift(giftCard.modelData.id, giftCard.modelData.usd)
+                                }
+                                MenuButton {
+                                    Layout.fillWidth: true
+                                    iconName: "down"
+                                    text: qsTr("Return to the wallet")
+                                    enabled: root.canAct
+                                    onClicked: root.session.returnAliasGift(giftCard.modelData.id, giftCard.modelData.usd)
+                                }
+                            }
+                        }
                     }
                 }
                 AliasSyncNote { Layout.topMargin: 8 }
