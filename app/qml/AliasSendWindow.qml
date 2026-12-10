@@ -62,7 +62,7 @@ WindowPopup {
                 Layout.fillWidth: true
             }
             Label {
-                text: qsTr("The sum goes into a code, whoever enters it first receives the sum")
+                text: qsTr("The balance is handed over through a code. Whoever uses the code first receives it.")
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.Wrap
@@ -104,7 +104,7 @@ WindowPopup {
                     Layout.fillWidth: true
                 }
                 Label {
-                    text: qsTr("The code is shown only now")
+                    text: qsTr("The code is shown only once")
                     color: Theme.warn
                     font.pixelSize: Theme.fontSmall
                     wrapMode: Text.Wrap

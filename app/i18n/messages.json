@@ -7529,12 +7529,6 @@
       "zh": "从钱包发送",
       "ar": "إرسال من المحفظة"
     },
-    "The sum goes into a code, whoever enters it first receives the sum": {
-      "ru": "Сумма уходит в код, её получает тот, кто первым введёт код",
-      "es": "La suma pasa a un código, la recibe quien lo introduzca primero",
-      "zh": "金额转入一个码，先输入此码的人收到这笔金额",
-      "ar": "يتحول المبلغ إلى رمز، ويستلمه أول من يُدخل الرمز"
-    },
     "Sum, USD": {
       "ru": "Сумма, USD",
       "es": "Importe, USD",
@@ -7552,12 +7546,6 @@
       "es": "Han salido %1 USD del monedero",
       "zh": "已从钱包转出 %1 USD",
       "ar": "خرج ⁦%1⁩ دولار من المحفظة"
-    },
-    "The code is shown only now": {
-      "ru": "Код показан только сейчас",
-      "es": "El código solo se muestra ahora",
-      "zh": "此码仅此时显示",
-      "ar": "يظهر الرمز الآن فقط"
     },
     "QR code": {
       "ru": "QR-код",
@@ -7594,6 +7582,18 @@
       "es": "Recibiendo en el monedero",
       "zh": "正在收入钱包",
       "ar": "جارٍ الاستلام في المحفظة"
+    },
+    "The balance is handed over through a code. Whoever uses the code first receives it.": {
+      "ru": "Баланс передаётся через код. Её получит тот, кто использует код первым.",
+      "es": "El saldo se transfiere mediante un código. Lo recibe quien use el código primero.",
+      "zh": "余额通过码转交。最先使用此码的人将收到它。",
+      "ar": "يُنقل الرصيد عبر رمز. يستلمه أول من يستخدم الرمز."
+    },
+    "The code is shown only once": {
+      "ru": "Код показывается только один раз",
+      "es": "El código se muestra una sola vez",
+      "zh": "此码只显示一次",
+      "ar": "يظهر الرمز مرة واحدة فقط"
     }
   }
 }
