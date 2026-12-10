@@ -105,7 +105,7 @@ WindowPopup {
                 Layout.fillWidth: true
             }
             Hint {
-                text: qsTr("The receiver sends a receiving code, the offer code made from it hands the alias over")
+                text: qsTr("Ask the receiver for a receiving code and make an offer code from it")
             }
             FormField {
                 id: offerReceiving

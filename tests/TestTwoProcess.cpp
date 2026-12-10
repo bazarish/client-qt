@@ -169,8 +169,8 @@ try {
         QObject::connect(&second.events, &AppEvents::needPassphrase, &blockScope,
             [&](const QString& locked, const QString&) { asked << locked; });
         int unlockFailures = 0;
-        QObject::connect(
-            &second.events, &AppEvents::unlockFailed, &blockScope, [&](const QString&) { ++unlockFailures; });
+        QObject::connect(&second.events, &AppEvents::unlockFailed, &blockScope,
+            [&](const QString&) { ++unlockFailures; });
 
         emit second.commands.createAccount(
             QLatin1String(kLockedName), QLatin1String(kLockedPassphrase));
@@ -225,17 +225,18 @@ try {
         int photoWanted = 0;
         int intruders = -1;
         QByteArray photo;
-        QObject::connect(&second.events, &AppEvents::uiLock,
+        const QObject blockScope;
+        QObject::connect(&second.events, &AppEvents::uiLock, &blockScope,
             [&](const bool on, const bool shut, const qint64 until, int, bool, bool, bool) {
                 enabled = on;
                 locked = shut;
                 waitUntilMs = until;
             });
-        QObject::connect(
-            &second.events, &AppEvents::uiUnlockAnswer, [&](const bool ok) { answers << ok; });
-        QObject::connect(
-            &second.events, &AppEvents::intruderPhotoWanted, [&]() { ++photoWanted; });
-        QObject::connect(&second.events, &AppEvents::intruder,
+        QObject::connect(&second.events, &AppEvents::uiUnlockAnswer, &blockScope,
+            [&](const bool ok) { answers << ok; });
+        QObject::connect(&second.events, &AppEvents::intruderPhotoWanted, &blockScope,
+            [&]() { ++photoWanted; });
+        QObject::connect(&second.events, &AppEvents::intruder, &blockScope,
             [&](const int count, qint64, const QByteArray& jpeg, qint64) {
                 intruders = count;
                 photo = jpeg;

@@ -221,7 +221,7 @@ try {
     CHECK(!checkedAtTop.isEmpty() && checkedAtTop.size() < kMostRowsMade);
     CHECK(checkedAtTop.size() == rowsOf(depositList).size());
     CHECK(!checkedAtTop.contains(QStringLiteral("dep0")));
-    CHECK(showsText(contentOf(wallet), QStringLiteral("Send exactly 0.028851702 XMR")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Send exactly 0.028851702 XMR to get 10 USD")));
     checkRowsInset(depositList, inset);
     shoot(window, QStringLiteral("4-wallet-top"));
 
@@ -244,6 +244,12 @@ try {
     CHECK(showsText(contentOf(receive), QStringLiteral("Top up")));
     CHECK(!showsText(contentOf(receive), QStringLiteral("Make a receiving code")));
     shoot(window, QStringLiteral("6-receive-without-wallet"));
+    for (QObject* const popup : window->findChildren<QObject*>()) {
+        if (popup->inherits("QQuickPopup")) {
+            popup->deleteLater();
+        }
+    }
+    QTest::qWait(kSettleMs);
     std::fprintf(stderr, "TestAliasesUi passed\n");
     return 0;
 } catch (...) {

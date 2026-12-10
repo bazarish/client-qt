@@ -15,6 +15,7 @@ WindowPopup {
     property string receivingCode: ""
     property string codeFor: ""
     readonly property string typed: receiveName.displayText.trim()
+    readonly property string typedName: typed.toLowerCase().replace(/^!/, "").split("-")[0]
     readonly property bool nameOk: session !== null && typed.length > 0 && session.aliasProblem(typed).length === 0
     readonly property var held: session ? session.aliasHoldings : []
     signal topUpWanted()
@@ -23,7 +24,7 @@ WindowPopup {
 
     property bool taking: false
     function holds(name) {
-        return root.held.some(row => row.alias + (row.word.length > 0 ? "-" + row.word : "") === name)
+        return root.held.some(row => row.alias === name)
     }
     onHeldChanged: {
         if (root.taking && root.holds(root.codeFor)) {
@@ -97,10 +98,9 @@ WindowPopup {
                     id: receiveName
                     Layout.fillWidth: true
                     label: qsTr("Alias to receive")
-                    placeholder: qsTr("name or name-word")
                     inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                     onTextChanged: {
-                        if (root.typed.toLowerCase() !== root.codeFor) {
+                        if (root.typedName !== root.codeFor) {
                             root.receivingCode = ""
                         }
                     }
@@ -110,7 +110,7 @@ WindowPopup {
                     text: qsTr("Make a receiving code")
                     enabled: root.canAct && root.nameOk
                     onClicked: {
-                        root.codeFor = root.typed.toLowerCase()
+                        root.codeFor = root.typedName
                         root.session.makeAliasReceivingCode(receiveName.displayText)
                     }
                 }
@@ -126,7 +126,7 @@ WindowPopup {
                     text: qsTr("Take the alias")
                     enabled: root.canAct && root.nameOk && acceptOffer.displayText.trim().length > 0
                     onClicked: {
-                        root.codeFor = root.typed.toLowerCase()
+                        root.codeFor = root.typedName
                         root.taking = !root.holds(root.codeFor)
                         root.session.acceptAlias(receiveName.displayText, acceptOffer.displayText)
                     }

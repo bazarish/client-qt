@@ -190,7 +190,7 @@ WindowPopup {
                         FormField {
                             id: depositUsd
                             Layout.fillWidth: true
-                            label: qsTr("USD into the wallet")
+                            label: qsTr("Rate calculator")
                             text: root.kDefaultDepositUsd
                             validator: IntValidator { bottom: 1; top: root.kMaxDepositUsd }
                             inputField.inputMethodHints: Qt.ImhDigitsOnly
@@ -200,7 +200,7 @@ WindowPopup {
                             Layout.fillWidth: true
                             spacing: 4
                             Label {
-                                text: qsTr("Send exactly %1 XMR").arg(head.xmr)
+                                text: qsTr("Send exactly %1 XMR to get %2 USD").arg(head.xmr).arg(parseInt(depositUsd.text) || 0)
                                 color: Theme.text
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.WrapAnywhere

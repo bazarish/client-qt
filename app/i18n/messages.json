@@ -7355,17 +7355,17 @@
       "zh": "Monero 钱包可读取此码",
       "ar": "تقرأ محفظة Monero هذا الرمز"
     },
-    "USD into the wallet": {
-      "ru": "USD в кошелёк",
-      "es": "USD a la cartera",
-      "zh": "存入钱包的美元",
-      "ar": "دولارات إلى المحفظة"
+    "Rate calculator": {
+      "ru": "Калькулятор курса",
+      "es": "Calculadora de cambio",
+      "zh": "汇率计算器",
+      "ar": "حاسبة سعر الصرف"
     },
-    "Send exactly %1 XMR": {
-      "ru": "Отправить ровно %1 XMR",
-      "es": "Enviar exactamente %1 XMR",
-      "zh": "准确发送 %1 XMR",
-      "ar": "أرسل %1 XMR بالضبط"
+    "Send exactly %1 XMR to get %2 USD": {
+      "ru": "Отправьте ровно %1 XMR, чтобы получить %2 USD",
+      "es": "Envíe exactamente %1 XMR para recibir %2 USD",
+      "zh": "准确发送 %1 XMR 即可获得 %2 美元",
+      "ar": "أرسل %1 XMR بالضبط لتحصل على %2 دولار"
     },
     "1 XMR = %1 USD, fixed for %2": {
       "ru": "1 XMR = %1 USD, курс зафиксирован на %2",
@@ -7451,11 +7451,11 @@
       "zh": "接收别名",
       "ar": "استلام اسم مستعار"
     },
-    "The receiver sends a receiving code, the offer code made from it hands the alias over": {
-      "ru": "Получатель присылает код получения, код передачи из него передаёт алиас",
-      "es": "El receptor envía un código de recepción y el código de oferta hecho con él entrega el alias",
-      "zh": "接收者发来接收码，用它生成的转让码即可交出别名",
-      "ar": "يرسل المستلم رمز استلام، ورمز العرض المصنوع منه يسلّم الاسم المستعار"
+    "Ask the receiver for a receiving code and make an offer code from it": {
+      "ru": "Попросите у получателя код получения и создайте по нему код передачи",
+      "es": "Pida al receptor un código de recepción y cree con él un código de oferta",
+      "zh": "向接收者索取接收码，并用它生成转让码",
+      "ar": "اطلب من المستلم رمز استلام وأنشئ منه رمز عرض"
     },
     "Top up": {
       "ru": "Пополнить",
