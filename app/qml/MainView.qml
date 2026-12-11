@@ -92,6 +92,7 @@ Item {
         id: appLinks
         target: App
         function onInviteLinkOpened(link) { newChat.openInvite(link) }
+        function onBotHostLinkOpened(link) { newChat.openBotHost(link) }
         function onSignLinkOpened(link) {
             if (root.session && !root.session.primaryDevice) {
                 window.showToast(qsTr("Only the primary device signs in by key"))

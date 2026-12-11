@@ -1,0 +1,45 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Layouts
+import Bazarish
+
+ColumnLayout {
+    id: root
+    property string label: ""
+    property string value: ""
+    property bool copyable: false
+    readonly property int kCopiedMs: 1500
+    property bool copied: false
+    Layout.fillWidth: true
+    spacing: 0
+
+    Label {
+        Layout.fillWidth: true
+        text: root.label
+        color: Theme.textDim
+        font.pixelSize: Theme.fontSmall
+        wrapMode: Text.Wrap
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 4
+        Label {
+            Layout.fillWidth: true
+            text: root.value
+            color: Theme.text
+            wrapMode: Text.WrapAnywhere
+        }
+        IconButton {
+            visible: root.copyable
+            iconName: root.copied ? "check" : "copy"
+            tint: root.copied ? Theme.success : Theme.textDim
+            Accessible.name: qsTr("Copy")
+            onClicked: {
+                App.copyText(root.value)
+                root.copied = true
+                copiedTimer.restart()
+            }
+        }
+    }
+    Timer { id: copiedTimer; interval: root.kCopiedMs; onTriggered: root.copied = false }
+}

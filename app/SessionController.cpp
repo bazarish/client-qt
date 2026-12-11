@@ -272,6 +272,11 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         recentReactions_ = recent;
         emit recentReactionsChanged();
     });
+    connect(&events_, &AccountEvents::botHosts, this, [this](const QVariantList& hosts) {
+        botHosts_ = hosts;
+        emit botHostsChanged();
+    });
+    connect(&events_, &AccountEvents::botHostAnswered, this, &SessionController::answerBotHost);
     connect(&events_, &AccountEvents::recentEmoji, this, [this](const QStringList& recent) {
         recentEmoji_ = recent;
         emit recentEmojiChanged();
@@ -1001,6 +1006,23 @@ void SessionController::setAvatarFromGrab(QObject* const grab)
     }
     setAvatarBusy(true);
     emit commands_.requestSetAvatar(jpeg);
+}
+
+QString SessionController::avatarToBotHost(const QString& host, const QString& target, QObject* const grab)
+{
+    auto* const grabbed = qobject_cast<QQuickItemGrabResult*>(grab);
+    const QByteArray jpeg = (grabbed == nullptr || grabbed->image().isNull())
+        ? QByteArray()
+        : compressAvatarJpeg(grabbed->image());
+    if (jpeg.isEmpty()) {
+        const QString call = QString::number(++botHostCallSeq_);
+        QMetaObject::invokeMethod(
+            this, [this, call]() { emit botHostAnswer(call, 0, {}, tr("The cropped avatar could not be read")); },
+            Qt::QueuedConnection);
+        return call;
+    }
+    return callBotHost(host, QStringLiteral("POST"), target,
+        QVariantMap{{QStringLiteral("data"), QString::fromLatin1(jpeg.toBase64())}});
 }
 
 void SessionController::setAvatarBusy(const bool busy)

@@ -353,6 +353,7 @@ signals:
     void inviteLinkOpened(const QString& link);
     void serverLinkOpened(const QString& link);
     void signLinkOpened(const QString& link);
+    void botHostLinkOpened(const QString& link);
     void pairLinkOpened(const QString& link);
     void gatewayLinkOpened(const QString& link, const QString& host);
     void linkRefused(const QString& reason);

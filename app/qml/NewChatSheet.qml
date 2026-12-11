@@ -7,7 +7,8 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
-    hugsContent: true
+    property bool showingBots: false
+    hugsContent: !root.showingBots
 
     margins: Theme.spacing
     bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
@@ -44,6 +45,7 @@ WindowPopup {
     onClosed: {
         errorText = ""
         targetText.text = ""
+        root.showingBots = false
     }
 
     function openAlias(alias) {
@@ -61,6 +63,12 @@ WindowPopup {
         root.prefillTarget = uri
         root.open()
         root.prefillTarget = ""
+    }
+
+    function openBotHost(link) {
+        root.showingBots = true
+        root.open()
+        hostsList.connectServer(link)
     }
 
     function startRequest(fn) { errorText = ""; fn(); close() }
@@ -100,11 +108,35 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: qsTr("New chat")
+            title: root.showingBots ? qsTr("Bots and groups") : qsTr("New chat")
+            showBack: root.showingBots
+            onBackClicked: root.showingBots = false
             onCloseClicked: root.close()
+            IconButton {
+                visible: !root.showingBots
+                iconName: "robot"
+                Accessible.name: qsTr("Bots and groups")
+                onClicked: root.showingBots = true
+            }
+            IconButton {
+                visible: root.showingBots
+                iconName: "plus"
+                Accessible.name: qsTr("Connect a server")
+                onClicked: hostsList.connectServer()
+            }
+        }
+
+        BotHostsList {
+            id: hostsList
+            visible: root.showingBots
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            session: root.session
+            active: root.opened && root.showingBots
         }
 
         ScrollColumn {
+            visible: !root.showingBots
             Layout.fillWidth: true
             Layout.fillHeight: true
             inset: Theme.contentInset
@@ -186,6 +218,19 @@ WindowPopup {
                     enabled: root.typed.length > 0 && root.problem.length === 0
                     onClicked: root.submit()
                 }
+            }
+
+            Label {
+                id: botsLink
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 4
+                text: qsTr("Bots and groups")
+                color: Theme.accentInk
+                font.underline: botsHover.hovered
+                Accessible.role: Accessible.Link
+                Accessible.name: botsLink.text
+                HoverHandler { id: botsHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: root.showingBots = true }
             }
         }
     }

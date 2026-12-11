@@ -484,6 +484,8 @@ public:
     Q_PROPERTY(QStringList recentReactions READ recentReactions NOTIFY recentReactionsChanged)
     QStringList recentReactions() const { return recentReactions_; }
     Q_PROPERTY(QStringList recentEmoji READ recentEmoji NOTIFY recentEmojiChanged)
+    Q_PROPERTY(QVariantList botHosts READ botHosts NOTIFY botHostsChanged)
+    QVariantList botHosts() const { return botHosts_; }
     QStringList recentEmoji() const { return recentEmoji_; }
     Q_INVOKABLE void rememberEmoji(const QString& emoji);
     Q_INVOKABLE void renameContact(const QString& fp, const QString& name);
@@ -530,6 +532,16 @@ public:
     Q_INVOKABLE void signLogin(const QString& challenge);
     Q_INVOKABLE void sendLogin(const QString& challenge);
     Q_INVOKABLE void fetchLogin(const QString& link);
+    Q_INVOKABLE QString callBotHost(const QString& host, const QString& method, const QString& target,
+        const QVariant& json = QVariant());
+    Q_INVOKABLE QString downloadFromBotHost(const QString& host, const QString& method, const QString& target,
+        const QString& fileUrl, const QVariant& json = QVariant());
+    Q_INVOKABLE QString readFileBase64(const QString& fileUrl) const;
+    Q_INVOKABLE QString uploadToBotHost(const QString& host, const QString& target, const QString& fileUrl);
+    Q_INVOKABLE QString avatarToBotHost(const QString& host, const QString& target, QObject* grab);
+    Q_INVOKABLE void saveBotHost(const QString& host, const QString& name);
+    Q_INVOKABLE void forgetBotHost(const QString& host);
+    Q_INVOKABLE QVariantMap readBotHostLink(const QString& link) const;
     Q_INVOKABLE void cancelLoginFetch(const QString& link);
     Q_INVOKABLE QVariantMap describeLoginChallenge(const QString& challenge) const;
     Q_INVOKABLE void askForContacts();
@@ -627,6 +639,9 @@ public:
     Q_INVOKABLE void setCallMuted(bool muted);
 
 signals:
+    void botHostsChanged();
+    void botHostAnswer(const QString& call, int status, const QVariant& data, const QString& problem);
+    void botHostUploadProgress(const QString& call, qint64 sent, qint64 total);
     void recentReactionsChanged();
     void recentEmojiChanged();
     void searchProgressed();
@@ -870,6 +885,19 @@ private:
     ContactBook book_;
     QStringList recentReactions_;
     QStringList recentEmoji_;
+    QVariantList botHosts_;
+    struct BotHostCall {
+        QString saveTo;
+        QString host;
+        QString target;
+        QByteArray upload;
+        qint64 sent = 0;
+    };
+    QHash<QString, BotHostCall> botHostCalls_;
+    qint64 botHostCallSeq_ = 0;
+    void answerBotHost(const QString& call, int status, const QString& contentType, const QByteArray& body,
+        const QString& problem);
+    void sendUploadPiece(const QString& call);
     QString ownInvite_;
     QString ownInviteProblem_;
     VoiceNote& voiceNote();

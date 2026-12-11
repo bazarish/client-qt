@@ -123,6 +123,7 @@ if(Qt6_FOUND)
         app/CoreAccount.hpp
         app/CoreCalls.cpp
         app/CoreChats.cpp
+        app/CoreBotHosts.cpp
         app/CoreContacts.cpp
         app/CoreSending.cpp
         app/CoreTransfers.cpp
@@ -168,6 +169,7 @@ if(Qt6_FOUND)
         app/SessionController.cpp
         app/SessionController.hpp
         app/SessionCalls.cpp
+        app/SessionBotHosts.cpp
         app/SessionVoice.cpp
         app/SessionTransfers.cpp
         app/SessionReactions.cpp
@@ -380,6 +382,23 @@ if(Qt6_FOUND)
             app/qml/InviteSheet.qml
             app/qml/AliasesPage.qml
             app/qml/AliasWalletWindow.qml
+            app/qml/BotHostsList.qml
+            app/qml/BotHostRow.qml
+            app/qml/BotHostConnectWindow.qml
+            app/qml/BotHostWindow.qml
+            app/qml/BotHostSystemWindow.qml
+            app/qml/BotAccountWindow.qml
+            app/qml/BotChatsPane.qml
+            app/qml/BotContactsPane.qml
+            app/qml/BotAliasesPane.qml
+            app/qml/BotSignPane.qml
+            app/qml/BotApiPane.qml
+            app/qml/BotSettingsPane.qml
+            app/qml/BotGroupPane.qml
+            app/qml/BotMembersPane.qml
+            app/qml/BotRequestsPane.qml
+            app/qml/BotPostsPane.qml
+            app/qml/BotSeederPane.qml
             app/qml/AliasBuyWindow.qml
             app/qml/AliasReceiveWindow.qml
             app/qml/AliasSendWindow.qml
@@ -426,6 +445,13 @@ if(Qt6_FOUND)
             app/qml/components/AvatarViewer.qml
             app/qml/components/SavedMark.qml
             app/qml/components/QrView.qml
+            app/qml/components/BotHostClient.qml
+            app/qml/components/BotHint.qml
+            app/qml/components/BotSectionTitle.qml
+            app/qml/components/BotFact.qml
+            app/qml/components/BotConfirm.qml
+            app/qml/components/BotAskText.qml
+            app/qml/components/BotMarkupText.qml
             app/qml/components/CameraSheet.qml
             app/qml/components/QrScanSheet.qml
             app/qml/components/QrScanButton.qml

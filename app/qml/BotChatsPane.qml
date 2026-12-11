@@ -1,0 +1,371 @@
+// Bazarish project (c) 2026
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Bazarish
+
+ColumnLayout {
+    id: root
+    property var session: null
+    property var client: null
+    property string base: ""
+    property var account: null
+    property string peer: ""
+    property var chats: []
+    property var lines: []
+    property var names: ({})
+    property var editing: null
+    property string errorText: ""
+    property real lastEventId: 0
+    property bool watching: false
+    readonly property int kThreadLimit: 100
+    readonly property real kBubbleShare: 0.85
+    readonly property int kBubbleSide: 10
+    readonly property int kBubbleTop: 6
+    readonly property int kRetryMs: 3000
+    readonly property int kEventWaitSeconds: 50
+    readonly property int kShortFingerprint: 12
+    readonly property var kReactions: ["\u{1F44D}", "❤️", "\u{1F602}", "\u{1F389}", "\u{1F440}", "✅"]
+    spacing: 0
+    signal aliasToAdd(string alias)
+
+    function failed(problem) {
+        root.errorText = problem
+    }
+    function nameOf(fingerprint) {
+        const known = root.names[fingerprint]
+        return known !== undefined && known.length > 0 ? known : fingerprint.slice(0, root.kShortFingerprint) + "..."
+    }
+    function preview(line) {
+        if (line.type === "text" || line.type === "contact.request") {
+            return line.outgoing ? qsTr("you: %1").arg(line.text) : line.text
+        }
+        return "[" + line.type + "]"
+    }
+    function when(ms) {
+        return ms ? new Date(ms).toLocaleString(Qt.locale(), Locale.ShortFormat) : ""
+    }
+    function refresh() {
+        root.client.call("GET", root.base + "/chats", undefined, function(data) { root.chats = data }, root.failed)
+        if (root.peer.length > 0) {
+            root.client.call("GET", root.base + "/messages?peer=" + encodeURIComponent(root.peer) + "&limit="
+                + root.kThreadLimit, undefined, function(data) {
+                    root.lines = data.slice().reverse()
+                    thread.positionViewAtEnd()
+                }, root.failed)
+        }
+    }
+    function watch() {
+        if (!root.watching || !root.client) {
+            return
+        }
+        root.client.call("GET", root.base + "/events?since=" + root.lastEventId + "&wait=" + root.kEventWaitSeconds,
+            undefined, function(answer) {
+                if (answer.lastEventId) {
+                    root.lastEventId = answer.lastEventId
+                }
+                if (answer.events.length > 0) {
+                    root.refresh()
+                }
+                root.watch()
+            }, function() { retry.start() })
+    }
+    function send() {
+        const text = composer.text.trim()
+        if (text.length === 0) {
+            return
+        }
+        const target = root.editing
+        root.editing = null
+        composer.text = ""
+        const path = target ? root.base + "/messages/" + target.messageId : root.base + "/messages"
+        root.client.call("POST", path, {peer: root.peer, text: text}, root.refresh, root.failed)
+    }
+    function react(line, emoji) {
+        const mine = (line.reactions || []).some(function(reaction) {
+            return reaction.reactor === "me" && reaction.emoji === emoji
+        })
+        root.client.call("POST", root.base + "/reactions", {peer: root.peer, messageId: line.messageId,
+            emoji: mine ? "" : emoji}, root.refresh, root.failed)
+    }
+    function remove(line) {
+        root.client.call("DELETE", root.base + "/messages/" + line.messageId + "?peer=" + encodeURIComponent(root.peer),
+            undefined, root.refresh, root.failed)
+    }
+    function clear(everyone) {
+        confirm.ask(everyone ? qsTr("Clear for everyone") : qsTr("Clear for me"),
+            everyone ? qsTr("The conversation is deleted on both sides") : qsTr("The conversation is deleted here"),
+            qsTr("Clear"), true, function() {
+                root.client.call("POST", root.base + "/chats/" + root.peer + "/clear", {everyone: everyone},
+                    root.refresh, root.failed)
+            })
+    }
+    function addAlias(alias) {
+        root.aliasToAdd(App.aliasSigil + alias)
+    }
+    function startEditing(line) {
+        root.editing = line
+        composer.text = line.text
+        composer.forceActiveFocus()
+    }
+
+    onClientChanged: {
+        if (!root.client) {
+            return
+        }
+        root.client.call("GET", root.base + "/contacts", undefined, function(contacts) {
+            const known = {}
+            for (const contact of contacts) {
+                known[contact.fingerprint] = contact.name
+            }
+            root.names = known
+        }, root.failed)
+        root.refresh()
+        root.watching = true
+        root.watch()
+    }
+    onPeerChanged: {
+        root.editing = null
+        root.lines = []
+        if (root.client) {
+            root.refresh()
+        }
+    }
+    Component.onDestruction: root.watching = false
+
+    Timer {
+        id: retry
+        interval: root.kRetryMs
+        onTriggered: root.watch()
+    }
+
+    BotConfirm { id: confirm }
+
+    CopyableError {
+        visible: root.errorText.length > 0
+        Layout.fillWidth: true
+        Layout.margins: Theme.contentInset
+        session: root.session
+        reason: root.errorText
+    }
+
+    ListView {
+        visible: root.peer.length === 0
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        model: root.chats
+        ScrollBar.vertical: ScrollBar { }
+        header: BotHint {
+            width: ListView.view.width
+            padding: Theme.contentInset
+            visible: root.chats.length === 0
+            height: visible ? implicitHeight : 0
+            text: qsTr("No conversations yet")
+        }
+        delegate: ItemDelegate {
+            id: chatRow
+            required property var modelData
+            width: ListView.view.width
+            padding: 10
+            leftPadding: Theme.contentInset
+            rightPadding: Theme.contentInset
+            focusPolicy: Theme.pressFocus
+            background: Rectangle {
+                color: chatRow.down ? Theme.pressed : (chatRow.hovered ? Theme.rowHover : "transparent")
+            }
+            contentItem: ColumnLayout {
+                spacing: 2
+                Label {
+                    Layout.fillWidth: true
+                    text: root.nameOf(chatRow.modelData.peer)
+                    color: Theme.text
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: root.preview(chatRow.modelData)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+                }
+            }
+            onClicked: root.peer = modelData.peer
+        }
+    }
+
+    ColumnLayout {
+        visible: root.peer.length > 0
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        spacing: 0
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.contentInset
+            Layout.rightMargin: Theme.contentInset
+            spacing: 4
+            IconButton {
+                iconName: "back"
+                Accessible.name: qsTr("Chats")
+                onClicked: root.peer = ""
+            }
+            Label {
+                Layout.fillWidth: true
+                text: root.peer.length > 0 ? root.nameOf(root.peer) : ""
+                color: Theme.text
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+            }
+            IconButton {
+                id: clearButton
+                iconName: "trash"
+                Accessible.name: qsTr("Clear")
+                onClicked: clearMenu.popup(clearButton, 0, clearButton.height)
+            }
+        }
+        ContextMenu {
+            id: clearMenu
+            ContextMenuItem { text: qsTr("Clear for me"); onTriggered: root.clear(false) }
+            ContextMenuItem { text: qsTr("Clear for everyone"); danger: true; onTriggered: root.clear(true) }
+        }
+        Hairline { }
+
+        ListView {
+            id: thread
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            spacing: 6
+            model: root.lines
+            ScrollBar.vertical: ScrollBar { }
+            topMargin: 8
+            bottomMargin: 8
+            delegate: ColumnLayout {
+                id: lineItem
+                required property var modelData
+                readonly property bool note: modelData.type !== "text"
+                width: ListView.view.width - 2 * Theme.contentInset
+                x: Theme.contentInset
+                spacing: 2
+                Rectangle {
+                    Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
+                    Layout.preferredWidth: Math.min(lineItem.width * root.kBubbleShare,
+                        (lineItem.note ? noteText.implicitWidth : bubbleText.implicitWidth) + 2 * root.kBubbleSide)
+                    implicitHeight: (lineItem.note ? noteText.implicitHeight : bubbleText.implicitHeight)
+                        + 2 * root.kBubbleTop
+                    radius: Theme.radius
+                    color: lineItem.note ? "transparent" : (lineItem.modelData.outgoing ? Theme.bubbleOut : Theme.bubbleIn)
+                    Label {
+                        id: noteText
+                        visible: lineItem.note
+                        anchors.fill: parent
+                        anchors.topMargin: root.kBubbleTop
+                        anchors.leftMargin: root.kBubbleSide
+                        anchors.rightMargin: root.kBubbleSide
+                        text: "[" + lineItem.modelData.type + "] " + (lineItem.modelData.text || "")
+                        color: Theme.textDim
+                        wrapMode: Text.Wrap
+                    }
+                    BotMarkupText {
+                        id: bubbleText
+                        visible: !lineItem.note
+                        anchors.fill: parent
+                        anchors.topMargin: root.kBubbleTop
+                        anchors.leftMargin: root.kBubbleSide
+                        anchors.rightMargin: root.kBubbleSide
+                        source: lineItem.note ? "" : lineItem.modelData.text
+                        onSendRequested: function(text) {
+                            root.client.call("POST", root.base + "/messages", {peer: root.peer, text: text}, root.refresh,
+                                root.failed)
+                        }
+                        onAliasRequested: function(alias) { root.addAlias(alias) }
+                    }
+                }
+                Label {
+                    visible: lineItem.modelData.keyboard !== undefined && lineItem.modelData.keyboard !== null
+                    Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
+                    text: visible ? lineItem.modelData.keyboard.map(function(row) {
+                        return row.map(function(button) { return "[" + button.text + "]" }).join(" ")
+                    }).join("\n") : ""
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+                Label {
+                    visible: (lineItem.modelData.reactions || []).length > 0
+                    Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
+                    text: (lineItem.modelData.reactions || []).map(function(reaction) { return reaction.emoji }).join(" ")
+                }
+                Label {
+                    Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
+                    text: root.when(lineItem.modelData.sentAt)
+                        + (lineItem.modelData.edited ? qsTr(" · edited") : "")
+                        + (lineItem.modelData.outgoing && lineItem.modelData.status
+                            ? " · " + (lineItem.modelData.status === "read" ? qsTr("Read")
+                                : lineItem.modelData.status === "delivered" ? qsTr("Accepted by their server")
+                                : lineItem.modelData.status === "sending" ? qsTr("Sending") : qsTr("Not delivered"))
+                            : "")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontTiny
+                }
+                Flow {
+                    visible: lineItem.modelData.messageId !== undefined && lineItem.modelData.messageId.length > 0
+                    Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
+                    Layout.maximumWidth: lineItem.width
+                    spacing: 2
+                    Repeater {
+                        model: root.kReactions
+                        delegate: ToolButton {
+                            required property string modelData
+                            text: modelData
+                            focusPolicy: Theme.pressFocus
+                            onClicked: root.react(lineItem.modelData, modelData)
+                        }
+                    }
+                    ToolButton {
+                        visible: lineItem.modelData.outgoing && lineItem.modelData.type === "text"
+                        text: qsTr("edit")
+                        focusPolicy: Theme.pressFocus
+                        onClicked: root.startEditing(lineItem.modelData)
+                    }
+                    ToolButton {
+                        visible: lineItem.modelData.outgoing && lineItem.modelData.type === "text"
+                        text: qsTr("delete")
+                        focusPolicy: Theme.pressFocus
+                        onClicked: root.remove(lineItem.modelData)
+                    }
+                }
+            }
+        }
+
+        Hairline { }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.margins: Theme.contentInset
+            spacing: 8
+            TextField {
+                id: composer
+                Layout.fillWidth: true
+                placeholderText: root.editing ? qsTr("Edit the message") : qsTr("Write a message")
+                onAccepted: root.send()
+            }
+            IconButton {
+                visible: root.editing !== null
+                iconName: "close"
+                Accessible.name: qsTr("Cancel")
+                onClicked: {
+                    root.editing = null
+                    composer.text = ""
+                }
+            }
+            MenuButton {
+                primary: true
+                text: root.editing ? qsTr("Save") : qsTr("Send")
+                enabled: composer.text.trim().length > 0
+                onClicked: root.send()
+            }
+        }
+    }
+}

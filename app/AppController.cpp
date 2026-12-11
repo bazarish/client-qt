@@ -721,7 +721,8 @@ void AppController::openLink(const QString& link)
         return;
     }
     const bool invite = kindIs(bazarish::kInviteKind);
-    if (!invite && !sign && !kindIs(bazarish::kServerKind)) {
+    const bool botHost = kindIs(bazarish::kBotHostKind);
+    if (!invite && !sign && !botHost && !kindIs(bazarish::kServerKind)) {
         bazarish::log::warn("asked to open a link this client does not know");
         emit linkRefused(tr("This link is not one Bazarish knows"));
         return;
@@ -737,6 +738,10 @@ void AppController::openLink(const QString& link)
     }
     if (sign) {
         emit signLinkOpened(uri);
+        return;
+    }
+    if (botHost) {
+        emit botHostLinkOpened(uri);
         return;
     }
     emit serverLinkOpened(uri);

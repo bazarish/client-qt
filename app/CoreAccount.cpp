@@ -355,6 +355,9 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestSignLoginSig, this, &CoreAccount::signLogin);
     connect(&commands_, &AccountCommands::sendLogin, this, &CoreAccount::sendLogin);
     connect(&commands_, &AccountCommands::fetchLogin, this, &CoreAccount::fetchLogin);
+    connect(&commands_, &AccountCommands::callBotHost, this, &CoreAccount::callBotHost);
+    connect(&commands_, &AccountCommands::saveBotHost, this, &CoreAccount::saveBotHost);
+    connect(&commands_, &AccountCommands::forgetBotHost, this, &CoreAccount::forgetBotHost);
     connect(&commands_, &AccountCommands::cancelLoginFetch, this, &CoreAccount::cancelLoginFetch);
     connect(&commands_, &AccountCommands::viewConversation, this, &CoreAccount::viewConversation);
     connect(&commands_, &AccountCommands::markRead, this, &CoreAccount::markRead);
@@ -912,6 +915,7 @@ void CoreAccount::open(const QString& file, const QString& passphrase, const boo
         recentEmoji_ << entry.toString();
     }
     emit events_.recentEmoji(recentEmoji_);
+    loadBotHosts();
     QMetaObject::invokeMethod(
         worker_,
         [worker = worker_, file, passphrase, startOnline]() {

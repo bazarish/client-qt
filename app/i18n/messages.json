@@ -7678,6 +7678,1362 @@
       "es": "Eliminado",
       "zh": "已删除",
       "ar": "تم الحذف"
+    },
+    "The account is not open": {
+      "ru": "Аккаунт не открыт",
+      "es": "La cuenta no está abierta",
+      "zh": "账户未打开",
+      "ar": "الحساب غير مفتوح"
+    },
+    "The file is empty": {
+      "ru": "Файл пуст",
+      "es": "El archivo está vacío",
+      "zh": "文件为空",
+      "ar": "الملف فارغ"
+    },
+    "The server answered %1": {
+      "ru": "Сервер ответил %1",
+      "es": "El servidor respondió %1",
+      "zh": "服务器返回 %1",
+      "ar": "ردّ الخادم بـ %1"
+    },
+    "The server does not answer": {
+      "ru": "Сервер не отвечает",
+      "es": "El servidor no responde",
+      "zh": "服务器无响应",
+      "ar": "الخادم لا يستجيب"
+    },
+    " · edited": {
+      "ru": " · изменено",
+      "es": " · editado",
+      "zh": " · 已编辑",
+      "ar": " · معدّلة"
+    },
+    "%1 (you)": {
+      "ru": "%1 (вы)",
+      "es": "%1 (usted)",
+      "zh": "%1（你）",
+      "ar": "⁦%1⁩ (أنت)"
+    },
+    "%1 d %2 h": {
+      "ru": "%1 д %2 ч",
+      "es": "%1 d %2 h",
+      "zh": "%1 天 %2 小时",
+      "ar": "⁦%1⁩ ي ⁦%2⁩ س"
+    },
+    "%1 h %2 min": {
+      "ru": "%1 ч %2 мин",
+      "es": "%1 h %2 min",
+      "zh": "%1 小时 %2 分钟",
+      "ar": "⁦%1⁩ س ⁦%2⁩ د"
+    },
+    "%1 of %2, files: %3 of %4": {
+      "ru": "%1 из %2, файлов: %3 из %4",
+      "es": "%1 de %2, archivos: %3 de %4",
+      "zh": "%1 / %2，文件：%3 / %4",
+      "ar": "⁦%1⁩ من ⁦%2⁩، الملفات: ⁦%3⁩ من ⁦%4⁩"
+    },
+    "**bold** *italic* ~~strikethrough~~ ```code```": {
+      "ru": "**жирный** *курсив* ~~зачёркнутый~~ ```код```",
+      "es": "**negrita** *cursiva* ~~tachado~~ ```código```",
+      "zh": "**粗体** *斜体* ~~删除线~~ ```代码```",
+      "ar": "**عريض** *مائل* ~~مشطوب~~ ```شيفرة```"
+    },
+    "A new address replaces this account's destination key. Invite links already handed out stop working. Contacts receive the new card.": {
+      "ru": "Новый адрес заменяет ключ назначения аккаунта. Выданные ссылки-приглашения перестают работать. Контакты получают новую карточку.",
+      "es": "Una dirección nueva sustituye la clave de destino de esta cuenta. Los enlaces de invitación ya entregados dejan de funcionar. Los contactos reciben la tarjeta nueva.",
+      "zh": "新地址会替换此账户的目标密钥。已发出的邀请链接将失效。联系人会收到新名片。",
+      "ar": "يستبدل العنوان الجديد مفتاح الوجهة لهذا الحساب. تتوقف روابط الدعوة الموزعة عن العمل. وتتلقى جهات الاتصال البطاقة الجديدة."
+    },
+    "API": {
+      "ru": "API",
+      "es": "API",
+      "zh": "API",
+      "ar": "API"
+    },
+    "Accept contact requests": {
+      "ru": "Принимать запросы контакта",
+      "es": "Aceptar solicitudes de contacto",
+      "zh": "接受联系请求",
+      "ar": "قبول طلبات التواصل"
+    },
+    "Accept contact requests automatically": {
+      "ru": "Принимать запросы контакта автоматически",
+      "es": "Aceptar automáticamente las solicitudes de contacto",
+      "zh": "自动接受联系请求",
+      "ar": "قبول طلبات التواصل تلقائيًا"
+    },
+    "Accepted by their server": {
+      "ru": "Принято сервером получателя",
+      "es": "Aceptado por su servidor",
+      "zh": "对方服务器已接收",
+      "ar": "قبله خادم المستلم"
+    },
+    "Actions": {
+      "ru": "Действия",
+      "es": "Acciones",
+      "zh": "操作",
+      "ar": "إجراءات"
+    },
+    "Add a contact": {
+      "ru": "Добавить контакт",
+      "es": "Añadir un contacto",
+      "zh": "添加联系人",
+      "ar": "إضافة جهة اتصال"
+    },
+    "Administrators": {
+      "ru": "Администраторы",
+      "es": "Administradores",
+      "zh": "管理员",
+      "ar": "المشرفون"
+    },
+    "Administrators post, members read": {
+      "ru": "Пишут администраторы, участники читают",
+      "es": "Publican los administradores, los miembros leen",
+      "zh": "管理员发帖，成员阅读",
+      "ar": "ينشر المشرفون، ويقرأ الأعضاء"
+    },
+    "Allow": {
+      "ru": "Разрешить",
+      "es": "Permitir",
+      "zh": "允许",
+      "ar": "سماح"
+    },
+    "An administrator approves each member": {
+      "ru": "Каждого участника одобряет администратор",
+      "es": "Un administrador aprueba a cada miembro",
+      "zh": "每位成员都由管理员批准",
+      "ar": "يوافق مشرف على كل عضو"
+    },
+    "An archive of all service data": {
+      "ru": "Архив всех данных сервиса",
+      "es": "Un archivo con todos los datos del servicio",
+      "zh": "包含服务全部数据的归档",
+      "ar": "أرشيف بجميع بيانات الخدمة"
+    },
+    "Anyone with the invite": {
+      "ru": "Любой, у кого есть приглашение",
+      "es": "Cualquiera con la invitación",
+      "zh": "持有邀请的任何人",
+      "ar": "كل من لديه الدعوة"
+    },
+    "Anyone with the invite can write to this account": {
+      "ru": "Написать аккаунту может любой, у кого есть приглашение",
+      "es": "Cualquiera con la invitación puede escribir a esta cuenta",
+      "zh": "持有邀请的任何人都可以给此账户发消息",
+      "ar": "يمكن لأي شخص لديه الدعوة الكتابة إلى هذا الحساب"
+    },
+    "Asking...": {
+      "ru": "Запрос...",
+      "es": "Consultando...",
+      "zh": "正在询问...",
+      "ar": "جارٍ السؤال..."
+    },
+    "Avatar": {
+      "ru": "Аватарка",
+      "es": "Avatar",
+      "zh": "头像",
+      "ar": "الصورة الرمزية"
+    },
+    "Backup": {
+      "ru": "Резервная копия",
+      "es": "Copia de seguridad",
+      "zh": "备份",
+      "ar": "النسخ الاحتياطي"
+    },
+    "Blocked": {
+      "ru": "Заблокированы",
+      "es": "Bloqueados",
+      "zh": "已屏蔽",
+      "ar": "المحظورون"
+    },
+    "Bot": {
+      "ru": "Бот",
+      "es": "Bot",
+      "zh": "机器人",
+      "ar": "بوت"
+    },
+    "Built-in router": {
+      "ru": "Встроенный роутер",
+      "es": "Router integrado",
+      "zh": "内置路由器",
+      "ar": "الموجّه المدمج"
+    },
+    "Channel": {
+      "ru": "Канал",
+      "es": "Canal",
+      "zh": "频道",
+      "ar": "قناة"
+    },
+    "Chats": {
+      "ru": "Чаты",
+      "es": "Chats",
+      "zh": "聊天",
+      "ar": "المحادثات"
+    },
+    "Check aliases": {
+      "ru": "Проверить алиасы",
+      "es": "Comprobar alias",
+      "zh": "检查别名",
+      "ar": "فحص الأسماء المستعارة"
+    },
+    "Choose a picture": {
+      "ru": "Выбрать картинку",
+      "es": "Elegir una imagen",
+      "zh": "选择图片",
+      "ar": "اختيار صورة"
+    },
+    "Clear for me": {
+      "ru": "Очистить у меня",
+      "es": "Vaciar solo aquí",
+      "zh": "仅在此清空",
+      "ar": "مسح لديّ فقط"
+    },
+    "Closes the account and deletes its file, mailbox, conversations and tokens. To keep the account, export it first.": {
+      "ru": "Закрывает аккаунт и удаляет его файл, почтовый ящик, переписку и токены. Чтобы сохранить аккаунт, сначала экспортируйте его.",
+      "es": "Cierra la cuenta y elimina su archivo, buzón, conversaciones y tokens. Para conservar la cuenta, expórtala antes.",
+      "zh": "关闭账户并删除其文件、邮箱、对话和令牌。如需保留账户，请先导出。",
+      "ar": "يغلق الحساب ويحذف ملفه وصندوق بريده ومحادثاته ورموزه. للاحتفاظ بالحساب صدّره أولًا."
+    },
+    "Compact": {
+      "ru": "Сжать",
+      "es": "Compactar",
+      "zh": "压缩",
+      "ar": "ضغط"
+    },
+    "Compacted": {
+      "ru": "Сжато",
+      "es": "Compactada",
+      "zh": "已压缩",
+      "ar": "تم الضغط"
+    },
+    "Compacting...": {
+      "ru": "Сжатие...",
+      "es": "Compactando...",
+      "zh": "正在压缩...",
+      "ar": "جارٍ الضغط..."
+    },
+    "Connections": {
+      "ru": "Соединения",
+      "es": "Conexiones",
+      "zh": "连接",
+      "ar": "الاتصالات"
+    },
+    "Created. It is published once its tunnels are built.": {
+      "ru": "Создан. Адрес опубликуется, когда построятся туннели.",
+      "es": "Creada. Se publica cuando se construyen sus túneles.",
+      "zh": "已创建。隧道建成后即发布。",
+      "ar": "أُنشئ. يُنشر بعد بناء أنفاقه."
+    },
+    "Creating a new address...": {
+      "ru": "Создаётся новый адрес...",
+      "es": "Creando una dirección nueva...",
+      "zh": "正在创建新地址...",
+      "ar": "جارٍ إنشاء عنوان جديد..."
+    },
+    "Delete the account?": {
+      "ru": "Удалить аккаунт?",
+      "es": "¿Eliminar la cuenta?",
+      "zh": "要删除此账户吗？",
+      "ar": "حذف الحساب؟"
+    },
+    "Delete this post for every member?": {
+      "ru": "Удалить этот пост у всех участников?",
+      "es": "¿Eliminar esta publicación para todos los miembros?",
+      "zh": "为所有成员删除这条帖子？",
+      "ar": "حذف هذا المنشور لدى جميع الأعضاء؟"
+    },
+    "Destinations ready / all": {
+      "ru": "Назначений готово / всего",
+      "es": "Destinos listos / total",
+      "zh": "就绪 / 全部目标",
+      "ar": "الوجهات الجاهزة / الكل"
+    },
+    "Do not sign if the site you came from is not in the list": {
+      "ru": "Не подписывайте, если сайта, с которого вы пришли, нет в списке",
+      "es": "No firmes si el sitio del que vienes no está en la lista",
+      "zh": "如果你来自的网站不在列表中，请不要签名",
+      "ar": "لا توقّع إن لم يكن الموقع الذي أتيت منه في القائمة"
+    },
+    "Do not sign if this is not the site you came from": {
+      "ru": "Не подписывайте, если это не тот сайт, с которого вы пришли",
+      "es": "No firmes si no es el sitio del que vienes",
+      "zh": "如果这不是你来自的网站，请不要签名",
+      "ar": "لا توقّع إن لم يكن هذا هو الموقع الذي أتيت منه"
+    },
+    "Edit the message": {
+      "ru": "Изменить сообщение",
+      "es": "Editar el mensaje",
+      "zh": "编辑消息",
+      "ar": "تعديل الرسالة"
+    },
+    "Every member posts": {
+      "ru": "Пишет каждый участник",
+      "es": "Publica cada miembro",
+      "zh": "每个成员都可以发帖",
+      "ar": "ينشر كل عضو"
+    },
+    "Export": {
+      "ru": "Экспорт",
+      "es": "Exportar",
+      "zh": "导出",
+      "ar": "تصدير"
+    },
+    "External router over SAM": {
+      "ru": "Внешний роутер через SAM",
+      "es": "Router externo por SAM",
+      "zh": "通过 SAM 使用外部路由器",
+      "ar": "موجّه خارجي عبر SAM"
+    },
+    "File limit for a new user": {
+      "ru": "Лимит файлов нового пользователя",
+      "es": "Límite de archivos de un usuario nuevo",
+      "zh": "新用户文件数上限",
+      "ar": "حد الملفات للمستخدم الجديد"
+    },
+    "Fingerprint": {
+      "ru": "Отпечаток",
+      "es": "Huella",
+      "zh": "指纹",
+      "ar": "البصمة"
+    },
+    "Group": {
+      "ru": "Группа",
+      "es": "Grupo",
+      "zh": "群组",
+      "ar": "مجموعة"
+    },
+    "History for new members": {
+      "ru": "История для новых участников",
+      "es": "Historial para miembros nuevos",
+      "zh": "新成员可见的历史",
+      "ar": "السجل للأعضاء الجدد"
+    },
+    "Import": {
+      "ru": "Импорт",
+      "es": "Importar",
+      "zh": "导入",
+      "ar": "استيراد"
+    },
+    "Importing replaces all service data except the administrators and the management address": {
+      "ru": "Импорт заменяет все данные сервиса, кроме администраторов и адреса управления",
+      "es": "La importación reemplaza todos los datos del servicio salvo los administradores y la dirección de gestión",
+      "zh": "导入会替换服务的全部数据，管理员和管理地址除外",
+      "ar": "يستبدل الاستيراد جميع بيانات الخدمة ما عدا المشرفين وعنوان الإدارة"
+    },
+    "In the group": {
+      "ru": "В группе",
+      "es": "En el grupo",
+      "zh": "群组内",
+      "ar": "في المجموعة"
+    },
+    "Invite": {
+      "ru": "Приглашение",
+      "es": "Invitación",
+      "zh": "邀请",
+      "ar": "الدعوة"
+    },
+    "Issue": {
+      "ru": "Выдать",
+      "es": "Emitir",
+      "zh": "签发",
+      "ar": "إصدار"
+    },
+    "Issue a token": {
+      "ru": "Выдать токен",
+      "es": "Emitir un token",
+      "zh": "签发令牌",
+      "ar": "إصدار رمز"
+    },
+    "Issued tokens": {
+      "ru": "Выданные токены",
+      "es": "Tokens emitidos",
+      "zh": "已签发的令牌",
+      "ar": "الرموز المُصدرة"
+    },
+    "Joining": {
+      "ru": "Вступление",
+      "es": "Entrada",
+      "zh": "加入方式",
+      "ar": "الانضمام"
+    },
+    "Joining is open": {
+      "ru": "Вступление открытое",
+      "es": "La entrada es abierta",
+      "zh": "加入无需审批",
+      "ar": "الانضمام مفتوح"
+    },
+    "Keep the history": {
+      "ru": "Хранить историю",
+      "es": "Conservar el historial",
+      "zh": "保存历史",
+      "ar": "حفظ السجل"
+    },
+    "Keys": {
+      "ru": "Ключи",
+      "es": "Claves",
+      "zh": "密钥",
+      "ar": "المفاتيح"
+    },
+    "Known routers / floodfills": {
+      "ru": "Известно роутеров / floodfill",
+      "es": "Routers conocidos / floodfill",
+      "zh": "已知路由器 / floodfill",
+      "ar": "الموجّهات المعروفة / floodfill"
+    },
+    "Language of the bot's messages": {
+      "ru": "Язык сообщений бота",
+      "es": "Idioma de los mensajes del bot",
+      "zh": "机器人消息的语言",
+      "ar": "لغة رسائل البوت"
+    },
+    "Make administrator": {
+      "ru": "Назначить администратором",
+      "es": "Hacer administrador",
+      "zh": "设为管理员",
+      "ar": "تعيين مشرفًا"
+    },
+    "Management address": {
+      "ru": "Адрес управления",
+      "es": "Dirección de gestión",
+      "zh": "管理地址",
+      "ar": "عنوان الإدارة"
+    },
+    "Max": {
+      "ru": "Максимальная",
+      "es": "Máxima",
+      "zh": "最长",
+      "ar": "الأقصى"
+    },
+    "Members": {
+      "ru": "Участники",
+      "es": "Miembros",
+      "zh": "成员",
+      "ar": "الأعضاء"
+    },
+    "Members join with this invite": {
+      "ru": "Участники вступают по этому приглашению",
+      "es": "Los miembros entran con esta invitación",
+      "zh": "成员通过此邀请加入",
+      "ar": "ينضم الأعضاء بهذه الدعوة"
+    },
+    "Members may ask an author for contact": {
+      "ru": "Участники могут запросить контакт у автора",
+      "es": "Los miembros pueden pedir contacto a un autor",
+      "zh": "成员可以向作者请求联系",
+      "ar": "يمكن للأعضاء طلب التواصل مع الكاتب"
+    },
+    "Members' devices delete each message this long after it is sent or read": {
+      "ru": "Устройства участников удаляют каждое сообщение через это время после отправки или прочтения",
+      "es": "Los dispositivos de los miembros borran cada mensaje este tiempo después de enviarlo o leerlo",
+      "zh": "成员设备会在消息发送或已读后经过这段时间将其删除",
+      "ar": "تحذف أجهزة الأعضاء كل رسالة بعد هذه المدة من إرسالها أو قراءتها"
+    },
+    "Members, posts and group settings are not in the backup": {
+      "ru": "Участники, посты и настройки группы в резервную копию не входят",
+      "es": "Los miembros, las publicaciones y los ajustes del grupo no entran en la copia de seguridad",
+      "zh": "成员、帖子和群组设置不包含在备份中",
+      "ar": "لا تتضمن النسخة الاحتياطية الأعضاء والمنشورات وإعدادات المجموعة"
+    },
+    "Middle": {
+      "ru": "Средняя",
+      "es": "Media",
+      "zh": "中等",
+      "ar": "متوسط"
+    },
+    "Minimal": {
+      "ru": "Минимальная",
+      "es": "Mínima",
+      "zh": "最短",
+      "ar": "الأدنى"
+    },
+    "Name": {
+      "ru": "Имя",
+      "es": "Nombre",
+      "zh": "名称",
+      "ar": "الاسم"
+    },
+    "Name or fingerprint": {
+      "ru": "Имя или отпечаток",
+      "es": "Nombre o huella",
+      "zh": "名称或指纹",
+      "ar": "الاسم أو البصمة"
+    },
+    "No alias is registered to this account": {
+      "ru": "За этим аккаунтом нет алиасов",
+      "es": "Esta cuenta no tiene alias registrados",
+      "zh": "本账户没有注册别名",
+      "ar": "لا يوجد اسم مستعار مسجّل لهذا الحساب"
+    },
+    "No conversations yet": {
+      "ru": "Переписки пока нет",
+      "es": "Aún no hay conversaciones",
+      "zh": "还没有对话",
+      "ar": "لا محادثات بعد"
+    },
+    "No link to I2P": {
+      "ru": "Нет связи с I2P",
+      "es": "Sin conexión con I2P",
+      "zh": "未连接 I2P",
+      "ar": "لا اتصال بشبكة I2P"
+    },
+    "No posts yet": {
+      "ru": "Постов пока нет",
+      "es": "Aún no hay publicaciones",
+      "zh": "还没有帖子",
+      "ar": "لا منشورات بعد"
+    },
+    "No tokens issued": {
+      "ru": "Токены не выданы",
+      "es": "No hay tokens emitidos",
+      "zh": "尚未签发令牌",
+      "ar": "لم يُصدر أي رمز"
+    },
+    "Nobody has joined yet": {
+      "ru": "Пока никто не вступил",
+      "es": "Todavía no se ha unido nadie",
+      "zh": "还没有人加入",
+      "ar": "لم ينضم أحد بعد"
+    },
+    "Nobody is waiting": {
+      "ru": "Никто не ждёт",
+      "es": "Nadie espera",
+      "zh": "没有人在等待",
+      "ar": "لا أحد ينتظر"
+    },
+    "Nobody matches": {
+      "ru": "Никого не найдено",
+      "es": "Nadie coincide",
+      "zh": "没有匹配的人",
+      "ar": "لا أحد يطابق"
+    },
+    "Nobody uses this seeder yet": {
+      "ru": "Сидером пока никто не пользуется",
+      "es": "Nadie usa este seeder todavía",
+      "zh": "尚无人使用此做种者",
+      "ar": "لا أحد يستخدم هذا الباذر بعد"
+    },
+    "Nobody yet": {
+      "ru": "Пока никого",
+      "es": "Aún nadie",
+      "zh": "暂时没有人",
+      "ar": "لا أحد بعد"
+    },
+    "Not delivered": {
+      "ru": "Не доставлено",
+      "es": "No entregado",
+      "zh": "未送达",
+      "ar": "لم تُسلَّم"
+    },
+    "Offline": {
+      "ru": "Офлайн",
+      "es": "Sin conexión",
+      "zh": "离线",
+      "ar": "غير متصل"
+    },
+    "Online in I2P": {
+      "ru": "В сети I2P",
+      "es": "En línea en I2P",
+      "zh": "已连接 I2P",
+      "ar": "متصل بشبكة I2P"
+    },
+    "Open the chat": {
+      "ru": "Открыть чат",
+      "es": "Abrir el chat",
+      "zh": "打开聊天",
+      "ar": "فتح المحادثة"
+    },
+    "Password for the backup": {
+      "ru": "Пароль резервной копии",
+      "es": "Contraseña de la copia",
+      "zh": "备份密码",
+      "ar": "كلمة مرور النسخة الاحتياطية"
+    },
+    "Picture": {
+      "ru": "Изображение",
+      "es": "Imagen",
+      "zh": "图片",
+      "ar": "صورة"
+    },
+    "Point here": {
+      "ru": "Указывать сюда",
+      "es": "Apuntar aquí",
+      "zh": "指向这里",
+      "ar": "توجيه إلى هنا"
+    },
+    "Point nowhere": {
+      "ru": "Никуда не указывать",
+      "es": "No apuntar a ningún sitio",
+      "zh": "不指向任何地方",
+      "ar": "عدم التوجيه إلى أي مكان"
+    },
+    "Posts": {
+      "ru": "Посты",
+      "es": "Publicaciones",
+      "zh": "帖子",
+      "ar": "المنشورات"
+    },
+    "Posts a member receives on joining": {
+      "ru": "Число постов, которые участник получает при вступлении",
+      "es": "Publicaciones que recibe un miembro al unirse",
+      "zh": "成员加入时收到的帖子数",
+      "ar": "عدد المنشورات التي يتلقاها العضو عند الانضمام"
+    },
+    "Preview": {
+      "ru": "Предпросмотр",
+      "es": "Vista previa",
+      "zh": "预览",
+      "ar": "معاينة"
+    },
+    "Quota for a new user, GB": {
+      "ru": "Квота нового пользователя, ГБ",
+      "es": "Cuota de un usuario nuevo, GB",
+      "zh": "新用户配额（GB）",
+      "ar": "حصة المستخدم الجديد، غيغابايت"
+    },
+    "Read": {
+      "ru": "Прочитано",
+      "es": "Leído",
+      "zh": "已读",
+      "ar": "مقروءة"
+    },
+    "Refuse contact requests": {
+      "ru": "Не принимать запросы контакта",
+      "es": "Rechazar solicitudes de contacto",
+      "zh": "拒绝联系请求",
+      "ar": "رفض طلبات التواصل"
+    },
+    "Remove administrator": {
+      "ru": "Снять администратора",
+      "es": "Quitar administrador",
+      "zh": "取消管理员",
+      "ar": "إزالة الإشراف"
+    },
+    "Remove this account": {
+      "ru": "Удалить этот аккаунт",
+      "es": "Eliminar esta cuenta",
+      "zh": "删除此账户",
+      "ar": "إزالة هذا الحساب"
+    },
+    "Requests": {
+      "ru": "Заявки",
+      "es": "Solicitudes",
+      "zh": "申请",
+      "ar": "الطلبات"
+    },
+    "Restart": {
+      "ru": "Перезапустить",
+      "es": "Reiniciar",
+      "zh": "重启",
+      "ar": "إعادة التشغيل"
+    },
+    "Restarting...": {
+      "ru": "Перезапуск...",
+      "es": "Reiniciando...",
+      "zh": "正在重启...",
+      "ar": "جارٍ إعادة التشغيل..."
+    },
+    "Restoring and restarting...": {
+      "ru": "Восстановление и перезапуск...",
+      "es": "Restaurando y reiniciando...",
+      "zh": "正在恢复并重启...",
+      "ar": "جارٍ الاستعادة وإعادة التشغيل..."
+    },
+    "Retry": {
+      "ru": "Повторить",
+      "es": "Reintentar",
+      "zh": "重试",
+      "ar": "إعادة المحاولة"
+    },
+    "Router stopped": {
+      "ru": "Роутер остановлен",
+      "es": "El router está detenido",
+      "zh": "路由器已停止",
+      "ar": "الموجّه متوقف"
+    },
+    "SAM host": {
+      "ru": "Хост SAM",
+      "es": "Host SAM",
+      "zh": "SAM 主机",
+      "ar": "مضيف SAM"
+    },
+    "SAM port": {
+      "ru": "Порт SAM",
+      "es": "Puerto SAM",
+      "zh": "SAM 端口",
+      "ar": "منفذ SAM"
+    },
+    "Seen by the contacts": {
+      "ru": "Видно контактам",
+      "es": "Lo ven los contactos",
+      "zh": "联系人可见",
+      "ar": "تراها جهات الاتصال"
+    },
+    "Sending": {
+      "ru": "Отправляется",
+      "es": "Enviándose",
+      "zh": "正在发送",
+      "ar": "قيد الإرسال"
+    },
+    "Sent. The list clears on delivery.": {
+      "ru": "Отправлено. Список очистится после доставки.",
+      "es": "Enviado. La lista se vacía al entregarse.",
+      "zh": "已发送。送达后列表将清空。",
+      "ar": "أُرسلت. تُفرَّغ القائمة عند التسليم."
+    },
+    "Serve new users without approval": {
+      "ru": "Обслуживать новых пользователей без одобрения",
+      "es": "Atender a usuarios nuevos sin aprobación",
+      "zh": "无需批准即为新用户服务",
+      "ar": "خدمة المستخدمين الجدد دون موافقة"
+    },
+    "Served": {
+      "ru": "Обслуживается",
+      "es": "Atendido",
+      "zh": "服务中",
+      "ar": "قيد الخدمة"
+    },
+    "Service": {
+      "ru": "Сервис",
+      "es": "Servicio",
+      "zh": "服务",
+      "ar": "الخدمة"
+    },
+    "Signature": {
+      "ru": "Подпись",
+      "es": "Firma",
+      "zh": "签名",
+      "ar": "التوقيع"
+    },
+    "Start": {
+      "ru": "Запустить",
+      "es": "Iniciar",
+      "zh": "启动",
+      "ar": "تشغيل"
+    },
+    "Suspended": {
+      "ru": "Приостановлен",
+      "es": "Suspendido",
+      "zh": "已暂停",
+      "ar": "موقوف"
+    },
+    "Switch off": {
+      "ru": "Выключить",
+      "es": "Apagar",
+      "zh": "关闭",
+      "ar": "إيقاف"
+    },
+    "Switch on": {
+      "ru": "Включить",
+      "es": "Encender",
+      "zh": "开启",
+      "ar": "تشغيل"
+    },
+    "The API takes a token in the Authorization header. A token opens this account only. It is shown once, when issued.": {
+      "ru": "API принимает токен в заголовке Authorization. Токен открывает только этот аккаунт. Он показывается один раз, при выдаче.",
+      "es": "La API acepta un token en la cabecera Authorization. Un token abre solo esta cuenta. Se muestra una vez, al emitirse.",
+      "zh": "API 通过 Authorization 请求头接收令牌。令牌只能打开此账户。令牌仅在签发时显示一次。",
+      "ar": "تقبل واجهة API رمزًا في ترويسة Authorization. يفتح الرمز هذا الحساب فقط. ويُعرض مرة واحدة عند إصداره."
+    },
+    "The account is starting": {
+      "ru": "Аккаунт запускается",
+      "es": "La cuenta se está iniciando",
+      "zh": "账户正在启动",
+      "ar": "الحساب قيد التشغيل"
+    },
+    "The account is switched off": {
+      "ru": "Аккаунт выключен",
+      "es": "La cuenta está apagada",
+      "zh": "该账户已关闭",
+      "ar": "الحساب متوقف"
+    },
+    "The account stops answering, and its I2P address goes down": {
+      "ru": "Аккаунт перестаёт отвечать, его адрес в I2P снимается",
+      "es": "La cuenta deja de responder y su dirección I2P se retira",
+      "zh": "该账户不再回复，它的 I2P 地址也会下线",
+      "ar": "يتوقف الحساب عن الرد، ويتوقف عنوانه في I2P"
+    },
+    "The alias registry has not accepted the new address yet. It is retried every ten seconds.": {
+      "ru": "Реестр алиасов ещё не принял новый адрес. Повтор каждые десять секунд.",
+      "es": "El registro de alias aún no ha aceptado la dirección nueva. Se reintenta cada diez segundos.",
+      "zh": "别名注册处尚未接受新地址。每十秒重试一次。",
+      "ar": "لم يقبل سجل الأسماء المستعارة العنوان الجديد بعد. تُعاد المحاولة كل عشر ثوانٍ."
+    },
+    "The backup's password": {
+      "ru": "Пароль резервной копии",
+      "es": "Contraseña de la copia",
+      "zh": "备份的密码",
+      "ar": "كلمة مرور النسخة الاحتياطية"
+    },
+    "The bot will not keep chats": {
+      "ru": "Бот не будет хранить переписку",
+      "es": "El bot no guardará las conversaciones",
+      "zh": "机器人不会保存对话",
+      "ar": "لن يحتفظ البوت بالمحادثات"
+    },
+    "The group will keep only a buffer of the latest posts, without keeping history for good": {
+      "ru": "Группа будет хранить только буфер из последних постов без постоянного хранения истории",
+      "es": "El grupo guardará solo un búfer de las últimas publicaciones, sin conservar el historial de forma permanente",
+      "zh": "群组只保留最近帖子的缓冲，不长期保存历史",
+      "ar": "ستحتفظ المجموعة بمخزن من أحدث المنشورات فقط دون حفظ السجل بشكل دائم"
+    },
+    "The link works once, for %1 min": {
+      "ru": "Ссылка одноразовая, действует %1 мин",
+      "es": "El enlace funciona una vez, durante %1 min",
+      "zh": "链接仅可使用一次，有效 %1 分钟",
+      "ar": "يعمل الرابط مرة واحدة لمدة ⁦%1⁩ دقيقة"
+    },
+    "The new card has not reached all contacts": {
+      "ru": "Новая карточка дошла не до всех контактов",
+      "es": "La tarjeta nueva no ha llegado a todos los contactos",
+      "zh": "新名片尚未送达所有联系人",
+      "ar": "لم تصل البطاقة الجديدة إلى جميع جهات الاتصال"
+    },
+    "This challenge cannot be signed: %1": {
+      "ru": "Этот запрос нельзя подписать: %1",
+      "es": "Este desafío no se puede firmar: %1",
+      "zh": "无法签署此质询：%1",
+      "ar": "لا يمكن توقيع نص التحقق هذا: ⁦%1⁩"
+    },
+    "Transit tunnels": {
+      "ru": "Транзитные туннели",
+      "es": "Túneles de tránsito",
+      "zh": "中转隧道",
+      "ar": "أنفاق العبور"
+    },
+    "Transport": {
+      "ru": "Транспорт",
+      "es": "Transporte",
+      "zh": "传输",
+      "ar": "النقل"
+    },
+    "Tunnels in / out": {
+      "ru": "Туннели вх. / исх.",
+      "es": "Túneles entrada / salida",
+      "zh": "隧道 入 / 出",
+      "ar": "الأنفاق الواردة / الصادرة"
+    },
+    "Uptime": {
+      "ru": "Время работы",
+      "es": "Tiempo activo",
+      "zh": "运行时间",
+      "ar": "مدة التشغيل"
+    },
+    "Users": {
+      "ru": "Пользователи",
+      "es": "Usuarios",
+      "zh": "用户",
+      "ar": "المستخدمون"
+    },
+    "Waiting": {
+      "ru": "Ждут",
+      "es": "En espera",
+      "zh": "等待中",
+      "ar": "بانتظار الموافقة"
+    },
+    "Who writes": {
+      "ru": "Кто пишет",
+      "es": "Quién escribe",
+      "zh": "谁可以发帖",
+      "ar": "من يكتب"
+    },
+    "With approval": {
+      "ru": "С одобрением",
+      "es": "Con aprobación",
+      "zh": "需批准",
+      "ar": "بموافقة"
+    },
+    "Write a message": {
+      "ru": "Написать сообщение",
+      "es": "Escribe un mensaje",
+      "zh": "写消息",
+      "ar": "اكتب رسالة"
+    },
+    "accepting...": {
+      "ru": "принимается...",
+      "es": "aceptando...",
+      "zh": "正在接受...",
+      "ar": "جارٍ القبول..."
+    },
+    "administrator": {
+      "ru": "администратор",
+      "es": "administrador",
+      "zh": "管理员",
+      "ar": "مشرف"
+    },
+    "blocked": {
+      "ru": "заблокирован",
+      "es": "bloqueado",
+      "zh": "已屏蔽",
+      "ar": "محظور"
+    },
+    "building...": {
+      "ru": "строится...",
+      "es": "construyéndose...",
+      "zh": "正在建立...",
+      "ar": "قيد الإنشاء..."
+    },
+    "choosing a name": {
+      "ru": "выбирает имя",
+      "es": "eligiendo nombre",
+      "zh": "正在取名",
+      "ar": "يختار اسمًا"
+    },
+    "delete": {
+      "ru": "удалить",
+      "es": "eliminar",
+      "zh": "删除",
+      "ar": "حذف"
+    },
+    "deleted": {
+      "ru": "удалён",
+      "es": "eliminada",
+      "zh": "已删除",
+      "ar": "محذوف"
+    },
+    "edit": {
+      "ru": "изменить",
+      "es": "editar",
+      "zh": "编辑",
+      "ar": "تعديل"
+    },
+    "issued %1": {
+      "ru": "выдан %1",
+      "es": "emitido el %1",
+      "zh": "签发于 %1",
+      "ar": "أُصدر في ⁦%1⁩"
+    },
+    "no name yet": {
+      "ru": "без имени",
+      "es": "sin nombre aún",
+      "zh": "尚无名称",
+      "ar": "بلا اسم بعد"
+    },
+    "off": {
+      "ru": "выкл",
+      "es": "apagada",
+      "zh": "已关闭",
+      "ar": "متوقف"
+    },
+    "offline %1 d": {
+      "ru": "офлайн %1 дн",
+      "es": "sin conexión %1 d",
+      "zh": "离线 %1 天",
+      "ar": "غير متصل ⁦%1⁩ يوم"
+    },
+    "offline %1 h": {
+      "ru": "офлайн %1 ч",
+      "es": "sin conexión %1 h",
+      "zh": "离线 %1 小时",
+      "ar": "غير متصل ⁦%1⁩ ساعة"
+    },
+    "offline %1 min": {
+      "ru": "офлайн %1 мин",
+      "es": "sin conexión %1 min",
+      "zh": "离线 %1 分钟",
+      "ar": "غير متصل ⁦%1⁩ دقيقة"
+    },
+    "points here": {
+      "ru": "указывает сюда",
+      "es": "apunta aquí",
+      "zh": "指向这里",
+      "ar": "يشير إلى هنا"
+    },
+    "renews %1": {
+      "ru": "продлевается %1",
+      "es": "se renueva el %1",
+      "zh": "%1 续费",
+      "ar": "يُجدَّد في ⁦%1⁩"
+    },
+    "unnamed account": {
+      "ru": "аккаунт без имени",
+      "es": "cuenta sin nombre",
+      "zh": "未命名账户",
+      "ar": "حساب بلا اسم"
+    },
+    "waiting": {
+      "ru": "ждёт",
+      "es": "en espera",
+      "zh": "等待中",
+      "ar": "بانتظار الموافقة"
+    },
+    "what this token is for": {
+      "ru": "для чего этот токен",
+      "es": "para qué es este token",
+      "zh": "此令牌的用途",
+      "ar": "الغرض من هذا الرمز"
+    },
+    "you: %1": {
+      "ru": "вы: %1",
+      "es": "tú: %1",
+      "zh": "你：%1",
+      "ar": "أنت: ⁦%1⁩"
+    },
+    "Admins": {
+      "ru": "Администраторы",
+      "es": "Administradores",
+      "zh": "管理员",
+      "ar": "المشرفون"
+    },
+    "All accounts on this server use one router": {
+      "ru": "Все аккаунты сервера работают через один роутер",
+      "es": "Todas las cuentas del servidor usan un mismo router",
+      "zh": "此服务器上的所有账户共用一个路由器",
+      "ar": "تستخدم جميع حسابات هذا الخادم موجّهًا واحدًا"
+    },
+    "Bots": {
+      "ru": "Боты",
+      "es": "Bots",
+      "zh": "机器人",
+      "ar": "الروبوتات"
+    },
+    "Bots %1 · Groups %2 · Seeders %3": {
+      "ru": "Боты %1 · Группы %2 · Сидеры %3",
+      "es": "Bots %1 · Grupos %2 · Seeders %3",
+      "zh": "机器人 %1 · 群组 %2 · 做种者 %3",
+      "ar": "الروبوتات ⁦%1⁩ · المجموعات ⁦%2⁩ · الباذرون ⁦%3⁩"
+    },
+    "Bots and groups": {
+      "ru": "Боты и группы",
+      "es": "Bots y grupos",
+      "zh": "机器人和群组",
+      "ar": "الروبوتات والمجموعات"
+    },
+    "Connect a server": {
+      "ru": "Подключить сервер",
+      "es": "Conectar un servidor",
+      "zh": "连接服务器",
+      "ar": "ربط خادم"
+    },
+    "Continue": {
+      "ru": "Продолжить",
+      "es": "Continuar",
+      "zh": "继续",
+      "ar": "متابعة"
+    },
+    "Copy the fingerprint": {
+      "ru": "Скопировать отпечаток",
+      "es": "Copiar la huella",
+      "zh": "复制指纹",
+      "ar": "نسخ البصمة"
+    },
+    "Disk used / free / on the server": {
+      "ru": "Диск: занято / свободно / всего",
+      "es": "Disco: usado / libre / total",
+      "zh": "磁盘：已用 / 可用 / 总计",
+      "ar": "القرص: مستخدم / متاح / الإجمالي"
+    },
+    "Downloading...": {
+      "ru": "Скачивание...",
+      "es": "Descargando...",
+      "zh": "正在下载...",
+      "ar": "جارٍ التنزيل..."
+    },
+    "Every account goes offline for a while": {
+      "ru": "Все аккаунты на время уйдут из сети",
+      "es": "Todas las cuentas quedarán sin conexión un rato",
+      "zh": "所有账户会暂时离线",
+      "ar": "ستنقطع جميع الحسابات عن الشبكة لبعض الوقت"
+    },
+    "Example request": {
+      "ru": "Пример запроса",
+      "es": "Ejemplo de solicitud",
+      "zh": "请求示例",
+      "ar": "مثال على طلب"
+    },
+    "File limit": {
+      "ru": "Лимит файлов",
+      "es": "Límite de archivos",
+      "zh": "文件上限",
+      "ar": "حد الملفات"
+    },
+    "Groups": {
+      "ru": "Группы",
+      "es": "Grupos",
+      "zh": "群组",
+      "ar": "المجموعات"
+    },
+    "Import an account": {
+      "ru": "Импортировать аккаунт",
+      "es": "Importar una cuenta",
+      "zh": "导入账户",
+      "ar": "استيراد حساب"
+    },
+    "Invite an admin": {
+      "ru": "Пригласить администратора",
+      "es": "Invitar a un administrador",
+      "zh": "邀请管理员",
+      "ar": "دعوة مشرف"
+    },
+    "Link": {
+      "ru": "Ссылка",
+      "es": "Enlace",
+      "zh": "链接",
+      "ar": "الرابط"
+    },
+    "Members / waiting for approval / blocked": {
+      "ru": "Участники / ждут одобрения / заблокированы",
+      "es": "Miembros / esperando aprobación / bloqueados",
+      "zh": "成员 / 等待批准 / 已封禁",
+      "ar": "الأعضاء / بانتظار الموافقة / المحظورون"
+    },
+    "Memory now / peak / on the server": {
+      "ru": "Память: сейчас / пик / всего",
+      "es": "Memoria: ahora / pico / total",
+      "zh": "内存：当前 / 峰值 / 总计",
+      "ar": "الذاكرة: الآن / الذروة / الإجمالي"
+    },
+    "More in the documentation: %1": {
+      "ru": "Подробнее в документации: %1",
+      "es": "Más en la documentación: %1",
+      "zh": "更多内容见文档：%1",
+      "ar": "المزيد في التوثيق: ⁦%1⁩"
+    },
+    "New bot": {
+      "ru": "Новый бот",
+      "es": "Nuevo bot",
+      "zh": "新机器人",
+      "ar": "روبوت جديد"
+    },
+    "New group": {
+      "ru": "Новая группа",
+      "es": "Nuevo grupo",
+      "zh": "新群组",
+      "ar": "مجموعة جديدة"
+    },
+    "New seeder": {
+      "ru": "Новый сидер",
+      "es": "Nuevo seeder",
+      "zh": "新做种者",
+      "ar": "باذر جديد"
+    },
+    "New server": {
+      "ru": "Новый сервер",
+      "es": "Nuevo servidor",
+      "zh": "新服务器",
+      "ar": "خادم جديد"
+    },
+    "No bots": {
+      "ru": "Ботов нет",
+      "es": "No hay bots",
+      "zh": "没有机器人",
+      "ar": "لا توجد روبوتات"
+    },
+    "No groups": {
+      "ru": "Групп нет",
+      "es": "No hay grupos",
+      "zh": "没有群组",
+      "ar": "لا توجد مجموعات"
+    },
+    "No seeders": {
+      "ru": "Сидеров нет",
+      "es": "No hay seeders",
+      "zh": "没有做种者",
+      "ar": "لا يوجد باذرون"
+    },
+    "No servers yet": {
+      "ru": "Серверов пока нет",
+      "es": "Aún no hay servidores",
+      "zh": "还没有服务器",
+      "ar": "لا توجد خوادم بعد"
+    },
+    "Not answering": {
+      "ru": "Не отвечает",
+      "es": "No responde",
+      "zh": "无响应",
+      "ar": "لا يستجيب"
+    },
+    "Paste the challenge from a site that signs in with a Bazarish key": {
+      "ru": "Вставьте запрос сайта, который входит по ключу Bazarish",
+      "es": "Pegue el desafío de un sitio que inicia sesión con una clave de Bazarish",
+      "zh": "粘贴使用 Bazarish 密钥登录的网站给出的质询",
+      "ar": "الصق التحدي من موقع يسجّل الدخول بمفتاح Bazarish"
+    },
+    "Paste the link the server printed, or scan its QR code": {
+      "ru": "Вставьте ссылку, которую выдал сервер, или отсканируйте его QR-код",
+      "es": "Pegue el enlace que mostró el servidor o escanee su código QR",
+      "zh": "粘贴服务器给出的链接，或扫描其二维码",
+      "ar": "الصق الرابط الذي أظهره الخادم أو امسح رمز QR الخاص به"
+    },
+    "Quota, GB": {
+      "ru": "Квота, ГБ",
+      "es": "Cuota, GB",
+      "zh": "配额，GB",
+      "ar": "الحصة، غ.ب"
+    },
+    "Reaching the server...": {
+      "ru": "Связь с сервером...",
+      "es": "Conectando con el servidor...",
+      "zh": "正在连接服务器...",
+      "ar": "جارٍ الوصول إلى الخادم..."
+    },
+    "Remove from the list": {
+      "ru": "Убрать из списка",
+      "es": "Quitar de la lista",
+      "zh": "从列表中移除",
+      "ar": "إزالة من القائمة"
+    },
+    "Remove the admin?": {
+      "ru": "Удалить администратора?",
+      "es": "¿Quitar al administrador?",
+      "zh": "移除此管理员？",
+      "ar": "إزالة المشرف؟"
+    },
+    "Remove the server from the list?": {
+      "ru": "Убрать сервер из списка?",
+      "es": "¿Quitar el servidor de la lista?",
+      "zh": "从列表中移除此服务器？",
+      "ar": "إزالة الخادم من القائمة؟"
+    },
+    "Rename": {
+      "ru": "Переименовать",
+      "es": "Renombrar",
+      "zh": "重命名",
+      "ar": "إعادة التسمية"
+    },
+    "Rename the server": {
+      "ru": "Переименовать сервер",
+      "es": "Renombrar el servidor",
+      "zh": "重命名服务器",
+      "ar": "إعادة تسمية الخادم"
+    },
+    "Replace all server data?": {
+      "ru": "Заменить все данные сервера?",
+      "es": "¿Reemplazar todos los datos del servidor?",
+      "zh": "替换服务器的全部数据？",
+      "ar": "استبدال جميع بيانات الخادم؟"
+    },
+    "Restart the server?": {
+      "ru": "Перезапустить сервер?",
+      "es": "¿Reiniciar el servidor?",
+      "zh": "重启服务器？",
+      "ar": "إعادة تشغيل الخادم؟"
+    },
+    "Returning will not be possible": {
+      "ru": "Вернуться будет нельзя",
+      "es": "No podrá volver",
+      "zh": "将无法再回来",
+      "ar": "لن تكون العودة ممكنة"
+    },
+    "Revoke the token?": {
+      "ru": "Отозвать токен?",
+      "es": "¿Revocar el token?",
+      "zh": "撤销此令牌？",
+      "ar": "إبطال الرمز؟"
+    },
+    "Saved, applies after a restart": {
+      "ru": "Сохранено, вступит в силу после перезапуска",
+      "es": "Guardado, se aplica tras reiniciar",
+      "zh": "已保存，重启后生效",
+      "ar": "حُفظ، ويسري بعد إعادة التشغيل"
+    },
+    "Serve": {
+      "ru": "Обслуживать",
+      "es": "Atender",
+      "zh": "提供服务",
+      "ar": "خدمة"
+    },
+    "Server name": {
+      "ru": "Имя сервера",
+      "es": "Nombre del servidor",
+      "zh": "服务器名称",
+      "ar": "اسم الخادم"
+    },
+    "Server settings": {
+      "ru": "Настройки сервера",
+      "es": "Ajustes del servidor",
+      "zh": "服务器设置",
+      "ar": "إعدادات الخادم"
+    },
+    "Set": {
+      "ru": "Задать",
+      "es": "Fijar",
+      "zh": "设置",
+      "ar": "تعيين"
+    },
+    "Stop keeping the history?": {
+      "ru": "Перестать хранить историю?",
+      "es": "¿Dejar de guardar el historial?",
+      "zh": "停止保留历史记录？",
+      "ar": "إيقاف حفظ السجل؟"
+    },
+    "Stored history is deleted": {
+      "ru": "Сохранённая история будет удалена",
+      "es": "Se borrará el historial guardado",
+      "zh": "已保存的历史记录将被删除",
+      "ar": "سيُحذف السجل المحفوظ"
+    },
+    "Suspend": {
+      "ru": "Приостановить",
+      "es": "Suspender",
+      "zh": "暂停",
+      "ar": "تعليق"
+    },
+    "The account is not running: %1": {
+      "ru": "Аккаунт не запущен: %1",
+      "es": "La cuenta no está en marcha: %1",
+      "zh": "账户未运行：%1",
+      "ar": "الحساب لا يعمل: ⁦%1⁩"
+    },
+    "The conversation is deleted here": {
+      "ru": "Переписка будет удалена здесь",
+      "es": "La conversación se borra aquí",
+      "zh": "对话将在此处删除",
+      "ar": "ستُحذف المحادثة هنا"
+    },
+    "The conversation is deleted on both sides": {
+      "ru": "Переписка будет удалена у обеих сторон",
+      "es": "La conversación se borra en ambos lados",
+      "zh": "对话将在双方删除",
+      "ar": "ستُحذف المحادثة لدى الطرفين"
+    },
+    "The file could not be read": {
+      "ru": "Файл не читается",
+      "es": "No se pudo leer el archivo",
+      "zh": "无法读取该文件",
+      "ar": "تعذّرت قراءة الملف"
+    },
+    "The old address stops answering": {
+      "ru": "Старый адрес перестанет отвечать",
+      "es": "La dirección anterior dejará de responder",
+      "zh": "旧地址将不再响应",
+      "ar": "سيتوقف العنوان القديم عن الاستجابة"
+    },
+    "The server keeps running, and this account stays its admin": {
+      "ru": "Сервер продолжит работать, а этот аккаунт останется его администратором",
+      "es": "El servidor sigue funcionando y esta cuenta sigue siendo su administradora",
+      "zh": "服务器继续运行，此账户仍是其管理员",
+      "ar": "يستمر الخادم في العمل ويبقى هذا الحساب مشرفًا عليه"
+    },
+    "This is not a link to a bot server": {
+      "ru": "Это не ссылка на сервер ботов",
+      "es": "Este no es un enlace a un servidor de bots",
+      "zh": "这不是机器人服务器的链接",
+      "ar": "هذا ليس رابطًا لخادم روبوتات"
+    },
+    "Token": {
+      "ru": "Токен",
+      "es": "Token",
+      "zh": "令牌",
+      "ar": "الرمز"
+    },
+    "Uploading %1%": {
+      "ru": "Загрузка %1%",
+      "es": "Subiendo %1%",
+      "zh": "正在上传 %1%",
+      "ar": "جارٍ الرفع ⁦%1⁩%"
+    },
+    "Uploading...": {
+      "ru": "Загрузка...",
+      "es": "Subiendo...",
+      "zh": "正在上传...",
+      "ar": "جارٍ الرفع..."
+    },
+    "You are an admin of this server now": {
+      "ru": "Теперь вы администратор этого сервера",
+      "es": "Ahora es administrador de este servidor",
+      "zh": "你现在是此服务器的管理员",
+      "ar": "أنت الآن مشرف على هذا الخادم"
     }
   }
 }
