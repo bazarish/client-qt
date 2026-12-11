@@ -60,11 +60,6 @@ bool travelsAsTorrent(const QString& path, const qint64 size, const QString& nam
         || name.toUtf8().size() > static_cast<qsizetype>(bazarish::kMaxMediaNameBytes);
 }
 
-QString savedTakesNoTorrent()
-{
-    return CoreAccount::tr("Files over %1 KiB and folders are not kept in Saved messages").arg(bazarish::kMaxMediaKiB);
-}
-
 QString sendOpId(const qint64 localId)
 {
     return QStringLiteral("send:") + QString::number(localId);
@@ -213,10 +208,6 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
     m.text = text;
     m.partOf = partOf;
     const bool torrent = travelsAsTorrent(path, facts.size, facts.name);
-    if (torrent && isSavedChat(peer)) {
-        emit events_.actionFailed(savedTakesNoTorrent());
-        return;
-    }
     const std::optional<QString> key = torrent ? keepNewTorrentKey(e2eId) : QString();
     if (!key.has_value()) {
         return;
@@ -543,10 +534,6 @@ void CoreAccount::forwardMessage(const QString& fromPeer, const QString& e2eId,
             path = source.outgoing ? source.attSrcPath : source.savedPath;
             const bool here = !path.isEmpty() && deviceFiles()->exists(path.toStdString());
             const bool torrent = !here || travelsAsTorrent(path, source.attSize, source.attName);
-            if (torrent && isSavedChat(toPeer)) {
-                emit events_.actionFailed(savedTakesNoTorrent());
-                return;
-            }
             if (!here) {
                 forwardTorrent(source, toPeer, newE2eId, partOf);
                 return;

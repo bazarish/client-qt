@@ -6755,12 +6755,6 @@
       "zh": "在聊天中显示该文件",
       "ar": "إظهار الملف في محادثته"
     },
-    "Files over %1 KiB and folders are not kept in Saved messages": {
-      "ru": "Файлы больше %1 КиБ и папки не хранятся в избранном",
-      "es": "Los archivos de más de %1 KiB y las carpetas no se guardan en Mensajes guardados",
-      "zh": "超过 %1 KiB 的文件和文件夹不会保存在已保存的消息中",
-      "ar": "لا تُحفظ الملفات الأكبر من %1 كيبيبايت والمجلدات في الرسائل المحفوظة"
-    },
     "This file cannot be saved to the chosen place": {
       "ru": "Этот файл нельзя сохранить в выбранное место",
       "es": "Este archivo no se puede guardar en el lugar elegido",
