@@ -82,7 +82,7 @@ WindowPopup {
                 spacing: 12
 
                 BotFact {
-                    label: qsTr("Install the service on a new server (Debian 13)")
+                    label: qsTr("Install command for your own Linux server")
                     value: root.kInstallCommand
                     copyable: true
                 }

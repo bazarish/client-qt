@@ -9077,11 +9077,11 @@
       "zh": "通过 I2P，经由 I2P 路由器的 HTTP 代理：",
       "ar": "عبر I2P، من خلال وكيل HTTP لموجّه I2P:"
     },
-    "Install the service on a new server (Debian 13)": {
-      "ru": "Установите сервис на новый сервер (Debian 13)",
-      "es": "Instale el servicio en un servidor nuevo (Debian 13)",
-      "zh": "在新服务器上安装服务（Debian 13）",
-      "ar": "ثبّت الخدمة على خادم جديد (Debian 13)"
+    "Install command for your own Linux server": {
+      "ru": "Команда установки на своём сервере Linux",
+      "es": "Comando de instalación en su propio servidor Linux",
+      "zh": "在自己的 Linux 服务器上的安装命令",
+      "ar": "أمر التثبيت على خادم Linux الخاص بك"
     }
   }
 }
