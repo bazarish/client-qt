@@ -63,8 +63,10 @@ Item {
     readonly property int kUnseenBarMargin: 8
     property bool storiesOpen: false
     property real storyPull: 0
+    property bool storyPulling: false
     onSessionChanged: {
         root.storiesOpen = false
+        root.storyPulling = false
         root.storyPull = 0
     }
 
@@ -202,6 +204,7 @@ Item {
 
         Item {
             id: storyFold
+            objectName: "storyFold"
             Layout.fillWidth: true
             property real shown: root.storiesOpen ? strip.implicitHeight
                 : Math.min(strip.implicitHeight, root.storyPull)
@@ -209,7 +212,7 @@ Item {
             visible: shown > 0
             clip: true
             Behavior on shown {
-                enabled: !list.dragging
+                enabled: !root.storyPulling
                 NumberAnimation { duration: root.kFoldMs; easing.type: Easing.OutCubic }
             }
             StoryStrip {
@@ -337,6 +340,7 @@ Item {
                     return
                 }
                 if (list.verticalOvershoot < 0 && !root.storiesOpen) {
+                    root.storyPulling = true
                     root.storyPull = -list.verticalOvershoot
                 } else if (list.verticalOvershoot > root.kFoldCloseScroll && root.storiesOpen) {
                     root.setStoriesOpen(false)
@@ -346,6 +350,7 @@ Item {
                 if (list.dragging) {
                     return
                 }
+                root.storyPulling = false
                 if (root.storyPull >= strip.implicitHeight * root.kFoldOpenShare) {
                     root.setStoriesOpen(true)
                 }

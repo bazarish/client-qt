@@ -30,6 +30,7 @@ constexpr int kTrimFromMs = 1500;
 constexpr int kTrimLengthMs = 1500;
 constexpr int kDragSteps = 10;
 constexpr int kDragStepMs = 20;
+constexpr int kFoldSampleMs = 60;
 constexpr qreal kTrimHandle = 14;
 constexpr qreal kFingerMiss = 12;
 constexpr qreal kTrimDrag = 80;
@@ -242,6 +243,38 @@ try {
     CHECK(QMetaObject::invokeMethod(chats, "setStoriesOpen", Q_ARG(QVariant, true)));
     QTest::qWait(kSettleMs);
     shoot(window, QStringLiteral("1-list"));
+    QQuickItem* fold = nullptr;
+    for (QQuickItem* const item : descendants(window->contentItem())) {
+        if (item->objectName() == QStringLiteral("storyFold")) {
+            fold = item;
+        }
+    }
+    CHECK(fold != nullptr);
+    QTest::qWait(kSettleMs);
+    const qreal foldOpen = fold->height();
+    CHECK(foldOpen > 0);
+    {
+        QPointingDevice* const pullFinger = QTest::createTouchDevice();
+        const QPointF from(window->width() / 2.0, window->height() / 2.0);
+        qreal heightAtClose = -1;
+        bool closed = false;
+        QTest::touchEvent(window, pullFinger).press(0, from.toPoint(), window);
+        for (int step = 1; step <= kDragSteps; ++step) {
+            QTest::touchEvent(window, pullFinger).move(0, (from - QPointF(0, kTrimDrag * step / kDragSteps)).toPoint(), window);
+            QTest::qWait(kDragStepMs / 2);
+            if (!closed && !chats->property("storiesOpen").toBool()) {
+                closed = true;
+                QTest::qWait(kFoldSampleMs);
+                heightAtClose = fold->height();
+            }
+        }
+        QTest::touchEvent(window, pullFinger).release(0, (from - QPointF(0, kTrimDrag)).toPoint(), window);
+        CHECK(heightAtClose > 0 && heightAtClose < foldOpen);
+        CHECK(QTest::qWaitFor([fold]() { return !fold->isVisible(); }, kLoadMs));
+    }
+    CHECK(QMetaObject::invokeMethod(chats, "setStoriesOpen", Q_ARG(QVariant, true)));
+    QTest::qWait(kSettleMs);
+    CHECK(fold->height() == foldOpen);
     const QQuickItem* const mine = shownWithText(strip, QStringLiteral("Me"));
     QQuickItem* const bob = shownWithText(strip, QStringLiteral("Bob"));
     QQuickItem* const carol = shownWithText(strip, QStringLiteral("Carol"));
