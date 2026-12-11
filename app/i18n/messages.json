@@ -8573,23 +8573,11 @@
       "zh": "正在取名",
       "ar": "يختار اسمًا"
     },
-    "delete": {
-      "ru": "удалить",
-      "es": "eliminar",
-      "zh": "删除",
-      "ar": "حذف"
-    },
     "deleted": {
       "ru": "удалён",
       "es": "eliminada",
       "zh": "已删除",
       "ar": "محذوف"
-    },
-    "edit": {
-      "ru": "изменить",
-      "es": "editar",
-      "zh": "编辑",
-      "ar": "تعديل"
     },
     "issued %1": {
       "ru": "выдан %1",
@@ -8831,12 +8819,6 @@
       "zh": "还没有服务器",
       "ar": "لا توجد خوادم بعد"
     },
-    "Not answering": {
-      "ru": "Не отвечает",
-      "es": "No responde",
-      "zh": "无响应",
-      "ar": "لا يستجيب"
-    },
     "Paste the challenge from a site that signs in with a Bazarish key": {
       "ru": "Вставьте запрос сайта, который входит по ключу Bazarish",
       "es": "Pegue el desafío de un sitio que inicia sesión con una clave de Bazarish",
@@ -9028,6 +9010,24 @@
       "es": "Ahora es administrador de este servidor",
       "zh": "你现在是此服务器的管理员",
       "ar": "أنت الآن مشرف على هذا الخادم"
+    },
+    "Open to everyone": {
+      "ru": "Открытое",
+      "es": "Abierta",
+      "zh": "开放",
+      "ar": "مفتوح"
+    },
+    "Video": {
+      "ru": "Видео",
+      "es": "Vídeo",
+      "zh": "视频",
+      "ar": "فيديو"
+    },
+    "Contact request": {
+      "ru": "Запрос контакта",
+      "es": "Solicitud de contacto",
+      "zh": "联系请求",
+      "ar": "طلب تواصل"
     }
   }
 }

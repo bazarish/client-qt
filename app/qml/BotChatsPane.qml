@@ -23,6 +23,8 @@ ColumnLayout {
     readonly property int kBubbleSide: 10
     readonly property int kBubbleTop: 6
     readonly property int kRetryMs: 3000
+    readonly property int kThreadGap: 8
+    readonly property int kLineGap: 6
     readonly property int kEventWaitSeconds: 50
     readonly property int kShortFingerprint: 12
     readonly property var kReactions: ["\u{1F44D}", "❤️", "\u{1F602}", "\u{1F389}", "\u{1F440}", "✅"]
@@ -42,8 +44,14 @@ ColumnLayout {
         }
         return "[" + line.type + "]"
     }
+    function noteText(line) {
+        const kinds = {"contact.request": qsTr("Contact request"), "image": qsTr("Picture"),
+            "audio": qsTr("Voice message"), "file": qsTr("File"), "video": qsTr("Video")}
+        const kind = kinds[line.type] || line.type
+        return line.text ? kind + ": " + line.text : kind
+    }
     function when(ms) {
-        return ms ? new Date(ms).toLocaleString(Qt.locale(), Locale.ShortFormat) : ""
+        return ms ? new Date(ms).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat) : ""
     }
     function refresh() {
         root.client.call("GET", root.base + "/chats", undefined, function(data) { root.chats = data }, root.failed)
@@ -238,17 +246,20 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 6
+            spacing: root.kLineGap
             model: root.lines
             ScrollBar.vertical: ScrollBar { }
-            topMargin: 8
-            bottomMargin: 8
+            topMargin: root.kThreadGap
+            bottomMargin: root.kThreadGap
+            leftMargin: Theme.contentInset
+            rightMargin: Theme.contentInset
             delegate: ColumnLayout {
                 id: lineItem
                 required property var modelData
                 readonly property bool note: modelData.type !== "text"
-                width: ListView.view.width - 2 * Theme.contentInset
-                x: Theme.contentInset
+                readonly property bool actionable: modelData.messageId !== undefined && modelData.messageId.length > 0
+                readonly property bool ownText: modelData.outgoing && modelData.type === "text"
+                width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
                 spacing: 2
                 Rectangle {
                     Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
@@ -265,7 +276,7 @@ ColumnLayout {
                         anchors.topMargin: root.kBubbleTop
                         anchors.leftMargin: root.kBubbleSide
                         anchors.rightMargin: root.kBubbleSide
-                        text: "[" + lineItem.modelData.type + "] " + (lineItem.modelData.text || "")
+                        text: root.noteText(lineItem.modelData)
                         color: Theme.textDim
                         wrapMode: Text.Wrap
                     }
@@ -298,43 +309,50 @@ ColumnLayout {
                     Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
                     text: (lineItem.modelData.reactions || []).map(function(reaction) { return reaction.emoji }).join(" ")
                 }
-                Label {
+                RowLayout {
                     Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
-                    text: root.when(lineItem.modelData.sentAt)
-                        + (lineItem.modelData.edited ? qsTr(" · edited") : "")
-                        + (lineItem.modelData.outgoing && lineItem.modelData.status
-                            ? " · " + (lineItem.modelData.status === "read" ? qsTr("Read")
-                                : lineItem.modelData.status === "delivered" ? qsTr("Accepted by their server")
-                                : lineItem.modelData.status === "sending" ? qsTr("Sending") : qsTr("Not delivered"))
-                            : "")
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontTiny
+                    spacing: 4
+                    Label {
+                        text: root.when(lineItem.modelData.sentAt)
+                            + (lineItem.modelData.edited ? qsTr(" · edited") : "")
+                            + (lineItem.modelData.outgoing && lineItem.modelData.status
+                                ? " · " + (lineItem.modelData.status === "read" ? qsTr("Read")
+                                    : lineItem.modelData.status === "delivered" ? qsTr("Accepted by their server")
+                                    : lineItem.modelData.status === "sending" ? qsTr("Sending") : qsTr("Not delivered"))
+                                : "")
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontTiny
+                    }
+                    IconButton {
+                        id: lineMore
+                        visible: lineItem.actionable
+                        iconName: "more"
+                        Accessible.name: qsTr("Actions")
+                        onClicked: lineMenu.popup(lineMore, 0, lineMore.height)
+                    }
                 }
-                Flow {
-                    visible: lineItem.modelData.messageId !== undefined && lineItem.modelData.messageId.length > 0
-                    Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
-                    Layout.maximumWidth: lineItem.width
-                    spacing: 2
+                ContextMenu {
+                    id: lineMenu
                     Repeater {
-                        model: root.kReactions
-                        delegate: ToolButton {
+                        model: lineItem.actionable ? root.kReactions : []
+                        delegate: ContextMenuItem {
                             required property string modelData
                             text: modelData
-                            focusPolicy: Theme.pressFocus
-                            onClicked: root.react(lineItem.modelData, modelData)
+                            onTriggered: root.react(lineItem.modelData, modelData)
                         }
                     }
-                    ToolButton {
-                        visible: lineItem.modelData.outgoing && lineItem.modelData.type === "text"
-                        text: qsTr("edit")
-                        focusPolicy: Theme.pressFocus
-                        onClicked: root.startEditing(lineItem.modelData)
+                    ContextMenuItem {
+                        visible: lineItem.ownText
+                        height: visible ? implicitHeight : 0
+                        text: qsTr("Edit")
+                        onTriggered: root.startEditing(lineItem.modelData)
                     }
-                    ToolButton {
-                        visible: lineItem.modelData.outgoing && lineItem.modelData.type === "text"
-                        text: qsTr("delete")
-                        focusPolicy: Theme.pressFocus
-                        onClicked: root.remove(lineItem.modelData)
+                    ContextMenuItem {
+                        visible: lineItem.ownText
+                        height: visible ? implicitHeight : 0
+                        danger: true
+                        text: qsTr("Delete")
+                        onTriggered: root.remove(lineItem.modelData)
                     }
                 }
             }

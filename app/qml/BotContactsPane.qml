@@ -114,7 +114,7 @@ ScrollColumn {
                 Label {
                     text: !row.modelData.pending ? qsTr("Open the chat")
                         : row.modelData.accepting ? qsTr("accepting...") : qsTr("Accept")
-                    color: row.modelData.pending ? Theme.accentInk : Theme.textDim
+                    color: row.modelData.pending ? Theme.green : Theme.textDim
                     font.pixelSize: Theme.fontSmall
                 }
             }

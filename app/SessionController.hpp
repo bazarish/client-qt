@@ -19,6 +19,7 @@
 #include <QColor>
 #include <QElapsedTimer>
 #include <QHash>
+#include <QJsonValue>
 #include <QSet>
 #include <QSortFilterProxyModel>
 #include <QTimer>
@@ -533,9 +534,9 @@ public:
     Q_INVOKABLE void sendLogin(const QString& challenge);
     Q_INVOKABLE void fetchLogin(const QString& link);
     Q_INVOKABLE QString callBotHost(const QString& host, const QString& method, const QString& target,
-        const QVariant& json = QVariant());
+        const QJsonValue& json = QJsonValue(QJsonValue::Null));
     Q_INVOKABLE QString downloadFromBotHost(const QString& host, const QString& method, const QString& target,
-        const QString& fileUrl, const QVariant& json = QVariant());
+        const QString& fileUrl, const QJsonValue& json = QJsonValue(QJsonValue::Null));
     Q_INVOKABLE QString readFileBase64(const QString& fileUrl) const;
     Q_INVOKABLE QString uploadToBotHost(const QString& host, const QString& target, const QString& fileUrl);
     Q_INVOKABLE QString avatarToBotHost(const QString& host, const QString& target, QObject* grab);

@@ -225,12 +225,12 @@ WindowPopup {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 4
                 text: qsTr("Bots and groups")
-                color: Theme.accentInk
+                color: Theme.green
                 font.underline: botsHover.hovered
                 Accessible.role: Accessible.Link
                 Accessible.name: botsLink.text
                 HoverHandler { id: botsHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: root.showingBots = true }
+                TapHandler { onTapped: root.showingBots = true }
             }
         }
     }

@@ -104,7 +104,7 @@ ScrollColumn {
                 Label {
                     Layout.fillWidth: true
                     text: qsTr("issued %1").arg(new Date(modelData.createdAt * root.kMsPerSecond)
-                        .toLocaleDateString(Qt.locale(), Locale.ShortFormat))
+                        .toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat))
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                 }

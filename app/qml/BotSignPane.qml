@@ -44,6 +44,14 @@ ScrollColumn {
     }
     TextArea {
         id: challenge
+        color: Theme.text
+        placeholderTextColor: Theme.textDim
+        selectByMouse: true
+        background: Rectangle {
+            radius: Theme.radius
+            color: Theme.control
+            border.color: challenge.activeFocus ? Theme.accent : Theme.controlEdge
+        }
         Layout.fillWidth: true
         Layout.preferredHeight: root.kChallengeHeight
         wrapMode: TextEdit.WrapAnywhere

@@ -21,6 +21,7 @@
 #include "LinkFailureText.hpp"
 
 #include <QJsonDocument>
+#include <QJsonObject>
 
 #include "AvatarStore.hpp"
 #include "PictureStore.hpp"
@@ -1022,7 +1023,7 @@ QString SessionController::avatarToBotHost(const QString& host, const QString& t
         return call;
     }
     return callBotHost(host, QStringLiteral("POST"), target,
-        QVariantMap{{QStringLiteral("data"), QString::fromLatin1(jpeg.toBase64())}});
+        QJsonObject{{QStringLiteral("data"), QString::fromLatin1(jpeg.toBase64())}});
 }
 
 void SessionController::setAvatarBusy(const bool busy)

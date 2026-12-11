@@ -250,7 +250,7 @@ WindowPopup {
             onLoaded: {
                 pane.item.session = root.session
                 pane.item.base = root.base
-                pane.item.account = root.account
+                pane.item.account = Qt.binding(function() { return root.account })
                 pane.item.client = client
             }
             Connections {

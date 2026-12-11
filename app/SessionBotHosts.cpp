@@ -10,7 +10,9 @@
 #include <bazarish/Log.hpp>
 #pragma pop_macro("emit")
 
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QUrlQuery>
 
 #include <exception>
@@ -29,6 +31,17 @@ bool isJson(const QString& contentType)
     return contentType.startsWith(QLatin1String(kJsonType));
 }
 
+bool carriesBody(const QJsonValue& json)
+{
+    return json.isObject() || json.isArray();
+}
+
+QByteArray bodyOf(const QJsonValue& json)
+{
+    const QJsonDocument document = json.isObject() ? QJsonDocument(json.toObject()) : QJsonDocument(json.toArray());
+    return document.toJson(QJsonDocument::Compact);
+}
+
 bool isPicture(const QString& contentType)
 {
     return contentType.startsWith(QLatin1String("image/"));
@@ -37,18 +50,18 @@ bool isPicture(const QString& contentType)
 }  // namespace
 
 QString SessionController::callBotHost(
-    const QString& host, const QString& method, const QString& target, const QVariant& json)
+    const QString& host, const QString& method, const QString& target, const QJsonValue& json)
 {
     const QString call = QString::number(++botHostCallSeq_);
     botHostCalls_.insert(call, BotHostCall{});
-    const bool carries = json.isValid() && !json.isNull();
-    const QByteArray body = carries ? QJsonDocument::fromVariant(json).toJson(QJsonDocument::Compact) : QByteArray();
-    emit commands_.callBotHost(call, host, method, target, carries ? QString(kJsonType) : QString(), body);
+    const bool carries = carriesBody(json);
+    emit commands_.callBotHost(call, host, method, target, carries ? QString(kJsonType) : QString(),
+        carries ? bodyOf(json) : QByteArray());
     return call;
 }
 
 QString SessionController::downloadFromBotHost(const QString& host, const QString& method, const QString& target,
-    const QString& fileUrl, const QVariant& json)
+    const QString& fileUrl, const QJsonValue& json)
 {
     const QString call = QString::number(++botHostCallSeq_);
     const QString dest = dialogTarget(fileUrl);
@@ -59,9 +72,9 @@ QString SessionController::downloadFromBotHost(const QString& host, const QStrin
         return call;
     }
     botHostCalls_.insert(call, BotHostCall{dest, {}, {}, {}, 0});
-    const bool carries = json.isValid() && !json.isNull();
+    const bool carries = carriesBody(json);
     emit commands_.callBotHost(call, host, method, target, carries ? QString(kJsonType) : QString(),
-        carries ? QJsonDocument::fromVariant(json).toJson(QJsonDocument::Compact) : QByteArray());
+        carries ? bodyOf(json) : QByteArray());
     return call;
 }
 

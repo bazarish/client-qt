@@ -18,6 +18,7 @@ ScrollColumn {
     property string keyText: ""
     property string exportPassword: ""
     property bool pickingAvatar: false
+    property string filledFor: ""
     readonly property bool running: root.account !== null && root.account.running
     readonly property bool isGroup: root.account !== null && root.account.kind === "group"
     signal changed()
@@ -52,7 +53,8 @@ ScrollColumn {
         }, root.failed)
     }
 
-    onAccountChanged: if (root.account) {
+    onAccountChanged: if (root.account && root.filledFor !== root.account.id) {
+        root.filledFor = root.account.id
         nameField.text = root.account.name
         statusField.text = root.account.statusText
         keepsHistory.checked = root.account.history
@@ -130,14 +132,13 @@ ScrollColumn {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-            FormField {
+            TextField {
                 id: nameField
                 Layout.fillWidth: true
-                inputField.onAccepted: saveName.clicked()
+                onAccepted: saveName.clicked()
             }
             MenuButton {
                 id: saveName
-                Layout.alignment: Qt.AlignBottom
                 text: qsTr("Save")
                 onClicked: root.act({action: "rename", name: nameField.text.trim()},
                     function() { root.said(qsTr("Saved")) })
@@ -183,6 +184,14 @@ ScrollColumn {
         BotSectionTitle { text: qsTr("Status") }
         TextArea {
             id: statusField
+            color: Theme.text
+            placeholderTextColor: Theme.textDim
+            selectByMouse: true
+            background: Rectangle {
+                radius: Theme.radius
+                color: Theme.control
+                border.color: statusField.activeFocus ? Theme.accent : Theme.controlEdge
+            }
             Layout.fillWidth: true
             wrapMode: TextEdit.Wrap
             placeholderText: qsTr("Seen by the contacts")
@@ -350,8 +359,8 @@ ScrollColumn {
         Item { Layout.fillWidth: true }
         MenuButton {
             danger: true
-            text: qsTr("Remove")
-            onClicked: confirm.ask(qsTr("Delete the account?"), "", qsTr("Remove"), true, function() {
+            text: qsTr("Delete")
+            onClicked: confirm.ask(qsTr("Delete the account?"), "", qsTr("Delete"), true, function() {
                 root.client.call("DELETE", root.base, undefined, root.removed, root.failed)
             })
         }

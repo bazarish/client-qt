@@ -63,7 +63,7 @@ ScrollColumn {
             Label {
                 Layout.fillWidth: true
                 text: requestRow.modelData.fingerprint.slice(0, root.kShortFingerprint) + "... · "
-                    + new Date(requestRow.modelData.at).toLocaleString(Qt.locale(), Locale.ShortFormat)
+                    + new Date(requestRow.modelData.at).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat)
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
             }

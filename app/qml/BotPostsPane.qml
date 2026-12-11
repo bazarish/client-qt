@@ -53,6 +53,14 @@ ScrollColumn {
 
     TextArea {
         id: postWords
+        color: Theme.text
+        placeholderTextColor: Theme.textDim
+        selectByMouse: true
+        background: Rectangle {
+            radius: Theme.radius
+            color: Theme.control
+            border.color: postWords.activeFocus ? Theme.accent : Theme.controlEdge
+        }
         Layout.fillWidth: true
         Layout.preferredHeight: root.kWordsHeight
         wrapMode: TextEdit.Wrap
@@ -103,7 +111,7 @@ ScrollColumn {
                 Layout.fillWidth: true
                 text: (postItem.modelData.fromHost ? (root.account ? root.account.name : "")
                     : (postItem.modelData.authorName || qsTr("no name yet")))
-                    + " · " + new Date(postItem.modelData.sentAt).toLocaleString(Qt.locale(), Locale.ShortFormat)
+                    + " · " + new Date(postItem.modelData.sentAt).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat)
                     + (postItem.modelData.edited ? " · " + qsTr("edited") : "")
                     + (postItem.modelData.deleted ? " · " + qsTr("deleted") : "")
                 color: Theme.textDim

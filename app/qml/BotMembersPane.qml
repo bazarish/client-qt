@@ -80,7 +80,7 @@ ScrollColumn {
                 : qsTr("offline %1 min").arg(Math.max(1, Math.floor(away / root.kMsPerMinute))))
         }
         if (member.joinedAt) {
-            parts.push(new Date(member.joinedAt).toLocaleDateString(Qt.locale(), Locale.ShortFormat))
+            parts.push(new Date(member.joinedAt).toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat))
         }
         return parts.join(" · ")
     }

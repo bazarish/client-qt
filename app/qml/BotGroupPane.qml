@@ -10,7 +10,7 @@ ScrollColumn {
     property var client: null
     property string base: ""
     property var account: null
-    property var state: null
+    property var groupState: null
     property string errorText: ""
     property string savedText: ""
     readonly property int kSecondsPerHour: 3600
@@ -37,7 +37,7 @@ ScrollColumn {
     }
     function refresh() {
         root.client.call("GET", root.base + "/group", undefined, function(data) {
-            root.state = data
+            root.groupState = data
             const config = data.config
             kind.currentIndex = config.kind === "channel" ? 1 : 0
             joining.currentIndex = config.joinMode === "approval" ? 1 : 0
@@ -75,8 +75,8 @@ ScrollColumn {
 
     BotFact {
         label: qsTr("Members / waiting for approval / blocked")
-        value: root.state ? (root.state.states.member || 0) + " / " + root.state.requests + " / "
-            + (root.state.states.banned || 0) : ""
+        value: root.groupState ? (root.groupState.states.member || 0) + " / " + root.groupState.requests + " / "
+            + (root.groupState.states.banned || 0) : ""
     }
 
     BotSectionTitle { text: qsTr("Who writes") }
@@ -96,7 +96,7 @@ ScrollColumn {
         id: joining
         Layout.fillWidth: true
         background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.border }
-        ModeTab { text: qsTr("Open") }
+        ModeTab { text: qsTr("Open to everyone") }
         ModeTab { text: qsTr("With approval") }
     }
     BotHint {
@@ -150,7 +150,7 @@ ScrollColumn {
         MenuButton {
             primary: true
             text: qsTr("Save")
-            enabled: root.state !== null
+            enabled: root.groupState !== null
             onClicked: root.save()
         }
     }

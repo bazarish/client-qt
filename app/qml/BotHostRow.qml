@@ -11,7 +11,8 @@ ItemDelegate {
     property string name: ""
     property bool active: false
     property bool online: false
-    property bool checked: false
+    property bool answered: false
+    property string problem: ""
     property var counts: ({bot: 0, group: 0, seeder: 0})
     readonly property int kRefreshMs: 60000
     readonly property int kDotSize: 10
@@ -29,10 +30,11 @@ ItemDelegate {
             }
             root.counts = counted
             root.online = true
-            root.checked = true
-        }, function() {
+            root.answered = true
+        }, function(problem) {
+            root.problem = problem
             root.online = false
-            root.checked = true
+            root.answered = true
         })
     }
 
@@ -73,7 +75,7 @@ ItemDelegate {
             }
             Rectangle {
                 anchors.centerIn: parent
-                visible: !client.busy && root.checked
+                visible: !client.busy && root.answered
                 width: root.kDotSize
                 height: root.kDotSize
                 radius: root.kDotSize / 2
@@ -92,8 +94,8 @@ ItemDelegate {
             }
             Label {
                 Layout.fillWidth: true
-                text: root.checked && !root.online
-                    ? qsTr("Not answering")
+                text: root.answered && !root.online
+                    ? root.problem
                     : qsTr("Bots %1 · Groups %2 · Seeders %3").arg(root.counts.bot).arg(root.counts.group)
                         .arg(root.counts.seeder)
                 color: Theme.textDim
