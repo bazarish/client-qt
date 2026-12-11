@@ -17,6 +17,7 @@ Item {
     readonly property bool lookingUp: root.session !== null && root.session.activeAliasLookup
     signal addByNameRequested(string alias)
     signal downloadInfoRequested(string id)
+    signal storyRequested(string storyId)
 
     property var pendingDeleteId: null
     property string pendingDeleteProtocol: ""
@@ -224,7 +225,11 @@ Item {
 
     ImageViewer { id: imageViewer; session: root.session }
 
-    ReactionPicker { id: reactionPicker; session: root.session }
+    ReactionPicker {
+        id: reactionPicker
+        session: root.session
+        onPicked: emoji => root.session.react(reactionPicker.target, emoji)
+    }
     LinkWarningDialog { id: linkWarning }
     Dialog {
         id: groupActionDialog
@@ -754,6 +759,7 @@ Item {
                     onForwardRequested: function(e2eId) { forwardSheet.openFor(e2eId) }
                     onDownloadInfoRequested: function(e2eId) { root.downloadInfoRequested(e2eId) }
                     onQuoteRequested: function(localId) { root.showQuoted(localId) }
+                    onStoryRequested: function(storyId) { root.storyRequested(storyId) }
                     onSelectTextRequested: function(text) {
                         messages.selectingText = text
                         text.selectAll()

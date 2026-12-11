@@ -5,6 +5,7 @@ QtObject {
     property bool lightTheme: true
     property bool mobile: true
     property int keyboardInset: 0
+    property int maxReactionChars: 16
     property bool uiLockEnabled: false
     property int unreadElsewhere: 0
     property bool storiesInBackground: false

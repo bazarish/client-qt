@@ -24,6 +24,7 @@ Item {
     signal forwardRequested(string e2eId)
     signal downloadInfoRequested(string e2eId)
     signal quoteRequested(var localId)
+    signal storyRequested(string storyId)
     signal selectTextRequested(Item text)
     property bool choosing: false
     property bool chosen: false
@@ -747,6 +748,8 @@ Item {
                 border.color: Theme.border
                 border.width: 1
                 Rectangle { width: 3; height: parent.height - 8; y: 4; x: 0; radius: 1; color: Theme.accent }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: delegate.storyRequested(model.attRef) }
                 RowLayout {
                     id: storyRow
                     x: 10

@@ -12,7 +12,7 @@ ColumnLayout {
     property real longest: 0
     property real shortest: 0
     readonly property real span: root.to - root.from
-    readonly property bool dragging: startDrag.active || endDrag.active || middleDrag.active
+    readonly property bool dragging: trackDrag.active && trackDrag.part !== root.kNone
     readonly property int kTrackHeight: 40
     readonly property int kHandleWidth: 14
     readonly property int kGripHeight: 14
@@ -23,6 +23,11 @@ ColumnLayout {
     readonly property int kMsPerSecond: 1000
     readonly property int kSecondsPerMinute: 60
     readonly property int kSecondsDigits: 2
+    readonly property int kReach: 24
+    readonly property int kNone: 0
+    readonly property int kStart: 1
+    readonly property int kEnd: 2
+    readonly property int kBoth: 3
 
     signal seekTo(real ms)
 
@@ -45,6 +50,16 @@ ColumnLayout {
         root.to = Math.min(root.duration, Math.max(ms, root.from + root.shortest))
         root.from = Math.max(root.from, root.to - root.longest)
         root.seekTo(root.to)
+    }
+    function partAt(x) {
+        const start = track.startX + root.kHandleWidth / 2
+        const end = track.endX - root.kHandleWidth / 2
+        const toStart = Math.abs(x - start)
+        const toEnd = Math.abs(x - end)
+        if (Math.min(toStart, toEnd) <= root.kReach) {
+            return toStart < toEnd ? root.kStart : root.kEnd
+        }
+        return x > start && x < end ? root.kBoth : root.kNone
     }
     function moveBoth(ms) {
         const span = root.span
@@ -77,15 +92,6 @@ ColumnLayout {
             color: Theme.selected
             border.width: root.kEdge
             border.color: Theme.greenFill
-            DragHandler {
-                id: middleDrag
-                target: null
-                xAxis.enabled: true
-                yAxis.enabled: false
-                property real began: 0
-                onActiveChanged: if (active) { began = root.from }
-                onTranslationChanged: if (active && track.perMs > 0) { root.moveBoth(began + translation.x / track.perMs) }
-            }
         }
         Rectangle {
             x: Math.max(track.startX + root.kHandleWidth,
@@ -111,28 +117,35 @@ ColumnLayout {
             color: Theme.bg
             opacity: root.kShade
         }
-        Handle {
-            x: track.startX
-            DragHandler {
-                id: startDrag
-                target: null
-                xAxis.enabled: true
-                yAxis.enabled: false
-                property real began: 0
-                onActiveChanged: if (active) { began = root.from }
-                onTranslationChanged: if (active && track.perMs > 0) { root.moveStart(began + translation.x / track.perMs) }
+        Handle { x: track.startX }
+        Handle { x: track.endX - root.kHandleWidth }
+        DragHandler {
+            id: trackDrag
+            target: null
+            xAxis.enabled: true
+            yAxis.enabled: false
+            property int part: root.kNone
+            property real began: 0
+            onActiveChanged: {
+                if (!active) {
+                    part = root.kNone
+                    return
+                }
+                part = root.partAt(centroid.pressPosition.x)
+                began = part === root.kEnd ? root.to : root.from
             }
-        }
-        Handle {
-            x: track.endX - root.kHandleWidth
-            DragHandler {
-                id: endDrag
-                target: null
-                xAxis.enabled: true
-                yAxis.enabled: false
-                property real began: 0
-                onActiveChanged: if (active) { began = root.to }
-                onTranslationChanged: if (active && track.perMs > 0) { root.moveEnd(began + translation.x / track.perMs) }
+            onTranslationChanged: {
+                if (!active || track.perMs <= 0) {
+                    return
+                }
+                const ms = began + translation.x / track.perMs
+                if (part === root.kStart) {
+                    root.moveStart(ms)
+                } else if (part === root.kEnd) {
+                    root.moveEnd(ms)
+                } else if (part === root.kBoth) {
+                    root.moveBoth(ms)
+                }
             }
         }
     }

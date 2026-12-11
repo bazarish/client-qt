@@ -12,6 +12,7 @@
 #include <QQuickWindow>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QWheelEvent>
 
 #include <algorithm>
 #include <cstdio>
@@ -27,6 +28,18 @@ constexpr qreal kStoryCell = 68;
 constexpr int kLoadMs = 10000;
 constexpr int kTrimFromMs = 1500;
 constexpr int kTrimLengthMs = 1500;
+constexpr int kDragSteps = 10;
+constexpr int kDragStepMs = 20;
+constexpr qreal kTrimHandle = 14;
+constexpr qreal kFingerMiss = 12;
+constexpr qreal kTrimDrag = 80;
+constexpr int kKeyboard = 300;
+constexpr double kHoverWhite = 0.15;
+constexpr double kColourSlack = 0.01;
+constexpr int kNameFont = 10;
+constexpr int kManyAuthors = 15;
+constexpr int kStripDrag = 200;
+constexpr int kWheelNotch = 120;
 
 QList<QQuickItem*> descendants(QQuickItem* root)
 {
@@ -97,6 +110,28 @@ void click(QQuickWindow* window, QQuickItem* item)
     clickAt(window, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)));
 }
 
+void touchDrag(QQuickWindow* window, QPointingDevice* device, const QPointF& from, const QPointF& to)
+{
+    QTest::touchEvent(window, device).press(0, from.toPoint(), window);
+    for (int step = 1; step <= kDragSteps; ++step) {
+        QTest::touchEvent(window, device).move(0, (from + (to - from) * step / kDragSteps).toPoint(), window);
+        QTest::qWait(kDragStepMs);
+    }
+    QTest::touchEvent(window, device).release(0, to.toPoint(), window);
+    QTest::qWait(kSettleMs);
+}
+
+void mouseDrag(QQuickWindow* window, const QPointF& from, const QPointF& to)
+{
+    QTest::mousePress(window, Qt::LeftButton, {}, from.toPoint());
+    for (int step = 1; step <= kDragSteps; ++step) {
+        QTest::mouseMove(window, (from + (to - from) * step / kDragSteps).toPoint());
+        QTest::qWait(kDragStepMs);
+    }
+    QTest::mouseRelease(window, Qt::LeftButton, {}, to.toPoint());
+    QTest::qWait(kSettleMs);
+}
+
 void shoot(QQuickWindow* window, const QString& name)
 {
     const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
@@ -150,11 +185,12 @@ try {
     QStringList reals{QStringLiteral("ChatList.qml"), QStringLiteral("StoryStrip.qml"),
         QStringLiteral("StoryViewer.qml"), QStringLiteral("StoryComposer.qml"), QStringLiteral("StoryAudienceWindow.qml"),
         QStringLiteral("StoryTrimBar.qml"), QStringLiteral("Theme.qml"),
-        QStringLiteral("ImageViewer.qml")};
+        QStringLiteral("ImageViewer.qml"), QStringLiteral("ReactionPicker.qml")};
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
         reals << QStringLiteral("components/") + name;
     }
     CHECK(QFile::copy(qmlDir + QStringLiteral("/Stories.js"), module + QStringLiteral("/Stories.js")));
+    CHECK(QFile::copy(qmlDir + QStringLiteral("/Placement.js"), module + QStringLiteral("/Placement.js")));
     for (const QString& real : reals) {
         const QString name = real.section('/', -1);
         if (stubs.contains(name)) {
@@ -213,6 +249,12 @@ try {
     CHECK(mine->mapToScene({}).x() < bob->mapToScene({}).x());
     CHECK(bob->mapToScene({}).x() < carol->mapToScene({}).x());
     CHECK(shownWithText(strip, QStringLiteral("Dan")) == nullptr);
+    QQuickItem* const publish = shownWithText(strip, QStringLiteral("Publish"));
+    CHECK(publish != nullptr);
+    for (QQuickItem* const name : {publish, bob, carol}) {
+        CHECK(!name->property("truncated").toBool());
+        CHECK(name->property("font").value<QFont>().pixelSize() == kNameFont);
+    }
     QList<int> rings;
     for (QQuickItem* const item : descendants(strip)) {
         if (isA(item, "StoryRing") && item->isVisible()) {
@@ -228,10 +270,22 @@ try {
     shoot(window, QStringLiteral("2-viewer-photo"));
 
     QQuickItem* const viewed = popupContent(viewer);
+    QQuickItem* const closeButton = buttonWithIcon(viewed, QStringLiteral("close"));
+    CHECK(closeButton != nullptr);
+    QTest::mouseMove(window, closeButton->mapToScene(QPointF(closeButton->width() / 2, closeButton->height() / 2)).toPoint());
+    QTest::qWait(kSettleMs);
+    const QColor hover = closeButton->property("background").value<QQuickItem*>()->property("color").value<QColor>();
+    CHECK(hover.red() == 255 && hover.green() == 255 && hover.blue() == 255);
+    CHECK(std::abs(hover.alphaF() - kHoverWhite) < kColourSlack);
+    shoot(window, QStringLiteral("2a-viewer-hover"));
+    QObject* const picker = findTyped(window, "ReactionPicker");
     click(window, buttonWithIcon(viewed, QStringLiteral("smile")));
+    CHECK(picker->property("opened").toBool());
+    CHECK(viewer->property("paused").toBool());
     shoot(window, QStringLiteral("3-reactions"));
-    click(window, shownWithText(viewed, QString::fromUtf8("\xe2\x9d\xa4\xef\xb8\x8f")));
+    click(window, shownWithText(popupContent(picker), QString::fromUtf8("\xe2\x9d\xa4\xef\xb8\x8f")));
     CHECK(list(session, "reacted") == QStringList{QString::fromUtf8("b2:\xe2\x9d\xa4\xef\xb8\x8f")});
+    CHECK(!picker->property("opened").toBool());
 
     QQuickItem* field = nullptr;
     for (QQuickItem* const item : descendants(viewed)) {
@@ -244,7 +298,11 @@ try {
     CHECK(field->setProperty("text", QStringLiteral("Nice view")));
     QTest::qWait(kSettleMs);
     CHECK(viewer->property("paused").toBool());
+    CHECK(appStub->setProperty("keyboardInset", kKeyboard));
+    QTest::qWait(kSettleMs);
+    CHECK(field->mapToScene(QPointF(0, field->height())).y() <= window->height() - kKeyboard);
     shoot(window, QStringLiteral("4-reply"));
+    CHECK(appStub->setProperty("keyboardInset", 0));
     QTest::keyClick(window, Qt::Key_Return);
     QTest::qWait(kSettleMs);
     CHECK(list(session, "replies") == QStringList{QStringLiteral("b2:Nice view")});
@@ -285,6 +343,17 @@ try {
     shoot(window, QStringLiteral("9-own-publishing"));
     CHECK(QMetaObject::invokeMethod(viewer, "close"));
     QTest::qWait(kSettleMs);
+
+    CHECK(QMetaObject::invokeMethod(chats, "showStory", Q_ARG(QVariant, QStringLiteral("c1"))));
+    QTest::qWait(kSettleMs);
+    CHECK(viewer->property("opened").toBool());
+    CHECK(viewer->property("story").toMap().value(QStringLiteral("id")).toString() == QStringLiteral("c1"));
+    CHECK(QMetaObject::invokeMethod(viewer, "close"));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(chats, "showStory", Q_ARG(QVariant, QStringLiteral("gone"))));
+    QTest::qWait(kSettleMs);
+    CHECK(!viewer->property("opened").toBool());
+    CHECK(window->property("toasts").toStringList().last() == QStringLiteral("Story unavailable"));
 
     CHECK(appStub->property("picks").toInt() == 0);
     QQuickItem* const me = shownWithText(strip, QStringLiteral("Me"));
@@ -350,7 +419,27 @@ try {
     CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, clip)));
     QQuickItem* const trim = findItemTyped(popupContent(composer), "StoryTrimBar");
     CHECK(QTest::qWaitFor([trim]() { return trim->property("duration").toDouble() > 0; }, kLoadMs));
-    CHECK(trim->property("to").toDouble() == trim->property("duration").toDouble());
+    const double duration = trim->property("duration").toDouble();
+    CHECK(trim->property("to").toDouble() == duration);
+    QTest::qWait(kSettleMs);
+    QQuickItem* const track = trim->childItems().first();
+    QPointingDevice* const finger = QTest::createTouchDevice();
+    const qreal middle = track->height() / 2;
+    const QPointF startGrab = track->mapToScene(QPointF(kTrimHandle / 2 + kFingerMiss, middle));
+    touchDrag(window, finger, startGrab, startGrab + QPointF(kTrimDrag, 0));
+    const double movedFrom = trim->property("from").toDouble();
+    CHECK(movedFrom > 0);
+    CHECK(trim->property("to").toDouble() == duration);
+    const QPointF endGrab = track->mapToScene(QPointF(track->width() - kTrimHandle / 2 - kFingerMiss, middle));
+    touchDrag(window, finger, endGrab, endGrab - QPointF(kTrimDrag, 0));
+    const double movedTo = trim->property("to").toDouble();
+    CHECK(movedTo < duration);
+    CHECK(trim->property("from").toDouble() == movedFrom);
+    const QPointF centre = track->mapToScene(QPointF(track->width() / 2, middle));
+    touchDrag(window, finger, centre, centre + QPointF(kTrimDrag / 2, 0));
+    CHECK(trim->property("from").toDouble() > movedFrom);
+    CHECK(std::abs((trim->property("to").toDouble() - trim->property("from").toDouble()) - (movedTo - movedFrom)) < 1);
+    shoot(window, QStringLiteral("15a-composer-trimmed-by-touch"));
     CHECK(QMetaObject::invokeMethod(trim, "moveStart", Q_ARG(QVariant, kTrimFromMs)));
     CHECK(QMetaObject::invokeMethod(trim, "moveEnd", Q_ARG(QVariant, kTrimFromMs + kTrimLengthMs)));
     QTest::qWait(kSettleMs);
@@ -385,6 +474,52 @@ try {
     click(window, pageButton("previousPicture"));
     CHECK(pictures->property("e2eId").toString() == QStringLiteral("p1"));
     CHECK(!pageButton("previousPicture")->isVisible());
+
+    CHECK(QMetaObject::invokeMethod(pictures, "close"));
+    QTest::qWait(kSettleMs);
+    QVariantList crowd;
+    for (int at = 0; at < kManyAuthors; ++at) {
+        QVariant made;
+        CHECK(QMetaObject::invokeMethod(window, "story", Q_RETURN_ARG(QVariant, made),
+            Q_ARG(QVariant, QStringLiteral("s%1").arg(at)), Q_ARG(QVariant, QStringLiteral("fp-%1").arg(at)),
+            Q_ARG(QVariant, false), Q_ARG(QVariant, at + 1), Q_ARG(QVariant, false), Q_ARG(QVariant, 0),
+            Q_ARG(QVariant, false), Q_ARG(QVariant, QString())));
+        crowd << made;
+    }
+    CHECK(session->setProperty("stories", crowd));
+    QTest::qWait(kSettleMs);
+    QQuickItem* row = nullptr;
+    for (QQuickItem* const item : descendants(strip)) {
+        if (item->inherits("QQuickListView")) {
+            row = item;
+        }
+    }
+    CHECK(row != nullptr);
+    CHECK(row->property("contentWidth").toDouble() > row->width());
+    CHECK(row->property("contentX").toDouble() <= 0);
+    shoot(window, QStringLiteral("17-strip-many"));
+    const QPointF stripMiddle = row->mapToScene(QPointF(row->width() / 2, row->height() / 2));
+    touchDrag(window, finger, stripMiddle, stripMiddle - QPointF(kStripDrag, 0));
+    const double swiped = row->property("contentX").toDouble();
+    std::fprintf(stderr, "strip contentX after a swipe: %.1f\n", swiped);
+    CHECK(swiped > 0);
+    CHECK(QMetaObject::invokeMethod(row, "positionViewAtBeginning"));
+    QTest::qWait(kSettleMs);
+    const double atStart = row->property("contentX").toDouble();
+    mouseDrag(window, stripMiddle, stripMiddle - QPointF(kStripDrag, 0));
+    const double dragged = row->property("contentX").toDouble();
+    std::fprintf(stderr, "strip contentX after a mouse drag: %.1f\n", dragged);
+    CHECK(QMetaObject::invokeMethod(row, "positionViewAtBeginning"));
+    QTest::qWait(kSettleMs);
+    QWheelEvent wheel(stripMiddle, window->mapToGlobal(stripMiddle), {}, QPoint(0, -kWheelNotch * 3), Qt::NoButton,
+        Qt::NoModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(window, &wheel);
+    QTest::qWait(kSettleMs);
+    const double wheeled = row->property("contentX").toDouble();
+    std::fprintf(stderr, "strip contentX after a wheel: %.1f (start %.1f)\n", wheeled, atStart);
+    shoot(window, QStringLiteral("18-strip-scrolled"));
+    CHECK(dragged > atStart);
+    CHECK(wheeled > atStart);
 
     std::fprintf(stderr, "TestStoriesUi passed\n");
     return 0;

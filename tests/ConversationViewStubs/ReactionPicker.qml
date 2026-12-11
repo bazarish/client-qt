@@ -1,4 +1,4 @@
 // Bazarish project (c) 2026
 import QtQuick
 import QtQuick.Controls
-Popup { property var session; property string target; function openBeside(e2eId, anchor, view, leftFirst) {} function openAt(e2eId, x, y) {} }
+Popup { property var session; property string target; signal picked(string emoji); function openFor(e2eId, bubble, chatArea, point) {} }

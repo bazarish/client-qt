@@ -593,6 +593,12 @@ Item {
     StoryComposer { id: storyComposer; session: root.session }
     StoryViewer { id: storyViewer; session: root.session }
 
+    function showStory(storyId) {
+        if (!storyViewer.showStory(storyId)) {
+            window.showToast(qsTr("Story unavailable"))
+        }
+    }
+
     component BarButton: Item {
         id: barButton
         property string iconName: ""

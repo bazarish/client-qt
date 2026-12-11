@@ -21,7 +21,7 @@ Popup {
     property real elapsed: 0
     property bool held: false
     property bool typing: false
-    property bool reacting: false
+    readonly property bool reacting: reactionPicker.visible
     property bool viewersShown: false
     readonly property bool paused: root.held || root.typing || root.reacting || root.viewersShown
     readonly property var kRefusalTexts: ({
@@ -49,7 +49,25 @@ Popup {
     readonly property real kScrim: 0.45
     readonly property int kReactionSize: 24
     readonly property int kViewersHeight: 240
-    readonly property real kOtherReaction: 0.5
+    readonly property real kHoverWhite: 0.15
+    readonly property real kPressWhite: 0.3
+    readonly property int kButtonRadius: 8
+
+    function showStory(id) {
+        const groups = Stories.groups(root.session.stories, App.storiesInBackground)
+        for (let at = 0; at < groups.length; ++at) {
+            const index = groups[at].stories.findIndex(story => story.id === id)
+            if (index >= 0) {
+                root.groups = groups
+                root.groupIndex = at
+                root.storyIndex = index
+                root.open()
+                root.begin()
+                return true
+            }
+        }
+        return false
+    }
 
     function sendReply() {
         const text = replyField.text.trim()
@@ -92,7 +110,7 @@ Popup {
     }
     function begin() {
         root.elapsed = 0
-        root.reacting = false
+        reactionPicker.close()
         root.viewersShown = false
         player.stop()
         if (!root.story) {
@@ -127,6 +145,7 @@ Popup {
     }
 
     onClosed: {
+        reactionPicker.close()
         player.stop()
         root.session.releaseMedia(player)
     }
@@ -313,11 +332,10 @@ Popup {
                     elide: Text.ElideRight
                     Layout.maximumWidth: parent.width * root.kReasonShare
                 }
-                IconButton {
+                ViewerButton {
                     id: moreButton
                     visible: root.story !== null && root.story.mine
                     iconName: "more"
-                    tint: "white"
                     Accessible.name: qsTr("More")
                     onClicked: storyMenu.popup(moreButton, moreButton.width - storyMenu.width, moreButton.height)
                     ContextMenu {
@@ -328,9 +346,8 @@ Popup {
                         }
                     }
                 }
-                IconButton {
+                ViewerButton {
                     iconName: "close"
-                    tint: "white"
                     Accessible.name: qsTr("Close")
                     onClicked: root.close()
                 }
@@ -342,7 +359,7 @@ Popup {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             visible: footer.visible
-            height: footer.implicitHeight + 2 * root.kEdge
+            height: footer.implicitHeight + 2 * root.kEdge + footer.keyboard
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
                 GradientStop { position: 1; color: Qt.rgba(0, 0, 0, root.kScrim) }
@@ -350,10 +367,12 @@ Popup {
         }
         ColumnLayout {
             id: footer
+            readonly property real keyboard: root.typing ? App.keyboardInset : 0
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: root.kEdge
+            anchors.bottomMargin: root.kEdge + footer.keyboard
             spacing: root.kEdge
             Label {
                 id: caption
@@ -396,29 +415,6 @@ Popup {
                     }
                 }
             }
-            Row {
-                visible: root.replyable && root.reacting
-                spacing: root.kEdge
-                Repeater {
-                    model: root.session ? root.session.standardReactions : []
-                    Label {
-                        required property string modelData
-                        text: modelData
-                        font.family: Theme.fontFamily
-                        font.pixelSize: root.kReactionSize
-                        opacity: root.story && root.story.myReaction.length > 0 && root.story.myReaction !== modelData
-                            ? root.kOtherReaction : 1
-                        TapHandler {
-                            onTapped: {
-                                root.session.reactToStory(root.story.author, root.story.id,
-                                    root.story.myReaction === modelData ? "" : modelData)
-                                root.reacting = false
-                            }
-                        }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    }
-                }
-            }
             RowLayout {
                 visible: root.replyable
                 Layout.fillWidth: true
@@ -437,10 +433,9 @@ Popup {
                     onActiveFocusChanged: root.typing = activeFocus
                     onAccepted: root.sendReply()
                 }
-                IconButton {
+                ViewerButton {
                     visible: replyField.text.trim().length > 0
                     iconName: "send"
-                    tint: "white"
                     Accessible.name: qsTr("Send")
                     onClicked: root.sendReply()
                 }
@@ -450,14 +445,31 @@ Popup {
                     font.family: Theme.fontFamily
                     font.pixelSize: root.kReactionSize
                 }
-                IconButton {
+                ViewerButton {
+                    id: smileButton
                     visible: replyField.text.trim().length === 0
                     iconName: "smile"
-                    tint: "white"
                     Accessible.name: qsTr("Reaction")
-                    onClicked: root.reacting = !root.reacting
+                    onClicked: reactionPicker.openFor(root.story.id, smileButton, root.contentItem)
                 }
             }
+        }
+    }
+
+    ReactionPicker {
+        id: reactionPicker
+        session: root.session
+        onPicked: emoji => root.session.reactToStory(root.story.author, root.story.id,
+            root.story.myReaction === emoji ? "" : emoji)
+    }
+
+    component ViewerButton: IconButton {
+        id: viewerButton
+        tint: "white"
+        background: Rectangle {
+            radius: root.kButtonRadius
+            color: viewerButton.down ? Qt.rgba(1, 1, 1, root.kPressWhite)
+                : viewerButton.hovered ? Qt.rgba(1, 1, 1, root.kHoverWhite) : "transparent"
         }
     }
 }

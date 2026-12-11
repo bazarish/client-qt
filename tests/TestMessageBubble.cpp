@@ -14,6 +14,7 @@
 #include <QQuickView>
 #include <QTemporaryDir>
 #include <QSet>
+#include <QSignalSpy>
 #include <QTest>
 #include <QWheelEvent>
 
@@ -365,6 +366,28 @@ try {
         };
         count(list->property("contentItem").value<QQuickItem*>());
         expect(quotes == 2, "a reply to a story names the story above its text");
+        QQuickItem* quote = nullptr;
+        std::function<void(QQuickItem*)> seekQuote = [&](QQuickItem* const item) {
+            if (item->isVisible() && item->property("text").toString() == QStringLiteral("Reply to a story")) {
+                quote = item;
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                seekQuote(child);
+            }
+        };
+        seekQuote(list->property("contentItem").value<QQuickItem*>());
+        CHECK(quote != nullptr);
+        QQuickItem* replyBubble = quote;
+        while (replyBubble != nullptr && !replyBubble->property("msgE2eId").isValid()) {
+            replyBubble = replyBubble->parentItem();
+        }
+        CHECK(replyBubble != nullptr);
+        QSignalSpy storyAsked(replyBubble, SIGNAL(storyRequested(QString)));
+        QTest::mouseClick(&view, Qt::LeftButton, {},
+            quote->mapToScene(QPointF(quote->width() / 2, quote->height() / 2)).toPoint());
+        QTest::qWait(kSettleMs);
+        expect(storyAsked.size() == 1 && storyAsked.first().first().toString().startsWith(QStringLiteral("story-")),
+            "a tap on the story quote asks for that story");
         expect(takeWarnings() == 0, "a reply to a story draws without a warning");
         const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
         if (!shots.isEmpty()) {

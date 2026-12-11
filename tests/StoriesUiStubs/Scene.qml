@@ -38,6 +38,7 @@ ApplicationWindow {
         property bool storySeederReady: false
         property var lastStoryAudience: ({ only: true, contacts: ["fp-carol"] })
         property var standardReactions: ["👍", "❤️", "😂", "😮", "😢", "🔥"]
+        property var recentReactions: []
         property var opened: []
         property var fetched: []
         property var deleted: []

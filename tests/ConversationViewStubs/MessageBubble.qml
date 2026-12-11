@@ -17,6 +17,7 @@ Item {
     signal forwardRequested(string e2eId)
     signal downloadInfoRequested(string e2eId)
     signal quoteRequested(var localId)
+    signal storyRequested(string storyId)
     signal selectTextRequested(var text)
     signal imageRequested(string url, var localId, string name)
     signal linkRequested(string url)

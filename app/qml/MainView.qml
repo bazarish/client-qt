@@ -128,6 +128,7 @@ Item {
                 readonly property bool chatOpen: root.session
                     && root.session.activePeer.length > 0
                 ChatList {
+                    id: chatList
                     session: root.session
                     visible: !panes.narrow || !panes.chatOpen
                     Layout.preferredWidth: panes.narrow
@@ -165,6 +166,7 @@ Item {
                             onCallRequested: callMicrophone.whenGranted(() => root.session.startCall(""))
                             onAddByNameRequested: function(alias) { newChat.openAlias(alias) }
                             onDownloadInfoRequested: function(id) { downloads.openDetail(id) }
+                            onStoryRequested: function(storyId) { chatList.showStory(storyId) }
                         }
                     }
                     Label {

@@ -6791,6 +6791,12 @@
       "zh": "查看：%1",
       "ar": "المشاهدات: %1"
     },
+    "Story unavailable": {
+      "ru": "История недоступна",
+      "es": "Historia no disponible",
+      "zh": "动态不可用",
+      "ar": "القصة غير متاحة"
+    },
     "New story": {
       "ru": "Новая история",
       "es": "Nueva historia",

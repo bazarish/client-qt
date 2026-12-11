@@ -10,6 +10,7 @@ Popup {
     bottomMargin: App.keyboardInset
     property var session: null
     property string target: ""
+    signal picked(string emoji)
     modal: true
     // Taking focus would close a phone's keyboard and move the conversation under it.
     focus: !App.mobile
@@ -64,8 +65,8 @@ Popup {
 
     function pick(emoji) {
         const e = ("" + emoji).trim()
-        if (root.session && root.target.length > 0 && e.length > 0) {
-            root.session.react(root.target, e)
+        if (e.length > 0) {
+            root.picked(e)
         }
         Qt.callLater(root.close)
     }

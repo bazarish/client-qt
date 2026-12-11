@@ -16,8 +16,12 @@ Item {
     readonly property int kRingGap: 2
     readonly property int kPlusIcon: 22
     readonly property int kCellWidth: 68
+    readonly property int kNameGap: 4
+    readonly property int kNameFont: Theme.fontTiny
+    readonly property int cellWidth: Math.max(root.kCellWidth, Math.ceil(publishMetrics.advanceWidth) + 2 * root.kNameGap)
     readonly property int kPadding: 8
     readonly property int kNameLines: 1
+    readonly property int kWheelNotch: 120
 
     readonly property var groups: Stories.groups(root.session ? root.session.stories : [],
         App.storiesInBackground)
@@ -39,13 +43,26 @@ Item {
         leftMargin: root.kPadding
         rightMargin: root.kPadding
         boundsBehavior: Flickable.StopAtBounds
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => {
+                if (Math.abs(event.angleDelta.y) <= Math.abs(event.angleDelta.x)) {
+                    event.accepted = false
+                    return
+                }
+                const least = row.originX - row.leftMargin
+                const most = Math.max(least, row.originX + row.contentWidth + row.rightMargin - row.width)
+                row.contentX = Math.max(least, Math.min(most,
+                    row.contentX - event.angleDelta.y / root.kWheelNotch * root.cellWidth))
+            }
+        }
         model: [{add: true, author: "", mine: false, stories: [], unseen: false}].concat(root.groups)
         delegate: Item {
             id: cell
             required property var modelData
             required property int index
             readonly property bool add: cell.modelData.add === true
-            width: root.kCellWidth
+            width: root.cellWidth
             height: row.height
             Accessible.role: Accessible.Button
             Accessible.name: cell.add ? qsTr("New story") : root.authorName(cell.modelData)
@@ -89,10 +106,10 @@ Item {
                 Label {
                     id: nameLabel
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.maximumWidth: root.kCellWidth - 4
-                    text: cell.add ? "" : root.authorName(cell.modelData)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
+                    Layout.maximumWidth: root.cellWidth - 2 * root.kNameGap
+                    text: cell.add ? qsTr("Publish") : root.authorName(cell.modelData)
+                    color: cell.add ? Theme.green : Theme.textDim
+                    font.pixelSize: root.kNameFont
                     elide: Text.ElideRight
                     maximumLineCount: root.kNameLines
                 }
@@ -111,5 +128,6 @@ Item {
             HoverHandler { cursorShape: Qt.PointingHandCursor }
         }
     }
-    FontMetrics { id: nameMetrics; font.pixelSize: Theme.fontSmall }
+    FontMetrics { id: nameMetrics; font.pixelSize: root.kNameFont }
+    TextMetrics { id: publishMetrics; font.pixelSize: root.kNameFont; text: qsTr("Publish") }
 }
