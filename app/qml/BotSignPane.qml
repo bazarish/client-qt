@@ -42,20 +42,29 @@ ScrollColumn {
     BotHint {
         text: qsTr("Paste the challenge from a site that signs in with a Bazarish key")
     }
-    TextArea {
-        id: challenge
-        color: Theme.text
-        placeholderTextColor: Theme.textDim
-        selectByMouse: true
-        background: Rectangle {
-            radius: Theme.radius
-            color: Theme.control
-            border.color: challenge.activeFocus ? Theme.accent : Theme.controlEdge
-        }
+    RowLayout {
         Layout.fillWidth: true
-        Layout.preferredHeight: root.kChallengeHeight
-        wrapMode: TextEdit.WrapAnywhere
-        onTextChanged: root.describe()
+        spacing: 8
+        TextArea {
+            id: challenge
+            color: Theme.text
+            placeholderTextColor: Theme.textDim
+            selectByMouse: true
+            background: Rectangle {
+                radius: Theme.radius
+                color: Theme.control
+                border.color: challenge.activeFocus ? Theme.accent : Theme.controlEdge
+            }
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.kChallengeHeight
+            placeholderText: qsTr("Paste the challenge")
+            wrapMode: TextEdit.WrapAnywhere
+            onTextChanged: root.describe()
+        }
+        QrScanButton {
+            Layout.alignment: Qt.AlignTop
+            onDecoded: function(text) { challenge.text = text }
+        }
     }
 
     ColumnLayout {

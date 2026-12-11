@@ -12,6 +12,8 @@ WindowPopup {
     property string prefill: ""
     readonly property var parsed: root.session ? root.session.readBotHostLink(linkField.text) : ({})
     readonly property bool linkReady: root.parsed.host !== undefined
+    readonly property string kInstallCommand:
+        "curl -fsSL https://bazarish.org/deb/setup.sh | sudo bash && sudo apt install bazarish-bot"
     hugsContent: true
     margins: Theme.spacing
     bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
@@ -79,6 +81,11 @@ WindowPopup {
                 Layout.fillWidth: true
                 spacing: 12
 
+                BotFact {
+                    label: qsTr("Install the service on a new server (Debian 13)")
+                    value: root.kInstallCommand
+                    copyable: true
+                }
                 Label {
                     Layout.fillWidth: true
                     text: qsTr("Paste the link the server printed, or scan its QR code")

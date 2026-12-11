@@ -2270,7 +2270,7 @@
     "If you run your own gateway or a friend shared a link to one, enter its address. A gateway lowers the load on the processor, which matters for devices that run on battery. It also helps when you talk to family and friends on the same server. If there is no link or you do not trust whoever gave it, skip this step: the app will run its built-in I2P router.": {
       "ru": "Если у вас есть свой шлюз, либо ссылкой поделился друг, укажите адрес. Шлюз снижает нагрузку на процессор, что важно для устройств, работающих от батареи. Он пригодится и для общения с семьёй и друзьями на одном сервере. Если ссылки нет или вы не доверяете тому, кто её дал, пропустите этот шаг — приложение запустит встроенный I2P-роутер.",
       "es": "Si tienes tu propia pasarela o un amigo compartió un enlace a una, indica su dirección. Una pasarela reduce la carga del procesador, lo que importa en los dispositivos que funcionan con batería. También ayuda si hablas con familia y amigos en el mismo servidor. Si no tienes enlace o no confías en quien te lo dio, omite este paso: la aplicación iniciará su router I2P integrado.",
-      "zh": "如果你有自己的网关，或者朋友分享了网关链接，请填写其地址。网关可以降低处理器负载，这对依靠电池运行的设备很重要。与家人和朋友在同一台服务器上交流时，它也很有帮助。如果没有链接，或者你不信任给你链接的人，请跳过这一步：应用将启动内置 I2P 路由器。",
+      "zh": "如果你有自己的网关，或者朋友分享了网关链接，请填写其地址。网关可以降低处理器负载，这对依靠电池运行的设备很重要。与家人和朋友在同一台服务器上交流时，它也很有帮助。如果没有链接，或者你不信任给你链接的人，请跳过这一步：应用将启动内置 I2P 路由器",
       "ar": "إن كانت لديك بوابتك الخاصة أو شارك صديق رابطًا إليها، فأدخل عنوانها. تخفّف البوابة الحمل عن المعالج، وهذا مهم للأجهزة التي تعمل بالبطارية. وتفيد أيضًا عند التواصل مع العائلة والأصدقاء على الخادم نفسه. إن لم يكن لديك رابط أو كنت لا تثق بمن أعطاك إياه، فتخطَّ هذه الخطوة: سيشغّل التطبيق موجّه I2P المدمج."
     },
     "Welcome to Bazarish": {
@@ -2286,10 +2286,10 @@
       "ar": "التالي"
     },
     "Paste the challenge": {
-      "ru": "Вставьте запрос",
-      "es": "Pega el desafío",
+      "ru": "Вставьте вызов",
+      "es": "Pegue el desafío",
       "zh": "粘贴质询",
-      "ar": "الصِق الطلب"
+      "ar": "الصق التحدي"
     },
     "Paste the pairing link, or scan it from the other device": {
       "ru": "Вставьте ссылку подключения или отсканируйте её с другого устройства",
@@ -5413,9 +5413,9 @@
     },
     "This device forgets the account. The account and its mail stay on the server.": {
       "ru": "Устройство забудет аккаунт. Аккаунт и его почта останутся на сервере.",
-      "es": "Este dispositivo olvida la cuenta. La cuenta y su correo siguen en el servidor.",
+      "es": "Este dispositivo olvida la cuenta. La cuenta y su correo siguen en el servidor",
       "zh": "此设备将忘记该账户。账户及其邮件仍保留在服务器上。",
-      "ar": "ينسى هذا الجهاز الحساب. يبقى الحساب وبريده على الخادم."
+      "ar": "ينسى هذا الجهاز الحساب. يبقى الحساب وبريده على الخادم"
     },
     "A message could not be read": {
       "ru": "Сообщение не удалось прочитать",
@@ -9028,6 +9028,60 @@
       "es": "Solicitud de contacto",
       "zh": "联系请求",
       "ar": "طلب تواصل"
+    },
+    "Access": {
+      "ru": "Доступ",
+      "es": "Acceso",
+      "zh": "访问",
+      "ar": "الوصول"
+    },
+    "Locally, always on": {
+      "ru": "Локально, всегда включён",
+      "es": "Localmente, siempre activo",
+      "zh": "本地，始终开启",
+      "ar": "محليًا، مفعّل دائمًا"
+    },
+    "Over I2P": {
+      "ru": "Через I2P",
+      "es": "Por I2P",
+      "zh": "通过 I2P",
+      "ar": "عبر I2P"
+    },
+    "Remove the I2P address": {
+      "ru": "Удалить адрес I2P",
+      "es": "Eliminar la dirección I2P",
+      "zh": "删除 I2P 地址",
+      "ar": "إزالة عنوان I2P"
+    },
+    "The address stops answering for good. Continue?": {
+      "ru": "Адрес перестанет отвечать навсегда. Продолжить?",
+      "es": "La dirección dejará de responder para siempre. ¿Continuar?",
+      "zh": "该地址将永久停止响应。继续吗？",
+      "ar": "سيتوقف العنوان عن الاستجابة نهائيًا. هل تريد المتابعة؟"
+    },
+    "The API can also answer on an I2P address of this account, through the router of this host": {
+      "ru": "API может отвечать и на I2P-адресе этого аккаунта, через роутер этого сервера",
+      "es": "La API también puede responder en una dirección I2P de esta cuenta, a través del router de este servidor",
+      "zh": "API 也可以在此账户的 I2P 地址上响应，经由此服务器的路由器",
+      "ar": "يمكن لواجهة API أن تستجيب أيضًا على عنوان I2P لهذا الحساب، عبر موجّه هذا الخادم"
+    },
+    "Add an I2P address": {
+      "ru": "Добавить адрес I2P",
+      "es": "Añadir una dirección I2P",
+      "zh": "添加 I2P 地址",
+      "ar": "إضافة عنوان I2P"
+    },
+    "Over I2P, through the HTTP proxy of an I2P router:": {
+      "ru": "По I2P через HTTP-прокси роутера I2P:",
+      "es": "Por I2P, a través del proxy HTTP de un router I2P:",
+      "zh": "通过 I2P，经由 I2P 路由器的 HTTP 代理：",
+      "ar": "عبر I2P، من خلال وكيل HTTP لموجّه I2P:"
+    },
+    "Install the service on a new server (Debian 13)": {
+      "ru": "Установите сервис на новый сервер (Debian 13)",
+      "es": "Instale el servicio en un servidor nuevo (Debian 13)",
+      "zh": "在新服务器上安装服务（Debian 13）",
+      "ar": "ثبّت الخدمة على خادم جديد (Debian 13)"
     }
   }
 }
