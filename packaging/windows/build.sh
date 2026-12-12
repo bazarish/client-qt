@@ -13,7 +13,8 @@ readonly kScripts=$kSource/packaging/windows
 readonly kJobs=${BAZARISH_JOBS:-4}
 readonly kLlvmMingwRelease=20261104
 readonly kMsysRoot=https://repo.msys2.org/mingw
-readonly kRoots=openssl,sqlcipher,opus,qrencode,boost,brotli,zlib,qt6-base,qt6-declarative,qt6-multimedia,qt6-svg,qt6-imageformats
+# curl: MSYS2 ffmpeg 9.1 imports libcurl-4.dll without naming curl among its dependencies.
+readonly kRoots=openssl,sqlcipher,opus,qrencode,boost,brotli,zlib,qt6-base,qt6-declarative,qt6-multimedia,qt6-svg,qt6-imageformats,curl
 readonly kFolder=Bazarish
 
 case "$kArch" in
