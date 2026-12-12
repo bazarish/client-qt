@@ -9,11 +9,11 @@ readonly kJobs=4
 case "$(uname -m)" in
 x86_64)
     readonly kQtHost=linux kQtArch=linux_gcc_64 kQtDir=gcc_64 kDeploy=x86_64
-    readonly kAlsa=libasound2 kGstPhotography=libgstreamer-plugins-bad1.0-0
+    readonly kAlsa=libasound2 kGstPhotography=libgstreamer-plugins-bad1.0-0 kBoost=1.81
     ;;
 aarch64)
     readonly kQtHost=linux_arm64 kQtArch=linux_gcc_arm64 kQtDir=gcc_arm64 kDeploy=aarch64
-    readonly kAlsa=libasound2t64 kGstPhotography=libgstreamer-plugins-good1.0-0
+    readonly kAlsa=libasound2t64 kGstPhotography=libgstreamer-plugins-good1.0-0 kBoost=1.83
     ;;
 *)
     echo "no AppImage for $(uname -m)" >&2
@@ -26,7 +26,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
   build-essential cmake git ca-certificates wget file rsync patchelf python3-pip tcl nasm pkg-config \
   libssl-dev zlib1g-dev libsqlcipher-dev libopus-dev libqrencode-dev libbrotli-dev \
-  libboost1.81-dev libboost-program-options1.81-dev libboost-json1.81-dev libboost-url1.81-dev \
+  "libboost$kBoost-dev" "libboost-program-options$kBoost-dev" "libboost-json$kBoost-dev" "libboost-url$kBoost-dev" \
   qt6-base-dev qt6-declarative-dev qt6-multimedia-dev libgl-dev libxkbcommon-dev \
   libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
   libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
