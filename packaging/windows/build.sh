@@ -12,7 +12,6 @@ readonly kSource=$(cd "$(dirname "$0")/../.." && pwd)
 readonly kScripts=$kSource/packaging/windows
 readonly kJobs=${BAZARISH_JOBS:-4}
 readonly kLlvmMingwRelease=20261104
-readonly kQtVersion=6.12.0
 readonly kMsysRoot=https://repo.msys2.org/mingw
 readonly kRoots=openssl,sqlcipher,opus,qrencode,boost,brotli,zlib,qt6-base,qt6-declarative,qt6-multimedia,qt6-svg,qt6-imageformats
 readonly kFolder=Bazarish
@@ -34,7 +33,6 @@ fi
 
 readonly kLlvmMingw=$kWork/llvm-mingw-$kLlvmMingwRelease-ucrt-ubuntu-22.04-$(uname -m)
 readonly kSysroot=$kWork/sysroot-$kRepo
-readonly kQtHostPath=$kWork/hostqt/$kQtVersion/$kQtHostDir
 readonly kBuild=$kWork/build-$kArch
 mkdir -p "$kWork"
 
@@ -55,6 +53,13 @@ if [ ! -d "$kSysroot" ]; then
     rm -rf "$kSysroot.partial" "$kWork/db-$kRepo"
 fi
 
+# The host tools must be the very Qt release MSYS2 ships in the sysroot.
+readonly kQtVersion=$(sed -n 's/^set(PACKAGE_VERSION "\([0-9.]*\)")$/\1/p' "$kSysroot/lib/cmake/Qt6/Qt6ConfigVersionImpl.cmake")
+if [ -z "$kQtVersion" ]; then
+    echo "build.sh: no Qt release named in $kSysroot" >&2
+    exit 2
+fi
+readonly kQtHostPath=$kWork/hostqt/$kQtVersion/$kQtHostDir
 if [ ! -x "$kQtHostPath/libexec/qmlimportscanner" ]; then
     python3 -m aqt install-qt "$kQtHost" desktop "$kQtVersion" "$kQtHostArch" \
         -m qtshadertools qtmultimedia -O "$kWork/hostqt"
