@@ -13,7 +13,7 @@ WindowPopup {
     readonly property var parsed: root.session ? root.session.readBotHostLink(linkField.text) : ({})
     readonly property bool linkReady: root.parsed.host !== undefined
     readonly property string kInstallCommand:
-        "curl -fsSL https://bazarish.org/deb/setup.sh | sudo bash && sudo apt install bazarish-bot"
+        "curl -fsSL https://bazarish.org/setup.sh | sudo sh -s bazarish-bot"
     hugsContent: true
     margins: Theme.spacing
     bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
