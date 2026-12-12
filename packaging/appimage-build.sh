@@ -73,7 +73,7 @@ if [ ! -f /opt/sqlcipher/lib/libsqlcipher.so ]; then
 fi
 export LD_LIBRARY_PATH=/opt/sqlcipher/lib:${LD_LIBRARY_PATH}
 
-/host/packaging/ffmpeg-build.sh /opt/ffmpeg /work-ffmpeg "$kJobs"
+env -u LD_LIBRARY_PATH /host/packaging/ffmpeg-build.sh /opt/ffmpeg /work-ffmpeg "$kJobs"
 
 # --delete drops files the repository no longer has; the excludes are the receiver's own.
 rsync -a --delete --exclude 'build' --exclude 'build-asan' --exclude 'build-appimage' \
