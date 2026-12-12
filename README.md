@@ -62,6 +62,14 @@ release signs it with its own key. It takes the toolchain from the environment:
 `QT_ANDROID_ROOT` and `QT_HOST_ROOT` (Qt 6.8.3 for Android and for the desktop) and
 `JAVA_HOME` (a JDK 17).
 
+## Is AI allowed?
+
+Yes, and it is strongly encouraged. Two things are forbidden. Comments in code that explain
+the obvious: they are the first thing to fall out of step with the code when it changes.
+Naming an AI as an author or co-author of a commit: the project is no place to advertise AI
+companies. Pull requests are considered only when agreed on beforehand and with a guarantee
+that the result was checked by hand.
+
 ## License
 
 GPL-3.0, see `LICENSE`. The `common` submodule is MIT.
