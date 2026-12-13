@@ -9124,6 +9124,102 @@
       "es": "Al menos 2 caracteres por palabra",
       "zh": "每个词至少 2 个字符",
       "ar": "حرفان على الأقل في كل كلمة"
+    },
+    "Aliases in the card": {
+      "ru": "Алиасы в карточке",
+      "es": "Alias en la tarjeta",
+      "zh": "卡片中的别名",
+      "ar": "الأسماء المستعارة في البطاقة"
+    },
+    "Aliases that point to this account. At most %1 go into the card.": {
+      "ru": "Алиасы, которые указывают на этот аккаунт. В карточку попадает не больше %1.",
+      "es": "Alias que apuntan a esta cuenta. En la tarjeta entran como máximo %1.",
+      "zh": "指向此账户的别名。卡片中最多放入 %1 个。",
+      "ar": "الأسماء المستعارة التي تشير إلى هذا الحساب. يدخل البطاقة %1 منها على الأكثر."
+    },
+    "Being removed from search": {
+      "ru": "Убирается из поиска",
+      "es": "Retirándose de la búsqueda",
+      "zh": "正在从搜索中移除",
+      "ar": "قيد الإزالة من البحث"
+    },
+    "Card in the catalog": {
+      "ru": "Карточка в каталоге",
+      "es": "Tarjeta en el catálogo",
+      "zh": "目录中的卡片",
+      "ar": "البطاقة في الفهرس"
+    },
+    "Last published": {
+      "ru": "Последняя публикация",
+      "es": "Última publicación",
+      "zh": "上次发布",
+      "ar": "آخر نشر"
+    },
+    "Next update after %1": {
+      "ru": "Следующее обновление после %1",
+      "es": "Próxima actualización después de %1",
+      "zh": "下次更新在 %1 之后",
+      "ar": "التحديث التالي بعد %1"
+    },
+    "No alias": {
+      "ru": "Нет алиасов",
+      "es": "Sin alias",
+      "zh": "无别名",
+      "ar": "لا اسم مستعار"
+    },
+    "No alias points to this account": {
+      "ru": "Ни один алиас не указывает на этот аккаунт",
+      "es": "Ningún alias apunta a esta cuenta",
+      "zh": "没有别名指向此账户",
+      "ar": "لا يشير أي اسم مستعار إلى هذا الحساب"
+    },
+    "Proof of work: done, difficulty %1 zero bytes": {
+      "ru": "Доказательство работы: готово, сложность %1 (в нулевых байтах)",
+      "es": "Prueba de trabajo: lista, dificultad %1 bytes cero",
+      "zh": "工作量证明：已完成，难度 %1 个零字节",
+      "ar": "إثبات العمل: تم، الصعوبة %1 بايت صفري"
+    },
+    "Proof of work: mining, difficulty %1 zero bytes, since %2": {
+      "ru": "Доказательство работы: майнинг, сложность %1 (в нулевых байтах), с %2",
+      "es": "Prueba de trabajo: minando, dificultad %1 bytes cero, desde %2",
+      "zh": "工作量证明：挖矿中，难度 %1 个零字节，开始于 %2",
+      "ar": "إثبات العمل: جارٍ التعدين، الصعوبة %1 بايت صفري، منذ %2"
+    },
+    "Publicity": {
+      "ru": "Публичность",
+      "es": "Publicidad",
+      "zh": "公开",
+      "ar": "العلنية"
+    },
+    "Published on %1 catalog nodes": {
+      "ru": "Опубликован на узлах каталога: %1",
+      "es": "Publicado en %1 nodos del catálogo",
+      "zh": "已发布在 %1 个目录节点上",
+      "ar": "منشور على %1 من عُقد الفهرس"
+    },
+    "Removed from search": {
+      "ru": "Убран из поиска",
+      "es": "Retirado de la búsqueda",
+      "zh": "已从搜索中移除",
+      "ar": "أُزيل من البحث"
+    },
+    "Show in search": {
+      "ru": "Показывать в поиске",
+      "es": "Mostrar en la búsqueda",
+      "zh": "在搜索中显示",
+      "ar": "الإظهار في البحث"
+    },
+    "Update": {
+      "ru": "Обновить",
+      "es": "Actualizar",
+      "zh": "更新",
+      "ar": "تحديث"
+    },
+    "Anyone can find the name, the status, the invite link and the aliases": {
+      "ru": "Имя, статус, ссылку-приглашение и алиасы может найти кто угодно",
+      "es": "Cualquiera puede encontrar el nombre, el estado, el enlace de invitación y los alias",
+      "zh": "任何人都能找到名称、状态、邀请链接和别名",
+      "ar": "يمكن لأي شخص العثور على الاسم والحالة ورابط الدعوة والأسماء المستعارة"
     }
   }
 }

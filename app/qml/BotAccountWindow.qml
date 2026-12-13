@@ -20,11 +20,11 @@ WindowPopup {
         const all = {
             chats: qsTr("Chats"), contacts: qsTr("Contacts"), aliases: qsTr("Aliases"), sign: qsTr("Sign"),
             api: qsTr("API"), account: qsTr("Account"), group: qsTr("Group"), members: qsTr("Members"),
-            requests: qsTr("Requests"), posts: qsTr("Posts"), seeder: qsTr("Seeder")
+            requests: qsTr("Requests"), posts: qsTr("Posts"), seeder: qsTr("Seeder"), publicity: qsTr("Publicity")
         }
-        const keys = root.isGroup ? ["group", "members", "requests", "posts", "aliases", "sign", "api", "account"]
+        const keys = root.isGroup ? ["group", "members", "requests", "posts", "aliases", "publicity", "sign", "api", "account"]
             : root.isSeeder ? ["seeder", "chats", "contacts", "aliases", "sign", "api", "account"]
-            : ["chats", "contacts", "aliases", "sign", "api", "account"]
+            : ["chats", "contacts", "aliases", "publicity", "sign", "api", "account"]
         return keys.map(function(key) { return {key: key, title: all[key]} })
     }
     readonly property string sectionTitle: {
@@ -244,7 +244,7 @@ WindowPopup {
                 chats: "BotChatsPane.qml", contacts: "BotContactsPane.qml", aliases: "BotAliasesPane.qml",
                 sign: "BotSignPane.qml", api: "BotApiPane.qml", account: "BotSettingsPane.qml",
                 group: "BotGroupPane.qml", members: "BotMembersPane.qml", requests: "BotRequestsPane.qml",
-                posts: "BotPostsPane.qml", seeder: "BotSeederPane.qml"
+                posts: "BotPostsPane.qml", seeder: "BotSeederPane.qml", publicity: "BotPublicPane.qml"
             })
             source: pane.files[root.section] || ""
             onLoaded: {

@@ -384,6 +384,7 @@ if(Qt6_FOUND)
             app/qml/AliasesPage.qml
             app/qml/AliasWalletWindow.qml
             app/qml/BotHostsList.qml
+            app/qml/BotPublicPane.qml
             app/qml/CatalogSearchPane.qml
             app/qml/BotHostRow.qml
             app/qml/BotHostConnectWindow.qml
