@@ -426,6 +426,8 @@ private:
     bool pairing_ = false;
     static constexpr double kMsPerSecond = 1000.0;
     bool inFront_ = false;
+    bool appActive_ = false;
+    bool windowShown_ = false;
     bool windowFocused_ = true;
     bool uiLockEnabled_ = false;
     bool uiLocked_ = false;

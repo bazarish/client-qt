@@ -98,9 +98,12 @@ AppController::AppController(Translations& translations, Relay& relay, QObject* 
     connect(qApp, &QGuiApplication::applicationStateChanged, this,
         &AppController::systemPermissionsChanged);
 #ifndef Q_OS_ANDROID
-    inFront_ = QGuiApplication::applicationState() == Qt::ApplicationActive;
-    connect(qApp, &QGuiApplication::applicationStateChanged, this,
-        [this](const Qt::ApplicationState state) { setInFront(state == Qt::ApplicationActive); });
+    // A window hidden to the tray may keep the application active: being in front takes both.
+    appActive_ = QGuiApplication::applicationState() == Qt::ApplicationActive;
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](const Qt::ApplicationState state) {
+        appActive_ = state == Qt::ApplicationActive;
+        setInFront(appActive_ && windowShown_);
+    });
 #endif
     qApp->installEventFilter(this);
 
@@ -513,6 +516,10 @@ void AppController::setCallScreenShown(const bool shown)
 void AppController::setWindowShown(const bool shown)
 {
     emit commands_.windowShown(shown);
+#ifndef Q_OS_ANDROID
+    windowShown_ = shown;
+    setInFront(appActive_ && windowShown_);
+#endif
 }
 
 void AppController::setSpeakerOn(const bool on)

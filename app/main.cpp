@@ -475,8 +475,13 @@ int main(int argc, char** argv)
     QObject::connect(&core, &bazarish::app::CoreHost::readyToExit, &app, exitNow);
     auto* const mainWindow = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     if (mainWindow != nullptr) {
-        QObject::connect(mainWindow, &QWindow::visibleChanged, &controller,
-            &bazarish::app::AppController::setWindowShown);
+        const auto tellShown = [mainWindow, &controller]() {
+            controller.setWindowShown(
+                mainWindow->isVisible() && !mainWindow->windowStates().testFlag(Qt::WindowMinimized));
+        };
+        QObject::connect(mainWindow, &QWindow::visibleChanged, &controller, tellShown);
+        QObject::connect(mainWindow, &QWindow::windowStateChanged, &controller, tellShown);
+        tellShown();
     }
     std::unique_ptr<bazarish::app::TrayIcon> tray;
     if (bazarish::app::TrayIcon::available()) {
