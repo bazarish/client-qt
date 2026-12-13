@@ -60,8 +60,7 @@ QString statusOf(const AccountRow& account)
 
 QString menuLine(const AccountRow& account)
 {
-    const QString unread
-        = account.unread > 0 ? QStringLiteral(" - %1 unread").arg(account.unread) : QString();
+    const QString unread = account.unread > 0 ? QStringLiteral(" (%1)").arg(account.unread) : QString();
     return QStringLiteral("%1: %2%3").arg(account.name, statusOf(account), unread);
 }
 
@@ -166,7 +165,8 @@ void TrayIcon::buildMenu()
 
 void TrayIcon::refreshMenu()
 {
-    const QVector<AccountRow> accounts = app_.accountStatuses();
+    QVector<AccountRow> accounts = app_.accountStatuses();
+    accounts.removeIf([](const AccountRow& account) { return account.encrypted && !account.open; });
     const bool sameAccounts = std::equal(accounts.begin(), accounts.end(),
         accountActions_.begin(), accountActions_.end(),
         [](const AccountRow& account, const QAction* const action) {
