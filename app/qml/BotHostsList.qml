@@ -7,17 +7,20 @@ import Bazarish
 ColumnLayout {
     id: root
     property var session: null
+    property var window: null
     property bool active: false
     readonly property var hosts: root.session ? root.session.botHosts : []
     spacing: 0
 
     function connectServer(link) {
-        connectWindow.openLink(link || "")
+        root.window.close()
+        connectWindow.openLink(link || "", root.window)
     }
     function openHost(entry) {
         hostWindow.host = entry.host
         hostWindow.name = entry.name
-        hostWindow.open()
+        root.window.close()
+        hostWindow.openFrom(root.window)
     }
 
     BotHostConnectWindow {

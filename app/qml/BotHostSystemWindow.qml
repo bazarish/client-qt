@@ -144,8 +144,8 @@ WindowPopup {
 
         WindowHeader {
             title: qsTr("Server settings")
-            showBack: true
-            onBackClicked: root.close()
+            showBack: root.returnTo !== null
+            onBackClicked: root.goBack()
             onCloseClicked: root.close()
         }
 

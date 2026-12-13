@@ -29,6 +29,7 @@ ScrollColumn {
 
     function failed(problem) {
         root.errorText = problem
+        root.contentItem.contentY = root.contentItem.originY
     }
     function said(text) {
         root.errorText = ""

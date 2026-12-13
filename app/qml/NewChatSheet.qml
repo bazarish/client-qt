@@ -35,7 +35,13 @@ WindowPopup {
     }
 
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    onAboutToShow: intro.text = root.kGreeting
+    onAboutToShow: {
+        intro.text = root.kGreeting
+        if (!root.returning) {
+            root.showingBots = false
+            root.showingSearch = false
+        }
+    }
     onOpened: {
         targetText.text = root.prefillTarget
         errorText = ""
@@ -46,8 +52,6 @@ WindowPopup {
     onClosed: {
         errorText = ""
         targetText.text = ""
-        root.showingBots = false
-        root.showingSearch = false
     }
 
     function openAlias(alias) {
@@ -68,8 +72,8 @@ WindowPopup {
     }
 
     function openBotHost(link) {
-        root.showingBots = true
         root.open()
+        root.showingBots = true
         hostsList.connectServer(link)
     }
 
@@ -165,6 +169,7 @@ WindowPopup {
 
         BotHostsList {
             id: hostsList
+            window: root
             visible: root.showingBots && !root.showingSearch
             Layout.fillWidth: true
             Layout.fillHeight: true

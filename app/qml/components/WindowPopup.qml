@@ -8,6 +8,8 @@ Popup {
     property int preferredWidth: Theme.windowWidth
     // The window this one replaced; back reopens it.
     property var returnTo: null
+    property bool backStaysInside: false
+    property bool returning: false
     // Not activeFocus: a closing dialog hands the focus back while its keyboard is still up.
     readonly property bool typing: {
         const field = root.contentItem ? root.contentItem.Window.activeFocusItem : null
@@ -41,12 +43,16 @@ Popup {
         const back = root.returnTo
         root.close()
         if (back) {
+            back.returning = true
             back.open()
         }
     }
 
     closePolicy: root.returnTo ? Popup.CloseOnPressOutside : Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    onClosed: root.returnTo = null
+    onClosed: {
+        root.returnTo = null
+        root.returning = false
+    }
 
     parent: Overlay.overlay
     readonly property real room: parent ? parent.height - root.bottomMargin : 0
@@ -64,7 +70,7 @@ Popup {
 
     Shortcut {
         sequences: [StandardKey.Cancel, "Back"]
-        enabled: root.opened && root.returnTo !== null
+        enabled: root.opened && root.returnTo !== null && !root.backStaysInside
         onActivated: root.goBack()
     }
 }

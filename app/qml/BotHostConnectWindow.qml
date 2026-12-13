@@ -19,9 +19,9 @@ WindowPopup {
     bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
     signal connected(string host, string name)
 
-    function openLink(link) {
+    function openLink(link, from) {
         root.prefill = link
-        root.open()
+        root.openFrom(from)
     }
     function join() {
         if (!root.linkReady || client.busy) {
@@ -67,6 +67,8 @@ WindowPopup {
 
         WindowHeader {
             title: qsTr("Connect a server")
+            showBack: root.returnTo !== null
+            onBackClicked: root.goBack()
             onCloseClicked: root.close()
         }
 

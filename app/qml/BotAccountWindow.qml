@@ -16,6 +16,7 @@ WindowPopup {
     readonly property bool isGroup: root.account !== null && root.account.kind === "group"
     readonly property bool isSeeder: root.account !== null && root.account.kind === "seeder"
     readonly property int kPollMs: 3000
+    readonly property int kQuarterTurn: 90
     readonly property var sections: {
         const all = {
             chats: qsTr("Chats"), contacts: qsTr("Contacts"), aliases: qsTr("Aliases"), sign: qsTr("Sign"),
@@ -52,9 +53,13 @@ WindowPopup {
     function kindText(kind) {
         return kind === "group" ? qsTr("Group") : kind === "seeder" ? qsTr("Seeder") : qsTr("Bot")
     }
+    function leaveSection() {
+        root.section = ""
+        root.refresh()
+    }
     function removed() {
         root.changed()
-        root.close()
+        root.goBack()
     }
 
     onAboutToShow: {
@@ -64,6 +69,14 @@ WindowPopup {
         client.forget()
     }
     onOpened: root.refresh()
+    hugsContent: root.section.length === 0
+    backStaysInside: root.section.length > 0
+
+    Shortcut {
+        sequences: [StandardKey.Cancel, "Back"]
+        enabled: root.opened && root.section.length > 0
+        onActivated: root.leaveSection()
+    }
 
     Timer {
         interval: root.kPollMs
@@ -89,11 +102,8 @@ WindowPopup {
         WindowHeader {
             title: root.section.length > 0 ? root.sectionTitle
                 : (root.account ? (root.account.name.length > 0 ? root.account.name : qsTr("unnamed account")) : "")
-            showBack: root.section.length > 0
-            onBackClicked: {
-                root.section = ""
-                root.refresh()
-            }
+            showBack: root.section.length > 0 || root.returnTo !== null
+            onBackClicked: root.section.length > 0 ? root.leaveSection() : root.goBack()
             onCloseClicked: root.close()
         }
 
@@ -226,6 +236,7 @@ WindowPopup {
                             Icon {
                                 name: "chevron"
                                 color: Theme.textDim
+                                rotation: entryRow.mirrored ? root.kQuarterTurn : -root.kQuarterTurn
                             }
                         }
                         onClicked: root.section = entryRow.modelData.key

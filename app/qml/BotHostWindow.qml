@@ -78,7 +78,8 @@ WindowPopup {
     }
     function openAccount(id) {
         accountWindow.accountId = id
-        accountWindow.open()
+        root.close()
+        accountWindow.openFrom(root)
     }
     function importAccount(fileUrl) {
         const bundle = root.session.readFileBase64(fileUrl)
@@ -98,6 +99,9 @@ WindowPopup {
     }
 
     onAboutToShow: {
+        if (root.returning) {
+            return
+        }
         root.system = null
         root.admins = []
         root.accounts = []
@@ -167,7 +171,7 @@ WindowPopup {
                 qsTr("The server keeps running, and this account stays its admin"), qsTr("Remove"), true,
                 function() {
                     root.session.forgetBotHost(root.host)
-                    root.close()
+                    root.goBack()
                 })
         }
     }
@@ -210,12 +214,17 @@ WindowPopup {
 
         WindowHeader {
             title: root.name
+            showBack: root.returnTo !== null
+            onBackClicked: root.goBack()
             onCloseClicked: root.close()
             IconButton {
                 iconName: "gear"
                 Accessible.name: qsTr("Server settings")
                 enabled: root.reached
-                onClicked: systemWindow.open()
+                onClicked: {
+                    root.close()
+                    systemWindow.openFrom(root)
+                }
             }
             IconButton {
                 id: moreButton
@@ -317,6 +326,9 @@ WindowPopup {
                     id: section
                     required property var modelData
                     readonly property var listed: root.ofKind(modelData.kind)
+                    readonly property bool creatable: modelData.kind !== "seeder"
+                        || (root.system !== null && root.system.transport !== "sam")
+                    visible: section.creatable || section.listed.length > 0
                     Layout.fillWidth: true
                     spacing: 2
                     RowLayout {
@@ -327,6 +339,7 @@ WindowPopup {
                             text: section.modelData.title
                         }
                         IconButton {
+                            visible: section.creatable
                             iconName: "plus"
                             Accessible.name: section.modelData.create
                             onClicked: root.create(section.modelData)
