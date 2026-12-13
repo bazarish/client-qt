@@ -84,8 +84,8 @@ server admits one contact request per sending address a day and refuses the next
 
 | Protocol state | Presentation in this client |
 |---|---|
-| preparing | Hollow indicator; also while the way to the recipient is closed or this device has no network, and the message says what it waits for |
-| in flight | Grey indicator, while an attempt is under way |
+| queued | Hollow indicator, *Queued*: the letter waits for its turn behind an earlier letter to the same recipient, for the way to the recipient to open, or for this device's network, and the message says what it waits for |
+| in flight | Grey indicator, while an attempt is under way, from making ready the address it leaves from |
 | stored | Amber indicator |
 | read | Green indicator |
 | failed | Red indicator, with the reason under the message and a Resend |

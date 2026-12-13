@@ -13,7 +13,7 @@ Q_NAMESPACE
 QML_ELEMENT
 
 enum Value {
-    Preparing = static_cast<int>(client::DeliveryState::ePreparing),
+    Queued = static_cast<int>(client::DeliveryState::eQueued),
     Delivering = static_cast<int>(client::DeliveryState::eDelivering),
     AtRecipientServer = static_cast<int>(client::DeliveryState::eAtRecipientServer),
     Delivered = static_cast<int>(client::DeliveryState::eDelivered),

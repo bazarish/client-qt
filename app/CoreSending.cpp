@@ -93,7 +93,7 @@ void CoreAccount::sendText(
     const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId)
 {
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("text"), e2eId, replyTo,
-        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Preparing,
+        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Queued,
         store_.newestOrderKey(peer));
     m.text = text;
     sendTextRow(std::move(m));
@@ -102,7 +102,7 @@ void CoreAccount::sendText(
 void CoreAccount::sendStoryReply(const QString& peer, const QString& text, const QString& story, const QString& e2eId)
 {
     StoredMessage m = outgoing(
-        ownDevice_, peer, QStringLiteral("text"), e2eId, {}, DeliveryStatus::Preparing, store_.newestOrderKey(peer));
+        ownDevice_, peer, QStringLiteral("text"), e2eId, {}, DeliveryStatus::Queued, store_.newestOrderKey(peer));
     m.text = text;
     m.attRef = story;
     sendTextRow(std::move(m));
@@ -198,7 +198,7 @@ void CoreAccount::sendFile(const QString& peer, const QString& path, const QStri
 {
     const FileFacts facts = factsOf(path);
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, replyTo,
-        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Preparing,
+        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Queued,
         store_.newestOrderKey(peer));
     m.attName = facts.name;
     m.attSize = facts.size;
@@ -232,7 +232,7 @@ void CoreAccount::sendMedia(const QString& peer, const QString& path, const QStr
 {
     const FileFacts facts = factsOf(path);
     StoredMessage m = outgoing(ownDevice_, peer, QString::fromLatin1(client::kTypeVideo), e2eId, replyTo,
-        DeliveryStatus::Preparing, store_.newestOrderKey(peer));
+        DeliveryStatus::Queued, store_.newestOrderKey(peer));
     m.attName = facts.name;
     m.attSize = facts.size;
     m.attMime = QMimeDatabase().mimeTypeForFile(facts.name, QMimeDatabase::MatchExtension).name();
@@ -386,7 +386,7 @@ void CoreAccount::forwardTorrent(
     const StoredMessage& source, const QString& peer, const QString& e2eId, const QString& partOf)
 {
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, {},
-        DeliveryStatus::Preparing, store_.newestOrderKey(peer));
+        DeliveryStatus::Queued, store_.newestOrderKey(peer));
     m.forwarded = true;
     m.partOf = partOf;
     m.text = source.text;
@@ -415,7 +415,7 @@ void CoreAccount::shareDownload(const QString& id, const QString& peer, const QS
         return;
     }
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("file"), e2eId, {},
-        DeliveryStatus::Preparing, store_.newestOrderKey(peer));
+        DeliveryStatus::Queued, store_.newestOrderKey(peer));
     m.attName = found->value(QStringLiteral("name")).toString();
     m.attSize = found->value(QStringLiteral("size")).toLongLong();
     m.attMime = found->value(QStringLiteral("folder")).toBool() ? QString::fromLatin1(bazarish::client::kFolderMime)
@@ -440,7 +440,7 @@ void CoreAccount::sendPicture(const QString& peer, const QByteArray& bytes, cons
     const QString& partOf)
 {
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("image"), e2eId, replyTo,
-        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Preparing,
+        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Queued,
         store_.newestOrderKey(peer));
     m.attName = name;
     m.attSize = bytes.size();
@@ -463,7 +463,7 @@ void CoreAccount::sendVoice(const QString& peer, const QByteArray& opus, const q
     const QString& wave, const QString& replyTo, const QString& e2eId)
 {
     StoredMessage m = outgoing(ownDevice_, peer, QStringLiteral("audio"), e2eId, replyTo,
-        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Preparing,
+        isSavedChat(peer) ? DeliveryStatus::Delivering : DeliveryStatus::Queued,
         store_.newestOrderKey(peer));
     m.attMime = QStringLiteral("audio/opus");
     m.attSize = opus.size();
@@ -488,7 +488,7 @@ void CoreAccount::forwardMessage(const QString& fromPeer, const QString& e2eId,
         return;
     }
     StoredMessage m = outgoing(ownDevice_, toPeer, source.type, newE2eId, QString(),
-        DeliveryStatus::Preparing, store_.newestOrderKey(toPeer));
+        DeliveryStatus::Queued, store_.newestOrderKey(toPeer));
     m.text = source.text;
     m.forwarded = true;
     m.partOf = source.type == QStringLiteral("audio") ? QString() : partOf;
@@ -659,7 +659,7 @@ void CoreAccount::watchUnsentRows()
 
 void CoreAccount::restartDelivery(const QString& peer, const qint64 localId)
 {
-    if (!store_.updateStatus(localId, DeliveryStatus::Preparing)) {
+    if (!store_.updateStatus(localId, DeliveryStatus::Queued)) {
         reportUnsaved();
     }
     if (isSavedChat(peer)) {
@@ -683,7 +683,7 @@ void CoreAccount::bumpStatus(const qint64 localId, const int status)
 
 void CoreAccount::onSendProgress(const qint64 localId, const int state)
 {
-    if (state == DeliveryStatus::Preparing) {
+    if (state == DeliveryStatus::Queued) {
         sendingStalled(localId);
         return;
     }
@@ -704,7 +704,7 @@ void CoreAccount::sendingStalled(const qint64 localId)
     if (savedSends_.contains(localId) || row.status != DeliveryStatus::Delivering) {
         return;
     }
-    if (!store_.updateStatus(localId, DeliveryStatus::Preparing)) {
+    if (!store_.updateStatus(localId, DeliveryStatus::Queued)) {
         reportUnsaved();
         return;
     }

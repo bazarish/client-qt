@@ -459,7 +459,7 @@ Item {
         if (s === DeliveryStatus.AtRecipientServer) return qsTr("Handed to the recipient's server")
         if (s === DeliveryStatus.Delivered) return qsTr("Delivered")
         if (s === DeliveryStatus.Failed) return qsTr("Failed to send")
-        return qsTr("Preparing an address to send from...")
+        return qsTr("Queued")
     }
 
     Rectangle {
@@ -1342,7 +1342,7 @@ Item {
                     implicitHeight: 9
                     radius: width / 2
                     color: delegate.statusColor(model.status)
-                    border.width: model.status === DeliveryStatus.Preparing ? 1 : 0
+                    border.width: model.status === DeliveryStatus.Queued ? 1 : 0
                     border.color: Theme.textDim
                     HoverHandler { id: statusHover }
                     ToolTip.visible: statusHover.hovered

@@ -878,8 +878,8 @@ void CoreAccount::open(const QString& file, const QString& passphrase, const boo
     std::optional<std::vector<client::UnsentRow>> unsent;
     if (!store_.open(file, passphrase)
         || !(unsent = store_.core().unsentOutgoing(
-                 DeliveryStatus::Preparing, DeliveryStatus::Delivering))
-        || !store_.settleUnfinishedNotes(QStringLiteral("system"), DeliveryStatus::Preparing,
+                 DeliveryStatus::Queued, DeliveryStatus::Delivering))
+        || !store_.settleUnfinishedNotes(QStringLiteral("system"), DeliveryStatus::Queued,
             DeliveryStatus::Received,
             encodeSystemNote(QT_TR_NOOP("The contact request did not finish")))) {
         emit events_.openFailed(tr("This profile could not be opened"));

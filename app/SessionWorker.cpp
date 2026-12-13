@@ -427,11 +427,11 @@ bazarish::client::DeliveryWatch watchFor(SessionWorker& owner, const qint64 loca
         if (worker.isNull()) {
             return;
         }
-        if (phase == bazarish::client::kPhaseDialing) {
+        if (phase == bazarish::client::kPhasePreparing || phase == bazarish::client::kPhaseDialing) {
             emit worker->sendProgress(localId, DeliveryStatus::Delivering);
         } else if (phase == bazarish::client::kPhaseWaiting
             || phase == bazarish::client::kPhaseOffline) {
-            emit worker->sendProgress(localId, DeliveryStatus::Preparing);
+            emit worker->sendProgress(localId, DeliveryStatus::Queued);
         }
         emit worker->sendPhase(localId, QString::fromStdString(phase));
     };

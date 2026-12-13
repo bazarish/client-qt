@@ -252,7 +252,7 @@ void CoreAccount::openContactProgress(const QString& peer, const QString& opId)
 void CoreAccount::noteContactProgress(const QString& peer, const QString& opId)
 {
     const qint64 id = appendNote(peer, QStringLiteral("system"),
-        encodeSystemNote(QT_TR_NOOP("Sending a contact request...")), DeliveryStatus::Preparing);
+        encodeSystemNote(QT_TR_NOOP("Sending a contact request...")), DeliveryStatus::Queued);
     if (id == 0) {
         return;
     }
