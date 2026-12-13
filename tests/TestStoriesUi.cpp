@@ -29,6 +29,8 @@ constexpr int kLoadMs = 10000;
 constexpr int kTrimFromMs = 1500;
 constexpr int kTrimLengthMs = 1500;
 constexpr int kDragSteps = 10;
+// QQuickImage::Status
+constexpr int kImageReady = 1;
 constexpr int kDragStepMs = 20;
 constexpr int kFoldSampleMs = 60;
 constexpr qreal kTrimHandle = 14;
@@ -400,7 +402,7 @@ try {
     QTest::qWait(kSettleMs);
 
     const QString photo = QUrl::fromLocalFile(dir.filePath(QStringLiteral("pics/tall.png"))).toString();
-    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, photo)));
+    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, photo), Q_ARG(QString, photo)));
     QTest::qWait(kSettleMs);
     CHECK(composer->property("opened").toBool());
     CHECK(composer->property("only").toBool());
@@ -423,20 +425,34 @@ try {
     CHECK(list(session, "published")
         == QStringList{photo + QStringLiteral("||2|true|fp-carol,fp-dan|0.000,0.000,1.000,1.000")});
 
+    const QString picked = QStringLiteral("content://media/picker/0/1");
+    const int dropsBefore = appStub->property("storyDrops").toInt();
+    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, picked), Q_ARG(QString, photo)));
+    QTest::qWait(kSettleMs);
+    QObject* const preview = composed->findChild<QObject*>(QStringLiteral("storyPicture"));
+    CHECK(preview != nullptr && preview->property("status").toInt() == kImageReady);
+    click(window, shownWithText(composed, QStringLiteral("Next")));
+    click(window, shownWithText(composed, QStringLiteral("Publish")));
+    CHECK(list(session, "published").last().startsWith(picked + QStringLiteral("|")));
+    CHECK(appStub->property("storyDrops").toInt() == dropsBefore + 1);
+    CHECK(preview->property("source").toUrl().isEmpty());
+    CHECK(list(session, "published").size() == 2);
+
     const QString widePhoto = QUrl::fromLocalFile(dir.filePath(QStringLiteral("pics/wide.png"))).toString();
-    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, widePhoto)));
+    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, widePhoto), Q_ARG(QString, widePhoto)));
     QTest::qWait(kSettleMs);
     CHECK(QMetaObject::invokeMethod(composer, "zoomCentred", Q_ARG(QVariant, kDoubleZoom)));
     QTest::qWait(kSettleMs);
     shoot(window, QStringLiteral("13-composer-zoomed"));
     click(window, shownWithText(composed, QStringLiteral("Next")));
     click(window, shownWithText(composed, QStringLiteral("Publish")));
-    CHECK(list(session, "published").size() == 2);
+    CHECK(list(session, "published").size() == 3);
     CHECK(list(session, "published").last()
         == widePhoto + QStringLiteral("||1|true|fp-carol|0.421,0.250,0.158,0.500"));
 
     session->setProperty("canPublishStory", false);
-    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, QStringLiteral("file:///tmp/clip.mp4"))));
+    const QString missingClip = QStringLiteral("file:///tmp/clip.mp4");
+    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, missingClip), Q_ARG(QString, missingClip)));
     QTest::qWait(kSettleMs);
     CHECK(shownWithText(popupContent(composer), QStringLiteral("At most 24 stories at a time, delete one to publish")) != nullptr);
     CHECK(shownWithText(popupContent(composer), QStringLiteral("A video story needs a seeder")) != nullptr);
@@ -449,7 +465,7 @@ try {
     session->setProperty("canPublishStory", true);
     session->setProperty("storySeederReady", true);
     const QString clip = QUrl::fromLocalFile(clipPath).toString();
-    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, clip)));
+    CHECK(QMetaObject::invokeMethod(appStub, "storyMediaPicked", Q_ARG(QString, clip), Q_ARG(QString, clip)));
     QQuickItem* const trim = findItemTyped(popupContent(composer), "StoryTrimBar");
     CHECK(QTest::qWaitFor([trim]() { return trim->property("duration").toDouble() > 0; }, kLoadMs));
     const double duration = trim->property("duration").toDouble();

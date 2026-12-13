@@ -31,7 +31,7 @@ public:
     static void openLinkSettings();
     static void askNotifications();
     static bool canPickPictures();
-    static void pickPictures();
+    static void pickPictures(bool several);
     static void pickAvatar();
     static void moveToBackground();
     static void dismissKeyguard();

@@ -297,9 +297,9 @@ bool AndroidWindow::canPickPictures()
     return QJniObject::callStaticMethod<jboolean>(kWindow, "canPickPictures", "()Z");
 }
 
-void AndroidWindow::pickPictures()
+void AndroidWindow::pickPictures(const bool several)
 {
-    QJniObject::callStaticMethod<void>(kWindow, "pickPictures", "()V");
+    QJniObject::callStaticMethod<void>(kWindow, "pickPictures", "(Z)V", static_cast<jboolean>(several));
 }
 
 void AndroidWindow::pickAvatar()

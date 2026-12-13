@@ -10,8 +10,10 @@ QtObject {
     property int unreadElsewhere: 0
     property bool storiesInBackground: false
     property int picks: 0
-    signal storyMediaPicked(string uri)
+    signal storyMediaPicked(string uri, string preview)
+    property int storyDrops: 0
     function pickStoryMedia() { picks += 1 }
+    function dropStoryPick() { storyDrops += 1 }
     function holdFeedback() {}
     function tapFeedback() {}
     function copyText(text) {}

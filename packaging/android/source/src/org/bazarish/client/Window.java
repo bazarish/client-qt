@@ -143,14 +143,16 @@ public final class Window {
             || SdkExtensions.getExtensionVersion(Build.VERSION_CODES.R) >= PICKER_EXTENSION;
     }
 
-    public static void pickPictures() {
+    public static void pickPictures(boolean several) {
         Activity shown = window.get();
         if (shown == null) {
             return;
         }
         // Without a type the photo picker lists videos beside the photos.
-        Intent pick = new Intent(MediaStore.ACTION_PICK_IMAGES)
-            .putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit());
+        Intent pick = new Intent(MediaStore.ACTION_PICK_IMAGES);
+        if (several) {
+            pick.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit());
+        }
         shown.runOnUiThread(() -> shown.startActivityForResult(pick, PICK_PICTURES));
     }
 

@@ -466,6 +466,18 @@ namespace {
 
 const QString kAvatarPickPrefix = QStringLiteral("avatar-pick:");
 const QString kPictureProvider = QStringLiteral("image://picture/");
+const QString kStoryPickPrefix = QStringLiteral("story-pick:");
+
+// QML reads a content address only from the document providers; the picker's is not one.
+QString keepPickedPicture(const QString& uri, const QString& prefix)
+{
+    const PreparedPicture picture = preparePictureFile(uri);
+    const QString key = prefix + newE2eId();
+    if (picture.isEmpty() || !PictureStore::instance().put(key, picture.bytes)) {
+        return {};
+    }
+    return key;
+}
 
 }  // namespace
 
@@ -476,10 +488,8 @@ void AppController::takeAvatarPick(const QString& uri)
         emit avatarPicked({});
         return;
     }
-    // QML reads a content address only from the document providers; the picker's is not one.
-    const PreparedPicture picture = preparePictureFile(uri);
-    const QString key = kAvatarPickPrefix + newE2eId();
-    if (picture.isEmpty() || !PictureStore::instance().put(key, picture.bytes)) {
+    const QString key = keepPickedPicture(uri, kAvatarPickPrefix);
+    if (key.isEmpty()) {
         emit avatarPickFailed(tr("This picture cannot be read"));
         return;
     }
@@ -847,7 +857,7 @@ void AppController::pickPictures()
 {
     pickingStory_ = false;
 #ifdef Q_OS_ANDROID
-    AndroidWindow::pickPictures();
+    AndroidWindow::pickPictures(true);
 #endif
 }
 
@@ -855,7 +865,7 @@ void AppController::pickStoryMedia()
 {
     pickingStory_ = true;
 #ifdef Q_OS_ANDROID
-    AndroidWindow::pickPictures();
+    AndroidWindow::pickPictures(false);
 #endif
 }
 
@@ -867,8 +877,31 @@ void AppController::takePicked(const QStringList& uris)
     }
     pickingStory_ = false;
     if (!uris.isEmpty()) {
-        emit storyMediaPicked(uris.first());
+        takeStoryPick(uris.first());
     }
+}
+
+void AppController::dropStoryPick()
+{
+    if (!storyPickKey_.isEmpty()) {
+        PictureStore::instance().remove(std::exchange(storyPickKey_, {}));
+    }
+}
+
+void AppController::takeStoryPick(const QString& uri)
+{
+    dropStoryPick();
+    if (!isDocumentUri(uri) || mimeOf(uri).startsWith(QStringLiteral("video/"))) {
+        emit storyMediaPicked(uri, uri);
+        return;
+    }
+    const QString key = keepPickedPicture(uri, kStoryPickPrefix);
+    if (key.isEmpty()) {
+        emit storyPickFailed(tr("This picture cannot be read"));
+        return;
+    }
+    storyPickKey_ = key;
+    emit storyMediaPicked(uri, kPictureProvider + key);
 }
 
 void AppController::pickAvatar() const

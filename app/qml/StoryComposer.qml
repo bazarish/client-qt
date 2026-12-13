@@ -10,6 +10,7 @@ WindowPopup {
     bottomMargin: typing ? App.keyboardInset : 0
     property var session: null
     property string fileUrl: ""
+    property string previewUrl: ""
     property bool video: false
     property int step: 0
     property int lifeDays: 1
@@ -32,8 +33,9 @@ WindowPopup {
     // Stories.md: kMaxStoryVideoSeconds
     readonly property int kMaxStoryMs: 60000
 
-    function start(url) {
+    function start(url, preview) {
         root.fileUrl = url
+        root.previewUrl = preview
         root.step = 0
         root.lifeDays = 1
         root.video = root.session.storyIsVideo(url)
@@ -93,7 +95,11 @@ WindowPopup {
         picture.y = (frame.height - picture.height) / 2
     }
 
-    onClosed: player.stop()
+    onClosed: {
+        player.stop()
+        root.previewUrl = ""
+        App.dropStoryPick()
+    }
     closePolicy: root.step === 1 ? Popup.CloseOnPressOutside : Popup.CloseOnEscape | Popup.CloseOnPressOutside
     Shortcut {
         sequences: [StandardKey.Cancel, "Back"]
@@ -175,10 +181,11 @@ WindowPopup {
 
                         Image {
                             id: picture
+                            objectName: "storyPicture"
                             autoTransform: true
                             asynchronous: true
                             smooth: true
-                            source: root.video ? "" : root.fileUrl
+                            source: root.video ? "" : root.previewUrl
                             sourceSize: Qt.size(root.kPreviewEdge, root.kPreviewEdge)
                             readonly property real cover: implicitWidth > 0 && implicitHeight > 0
                                 ? Math.max(frame.width / implicitWidth, frame.height / implicitHeight) : 0

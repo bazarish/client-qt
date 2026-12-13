@@ -589,11 +589,12 @@ Item {
         title: qsTr("New story")
         fileMode: FileDialog.OpenFile
         nameFilters: [qsTr("Photos and videos") + " (*.png *.jpg *.jpeg *.mp4 *.m4v *.mov *.webm *.mkv *.avi)"]
-        onAccepted: storyComposer.start(String(selectedFile))
+        onAccepted: storyComposer.start(String(selectedFile), String(selectedFile))
     }
     Connections {
         target: App
-        function onStoryMediaPicked(uri) { storyComposer.start(uri) }
+        function onStoryMediaPicked(uri, preview) { storyComposer.start(uri, preview) }
+        function onStoryPickFailed(reason) { window.showToast(reason) }
     }
     StoryComposer { id: storyComposer; session: root.session }
     StoryViewer { id: storyViewer; session: root.session }

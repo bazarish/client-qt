@@ -245,6 +245,7 @@ public:
     void setWindowShown(bool shown);
     void takeAvatarPick(const QString& uri);
     Q_INVOKABLE void dropAvatarPick();
+    Q_INVOKABLE void dropStoryPick();
     Q_INVOKABLE void moveToBackground() const;
     Q_INVOKABLE void paintSystemBars(const QColor& color) const;
     Q_PROPERTY(QString dataLocation READ dataLocation NOTIFY portableChanged)
@@ -318,7 +319,8 @@ signals:
     void callSessionChanged();
     void unlocked();
     void picturesPicked(const QStringList& uris);
-    void storyMediaPicked(const QString& uri);
+    void storyMediaPicked(const QString& uri, const QString& preview);
+    void storyPickFailed(const QString& reason);
     void avatarPicked(const QString& uri);
     void avatarPickFailed(const QString& reason);
     void speakerOnChanged();
@@ -372,6 +374,7 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+    void takeStoryPick(const QString& uri);
     SessionController* sessionFor(const QString& id) const;
     void startSession(const QString& id);
     void endSession(const QString& id);
@@ -413,6 +416,7 @@ private:
     qreal ringLevel_ = 0.0;
     bool callLive_ = false;
     QString avatarPickKey_;
+    QString storyPickKey_;
     QPointer<SessionController> callSession_;
     void refreshCallSession();
     bool speakerOn_ = false;
