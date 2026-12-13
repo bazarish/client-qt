@@ -256,19 +256,6 @@ WindowPopup {
                     onClicked: root.submit()
                 }
             }
-
-            Label {
-                id: botsLink
-                Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 4
-                text: qsTr("Bots and groups")
-                color: Theme.green
-                font.underline: botsHover.hovered
-                Accessible.role: Accessible.Link
-                Accessible.name: botsLink.text
-                HoverHandler { id: botsHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: root.showingBots = true }
-            }
         }
     }
 }
