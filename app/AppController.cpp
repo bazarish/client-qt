@@ -53,6 +53,7 @@ namespace {
 const QString kIntruderPhotoKey = QStringLiteral("app-lock-intruder");
 constexpr int kSecondsPerMinute = 60;
 constexpr int kMinutesPerHour = 60;
+constexpr std::size_t kLoggedKindChars = 16;
 
 const QString kAppScope = QStringLiteral("app");
 // The core judges input over minutes; one report in this span is all it needs.
@@ -733,7 +734,8 @@ void AppController::openLink(const QString& link)
     const bool invite = kindIs(bazarish::kInviteKind);
     const bool botHost = kindIs(bazarish::kBotHostKind);
     if (!invite && !sign && !botHost && !kindIs(bazarish::kServerKind)) {
-        bazarish::log::warn("asked to open a link this client does not know");
+        bazarish::log::warn("asked to open a link this client does not know: {}",
+            tail.substr(0, std::min(tail.find('?'), kLoggedKindChars)));
         emit linkRefused(tr("This link is not one Bazarish knows"));
         return;
     }
