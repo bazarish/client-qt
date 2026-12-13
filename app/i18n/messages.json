@@ -9220,6 +9220,12 @@
       "es": "Cualquiera puede encontrar el nombre, el estado, el enlace de invitación y los alias",
       "zh": "任何人都能找到名称、状态、邀请链接和别名",
       "ar": "يمكن لأي شخص العثور على الاسم والحالة ورابط الدعوة والأسماء المستعارة"
+    },
+    "Servers for your other devices": {
+      "ru": "Серверы для ваших устройств",
+      "es": "Servidores para tus otros dispositivos",
+      "zh": "发往你其他设备的服务器列表",
+      "ar": "الخوادم لأجهزتك الأخرى"
     }
   }
 }

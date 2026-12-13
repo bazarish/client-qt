@@ -1668,6 +1668,13 @@ void SessionWorker::drainMailbox()
             ackPending(QString::fromStdString(m.pendingId));
             continue;
         }
+        if (m.contentType == bazarish::client::kTypeDeviceBotHosts) {
+            if (!m.text.empty()) {
+                emit botHostsSynced(QByteArray::fromStdString(m.text));
+            }
+            ackPending(QString::fromStdString(m.pendingId));
+            continue;
+        }
         if (m.contentType == "device.contact-name" || m.contentType == "device.i2p-master") {
             ackPending(QString::fromStdString(m.pendingId));
             continue;
@@ -2542,6 +2549,19 @@ void SessionWorker::emitSettings()
     }
     emit accountSettings(
         session_->acceptCalls(), session_->sendReceipts(), session_->showPresence());
+}
+
+void SessionWorker::syncBotHosts(const QByteArray& hosts)
+{
+    if (!session_ || !session_->isPrimary()) {
+        return;
+    }
+    try {
+        session_->syncBotHosts(nlohmann::json::parse(hosts.toStdString()));
+    } catch (const std::exception& error) {
+        emit opDone(beginOp(tr("Servers for your other devices"), tr("Sending...")), false,
+            tr("Not sent: %1").arg(QString::fromUtf8(error.what())));
+    }
 }
 
 void SessionWorker::syncChatClear(const QString& peer)

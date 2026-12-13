@@ -39,6 +39,17 @@ void CoreAccount::loadBotHosts()
     emit events_.botHosts(storedBotHosts(accountDb()).toVariantList());
 }
 
+void CoreAccount::storeBotHosts(const QJsonArray& hosts)
+{
+    accountDb().putText(kBotHostsKey, QJsonDocument(hosts).toJson(QJsonDocument::Compact).toStdString());
+    emit events_.botHosts(hosts.toVariantList());
+}
+
+void CoreAccount::takeBotHosts(const QByteArray& hosts)
+{
+    storeBotHosts(QJsonDocument::fromJson(hosts).array());
+}
+
 void CoreAccount::saveBotHost(const QString& host, const QString& name)
 {
     QJsonArray hosts = storedBotHosts(accountDb());
@@ -54,8 +65,8 @@ void CoreAccount::saveBotHost(const QString& host, const QString& name)
     if (!found) {
         hosts.append(QJsonObject{{"host", host}, {"name", name}});
     }
-    accountDb().putText(kBotHostsKey, QJsonDocument(hosts).toJson(QJsonDocument::Compact).toStdString());
-    emit events_.botHosts(hosts.toVariantList());
+    storeBotHosts(hosts);
+    emit commands_.requestSyncBotHosts(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
 }
 
 void CoreAccount::forgetBotHost(const QString& host)
@@ -66,8 +77,8 @@ void CoreAccount::forgetBotHost(const QString& host)
             hosts.removeAt(at);
         }
     }
-    accountDb().putText(kBotHostsKey, QJsonDocument(hosts).toJson(QJsonDocument::Compact).toStdString());
-    emit events_.botHosts(hosts.toVariantList());
+    storeBotHosts(hosts);
+    emit commands_.requestSyncBotHosts(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
 }
 
 void CoreAccount::callBotHost(const QString& call, const QString& host, const QString& method, const QString& target,

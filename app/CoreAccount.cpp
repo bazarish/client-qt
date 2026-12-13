@@ -67,6 +67,7 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestDropChatFiles", QT_TR_NOOP("Withdrawing a chat's files")},
         {"requestAcceptContact", QT_TR_NOOP("Agreeing to a contact request")},
         {"requestEmitSettings", QT_TR_NOOP("Telling your other devices")},
+        {"requestSyncBotHosts", QT_TR_NOOP("Telling your other devices")},
         {"requestSyncRead", QT_TR_NOOP("Marking a chat read")},
         {"requestSyncChatPin", QT_TR_NOOP("Pinning a chat")},
         {"requestSyncChatClear", QT_TR_NOOP("Clearing a chat")},
@@ -240,6 +241,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         &SessionWorker::syncChatClear);
     connect(&commands_, &AccountCommands::requestEmitSettings, worker_,
         &SessionWorker::emitSettings);
+    connect(&commands_, &AccountCommands::requestSyncBotHosts, worker_, &SessionWorker::syncBotHosts);
+    connect(worker_, &SessionWorker::botHostsSynced, this, &CoreAccount::takeBotHosts);
     connect(&commands_, &AccountCommands::requestSendChatTimer, worker_,
         &SessionWorker::sendChatTimer);
     connect(&commands_, &AccountCommands::requestClearChatForEveryone, worker_,

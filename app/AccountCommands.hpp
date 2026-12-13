@@ -160,6 +160,7 @@ signals:
     void requestSyncRead(const QString& peer, qint64 sentAtMs);
     void requestSyncChatClear(const QString& peer);
     void requestEmitSettings();
+    void requestSyncBotHosts(const QByteArray& hosts);
     void requestClearChatForEveryone(const QString& peer);
     void requestSendChatTimer(const QString& peer, qint64 seconds);
     void requestAddByInvite(const QString& uri, const QString& intro, const QString& opId,

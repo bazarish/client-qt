@@ -14,6 +14,7 @@
 #include "TranscriptStore.hpp"
 
 #include <QHash>
+#include <QJsonArray>
 #include <QObject>
 #include <QSet>
 #include <QThread>
@@ -121,6 +122,8 @@ private:
     void searchCatalog(const QString& call, const QString& query);
     void forgetBotHost(const QString& host);
     void loadBotHosts();
+    void takeBotHosts(const QByteArray& hosts);
+    void storeBotHosts(const QJsonArray& hosts);
     void cancelLoginFetch(const QString& link);
     void showLoginFetchStage(const QString& op, const QString& link, client::FetchStage stage);
     void finishLoginFetch(const QString& op, const QString& link,
