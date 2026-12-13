@@ -23,7 +23,9 @@ Popup {
     property bool typing: false
     readonly property bool reacting: reactionPicker.visible
     property bool viewersShown: false
+    property real pull: 0
     readonly property bool paused: root.held || root.typing || root.reacting || root.viewersShown
+        || storyMenu.visible || swipe.active || root.pull > 0
     readonly property var kRefusalTexts: ({
         [Stories.kNotBuilt]: qsTr("Not published: the file cannot be read"),
         [Stories.kTooLarge]: qsTr("Not published: the file is too large"),
@@ -45,6 +47,7 @@ Popup {
     readonly property int kDownloadButton: 64
     readonly property int kSwipeClose: 80
     readonly property int kSwipeTurn: 60
+    readonly property int kPullMs: 180
     readonly property real kTapShare: 0.33
     readonly property real kScrim: 0.45
     readonly property int kReactionSize: 24
@@ -92,7 +95,7 @@ Popup {
 
     parent: Overlay.overlay
     x: 0
-    y: 0
+    y: root.pull
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
     modal: true
@@ -107,6 +110,12 @@ Popup {
         root.storyIndex = Stories.firstUnseen(groups[index])
         root.open()
         root.begin()
+    }
+    function dropAway() {
+        pullBack.stop()
+        pullAway.from = root.pull
+        pullAway.to = root.height
+        pullAway.start()
     }
     function begin() {
         root.elapsed = 0
@@ -144,7 +153,9 @@ Popup {
         root.begin()
     }
 
+    onAboutToShow: root.pull = 0
     onClosed: {
+        storyMenu.close()
         reactionPicker.close()
         player.stop()
         root.session.releaseMedia(player)
@@ -174,6 +185,23 @@ Popup {
                 root.begin()
             }
         }
+    }
+
+    NumberAnimation {
+        id: pullAway
+        target: root
+        property: "pull"
+        duration: root.kPullMs
+        easing.type: Easing.InCubic
+        onFinished: root.close()
+    }
+    NumberAnimation {
+        id: pullBack
+        target: root
+        property: "pull"
+        to: 0
+        duration: root.kPullMs
+        easing.type: Easing.OutCubic
     }
 
     Timer {
@@ -225,15 +253,27 @@ Popup {
             DragHandler {
                 id: swipe
                 target: null
+                // The viewer follows the finger, so its own coordinates move under the drag.
+                readonly property point travel: Qt.point(centroid.scenePosition.x - centroid.scenePressPosition.x,
+                    centroid.scenePosition.y - centroid.scenePressPosition.y)
+                onTravelChanged: {
+                    if (active && !pullAway.running) {
+                        root.pull = travel.y > Math.abs(travel.x) ? travel.y : 0
+                    }
+                }
                 onActiveChanged: {
                     if (active) {
+                        pullBack.stop()
                         return
                     }
-                    const dx = translation.x
-                    const dy = translation.y
+                    const dx = travel.x
+                    const dy = travel.y
                     if (dy > root.kSwipeClose && dy > Math.abs(dx)) {
-                        root.close()
-                    } else if (Math.abs(dx) > root.kSwipeTurn) {
+                        root.dropAway()
+                        return
+                    }
+                    pullBack.start()
+                    if (Math.abs(dx) > root.kSwipeTurn) {
                         root.turn(dx < 0 ? 1 : -1)
                     }
                 }

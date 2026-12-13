@@ -40,6 +40,8 @@ constexpr int kKeyboard = 300;
 constexpr double kHoverWhite = 0.15;
 constexpr double kColourSlack = 0.01;
 constexpr int kNameFont = 10;
+constexpr qreal kShortPull = 40;
+constexpr qreal kLongPull = 240;
 constexpr int kManyAuthors = 15;
 constexpr int kStripDrag = 200;
 constexpr int kWheelNotch = 120;
@@ -366,6 +368,7 @@ try {
     click(window, shownWithText(viewed, QStringLiteral("Seen by 2")));
     click(window, buttonWithIcon(viewed, QStringLiteral("more")));
     shoot(window, QStringLiteral("8-own-menu"));
+    CHECK(viewer->property("paused").toBool());
     QQuickItem* const deleteItem = shownWithText(window->contentItem(), QStringLiteral("Delete"));
     CHECK(deleteItem != nullptr);
     CHECK(deleteItem->mapToScene({}).x() > window->width() / 2.0);
@@ -376,8 +379,24 @@ try {
     CHECK(viewer->property("story").toMap().value(QStringLiteral("id")).toString() == QStringLiteral("m2"));
     CHECK(buttonWithIcon(viewed, QStringLiteral("down")) == nullptr);
     shoot(window, QStringLiteral("9-own-publishing"));
-    CHECK(QMetaObject::invokeMethod(viewer, "close"));
-    QTest::qWait(kSettleMs);
+    {
+        QPointingDevice* const finger = QTest::createTouchDevice();
+        const QPointF from(window->width() / 2.0, window->height() / 2.0);
+        QTest::touchEvent(window, finger).press(0, from.toPoint(), window);
+        for (int step = 1; step <= kDragSteps; ++step) {
+            QTest::touchEvent(window, finger).move(0, (from + QPointF(0, kShortPull * step / kDragSteps)).toPoint(), window);
+            QTest::qWait(kDragStepMs);
+        }
+        CHECK(viewer->property("y").toReal() > 0);
+        CHECK(viewer->property("paused").toBool());
+        QTest::touchEvent(window, finger).release(0, (from + QPointF(0, kShortPull)).toPoint(), window);
+        QTest::qWait(kSettleMs);
+        CHECK(viewer->property("opened").toBool());
+        CHECK(viewer->property("y").toReal() == 0);
+        CHECK(!viewer->property("paused").toBool());
+        touchDrag(window, finger, from, from + QPointF(0, kLongPull));
+        CHECK(!viewer->property("opened").toBool());
+    }
 
     CHECK(QMetaObject::invokeMethod(chats, "showStory", Q_ARG(QVariant, QStringLiteral("c1"))));
     QTest::qWait(kSettleMs);
