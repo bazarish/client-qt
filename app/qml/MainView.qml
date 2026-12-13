@@ -337,6 +337,5 @@ Item {
     }
     UnlockDialog {
         id: unlockDialog
-        anchors.centerIn: Overlay.overlay
     }
 }

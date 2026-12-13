@@ -161,17 +161,11 @@ Item {
         onAccepted: { root.pendingBackupFile = selectedFile; backupPassDialog.open() }
     }
 
-    Dialog {
+    KeyboardDialog {
         id: backupPassDialog
-        bottomMargin: activeFocus ? App.keyboardInset : 0
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
-        focus: true
         title: qsTr("Backup password")
         onAccepted: App.importAccount(nameField.text.trim(), root.pendingBackupFile,
             backupPass.text, passField.text)
-        background: DialogFrame { }
         header: WindowHeader {
             title: backupPassDialog.title
             showClose: false

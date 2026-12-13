@@ -454,6 +454,7 @@ if(Qt6_FOUND)
             app/qml/components/BotFact.qml
             app/qml/components/BotConfirm.qml
             app/qml/components/BotAskText.qml
+            app/qml/components/KeyboardDialog.qml
             app/qml/components/BotMarkupText.qml
             app/qml/components/CameraSheet.qml
             app/qml/components/QrScanSheet.qml

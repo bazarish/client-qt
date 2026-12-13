@@ -4,13 +4,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Bazarish
 
-Dialog {
+KeyboardDialog {
     id: dialog
     property string accountId: ""
-    bottomMargin: activeFocus ? App.keyboardInset : 0
-    modal: true
-    width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
-    focus: true
     closePolicy: Popup.CloseOnEscape
 
     function ask(id) {
@@ -41,7 +37,6 @@ Dialog {
         App.cancelUnlock()
     }
     onOpened: field.forceActiveFocus()
-    background: DialogFrame { }
     header: WindowHeader {
         title: dialog.title
         showClose: false

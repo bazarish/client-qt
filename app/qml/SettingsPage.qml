@@ -802,17 +802,10 @@ WindowPopup {
             text: qsTr("You and your contacts see the generated picture again")
         }
     }
-    Dialog {
+    KeyboardDialog {
         id: renameSelfDialog
-        bottomMargin: activeFocus ? App.keyboardInset : 0
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        focus: true
-        // Without a width of its own the dialog grows to fit its text on one line.
-        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
         title: qsTr("Change name")
         onAccepted: if (root.session) root.session.setDisplayName(renameSelfField.text)
-        background: DialogFrame { }
         header: WindowHeader {
             title: renameSelfDialog.title
             showClose: false
@@ -841,18 +834,13 @@ WindowPopup {
         }
     }
 
-    Dialog {
+    KeyboardDialog {
         id: statusDialog
-        readonly property string entered: statusField.text.trim()
-        readonly property bool fits: root.session !== null && root.session.statusFits(statusField.text)
-        bottomMargin: activeFocus ? App.keyboardInset : 0
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        focus: true
-        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
+        readonly property string typed: statusField.text + statusField.preeditText
+        readonly property string entered: statusDialog.typed.trim()
+        readonly property bool fits: root.session !== null && root.session.statusFits(statusDialog.typed)
         title: qsTr("Your status")
         onAccepted: if (root.session) root.session.setStatus(statusField.text)
-        background: DialogFrame { }
         header: WindowHeader {
             title: statusDialog.title
             showClose: false
@@ -888,17 +876,11 @@ WindowPopup {
         }
     }
 
-    Dialog {
+    KeyboardDialog {
         id: exportPassDialog
-        bottomMargin: activeFocus ? App.keyboardInset : 0
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
-        focus: true
         title: qsTr("Backup password")
         onAccepted: root.session.exportAccount(
             root.pendingExportFile, exportPass.text, root.pendingExportPrimary)
-        background: DialogFrame { }
         header: WindowHeader {
             title: exportPassDialog.title
             showClose: false
@@ -908,15 +890,9 @@ WindowPopup {
             background: Rectangle { radius: 8; color: Theme.surface; border.color: exportPass.activeFocus ? Theme.accent : Theme.border } }
     }
 
-    Dialog {
+    KeyboardDialog {
         id: passwordDialog
-        bottomMargin: activeFocus ? App.keyboardInset : 0
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
-        focus: true
         title: qsTr("Database password")
-        background: DialogFrame { }
         header: WindowHeader {
             title: passwordDialog.title
             showClose: false

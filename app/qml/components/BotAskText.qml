@@ -4,7 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Bazarish
 
-Dialog {
+KeyboardDialog {
     id: root
     property string heading: ""
     property string label: ""
@@ -12,6 +12,7 @@ Dialog {
     property var action: null
     property bool allowEmpty: false
     property bool secret: false
+    readonly property bool filled: root.allowEmpty || (field.text + field.inputField.preeditText).trim().length > 0
 
     function ask(title, label, value, acceptText, action) {
         root.heading = title
@@ -22,18 +23,13 @@ Dialog {
         root.open()
     }
 
-    anchors.centerIn: Overlay.overlay
-    modal: true
-    focus: true
-    width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
-    background: DialogFrame { }
     header: WindowHeader {
         title: root.heading
         showClose: false
     }
     footer: DialogButtons {
         acceptText: root.acceptText
-        acceptEnabled: root.allowEmpty || field.text.trim().length > 0
+        acceptEnabled: root.filled
         onAccepted: root.accept()
         onRejected: root.reject()
     }
@@ -54,7 +50,7 @@ Dialog {
             Layout.margins: 14
             label: root.label
             echoMode: root.secret ? TextInput.Password : TextInput.Normal
-            inputField.onAccepted: if (root.allowEmpty || field.text.trim().length > 0) { root.accept() }
+            inputField.onAccepted: if (root.filled) { root.accept() }
         }
     }
 }

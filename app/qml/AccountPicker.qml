@@ -167,7 +167,6 @@ Item {
 
     UnlockDialog {
         id: passDialog
-        anchors.centerIn: parent
         title: qsTr("Unlock account")
     }
 
