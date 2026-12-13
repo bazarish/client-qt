@@ -9088,6 +9088,42 @@
       "es": "En cola",
       "zh": "排队中",
       "ar": "في قائمة الانتظار"
+    },
+    "Name or description": {
+      "ru": "Название или описание",
+      "es": "Nombre o descripción",
+      "zh": "名称或描述",
+      "ar": "الاسم أو الوصف"
+    },
+    "Find": {
+      "ru": "Найти",
+      "es": "Buscar",
+      "zh": "查找",
+      "ar": "بحث"
+    },
+    "Search bots and groups": {
+      "ru": "Поиск ботов и групп",
+      "es": "Buscar bots y grupos",
+      "zh": "搜索机器人和群组",
+      "ar": "البحث عن الروبوتات والمجموعات"
+    },
+    "No catalog node is known yet": {
+      "ru": "Пока не известен ни один узел каталога",
+      "es": "Aún no se conoce ningún nodo del catálogo",
+      "zh": "尚不知道任何目录节点",
+      "ar": "لا تُعرف أي عقدة فهرس بعد"
+    },
+    "No catalog node answers": {
+      "ru": "Узлы каталога не отвечают",
+      "es": "Ningún nodo del catálogo responde",
+      "zh": "没有目录节点响应",
+      "ar": "لا تستجيب أي عقدة فهرس"
+    },
+    "Type at least 2 characters per word": {
+      "ru": "Не меньше 2 символов в слове",
+      "es": "Al menos 2 caracteres por palabra",
+      "zh": "每个词至少 2 个字符",
+      "ar": "حرفان على الأقل في كل كلمة"
     }
   }
 }

@@ -166,6 +166,7 @@ signals:
     void loginSendState(
         const QString& challenge, int phase, const QString& status, qint64 startedAtMs);
     void botHosts(const QVariantList& hosts);
+    void catalogFound(const QString& call, const QVariantList& hits, const QString& problem);
     void botHostAnswered(const QString& call, int status, const QString& contentType, const QByteArray& body,
         const QString& problem);
     void loginFetchState(

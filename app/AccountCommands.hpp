@@ -46,6 +46,7 @@ signals:
     void callBotHost(const QString& call, const QString& host, const QString& method, const QString& target,
         const QString& contentType, const QByteArray& body);
     void saveBotHost(const QString& host, const QString& name);
+    void searchCatalog(const QString& call, const QString& query);
     void forgetBotHost(const QString& host);
     void cancelLoginFetch(const QString& link);
     void markRead(const QString& peer, qint64 id, const QString& e2eId, qint64 sentAtMs);

@@ -8,7 +8,8 @@ WindowPopup {
     id: root
     property var session: null
     property bool showingBots: false
-    hugsContent: !root.showingBots
+    property bool showingSearch: false
+    hugsContent: !root.showingBots && !root.showingSearch
 
     margins: Theme.spacing
     bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
@@ -46,6 +47,7 @@ WindowPopup {
         errorText = ""
         targetText.text = ""
         root.showingBots = false
+        root.showingSearch = false
     }
 
     function openAlias(alias) {
@@ -108,9 +110,16 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: root.showingBots ? qsTr("Bots and groups") : qsTr("New chat")
-            showBack: root.showingBots
-            onBackClicked: root.showingBots = false
+            title: root.showingSearch ? qsTr("Search bots and groups")
+                : (root.showingBots ? qsTr("Bots and groups") : qsTr("New chat"))
+            showBack: root.showingBots || root.showingSearch
+            onBackClicked: {
+                if (root.showingSearch) {
+                    root.showingSearch = false
+                } else {
+                    root.showingBots = false
+                }
+            }
             onCloseClicked: root.close()
             IconButton {
                 visible: !root.showingBots
@@ -119,16 +128,44 @@ WindowPopup {
                 onClicked: root.showingBots = true
             }
             IconButton {
-                visible: root.showingBots
+                visible: root.showingBots && !root.showingSearch
+                iconName: "search"
+                Accessible.name: qsTr("Search bots and groups")
+                onClicked: {
+                    root.showingSearch = true
+                    searchPane.focusField()
+                }
+            }
+            IconButton {
+                visible: root.showingBots && !root.showingSearch
                 iconName: "plus"
                 Accessible.name: qsTr("Connect a server")
                 onClicked: hostsList.connectServer()
             }
         }
 
+        CatalogSearchPane {
+            id: searchPane
+            visible: root.showingSearch
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            session: root.session
+            onChosen: function(invite) {
+                root.showingSearch = false
+                root.showingBots = false
+                const known = root.session ? root.session.contactFor(invite) : ""
+                if (known.length > 0) {
+                    root.close()
+                    root.session.openConversation(known)
+                    return
+                }
+                targetText.text = invite
+            }
+        }
+
         BotHostsList {
             id: hostsList
-            visible: root.showingBots
+            visible: root.showingBots && !root.showingSearch
             Layout.fillWidth: true
             Layout.fillHeight: true
             session: root.session

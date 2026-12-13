@@ -124,6 +124,7 @@ if(Qt6_FOUND)
         app/CoreCalls.cpp
         app/CoreChats.cpp
         app/CoreBotHosts.cpp
+        app/CoreCatalog.cpp
         app/CoreContacts.cpp
         app/CoreSending.cpp
         app/CoreTransfers.cpp
@@ -383,6 +384,7 @@ if(Qt6_FOUND)
             app/qml/AliasesPage.qml
             app/qml/AliasWalletWindow.qml
             app/qml/BotHostsList.qml
+            app/qml/CatalogSearchPane.qml
             app/qml/BotHostRow.qml
             app/qml/BotHostConnectWindow.qml
             app/qml/BotHostWindow.qml
@@ -716,6 +718,17 @@ if(Qt6_FOUND)
         target_compile_options(TestAliasesUi PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestAliasesUi COMMAND TestAliasesUi)
         set_tests_properties(TestAliasesUi PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
+
+        add_executable(TestCatalogUi tests/TestCatalogUi.cpp)
+        target_compile_definitions(TestCatalogUi PRIVATE
+            BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
+            BAZARISH_CATALOG_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/CatalogUiStubs")
+        target_link_libraries(TestCatalogUi PRIVATE bazarish_test_util
+            Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
+        target_compile_options(TestCatalogUi PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestCatalogUi COMMAND TestCatalogUi)
+        set_tests_properties(TestCatalogUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
         add_executable(TestStoriesUi tests/TestStoriesUi.cpp)

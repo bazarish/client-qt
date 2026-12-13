@@ -278,6 +278,7 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         emit botHostsChanged();
     });
     connect(&events_, &AccountEvents::botHostAnswered, this, &SessionController::answerBotHost);
+    connect(&events_, &AccountEvents::catalogFound, this, &SessionController::catalogResult);
     connect(&events_, &AccountEvents::recentEmoji, this, [this](const QStringList& recent) {
         recentEmoji_ = recent;
         emit recentEmojiChanged();

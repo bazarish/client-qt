@@ -533,6 +533,7 @@ public:
     Q_INVOKABLE void signLogin(const QString& challenge);
     Q_INVOKABLE void sendLogin(const QString& challenge);
     Q_INVOKABLE void fetchLogin(const QString& link);
+    Q_INVOKABLE QString searchCatalog(const QString& query);
     Q_INVOKABLE QString callBotHost(const QString& host, const QString& method, const QString& target,
         const QJsonValue& json = QJsonValue(QJsonValue::Null));
     Q_INVOKABLE QString downloadFromBotHost(const QString& host, const QString& method, const QString& target,
@@ -642,6 +643,7 @@ public:
 signals:
     void botHostsChanged();
     void botHostAnswer(const QString& call, int status, const QVariant& data, const QString& problem);
+    void catalogResult(const QString& call, const QVariantList& hits, const QString& problem);
     void botHostUploadProgress(const QString& call, qint64 sent, qint64 total);
     void recentReactionsChanged();
     void recentEmojiChanged();

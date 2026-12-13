@@ -356,6 +356,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::sendLogin, this, &CoreAccount::sendLogin);
     connect(&commands_, &AccountCommands::fetchLogin, this, &CoreAccount::fetchLogin);
     connect(&commands_, &AccountCommands::callBotHost, this, &CoreAccount::callBotHost);
+    connect(&commands_, &AccountCommands::searchCatalog, this, &CoreAccount::searchCatalog);
     connect(&commands_, &AccountCommands::saveBotHost, this, &CoreAccount::saveBotHost);
     connect(&commands_, &AccountCommands::forgetBotHost, this, &CoreAccount::forgetBotHost);
     connect(&commands_, &AccountCommands::cancelLoginFetch, this, &CoreAccount::cancelLoginFetch);

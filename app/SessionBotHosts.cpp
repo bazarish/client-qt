@@ -49,6 +49,13 @@ bool isPicture(const QString& contentType)
 
 }  // namespace
 
+QString SessionController::searchCatalog(const QString& query)
+{
+    const QString call = QString::number(++botHostCallSeq_);
+    emit commands_.searchCatalog(call, query);
+    return call;
+}
+
 QString SessionController::callBotHost(
     const QString& host, const QString& method, const QString& target, const QJsonValue& json)
 {

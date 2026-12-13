@@ -1,0 +1,182 @@
+// Bazarish project (c) 2026
+#include "TestUtil.hpp"
+
+#include <QDir>
+#include <QFile>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QVariantMap>
+
+#include <algorithm>
+
+namespace {
+
+constexpr int kSettleMs = 300;
+constexpr char kFingerprint[] = "abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrst";
+constexpr char kInvite[] = "https://bazari.sh/#c?x";
+
+QList<QQuickItem*> descendants(QQuickItem* root)
+{
+    QList<QQuickItem*> found;
+    for (QQuickItem* const child : root->childItems()) {
+        found << child << descendants(child);
+    }
+    return found;
+}
+
+bool showsText(QQuickItem* root, const QString& text)
+{
+    const QList<QQuickItem*> items = descendants(root);
+    return std::any_of(items.begin(), items.end(), [&](QQuickItem* const item) {
+        if (item->property("text").toString() != text) {
+            return false;
+        }
+        for (QQuickItem* up = item; up != nullptr && up != root; up = up->parentItem()) {
+            if (!up->isVisible()) {
+                return false;
+            }
+        }
+        return true;
+    });
+}
+
+QQuickItem* rowNamed(QQuickItem* root, const QString& name)
+{
+    for (QQuickItem* const item : descendants(root)) {
+        if (item->property("modelData").toMap().value(QStringLiteral("name")).toString() == name) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
+QVariantMap hit(const QString& name, const QStringList& aliases, const QString& about)
+{
+    return {{QStringLiteral("kind"), QStringLiteral("group")}, {QStringLiteral("name"), name},
+        {QStringLiteral("about"), about}, {QStringLiteral("invite"), QString::fromLatin1(kInvite)},
+        {QStringLiteral("aliases"), aliases}, {QStringLiteral("fingerprint"), QString::fromLatin1(kFingerprint)}};
+}
+
+void answer(QObject* session, const QString& call, const QVariantList& hits, const QString& problem)
+{
+    CHECK(QMetaObject::invokeMethod(session, "catalogResult", Q_ARG(QString, call), Q_ARG(QVariant, QVariant(hits)),
+        Q_ARG(QString, problem)));
+    QTest::qWait(kSettleMs);
+}
+
+}  // namespace
+
+int main(int argc, char** argv)
+try {
+    QGuiApplication app(argc, argv);
+    const QString qmlDir = QStringLiteral(BAZARISH_QML_DIR);
+    const QString stubDir = QStringLiteral(BAZARISH_CATALOG_STUBS);
+
+    const QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("Bazarish"));
+    CHECK(QDir().mkpath(module));
+    QString qmldir = QStringLiteral("module Bazarish\n");
+    const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
+    QStringList reals{QStringLiteral("Theme.qml"), QStringLiteral("CatalogSearchPane.qml")};
+    for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
+        reals << QStringLiteral("components/") + name;
+    }
+    for (const QString& real : reals) {
+        const QString name = real.section('/', -1);
+        if (stubs.contains(name)) {
+            continue;
+        }
+        CHECK(QFile::copy(qmlDir + '/' + real, module + '/' + name));
+        const QString type = name.chopped(4);
+        qmldir += (type == QStringLiteral("Theme") ? QStringLiteral("singleton ") : QString()) + type
+            + QStringLiteral(" 1.0 ") + name + '\n';
+    }
+    for (const QString& name : stubs) {
+        if (name == QStringLiteral("Scene.qml")) {
+            CHECK(QFile::copy(stubDir + '/' + name, dir.filePath(name)));
+            continue;
+        }
+        CHECK(QFile::copy(stubDir + '/' + name, module + '/' + name));
+        const QString type = name.chopped(4);
+        qmldir += QStringLiteral("singleton ") + type + QStringLiteral(" 1.0 ") + name + '\n';
+    }
+    QFile qmldirFile(module + QStringLiteral("/qmldir"));
+    CHECK(qmldirFile.open(QIODevice::WriteOnly));
+    CHECK(qmldirFile.write(qmldir.toUtf8()) == qmldir.toUtf8().size());
+    qmldirFile.close();
+
+    QQmlApplicationEngine engine;
+    engine.addImportPath(dir.path());
+    engine.load(QUrl::fromLocalFile(dir.filePath(QStringLiteral("Scene.qml"))));
+    CHECK(engine.rootObjects().size() == 1);
+    auto* const window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    CHECK(window != nullptr);
+    CHECK(QTest::qWaitForWindowExposed(window));
+    QObject* const session = window->findChild<QObject*>(QStringLiteral("session"));
+    auto* const pane = window->findChild<QQuickItem*>(QStringLiteral("pane"));
+    CHECK(session != nullptr && pane != nullptr);
+
+    CHECK(QMetaObject::invokeMethod(pane, "search"));
+    CHECK(session->property("calls").toInt() == 0);
+
+    QQuickItem* field = nullptr;
+    for (QQuickItem* const item : descendants(pane)) {
+        if (item->inherits("QQuickTextField")) {
+            field = item;
+        }
+    }
+    CHECK(field != nullptr);
+    field->setProperty("text", QStringLiteral("  tea club "));
+    CHECK(QMetaObject::invokeMethod(pane, "search"));
+    CHECK(session->property("asked").toString() == QStringLiteral("tea club"));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(pane, QStringLiteral("Searching...")));
+    CHECK(QMetaObject::invokeMethod(pane, "search"));
+    CHECK(session->property("calls").toInt() == 1);
+
+    answer(session, QStringLiteral("0"), {hit(QStringLiteral("Stale"), {}, {})}, {});
+    CHECK(rowNamed(pane, QStringLiteral("Stale")) == nullptr);
+
+    answer(session, QStringLiteral("1"),
+        {hit(QStringLiteral("Tea club"), {QStringLiteral("tea"), QStringLiteral("greentea-leaf")},
+             QStringLiteral("Green and black")),
+            hit(QStringLiteral("Chess"), {}, {})},
+        {});
+    CHECK(!showsText(pane, QStringLiteral("Searching...")));
+    QQuickItem* const tea = rowNamed(pane, QStringLiteral("Tea club"));
+    CHECK(tea != nullptr && rowNamed(pane, QStringLiteral("Chess")) != nullptr);
+    CHECK(showsText(tea, QStringLiteral("!tea")));
+    CHECK(showsText(tea, QStringLiteral("!greentea-leaf")));
+    CHECK(showsText(tea, QStringLiteral("Green and black")));
+    CHECK(showsText(tea, QStringLiteral("abcd efgh ... mnop qrst")));
+    CHECK(QMetaObject::invokeMethod(tea, "clicked"));
+    CHECK(pane->property("picked").toString() == QString::fromLatin1(kInvite));
+
+    CHECK(QMetaObject::invokeMethod(pane, "search"));
+    answer(session, QStringLiteral("2"), {}, {});
+    CHECK(showsText(pane, QStringLiteral("Nothing found")));
+
+    CHECK(QMetaObject::invokeMethod(pane, "search"));
+    answer(session, QStringLiteral("3"), {}, QStringLiteral("No catalog node answers"));
+    CHECK(showsText(pane, QStringLiteral("No catalog node answers")));
+    CHECK(!showsText(pane, QStringLiteral("Nothing found")));
+
+    if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
+        CHECK(QMetaObject::invokeMethod(pane, "search"));
+        answer(session, QStringLiteral("4"),
+            {hit(QStringLiteral("Tea club"), {QStringLiteral("tea"), QStringLiteral("greentea-leaf")},
+                 QStringLiteral("Green and black tea, every evening")),
+                hit(QStringLiteral("Chess"), {}, QStringLiteral("Blitz"))},
+            {});
+        CHECK(window->grabWindow().save(shots + QStringLiteral("/catalog.png")));
+    }
+    return 0;
+} catch (...) {
+    return testutil::failed();
+}
