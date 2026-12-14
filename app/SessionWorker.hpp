@@ -37,10 +37,18 @@ namespace bazarish::app {
 
 struct ResolvedContactAddQueue;
 struct AliasErrandQueue;
+class SessionWorker;
+
+struct SessionPostHold {
+    std::mutex guard;
+    // ownership: allowed - cleared under the guard before the worker goes away.
+    std::atomic<SessionWorker*> target{nullptr};
+};
 
 class SessionWorker : public QObject {
     Q_OBJECT
 public:
+    SessionWorker();
     ~SessionWorker() override;
 
     bool event(QEvent* event) override;
@@ -386,6 +394,8 @@ private:
     Q_INVOKABLE void drainAliasErrands();
     std::unique_ptr<bazarish::client::Session> session_;
     std::mutex sessionLife_;
+    const std::shared_ptr<SessionPostHold> postHold_;
+    void releasePostHold();
     std::shared_ptr<ResolvedContactAddQueue> resolvedAdds_;
     std::shared_ptr<AliasErrandQueue> aliasErrands_;
     bool aliasErrandRunning_ = false;

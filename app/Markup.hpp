@@ -38,7 +38,13 @@ struct Colors {
 
 std::vector<Run> parse(const QString& text, const QStringList& mentionNames);
 
-QString toHtml(const QString& text, const Colors& colors, const QStringList& mentionNames = {});
+enum class SendRuns {
+    eLinks,
+    eText,
+};
+
+QString toHtml(const QString& text, const Colors& colors, const QStringList& mentionNames = {},
+    SendRuns sendRuns = SendRuns::eLinks);
 
 QString toPlain(const QString& text);
 

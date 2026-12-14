@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <stdexcept>
 #include <system_error>
 #include <thread>
 
@@ -35,7 +36,9 @@ MediaSource::MediaSource(std::shared_ptr<const client::FileVault> vault, std::fi
     , size_(size)
     , cipher_(std::in_place, key)
 {
-    QIODevice::open(QIODevice::ReadOnly);
+    if (!QIODevice::open(QIODevice::ReadOnly)) {
+        throw std::runtime_error("a media source could not be opened");
+    }
 }
 
 MediaSource::MediaSource(std::filesystem::path file, std::shared_ptr<const client::FileVault> vault,
@@ -46,7 +49,9 @@ MediaSource::MediaSource(std::filesystem::path file, std::shared_ptr<const clien
     , note_(std::move(note))
     , size_(size)
 {
-    QIODevice::open(QIODevice::ReadOnly);
+    if (!QIODevice::open(QIODevice::ReadOnly)) {
+        throw std::runtime_error("a media source could not be opened");
+    }
 }
 
 MediaSource::MediaSource(QByteArray carried, QObject* parent)
@@ -54,7 +59,9 @@ MediaSource::MediaSource(QByteArray carried, QObject* parent)
     , size_(carried.size())
     , carried_(std::move(carried))
 {
-    QIODevice::open(QIODevice::ReadOnly);
+    if (!QIODevice::open(QIODevice::ReadOnly)) {
+        throw std::runtime_error("a media source could not be opened");
+    }
 }
 
 qint64 MediaSource::have() const

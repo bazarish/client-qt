@@ -693,10 +693,7 @@ WindowPopup {
             color: Theme.textDim
             padding: 14
             text: qsTr("Over SAM:") + "\n- "
-                + qsTr("files and videos over %1 KiB and folders are neither sent nor received").arg(App.maxMediaKiB)
-                + "\n- " + qsTr("video stories are neither published nor shown")
-                + "\n- " + qsTr("torrents and the seeder do not run")
-                + "\n- " + qsTr("the proxy and the private reseed belong to the router")
+                + qsTr("the proxy and the private reseed belong to the router")
                 + "\n- " + qsTr("the router window shows no network counters")
         }
     }

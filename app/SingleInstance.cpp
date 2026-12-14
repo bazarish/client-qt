@@ -63,7 +63,9 @@ bool SingleInstance::claim()
     }
     server_ = std::make_unique<QLocalServer>();
     server_->setSocketOptions(QLocalServer::UserAccessOption);
-    QLocalServer::removeServer(socketName());
+    if (!QLocalServer::removeServer(socketName())) {
+        bazarish::log::warn("a stale hand-over socket could not be removed");
+    }
     if (!server_->listen(socketName())) {
         bazarish::log::warn("another copy will not be able to hand over: {}",
             server_->errorString().toStdString());

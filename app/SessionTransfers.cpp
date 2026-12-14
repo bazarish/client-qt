@@ -309,8 +309,8 @@ void SessionController::showInFolder(const QString& path) const
         }
         return;
     }
-    if (!(info.isFile() ? QDesktopServices::openUrl(QUrl::fromLocalFile(info.absoluteFilePath())) : showDownloads())) {
-        bazarish::log::warn("nothing on the phone opened a saved file or Downloads");
+    if (!showDownloads()) {
+        bazarish::log::warn("nothing on the phone opened Downloads");
     }
     return;
 #endif
@@ -329,8 +329,8 @@ void SessionController::showInFolder(const QString& path) const
     }
 #endif
     const QString dir = info.absolutePath();
-    if (!dir.isEmpty()) {
-        QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+    if (!dir.isEmpty() && !QDesktopServices::openUrl(QUrl::fromLocalFile(dir))) {
+        bazarish::log::warn("nothing opened the folder of a saved file");
     }
 }
 

@@ -548,7 +548,8 @@ QString linksHtml(const QString& text)
     return out;
 }
 
-QString toHtml(const QString& text, const Colors& colors, const QStringList& mentionNames)
+QString toHtml(const QString& text, const Colors& colors, const QStringList& mentionNames,
+    const SendRuns sendRuns)
 {
     QString out;
     for (const Run& run : parse(text, mentionNames)) {
@@ -571,19 +572,21 @@ QString toHtml(const QString& text, const Colors& colors, const QStringList& men
         if (run.strike) {
             body = QLatin1String("<s>") + body + QLatin1String("</s>");
         }
-        if (run.action == Action::eNone) {
+        const Action action
+            = run.action == Action::eSend && sendRuns == SendRuns::eText ? Action::eNone : run.action;
+        if (action == Action::eNone) {
             out += body;
             continue;
         }
-        if (run.action == Action::eMention) {
+        if (action == Action::eMention) {
             out += QLatin1String("<span style=\"color:") + colors.mention
                 + QLatin1String(";font-weight:600;\">") + body + QLatin1String("</span>");
             continue;
         }
         QString style = QLatin1String("color:") + colors.action + QLatin1String(";");
-        style += run.action == Action::eLink ? QLatin1String("text-decoration:underline;")
-                                             : QLatin1String("text-decoration:none;");
-        if (run.action != Action::eLink) {
+        style += action == Action::eLink ? QLatin1String("text-decoration:underline;")
+                                         : QLatin1String("text-decoration:none;");
+        if (action != Action::eLink) {
             style += QLatin1String("background-color:") + colors.chip + QLatin1String(";");
         }
         out += QLatin1String("<a href=\"") + href(run) + QLatin1String("\" style=\"") + style

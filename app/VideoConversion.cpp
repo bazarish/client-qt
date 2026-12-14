@@ -63,6 +63,9 @@ VideoConversion::VideoConversion(const QString& from, const QString& name, const
 VideoConversion::~VideoConversion()
 {
     worker_.request_stop();
+    if (worker_.joinable()) {
+        worker_.join();
+    }
 }
 
 void VideoConversion::start()

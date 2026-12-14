@@ -301,7 +301,9 @@ void AppController::changePassphrase(const QString& id, const QString& passphras
     }
     // The core re-encrypts the database only once this window has let go of it.
     connect(ctrl, &QObject::destroyed, this,
-        [this, id, passphrase]() { emit commands_.changePassphrase(id, passphrase); });
+        [this, id, held = passphrase]() mutable {
+            emit commands_.changePassphrase(id, std::exchange(held, QString()));
+        });
     endSession(id);
 }
 
@@ -1156,12 +1158,12 @@ bool AppController::clipboardOffersPaste(const bool pictures) const
 
 QString AppController::markupHtml(const QString& text, const QColor& actionColor,
     const QColor& chipColor, const QColor& codeColor, const QColor& codeTextColor,
-    const QStringList& mentionNames, const QColor& mentionColor) const
+    const QStringList& mentionNames, const QColor& mentionColor, const bool sendLinks) const
 {
     return markup::toHtml(text,
         markup::Colors{actionColor.name(), chipColor.name(), codeColor.name(),
             codeTextColor.name(), mentionColor.name()},
-        mentionNames);
+        mentionNames, sendLinks ? markup::SendRuns::eLinks : markup::SendRuns::eText);
 }
 
 QString AppController::markupPlain(const QString& text) const

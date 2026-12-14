@@ -230,10 +230,17 @@ public final class Shade {
     }
 
     public static void notifyMessage(String account, String peer, String title, String body,
-            boolean reaction, String markReadLabel) {
-        Notification.Builder built = new Notification.Builder(
-                app, reaction ? CHANNEL_REACTIONS : messagesChannel())
+            boolean reaction, String markReadLabel, String lockScreenTitle) {
+        String channel = reaction ? CHANNEL_REACTIONS : messagesChannel();
+        Notification onLockScreen = new Notification.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(lockScreenTitle)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .build();
+        Notification.Builder built = new Notification.Builder(app, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setPublicVersion(onLockScreen)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(new Notification.BigTextStyle().bigText(body))
@@ -255,7 +262,9 @@ public final class Shade {
         }
         app.getSystemService(NotificationManager.class)
             .notify(account + "/" + peer, MESSAGE_ID, shown);
-        wakeScreen();
+        if (mayInterrupt(channel)) {
+            wakeScreen();
+        }
     }
 
     // A message lights a sleeping screen for a moment, as a phone call's would.

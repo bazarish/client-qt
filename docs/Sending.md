@@ -57,7 +57,7 @@ starts every 30 s.
 | Outbound destination, per correspondent: longest life | 3600 s |
 | Outbound destination, per correspondent: closed after no delivery for | 600 s |
 | Warm destination pool | 2 destinations, 3 tunnels each |
-| Warm torrent pool | 2 torrent destinations, on the public trackers and the DHT |
+| Warm torrent pool | 2 torrent destinations, on the public trackers |
 | Call signal worth sending for | 60 s after it was written |
 
 An outbound destination is replaced at least hourly, so no long-lived set of

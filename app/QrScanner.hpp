@@ -40,7 +40,6 @@ private:
     struct Destroy {
         void operator()(quirc* decoder) const;
     };
-    // Its last reader is waited for in the destructor, before this goes.
     std::unique_ptr<quirc, Destroy> decoder_;
     int width_ = 0;
     int height_ = 0;

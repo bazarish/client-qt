@@ -22,6 +22,7 @@
 #include "ServiceSchedule.hpp"
 #include "MessageTypes.hpp"
 #include "Session.hpp"
+#include "PostIfHeld.hpp"
 
 #include <bazarish/Clock.hpp>
 #include <bazarish/Crypto.hpp>
@@ -419,34 +420,53 @@ FarSide cardStepSide(const bazarish::client::Session::CardStep step)
     throw std::logic_error("no far side for this card step");
 }
 
-bazarish::client::DeliveryWatch watchFor(SessionWorker& owner, const qint64 localId)
+void postToWorker(SessionPostHold& hold, std::function<void(SessionWorker&)> action)
+{
+    if (!postIfHeld(hold.guard, hold.target, std::move(action))) {
+        bazarish::log::warn("a background result did not reach the session worker");
+    }
+}
+
+// Emits from the calling thread, as a watch reports in step with the send it belongs to.
+void withHeldWorker(SessionPostHold& hold, const std::function<void(SessionWorker&)>& action)
+{
+    const std::lock_guard<std::mutex> lock(hold.guard);
+    // ownership: allowed - read under the guard its holder clears it with
+    SessionWorker* const worker = hold.target.load();
+    if (worker != nullptr) {
+        action(*worker);
+    }
+}
+
+bazarish::client::DeliveryWatch watchFor(
+    const std::shared_ptr<SessionPostHold>& hold, const qint64 localId)
 {
     bazarish::client::DeliveryWatch watch;
-    const QPointer<SessionWorker> worker(&owner);
-    watch.onPhase = [worker, localId](const std::string& phase) {
-        if (worker.isNull()) {
-            return;
-        }
-        if (phase == bazarish::client::kPhaseOffline) {
-            emit worker->sendProgress(localId, DeliveryStatus::Queued);
-        } else if (phase == bazarish::client::kPhasePreparing || phase == bazarish::client::kPhaseDialing
-            || phase == bazarish::client::kPhaseWaiting) {
-            emit worker->sendProgress(localId, DeliveryStatus::Delivering);
-        }
-        emit worker->sendPhase(localId, QString::fromStdString(phase));
+    watch.onPhase = [hold, localId](const std::string& phase) {
+        withHeldWorker(*hold, [localId, &phase](SessionWorker& worker) {
+            if (phase == bazarish::client::kPhaseOffline) {
+                emit worker.sendProgress(localId, DeliveryStatus::Queued);
+            } else if (phase == bazarish::client::kPhasePreparing
+                || phase == bazarish::client::kPhaseDialing
+                || phase == bazarish::client::kPhaseWaiting) {
+                emit worker.sendProgress(localId, DeliveryStatus::Delivering);
+            }
+            emit worker.sendPhase(localId, QString::fromStdString(phase));
+        });
     };
     watch.onOutcome
-        = [worker, localId](const bazarish::client::OutboundCourier::Outcome& outcome) {
-              if (worker.isNull()) {
-                  return;
-              }
-              QMetaObject::invokeMethod(worker, "refreshContacts", Qt::QueuedConnection);
-              if (outcome.stored) {
-                  emit worker->sendProgress(localId, DeliveryStatus::AtRecipientServer);
-                  emit worker->sendResult(localId, true, {});
-                  return;
-              }
-              emit worker->sendResult(localId, false, refusalText(outcome));
+        = [hold, localId](const bazarish::client::OutboundCourier::Outcome& outcome) {
+              withHeldWorker(*hold, [localId, &outcome](SessionWorker& worker) {
+                  if (!QMetaObject::invokeMethod(&worker, "refreshContacts", Qt::QueuedConnection)) {
+                      bazarish::log::warn("contacts were not refreshed after a delivery");
+                  }
+                  if (outcome.stored) {
+                      emit worker.sendProgress(localId, DeliveryStatus::AtRecipientServer);
+                      emit worker.sendResult(localId, true, {});
+                      return;
+                  }
+                  emit worker.sendResult(localId, false, refusalText(outcome));
+              });
           };
     return watch;
 }
@@ -474,8 +494,15 @@ QVariantMap overviewMap(const bazarish::client::AccountOverview& overview)
 
 }  // namespace
 
+SessionWorker::SessionWorker()
+    : postHold_(std::make_shared<SessionPostHold>())
+{
+    postHold_->target.store(this);
+}
+
 SessionWorker::~SessionWorker()
 {
+    releasePostHold();
     stopEventWaiter();
     stopOverview();
     stopApprovalWaiter();
@@ -1015,9 +1042,9 @@ void SessionWorker::openAccount(
         emit opDone(beginOp(tr("A message could not be read"), {}), false, tr("Discarded"));
     });
     session_->setAckSink([this](const std::string& pendingId) { queueAck(pendingId); });
-    const QPointer<SessionWorker> self(this);
-    session_->onCourierNews(
-        [self]() { QMetaObject::invokeMethod(self, "takeCourierNews", Qt::QueuedConnection); });
+    session_->onCourierNews([hold = postHold_]() {
+        postToWorker(*hold, [](SessionWorker& worker) { worker.takeCourierNews(); });
+    });
     session_->onOwnDevicesChanged(
         [this]() { QMetaObject::invokeMethod(this, "emitDeviceState", Qt::QueuedConnection); });
     session_->onLocalEcho([this](const IncomingMessage& message) { emit messageReceived(message); });
@@ -1865,12 +1892,13 @@ void SessionWorker::declineCall(const QString& callId)
         return;
     }
     bazarish::client::DeliveryWatch watch;
-    watch.onOutcome = [worker = QPointer<SessionWorker>(this)](
-                          const bazarish::client::OutboundCourier::Outcome& outcome) {
-        if (outcome.stored || worker.isNull()) {
+    watch.onOutcome = [hold = postHold_](const bazarish::client::OutboundCourier::Outcome& outcome) {
+        if (outcome.stored) {
             return;
         }
-        emit worker->callEndFailed(true, refusalText(outcome));
+        postToWorker(*hold, [refusal = refusalText(outcome)](SessionWorker& worker) {
+            emit worker.callEndFailed(true, refusal);
+        });
     };
     try {
         session_->declineCall(callId.toStdString(), watch);
@@ -1915,7 +1943,7 @@ void SessionWorker::watchUnsent(const QVariantList& rows)
         const qint64 localId = row.value(QStringLiteral("id")).toLongLong();
         if (!session_->watchDelivery(row.value(QStringLiteral("peer")).toString().toStdString(),
                 row.value(QStringLiteral("e2eId")).toString().toStdString(),
-                watchFor(*this, localId))) {
+                watchFor(postHold_, localId))) {
             emit sendResult(localId, false, tr("This message did not leave this device"));
         }
     }
@@ -1927,7 +1955,7 @@ void SessionWorker::sendText(const QString& peer, const QString& text, qint64 lo
 {
     try {
         openSession().sendMessage(peer.toStdString(), text.toStdString(), e2eId.toStdString(),
-            watchFor(*this, localId), replyTo.toStdString(), forwarded,
+            watchFor(postHold_, localId), replyTo.toStdString(), forwarded,
             after.toStdString(), story.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
@@ -1941,7 +1969,7 @@ void SessionWorker::sendFile(const QString& peer, const QString& localPath, qint
 {
     try {
         openSession().sendFile(peer.toStdString(), localPath.toStdString(), e2eId.toStdString(),
-            watchFor(*this, localId), replyTo.toStdString(), forwarded, after.toStdString(),
+            watchFor(postHold_, localId), replyTo.toStdString(), forwarded, after.toStdString(),
             {text.toStdString(), partOf.toStdString(), Bytes(poster.begin(), poster.end())}, key.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
@@ -1956,7 +1984,7 @@ void SessionWorker::sendVoice(const QString& peer, const QByteArray& opus,
     try {
         const Bytes audio(opus.begin(), opus.end());
         openSession().sendVoice(peer.toStdString(), audio, durationMs, e2eId.toStdString(),
-            watchFor(*this, localId), replyTo.toStdString(), forwarded,
+            watchFor(postHold_, localId), replyTo.toStdString(), forwarded,
             after.toStdString());
         emitContacts();
     } catch (const std::exception& e) {
@@ -1971,7 +1999,7 @@ void SessionWorker::sendFileBytes(const QString& peer, const QByteArray& bytes,
     try {
         openSession().sendFileBytes(peer.toStdString(), name.toStdString(),
             bazarish::Bytes(bytes.begin(), bytes.end()), e2eId.toStdString(),
-            watchFor(*this, localId), replyTo.toStdString(), forwarded,
+            watchFor(postHold_, localId), replyTo.toStdString(), forwarded,
             after.toStdString(), {text.toStdString(), partOf.toStdString(), {}});
         emitContacts();
     } catch (const std::exception& e) {
@@ -1987,7 +2015,7 @@ void SessionWorker::sendPicture(const QString& peer, const QByteArray& bytes,
     try {
         openSession().sendPicture(peer.toStdString(),
             bazarish::Bytes(bytes.begin(), bytes.end()), name.toStdString(), mime.toStdString(),
-            e2eId.toStdString(), watchFor(*this, localId), replyTo.toStdString(), forwarded,
+            e2eId.toStdString(), watchFor(postHold_, localId), replyTo.toStdString(), forwarded,
             after.toStdString(), {text.toStdString(), partOf.toStdString(), {}});
         emitContacts();
     } catch (const std::exception& e) {
@@ -2095,7 +2123,7 @@ void SessionWorker::sendEdit(
 {
     try {
         openSession().sendEdit(peer.toStdString(), refId.toStdString(), text.toStdString(), {},
-            watchFor(*this, localId));
+            watchFor(postHold_, localId));
     } catch (const std::exception& e) {
         emit sendResult(localId, false, QString::fromUtf8(e.what()));
     }
@@ -2135,7 +2163,7 @@ void SessionWorker::sendMedia(const QString& peer, const QString& localPath, con
     try {
         openSession().sendMedia(peer.toStdString(), localPath.toStdString(), sourceCopyOf(localPath),
             bazarish::client::kTypeVideo,
-            SecretBytes(fromHex(key.toStdString())), e2eId.toStdString(), watchFor(*this, localId),
+            SecretBytes(fromHex(key.toStdString())), e2eId.toStdString(), watchFor(postHold_, localId),
             replyTo.toStdString(), forwarded, after.toStdString(), Bytes(poster.begin(), poster.end()));
         emitContacts();
     } catch (const std::exception& e) {
@@ -2252,10 +2280,10 @@ void SessionWorker::startContactAdd(const bool byAlias, const QString& uriOrAlia
     try {
         inBackground([context = std::move(context), request = std::move(request),
                         queue = std::move(queue), opId, alias = uriOrAlias,
-                        self = QPointer<SessionWorker>(this)]() {
+                        hold = postHold_]() {
             Step step = request.byAlias ? Step::eLookingUpAlias : Step::eFetchingCard;
-            const auto wake = [&self]() {
-                QMetaObject::invokeMethod(self, "drainResolvedAdds", Qt::QueuedConnection);
+            const auto wake = [&hold]() {
+                postToWorker(*hold, [](SessionWorker& worker) { worker.drainResolvedAdds(); });
             };
             const auto tell = [&queue, &opId, &wake](const QString& note) {
                 {
@@ -2664,8 +2692,15 @@ void SessionWorker::sendChatTimer(const QString& peer, const qint64 seconds)
     });
 }
 
+void SessionWorker::releasePostHold()
+{
+    const std::lock_guard<std::mutex> lock(postHold_->guard);
+    postHold_->target.store(nullptr);
+}
+
 void SessionWorker::shutdown()
 {
+    releasePostHold();
     stopEventWaiter();
     stopOverview();
     stopApprovalWaiter();
@@ -2730,13 +2765,12 @@ void SessionWorker::watchConnectionLog(const bool on)
         session_->unwatchConnectionLog();
         return;
     }
-    const QPointer<SessionWorker> self(this);
     QVariantList lines;
     for (const bazarish::client::WireEvent& event :
-        session_->watchConnectionLog([self](const bazarish::client::WireEvent& recorded) {
-            QMetaObject::invokeMethod(
-                self, [self, line = wireLine(recorded)]() { emit self->connectionLogLine(line); },
-                Qt::QueuedConnection);
+        session_->watchConnectionLog([hold = postHold_](const bazarish::client::WireEvent& recorded) {
+            postToWorker(*hold, [line = wireLine(recorded)](SessionWorker& worker) {
+                emit worker.connectionLogLine(line);
+            });
         })) {
         lines.append(wireLine(event));
     }
@@ -2831,7 +2865,7 @@ void SessionWorker::shareDownload(
 {
     try {
         openSession().shareDownload(peer.toStdString(), id.toStdString(), e2eId.toStdString(),
-            watchFor(*this, localId), forwarded);
+            watchFor(postHold_, localId), forwarded);
         emitContacts();
         emitDownloads();
     } catch (const std::exception& e) {
@@ -3994,14 +4028,14 @@ void SessionWorker::startAliasErrand()
     lastAliasServiceMs_ = nowMillis();
     try {
         inBackground([context = std::move(context), queue = std::move(queue),
-                         self = QPointer<SessionWorker>(this)]() {
+                         hold = postHold_]() {
             bazarish::client::Session::AliasErrandResult result
                 = bazarish::client::Session::runAliasErrand(context);
             {
                 const std::lock_guard<std::mutex> lock(queue->mutex);
                 queue->results.push_back(std::move(result));
             }
-            QMetaObject::invokeMethod(self, "drainAliasErrands", Qt::QueuedConnection);
+            postToWorker(*hold, [](SessionWorker& worker) { worker.drainAliasErrands(); });
         });
     } catch (const std::exception& e) {
         aliasErrandRunning_ = false;

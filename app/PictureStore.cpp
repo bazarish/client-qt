@@ -12,6 +12,7 @@
 #include <QImageReader>
 
 #include <algorithm>
+#include <stdexcept>
 #include <vector>
 
 namespace bazarish::app {
@@ -91,7 +92,9 @@ QImage PictureStore::image(const QString& e2eId)
         data = found->bytes;
     }
     QBuffer buffer(&data);
-    buffer.open(QIODevice::ReadOnly);
+    if (!buffer.open(QIODevice::ReadOnly)) {
+        throw std::runtime_error("a stored picture could not be opened for reading");
+    }
     QImageReader reader(&buffer, pictureFormat(data));
     reader.setAutoTransform(true);
     const QSize size = reader.size();

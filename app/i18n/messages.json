@@ -4799,12 +4799,6 @@
       "zh": "文件已更改，请重新发送",
       "ar": "تغيّر الملف، أرسله من جديد"
     },
-    "Files over %1 KiB, folders and torrents need the built-in I2P router or a gateway": {
-      "ru": "Для файлов больше %1 КиБ, папок и торрентов нужен встроенный I2P-роутер или шлюз",
-      "es": "Los archivos de más de %1 KiB, las carpetas y los torrents necesitan el router I2P integrado o una pasarela",
-      "zh": "超过 %1 KiB 的文件、文件夹和种子需要内置 I2P 路由器或网关",
-      "ar": "تحتاج الملفات الأكبر من %1 كيبيبايت والمجلدات والتورنتات إلى موجّه I2P المدمج أو بوابة"
-    },
     "This torrent is already in Downloads": {
       "ru": "Эта раздача уже есть в загрузках",
       "es": "Este torrent ya está en Descargas",
@@ -6964,24 +6958,6 @@
       "es": "Con SAM:",
       "zh": "通过 SAM：",
       "ar": "عبر SAM:"
-    },
-    "files and videos over %1 KiB and folders are neither sent nor received": {
-      "ru": "файлы и видео больше %1 КиБ и папки не отправляются и не принимаются",
-      "es": "los archivos y vídeos de más de %1 KiB y las carpetas no se envían ni se reciben",
-      "zh": "超过 %1 KiB 的文件和视频以及文件夹既不能发送也不能接收",
-      "ar": "لا تُرسَل ولا تُستقبَل الملفات والفيديوهات الأكبر من %1 كيبيبايت والمجلدات"
-    },
-    "video stories are neither published nor shown": {
-      "ru": "видеоистории не публикуются и не показываются",
-      "es": "las historias en vídeo no se publican ni se muestran",
-      "zh": "视频动态既不能发布也不能显示",
-      "ar": "لا تُنشر قصص الفيديو ولا تُعرض"
-    },
-    "torrents and the seeder do not run": {
-      "ru": "торренты и сидер не работают",
-      "es": "los torrents y el seeder no funcionan",
-      "zh": "种子和做种服务不运行",
-      "ar": "لا تعمل التورنتات ولا خدمة البذر"
     },
     "the proxy and the private reseed belong to the router": {
       "ru": "прокси и частный ресид настраиваются в роутере",

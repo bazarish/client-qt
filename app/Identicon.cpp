@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <stdexcept>
 
 #include <QColor>
 #include <QCryptographicHash>
@@ -14,6 +15,14 @@
 #include <QUrl>
 
 namespace bazarish::app {
+
+namespace {
+
+constexpr int kDefaultAvatarSide = 96;
+constexpr int kDefaultQrSide = 320;
+constexpr int kQrQuietModules = 2;
+
+}  // namespace
 
 QImage renderIdenticon(const QString& id, const int dim)
 {
@@ -55,7 +64,7 @@ IdenticonProvider::IdenticonProvider()
 QImage IdenticonProvider::requestImage(
     const QString& id, QSize* size, const QSize& requestedSize)
 {
-    const int dim = requestedSize.width() > 0 ? requestedSize.width() : 96;
+    const int dim = requestedSize.width() > 0 ? requestedSize.width() : kDefaultAvatarSide;
     if (size != nullptr) {
         *size = QSize(dim, dim);
     }
@@ -98,7 +107,7 @@ AvatarProvider::AvatarProvider()
 QImage AvatarProvider::requestImage(
     const QString& id, QSize* size, const QSize& requestedSize)
 {
-    const int dim = requestedSize.width() > 0 ? requestedSize.width() : 96;
+    const int dim = requestedSize.width() > 0 ? requestedSize.width() : kDefaultAvatarSide;
     const QString fingerprint = id.section('?', 0, 0);
     const bool round = id.section('?', 1).contains(QLatin1String("round=1"));
 
@@ -128,7 +137,7 @@ QrImageProvider::QrImageProvider()
 QImage QrImageProvider::requestImage(
     const QString& id, QSize* size, const QSize& requestedSize)
 {
-    const int dim = requestedSize.width() > 0 ? requestedSize.width() : 320;
+    const int dim = requestedSize.width() > 0 ? requestedSize.width() : kDefaultQrSide;
     QImage image(dim, dim, QImage::Format_RGB32);
     image.fill(Qt::white);
 
@@ -136,23 +145,23 @@ QImage QrImageProvider::requestImage(
     const QByteArray utf8 = text.toUtf8();
     const std::unique_ptr<QRcode, QrcodeFree> qr(
         QRcode_encodeString8bit(utf8.constData(), 0, QR_ECLEVEL_M));
-    if (qr != nullptr) {
-        const int quiet = 2;
-        const int span = qr->width + 2 * quiet;
-        const double cell = static_cast<double>(dim) / span;
-        QPainter painter(&image);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(Qt::black);
-        for (int y = 0; y < qr->width; ++y) {
-            for (int x = 0; x < qr->width; ++x) {
-                if (qr->data[y * qr->width + x] & 1) {
-                    painter.drawRect(QRectF((x + quiet) * cell, (y + quiet) * cell,
-                        cell + 1, cell + 1));
-                }
+    if (qr == nullptr) {
+        throw std::runtime_error("the text could not be encoded as a QR code");
+    }
+    const int span = qr->width + 2 * kQrQuietModules;
+    const double cell = static_cast<double>(dim) / span;
+    QPainter painter(&image);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(Qt::black);
+    for (int y = 0; y < qr->width; ++y) {
+        for (int x = 0; x < qr->width; ++x) {
+            if (qr->data[y * qr->width + x] & 1) {
+                painter.drawRect(QRectF((x + kQrQuietModules) * cell, (y + kQrQuietModules) * cell,
+                    cell + 1, cell + 1));
             }
         }
-        painter.end();
     }
+    painter.end();
     if (size != nullptr) {
         *size = QSize(dim, dim);
     }

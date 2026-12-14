@@ -15,7 +15,7 @@ namespace bazarish::app {
 class PhotoShot : public QObject {
     Q_OBJECT
     QML_ELEMENT
-    // The still is the preview's frame: a separate still capture re-metered and overexposed.
+    // The still is the preview's frame, exposed as the preview is.
     Q_PROPERTY(QVideoSink* videoSink READ videoSink WRITE setVideoSink NOTIFY videoSinkChanged)
     Q_PROPERTY(bool ready READ ready NOTIFY readyChanged)
     Q_PROPERTY(QString source READ source NOTIFY shotChanged)

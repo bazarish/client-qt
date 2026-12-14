@@ -9,7 +9,6 @@ namespace bazarish::app {
 bool isServiceMessage(const QString& type);
 
 QString encodeSystemNote(const QString& sourceText, const QStringList& args = {});
-// The body is kept for a version that can show the type.
 QString encodeUnsupportedMessage(const QString& type, const QString& keptBody);
 QString systemNoteText(const QString& stored);
 

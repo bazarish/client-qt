@@ -147,7 +147,7 @@ private:
     QVariantList albumItems(qint64 leader) const;
 
     QVector<StoredMessage> messages_;
-    // Messages.md, Albums: the row each album member is drawn in, and that row's members in order.
+    // The row each album member is drawn in, and that row's members in order.
     QHash<qint64, qint64> leaderOf_;
     QHash<qint64, QVector<qint64>> albums_;
     QHash<qint64, LiveMessageState> live_;

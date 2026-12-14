@@ -41,6 +41,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -57,7 +58,6 @@ public final class Window {
     private static final String PICTURE_MIME = "image/*";
     private static final String CLIPBOARD_DIR = "clipboard";
     private static final String CLIPBOARD_PICTURE = "picture";
-    // The FileProvider the Qt template declares over the files directory.
     private static final String FILE_PROVIDER = ".qtprovider";
 
     private static volatile int gestureLeft = 0;
@@ -178,14 +178,22 @@ public final class Window {
         }
         ClipData clip = result.getClipData();
         if (clip == null) {
-            picturesPicked(new String[] {result.getData().toString()});
+            Uri single = result.getData();
+            if (single != null) {
+                picturesPicked(new String[] {single.toString()});
+            }
             return;
         }
-        String[] uris = new String[clip.getItemCount()];
-        for (int i = 0; i < uris.length; ++i) {
-            uris[i] = clip.getItemAt(i).getUri().toString();
+        ArrayList<String> uris = new ArrayList<>();
+        for (int i = 0; i < clip.getItemCount(); ++i) {
+            Uri uri = clip.getItemAt(i).getUri();
+            if (uri != null) {
+                uris.add(uri.toString());
+            }
         }
-        picturesPicked(uris);
+        if (!uris.isEmpty()) {
+            picturesPicked(uris.toArray(new String[0]));
+        }
     }
 
     // Until the user allows it, screenshots, recordings and the recent-apps preview show nothing.
@@ -450,6 +458,9 @@ public final class Window {
         if (!dir.isDirectory() && !dir.mkdirs()) {
             return false;
         }
+        if (!deleteCopiedPictures(dir)) {
+            return false;
+        }
         File file = new File(dir, CLIPBOARD_PICTURE + suffix);
         try (FileOutputStream out = new FileOutputStream(file)) {
             out.write(bytes);
@@ -459,6 +470,23 @@ public final class Window {
         Uri uri = FileProvider.getUriForFile(app, app.getPackageName() + FILE_PROVIDER, file);
         app.getSystemService(ClipboardManager.class)
             .setPrimaryClip(ClipData.newUri(app.getContentResolver(), CLIPBOARD_PICTURE, uri));
+        return true;
+    }
+
+    public static boolean forgetCopiedPictures() {
+        return deleteCopiedPictures(new File(app.getFilesDir(), CLIPBOARD_DIR));
+    }
+
+    private static boolean deleteCopiedPictures(File dir) {
+        File[] kept = dir.listFiles();
+        if (kept == null) {
+            return !dir.exists();
+        }
+        for (File file : kept) {
+            if (!file.delete()) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -562,7 +590,7 @@ public final class Window {
         }
     }
 
-    // A bazarish:// link from any app: it only opens the window it names.
+    // The data of a VIEW intent from any app: it only opens the window it names.
     static void holdLink(Context context, String link) {
         if (!context.getSharedPreferences(HELD, Context.MODE_PRIVATE).edit()
                 .putString(HELD_LINK, link)

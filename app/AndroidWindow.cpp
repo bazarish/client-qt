@@ -202,6 +202,12 @@ AndroidWindow::AndroidWindow(AppController& app, QObject* const parent)
     connect(&app_, &AppController::uiLockChanged, this,
         [this]() { hideRecents(app_.uiLockEnabled()); });
     connect(&app_, &AppController::sessionChanged, this, &AndroidWindow::followShownChat);
+    connect(&app_, &AppController::sessionChanged, this, [this]() {
+        if (app_.session() == nullptr
+            && !QJniObject::callStaticMethod<jboolean>(kWindow, "forgetCopiedPictures", "()Z")) {
+            bazarish::log::warn("android: a copied picture was not removed");
+        }
+    });
 }
 
 AndroidWindow::~AndroidWindow()

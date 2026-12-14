@@ -27,7 +27,7 @@ bool needsConversion(const VideoFacts& facts, const VideoSpan& span);
 
 using ConversionProgress = std::function<bool(double)>;
 
-// Writes an MP4 of H.264 and AAC; returns false when progress asked to stop.
+// False when progress asked to stop.
 bool convertVideo(const QString& from, const QString& to, const VideoSpan& span, const ConversionProgress& progress);
 
 }  // namespace bazarish::app

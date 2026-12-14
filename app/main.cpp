@@ -106,7 +106,7 @@ constexpr int kSplashFadeMs = 200;
 #endif
 
 namespace {
-// Qt's three lines a notch crawled through every window on a desktop.
+// Lines per wheel notch: Qt's default of three scrolls too slowly on a desktop.
 constexpr int kWheelScrollLines = 8;
 
 // An input method holds the word being typed out of the field until it is committed.
@@ -382,6 +382,7 @@ int main(int argc, char** argv)
                 .arg(path));
         return EXIT_FAILURE;
     }
+    // ownership: allowed - the engine takes and deletes its image providers.
     engine.addImageProvider("identicon", new bazarish::app::IdenticonProvider());
     engine.addImageProvider("avatar", new bazarish::app::AvatarProvider());
     engine.addImageProvider("picture", new bazarish::app::PictureProvider());

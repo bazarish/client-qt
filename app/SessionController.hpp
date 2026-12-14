@@ -103,7 +103,6 @@ class SessionController : public QObject {
     Q_PROPERTY(QString loginFetchedChallenge READ loginFetchedChallenge NOTIFY loginFetchChanged)
     Q_PROPERTY(QString serverFingerprint READ serverFingerprint NOTIFY facadeInfoChanged)
     Q_PROPERTY(QStringList configuredReseeds READ configuredReseeds NOTIFY facadeInfoChanged)
-    // Empty while the account has none.
     Q_PROPERTY(QString serverLink READ serverLink NOTIFY facadeInfoChanged)
     Q_PROPERTY(QString activePeer READ activePeer NOTIFY activePeerChanged)
     Q_PROPERTY(QString activePeerName READ activePeerName NOTIFY activePeerNameChanged)

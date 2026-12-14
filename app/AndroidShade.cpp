@@ -1,6 +1,5 @@
 // Bazarish project (c) 2026
 #include "AndroidShade.hpp"
-#include "Background.hpp"
 
 #include "AndroidCallAudio.hpp"
 #include "AvatarStore.hpp"
@@ -25,6 +24,7 @@
 #include <android/log.h>
 #include <unistd.h>
 
+#include <array>
 #include <atomic>
 #include <cstdio>
 #include <functional>
@@ -45,7 +45,9 @@ QByteArray callerPicture(const CoreHost& core)
         AvatarStore::decode(core.ringingAvatar()), kCallerPictureSide);
     QByteArray png;
     QBuffer buffer(&png);
-    buffer.open(QIODevice::WriteOnly);
+    if (!buffer.open(QIODevice::WriteOnly)) {
+        throw std::runtime_error("the caller's picture buffer could not be opened");
+    }
     if (!picture.save(&buffer, "PNG")) {
         throw std::runtime_error("the caller's picture could not be encoded");
     }
@@ -156,26 +158,26 @@ AndroidShade::~AndroidShade()
 
 void AndroidShade::routeStderrToLogcat()
 {
-    int ends[2] = {-1, -1};
-    if (pipe(ends) != 0 || dup2(ends[1], STDERR_FILENO) < 0) {
+    std::array<int, 2> ends{-1, -1};
+    if (pipe(ends.data()) != 0 || dup2(ends[1], STDERR_FILENO) < 0) {
         throw std::runtime_error("stderr could not be turned towards logcat");
     }
     close(ends[1]);
     std::setvbuf(stderr, nullptr, _IOLBF, 0);
     // Not a FILE: fgets holds its lock while it waits, and fflush(nullptr) at exit waits for it.
-    inBackground([reading = ends[0]]() {
+    std::thread([reading = ends[0]]() {
         std::string pending;
-        char chunk[kLogChunkBytes];
+        std::array<char, kLogChunkBytes> chunk{};
         ssize_t got = 0;
-        while ((got = read(reading, chunk, sizeof(chunk))) > 0) {
-            pending.append(chunk, static_cast<std::size_t>(got));
+        while ((got = read(reading, chunk.data(), chunk.size())) > 0) {
+            pending.append(chunk.data(), static_cast<std::size_t>(got));
             std::size_t end = 0;
             while ((end = pending.find('\n')) != std::string::npos) {
                 __android_log_write(ANDROID_LOG_INFO, kLogTag, pending.substr(0, end).c_str());
                 pending.erase(0, end + 1);
             }
         }
-    });
+    }).detach();
 }
 
 void AndroidShade::startRinging()
@@ -254,11 +256,13 @@ void AndroidShade::notifyMessage(const QString& accountId, const QString& peer,
     const QJniObject heading = javaString(title);
     const QJniObject text = javaString(body);
     const QJniObject markRead = javaString(tr("Mark as read"));
+    const QJniObject onLockScreen = javaString(reaction ? tr("New reaction") : tr("New message"));
     QJniObject::callStaticMethod<void>(kShade, "notifyMessage",
         "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z"
-        "Ljava/lang/String;)V",
+        "Ljava/lang/String;Ljava/lang/String;)V",
         account.object<jstring>(), fingerprint.object<jstring>(), heading.object<jstring>(),
-        text.object<jstring>(), static_cast<jboolean>(reaction), markRead.object<jstring>());
+        text.object<jstring>(), static_cast<jboolean>(reaction), markRead.object<jstring>(),
+        onLockScreen.object<jstring>());
 }
 
 void AndroidShade::clearMessage(const QString& accountId, const QString& peer)

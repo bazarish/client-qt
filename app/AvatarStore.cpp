@@ -44,7 +44,9 @@ QImage AvatarStore::decode(QByteArray data)
         return {};
     }
     QBuffer buffer(&data);
-    buffer.open(QIODevice::ReadOnly);
+    if (!buffer.open(QIODevice::ReadOnly)) {
+        throw std::runtime_error("an avatar could not be opened for reading");
+    }
     QImageReader reader(&buffer, pictureFormat(data));
     const QSize size = reader.size();
     if (!size.isValid() || size.width() > kMaxSide || size.height() > kMaxSide) {

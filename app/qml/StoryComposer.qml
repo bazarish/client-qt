@@ -30,7 +30,6 @@ WindowPopup {
     readonly property int kCaptionHeight: 96
     readonly property int kPlayBadge: 56
     readonly property int kMinTrimMs: 1000
-    // Stories.md: kMaxStoryVideoSeconds
     readonly property int kMaxStoryMs: 60000
 
     function start(url, preview) {

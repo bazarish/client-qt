@@ -54,6 +54,8 @@ Item {
         App.storiesInBackground)
     readonly property int unseenStories: root.storyGroups.reduce((sum, group) => sum
         + (group.mine ? 0 : group.stories.filter(story => !story.seen).length), 0)
+    readonly property int seenStories: root.storyGroups.reduce((sum, group) => sum
+        + (group.mine ? 0 : group.stories.filter(story => story.seen).length), 0)
     readonly property int kFoldMs: 180
     readonly property real kFoldOpenShare: 0.5
     readonly property int kFoldCloseScroll: 4
@@ -61,6 +63,8 @@ Item {
     readonly property int kUnseenBarGap: 3
     readonly property int kUnseenBarMinSegment: 6
     readonly property int kUnseenBarMargin: 8
+    readonly property real kSparkShare: 0.2
+    readonly property int kSparkMs: 900
     property bool storiesOpen: false
     property real storyPull: 0
     property bool storyPulling: false
@@ -230,30 +234,61 @@ Item {
 
         Item {
             id: unseenBar
+            objectName: "storyBar"
             Layout.fillWidth: true
-            visible: !root.storiesOpen && root.unseenStories > 0
+            visible: root.session !== null && !root.storiesOpen
             implicitHeight: root.kUnseenBarHeight + root.kUnseenBarMargin
-            readonly property int segments: Math.max(1, Math.min(root.unseenStories,
+            readonly property int stories: root.unseenStories + root.seenStories
+            readonly property int segments: Math.max(1, Math.min(unseenBar.stories,
                 Math.floor((width - 2 * root.kUnseenBarMargin + root.kUnseenBarGap)
                     / (root.kUnseenBarMinSegment + root.kUnseenBarGap))))
-            Row {
+            readonly property int greens: root.unseenStories === 0 ? 0
+                : Math.max(1, Math.round(root.unseenStories * unseenBar.segments / unseenBar.stories))
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Stories")
+            Item {
+                id: track
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.leftMargin: root.kUnseenBarMargin
                 anchors.rightMargin: root.kUnseenBarMargin
-                spacing: root.kUnseenBarGap
-                Repeater {
-                    model: unseenBar.segments
-                    delegate: Rectangle {
-                        width: (unseenBar.width - 2 * root.kUnseenBarMargin
-                            - (unseenBar.segments - 1) * root.kUnseenBarGap) / unseenBar.segments
-                        height: root.kUnseenBarHeight
-                        radius: height / 2
-                        color: Theme.green
+                height: root.kUnseenBarHeight
+                clip: true
+                Row {
+                    anchors.fill: parent
+                    spacing: root.kUnseenBarGap
+                    Repeater {
+                        model: unseenBar.segments
+                        delegate: Rectangle {
+                            required property int index
+                            width: (track.width - (unseenBar.segments - 1) * root.kUnseenBarGap) / unseenBar.segments
+                            height: track.height
+                            radius: height / 2
+                            color: index < unseenBar.greens ? Theme.green : Theme.border2
+                        }
+                    }
+                }
+                Rectangle {
+                    id: spark
+                    width: track.width * root.kSparkShare
+                    height: track.height
+                    radius: height / 2
+                    color: Theme.green
+                    visible: sparkRun.running
+                    x: -width
+                    NumberAnimation on x {
+                        id: sparkRun
+                        running: barHover.hovered && unseenBar.greens === 0
+                        loops: Animation.Infinite
+                        from: -spark.width
+                        to: track.width
+                        duration: root.kSparkMs
                     }
                 }
             }
+            HoverHandler { id: barHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: root.setStoriesOpen(true) }
         }
 
         Rectangle {

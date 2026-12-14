@@ -43,13 +43,15 @@ Item {
     height: model.folded ? 0 : isSystem ? (sysBlock.implicitHeight + 12) : (bubble.height + 4)
     visible: !model.folded
 
+    readonly property bool offersSends: !model.outgoing && !delegate.fromMember && delegate.session !== null
+        && ["bot", "chat"].indexOf(delegate.session.contactKind(delegate.session.activePeer)) >= 0
     readonly property string kSendScheme: "bz-send:"
     readonly property string kAliasScheme: "bz-alias:"
     readonly property string kCopyScheme: "bz-copy:"
 
     function activateLink(link) {
         if (link.startsWith(delegate.kSendScheme)) {
-            if (delegate.session) {
+            if (delegate.session && delegate.offersSends) {
                 delegate.session.sendOffered(
                     decodeURIComponent(link.substring(delegate.kSendScheme.length)))
             }
@@ -947,7 +949,8 @@ Item {
                     Theme.accent, Theme.surfaceAlt, Theme.bg,
                     delegate.isUnsupported ? Theme.danger : Theme.text,
                     delegate.session && delegate.session.activeIsGroup
-                        ? delegate.session.activeMembers : [], Theme.mentionInk)
+                        ? delegate.session.activeMembers : [], Theme.mentionInk,
+                    delegate.offersSends)
                 color: delegate.isUnsupported ? Theme.danger : Theme.text
                 enabled: !App.mobile
                 readOnly: true

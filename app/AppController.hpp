@@ -51,7 +51,6 @@ class AppController : public QObject {
     Q_PROPERTY(int unreadElsewhere READ unreadElsewhere NOTIFY accountsChanged)
     Q_PROPERTY(bool activeLockable READ activeLockable NOTIFY accountsChanged)
     Q_PROPERTY(int maxGreetingBytes READ maxGreetingBytes CONSTANT)
-    Q_PROPERTY(int maxMediaKiB READ maxMediaKiB CONSTANT)
     Q_PROPERTY(int maxAccountNameBytes READ maxAccountNameBytes CONSTANT)
     Q_PROPERTY(int maxStatusChars READ maxStatusChars CONSTANT)
     Q_PROPERTY(QString reservedPassphrase READ reservedPassphrase CONSTANT)
@@ -110,7 +109,6 @@ public:
     int unreadElsewhere() const;
     bool activeLockable() const;
     static int maxGreetingBytes() { return static_cast<int>(bazarish::kMaxContactGreetingBytes); }
-    static int maxMediaKiB() { return static_cast<int>(bazarish::kMaxMediaKiB); }
     static int maxAccountNameBytes() { return static_cast<int>(bazarish::kMaxAccountNameBytes); }
     static int maxStatusChars() { return static_cast<int>(bazarish::kStatusMaxChars); }
     static QString reservedPassphrase()
@@ -263,7 +261,8 @@ public:
 
     Q_INVOKABLE QString markupHtml(const QString& text, const QColor& actionColor,
         const QColor& chipColor, const QColor& codeColor, const QColor& codeTextColor,
-        const QStringList& mentionNames = {}, const QColor& mentionColor = {}) const;
+        const QStringList& mentionNames = {}, const QColor& mentionColor = {},
+        bool sendLinks = true) const;
     Q_INVOKABLE QString markupPlain(const QString& text) const;
     Q_INVOKABLE QString linksHtml(const QString& text) const;
     Q_INVOKABLE int emojiCount(const QString& text) const;

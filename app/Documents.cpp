@@ -214,7 +214,10 @@ protected:
         do {
             got = ::read(fd_, buffer_.data(), buffer_.size());
         } while (got < 0 && errno == EINTR);
-        if (got <= 0) {
+        if (got < 0) {
+            throw std::runtime_error(std::string("the document could not be read: ") + std::strerror(errno));
+        }
+        if (got == 0) {
             return traits_type::eof();
         }
         setg(buffer_.data(), buffer_.data(), buffer_.data() + got);

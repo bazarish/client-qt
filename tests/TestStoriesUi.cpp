@@ -246,8 +246,17 @@ try {
     CHECK(!chats->property("storiesOpen").toBool());
     CHECK(chats->property("unseenStories").toInt() == 2);
     shoot(window, QStringLiteral("0-folded"));
-    CHECK(QMetaObject::invokeMethod(chats, "setStoriesOpen", Q_ARG(QVariant, true)));
+    QQuickItem* bar = nullptr;
+    for (QQuickItem* const item : descendants(window->contentItem())) {
+        if (item->objectName() == QStringLiteral("storyBar")) {
+            bar = item;
+        }
+    }
+    CHECK(bar != nullptr && bar->isVisible());
+    QTest::mouseClick(window, Qt::LeftButton, {}, bar->mapToScene(QPointF(bar->width() / 2, bar->height() / 2)).toPoint());
     QTest::qWait(kSettleMs);
+    CHECK(chats->property("storiesOpen").toBool());
+    std::printf("TestStoriesUi: a click on the folded bar opens the stories\n");
     shoot(window, QStringLiteral("1-list"));
     QQuickItem* fold = nullptr;
     for (QQuickItem* const item : descendants(window->contentItem())) {

@@ -33,12 +33,15 @@
 #include <QNetworkInformation>
 #include <QStringList>
 
+#include <openssl/crypto.h>
+
 #include <algorithm>
 #include <chrono>
 #include <exception>
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <string>
 #include <thread>
 #include <utility>
 
@@ -53,6 +56,22 @@ const QString kRestoreOperation = QStringLiteral("restore");
 const QString kPassphraseOperation = QStringLiteral("passphrase");
 constexpr qsizetype kNotificationTextChars = 200;
 constexpr qsizetype kReactionTargetChars = 100;
+
+class PinDigits {
+public:
+    explicit PinDigits(const QString& pin)
+        : digits_(pin.toStdString())
+    {
+    }
+    PinDigits(const PinDigits&) = delete;
+    PinDigits& operator=(const PinDigits&) = delete;
+    ~PinDigits() { OPENSSL_cleanse(digits_.data(), digits_.size()); }
+
+    const std::string& text() const { return digits_; }
+
+private:
+    std::string digits_;
+};
 
 QString shortened(const QString& text, const qsizetype limit)
 {
@@ -292,7 +311,8 @@ void CoreHost::lockUi()
 
 void CoreHost::unlockUi(const QString& pin)
 {
-    const UiLock::Answer answer = uiLock_.tryPin(pin.toStdString(), UiLock::Clock::now());
+    const PinDigits digits(pin);
+    const UiLock::Answer answer = uiLock_.tryPin(digits.text(), UiLock::Clock::now());
     if (answer == UiLock::Answer::eUnlocked) {
         afterUnlock();
         emit events_.uiUnlockAnswer(true);
@@ -330,7 +350,8 @@ void CoreHost::afterUnlock()
 
 void CoreHost::enableUiLock(const QString& pin)
 {
-    UiLockPin made = uiLockPinOf(pin.toStdString());
+    const PinDigits digits(pin);
+    UiLockPin made = uiLockPinOf(digits.text());
     AppSettings::instance().setUiLockPin(made);
     uiLock_.enable(std::move(made));
     announceUiLock();

@@ -65,7 +65,7 @@ QString sendOpId(const qint64 localId)
     return QStringLiteral("send:") + QString::number(localId);
 }
 
-// Messages.md: a new row never sorts above what the chat already holds.
+// A new row never sorts above what the chat already holds.
 StoredMessage outgoing(const QString& device, const QString& peer, const QString& type,
     const QString& e2eId, const QString& replyTo, const int status, const qint64 newestKey)
 {

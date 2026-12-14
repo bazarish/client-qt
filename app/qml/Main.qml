@@ -214,12 +214,14 @@ ApplicationWindow {
                 page.pairLink = link
                 return
             }
-            if (page.objectName === "attaching") {
+            if (!page || page.objectName === "attaching") {
                 page = stack.replace(null, pickerComponent)
             } else if (page.objectName !== "accountPicker") {
                 page = stack.push(pickerComponent)
             }
-            page.openPairing(link)
+            if (page) {
+                page.openPairing(link)
+            }
         }
         function onGatewayLinkOpened(link, host) { gatewayOfferDialog.show(link, host) }
         function onLinkRefused(reason) { window.showToast(reason) }

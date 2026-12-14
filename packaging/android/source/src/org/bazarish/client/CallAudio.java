@@ -20,6 +20,7 @@ public final class CallAudio {
         AudioDeviceInfo.TYPE_WIRED_HEADSET,
         AudioDeviceInfo.TYPE_USB_HEADSET,
         AudioDeviceInfo.TYPE_BUILTIN_EARPIECE,
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
     };
     private static final int[] kSpeakerDevices = {AudioDeviceInfo.TYPE_BUILTIN_SPEAKER};
     private static final int kBufferedFrames = 4;
@@ -37,11 +38,12 @@ public final class CallAudio {
     // Everything that sounds during a call shares one route.
     private static synchronized void join() {
         AudioManager manager = Shade.app.getSystemService(AudioManager.class);
-        if (users++ == 0) {
+        route(manager);
+        if (users == 0) {
             manager.setMode(AudioManager.MODE_IN_COMMUNICATION);
             callFocus = AudioFocus.forCall(Shade.app);
         }
-        route(manager);
+        ++users;
     }
 
     private static synchronized void leave() {
@@ -127,13 +129,20 @@ public final class CallAudio {
 
         public Playback(int sampleRate, int frameBytes) {
             join();
-            AudioTrack opened
-                = openTrack(AudioAttributes.USAGE_VOICE_COMMUNICATION, sampleRate, frameBytes);
-            byte[] cushion = new byte[frameBytes * kCushionFrames];
-            if (opened.write(cushion, 0, cushion.length, AudioTrack.WRITE_BLOCKING)
-                    != cushion.length) {
-                opened.release();
-                throw new IllegalStateException("the call audio did not start");
+            AudioTrack opened = null;
+            try {
+                opened = openTrack(AudioAttributes.USAGE_VOICE_COMMUNICATION, sampleRate, frameBytes);
+                byte[] cushion = new byte[frameBytes * kCushionFrames];
+                if (opened.write(cushion, 0, cushion.length, AudioTrack.WRITE_BLOCKING)
+                        != cushion.length) {
+                    throw new IllegalStateException("the call audio did not start");
+                }
+            } catch (RuntimeException failed) {
+                if (opened != null) {
+                    opened.release();
+                }
+                leave();
+                throw failed;
             }
             track = opened;
         }

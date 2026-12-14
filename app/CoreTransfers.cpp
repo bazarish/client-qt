@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <exception>
+#include <utility>
 
 namespace bazarish::app {
 
@@ -36,12 +37,14 @@ double fractionOf(const qint64 done, const qint64 total, const double unknown)
 }
 
 // Its own connection: the account's store stays free for the core's thread meanwhile.
-StoreUpkeep keepStore(const QString& path, const QString& passphrase, const QString& peer,
+StoreUpkeep keepStore(const QString& path, QString passphrase, const QString& peer,
     const std::optional<int> keep)
 {
     StoreUpkeep done;
     TranscriptStore store;
-    if (!store.open(path, passphrase)) {
+    const bool opened = store.open(path, passphrase);
+    passphrase.clear();
+    if (!opened) {
         done.problem = CoreAccount::tr("This profile could not be opened");
         return done;
     }
@@ -234,8 +237,8 @@ void CoreAccount::trim(const QString& peer, const int keep)
 void CoreAccount::keepStoreInBackground(const QString& peer, const std::optional<int> keep)
 {
     const QPointer<CoreAccount> account(this);
-    inBackground([account, path = accountPath_, passphrase = passphrase_, peer, keep]() {
-        const StoreUpkeep done = keepStore(path, passphrase, peer, keep);
+    inBackground([account, path = accountPath_, passphrase = passphrase_, peer, keep]() mutable {
+        const StoreUpkeep done = keepStore(path, std::move(passphrase), peer, keep);
         QMetaObject::invokeMethod(
             QCoreApplication::instance(),
             [account, done, trimmed = keep.has_value()]() {

@@ -7,6 +7,7 @@
 #include <QLocale>
 
 #include <algorithm>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -26,10 +27,29 @@ std::vector<std::string> utf8Names(const QStringList& names)
     return out;
 }
 
-int utf16Length(const std::string& utf8, const std::size_t bytes)
-{
-    return static_cast<int>(QString::fromUtf8(utf8.data(), static_cast<qsizetype>(bytes)).size());
-}
+class Utf16Cursor {
+public:
+    explicit Utf16Cursor(const std::string& utf8)
+        : utf8_(utf8)
+    {
+    }
+
+    int advanceTo(const std::size_t bytes)
+    {
+        if (bytes < bytes_) {
+            throw std::logic_error("mention spans out of order");
+        }
+        units_ += static_cast<int>(
+            QString::fromUtf8(utf8_.data() + bytes_, static_cast<qsizetype>(bytes - bytes_)).size());
+        bytes_ = bytes;
+        return units_;
+    }
+
+private:
+    const std::string& utf8_;
+    std::size_t bytes_ = 0;
+    int units_ = 0;
+};
 
 }  // namespace
 
@@ -40,9 +60,10 @@ QVector<MentionRange> mentionRanges(const QString& text, const QStringList& name
         return ranges;
     }
     const std::string utf8 = text.toStdString();
+    Utf16Cursor cursor(utf8);
     for (const client::MentionSpan& span : client::findMentions(utf8, utf8Names(names))) {
-        const int from = utf16Length(utf8, span.offset);
-        ranges.push_back({from, utf16Length(utf8, span.offset + span.length) - from});
+        const int from = cursor.advanceTo(span.offset);
+        ranges.push_back({from, cursor.advanceTo(span.offset + span.length) - from});
     }
     return ranges;
 }
