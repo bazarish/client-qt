@@ -1668,9 +1668,9 @@ void SessionWorker::drainMailbox()
             ackPending(QString::fromStdString(m.pendingId));
             continue;
         }
-        if (m.contentType == bazarish::client::kTypeDeviceBotHosts) {
+        if (m.contentType == bazarish::client::kTypeDeviceServers) {
             if (!m.text.empty()) {
-                emit botHostsSynced(QByteArray::fromStdString(m.text));
+                emit serversSynced(QByteArray::fromStdString(m.text));
             }
             ackPending(QString::fromStdString(m.pendingId));
             continue;
@@ -2551,13 +2551,13 @@ void SessionWorker::emitSettings()
         session_->acceptCalls(), session_->sendReceipts(), session_->showPresence());
 }
 
-void SessionWorker::syncBotHosts(const QByteArray& hosts)
+void SessionWorker::syncServers(const QByteArray& hosts)
 {
     if (!session_ || !session_->isPrimary()) {
         return;
     }
     try {
-        session_->syncBotHosts(nlohmann::json::parse(hosts.toStdString()));
+        session_->syncServers(nlohmann::json::parse(hosts.toStdString()));
     } catch (const std::exception& error) {
         emit opDone(beginOp(tr("Servers for your other devices"), tr("Sending...")), false,
             tr("Not sent: %1").arg(QString::fromUtf8(error.what())));

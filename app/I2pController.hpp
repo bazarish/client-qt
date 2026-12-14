@@ -41,6 +41,7 @@ class I2pController : public QObject {
     Q_PROPERTY(QString gatewayAddress READ gatewayAddress NOTIFY gatewayChanged)
     Q_PROPERTY(bool gatewayChecking READ gatewayChecking NOTIFY gatewayChanged)
     Q_PROPERTY(QString gatewayHost READ gatewayHost NOTIFY gatewayChanged)
+    Q_PROPERTY(QString gatewayOrigin READ gatewayOrigin NOTIFY gatewayChanged)
     Q_PROPERTY(QString transport READ transport NOTIFY transportChanged)
     Q_PROPERTY(QVariantMap destinationDetail READ destinationDetail NOTIFY destinationDetailChanged)
 public:
@@ -82,6 +83,7 @@ public:
     QString gatewayAddress() const { return state_.gatewayAddress; }
     bool gatewayChecking() const { return state_.gatewayChecking; }
     QString gatewayHost() const { return state_.gatewayHost; }
+    QString gatewayOrigin() const;
     QString transport() const;
     Q_PROPERTY(bool restartNeeded READ restartNeeded NOTIFY transportChanged)
     bool restartNeeded() const { return state_.restartNeeded; }

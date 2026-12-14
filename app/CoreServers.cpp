@@ -25,67 +25,68 @@ namespace bazarish::app {
 
 namespace {
 
-constexpr char kBotHostsKey[] = "bot-hosts";
+constexpr char kServersKey[] = "servers";
 
-QJsonArray storedBotHosts(client::AccountDb& db)
+QJsonArray storedServers(client::AccountDb& db)
 {
-    return QJsonDocument::fromJson(QByteArray::fromStdString(db.text(kBotHostsKey))).array();
+    return QJsonDocument::fromJson(QByteArray::fromStdString(db.text(kServersKey))).array();
 }
 
 }  // namespace
 
-void CoreAccount::loadBotHosts()
+void CoreAccount::loadServers()
 {
-    emit events_.botHosts(storedBotHosts(accountDb()).toVariantList());
+    emit events_.servers(storedServers(accountDb()).toVariantList());
 }
 
-void CoreAccount::storeBotHosts(const QJsonArray& hosts)
+void CoreAccount::storeServers(const QJsonArray& hosts)
 {
-    accountDb().putText(kBotHostsKey, QJsonDocument(hosts).toJson(QJsonDocument::Compact).toStdString());
-    emit events_.botHosts(hosts.toVariantList());
+    accountDb().putText(kServersKey, QJsonDocument(hosts).toJson(QJsonDocument::Compact).toStdString());
+    emit events_.servers(hosts.toVariantList());
 }
 
-void CoreAccount::takeBotHosts(const QByteArray& hosts)
+void CoreAccount::takeServers(const QByteArray& hosts)
 {
-    storeBotHosts(QJsonDocument::fromJson(hosts).array());
+    storeServers(QJsonDocument::fromJson(hosts).array());
 }
 
-void CoreAccount::saveBotHost(const QString& host, const QString& name)
+void CoreAccount::saveServer(const QString& host, const QString& name, const QString& kind)
 {
-    QJsonArray hosts = storedBotHosts(accountDb());
+    QJsonArray hosts = storedServers(accountDb());
     bool found = false;
     for (qsizetype at = 0; at < hosts.size(); ++at) {
         QJsonObject entry = hosts.at(at).toObject();
         if (entry.value("host").toString() == host) {
             entry.insert("name", name);
+            entry.insert("kind", kind);
             hosts.replace(at, entry);
             found = true;
         }
     }
     if (!found) {
-        hosts.append(QJsonObject{{"host", host}, {"name", name}});
+        hosts.append(QJsonObject{{"host", host}, {"name", name}, {"kind", kind}});
     }
-    storeBotHosts(hosts);
-    emit commands_.requestSyncBotHosts(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
+    storeServers(hosts);
+    emit commands_.requestSyncServers(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
 }
 
-void CoreAccount::forgetBotHost(const QString& host)
+void CoreAccount::forgetServer(const QString& host)
 {
-    QJsonArray hosts = storedBotHosts(accountDb());
+    QJsonArray hosts = storedServers(accountDb());
     for (qsizetype at = hosts.size() - 1; at >= 0; --at) {
         if (hosts.at(at).toObject().value("host").toString() == host) {
             hosts.removeAt(at);
         }
     }
-    storeBotHosts(hosts);
-    emit commands_.requestSyncBotHosts(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
+    storeServers(hosts);
+    emit commands_.requestSyncServers(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
 }
 
-void CoreAccount::callBotHost(const QString& call, const QString& host, const QString& method, const QString& target,
+void CoreAccount::callServer(const QString& call, const QString& host, const QString& method, const QString& target,
     const QString& contentType, const QByteArray& body)
 {
     if (!loginSigner_) {
-        emit events_.botHostAnswered(call, 0, {}, {}, tr("The account is not open"));
+        emit events_.serverAnswered(call, 0, {}, {}, tr("The account is not open"));
         return;
     }
     const std::shared_ptr<client::LoginSigner> signer = loginSigner_;
@@ -96,7 +97,7 @@ void CoreAccount::callBotHost(const QString& call, const QString& host, const QS
         std::optional<client::SiteReply> reply;
         QString problem;
         try {
-            reply = signer->askBotHost(host, method, target, contentType, body);
+            reply = signer->askServer(host, method, target, contentType, body);
             if (!reply) {
                 problem = tr("The server does not answer");
             }
@@ -111,10 +112,10 @@ void CoreAccount::callBotHost(const QString& call, const QString& host, const QS
                     return;
                 }
                 if (!reply) {
-                    emit account->events_.botHostAnswered(call, 0, {}, {}, problem);
+                    emit account->events_.serverAnswered(call, 0, {}, {}, problem);
                     return;
                 }
-                emit account->events_.botHostAnswered(call, reply->status,
+                emit account->events_.serverAnswered(call, reply->status,
                     QString::fromStdString(reply->contentType), QByteArray::fromStdString(reply->body), {});
             },
             Qt::QueuedConnection);

@@ -51,18 +51,18 @@ bool isPicture(const QString& contentType)
 
 QString SessionController::searchCatalog(const QString& query)
 {
-    const QString call = QString::number(++botHostCallSeq_);
+    const QString call = QString::number(++serverCallSeq_);
     emit commands_.searchCatalog(call, query);
     return call;
 }
 
-QString SessionController::callBotHost(
+QString SessionController::callServer(
     const QString& host, const QString& method, const QString& target, const QJsonValue& json)
 {
-    const QString call = QString::number(++botHostCallSeq_);
-    botHostCalls_.insert(call, BotHostCall{});
+    const QString call = QString::number(++serverCallSeq_);
+    serverCalls_.insert(call, ServerCall{});
     const bool carries = carriesBody(json);
-    emit commands_.callBotHost(call, host, method, target, carries ? QString(kJsonType) : QString(),
+    emit commands_.callServer(call, host, method, target, carries ? QString(kJsonType) : QString(),
         carries ? bodyOf(json) : QByteArray());
     return call;
 }
@@ -70,24 +70,24 @@ QString SessionController::callBotHost(
 QString SessionController::downloadFromBotHost(const QString& host, const QString& method, const QString& target,
     const QString& fileUrl, const QJsonValue& json)
 {
-    const QString call = QString::number(++botHostCallSeq_);
+    const QString call = QString::number(++serverCallSeq_);
     const QString dest = dialogTarget(fileUrl);
     if (dest.isEmpty()) {
         QMetaObject::invokeMethod(
-            this, [this, call]() { emit botHostAnswer(call, 0, {}, tr("Choose where to save the file")); },
+            this, [this, call]() { emit serverAnswer(call, 0, {}, tr("Choose where to save the file")); },
             Qt::QueuedConnection);
         return call;
     }
-    botHostCalls_.insert(call, BotHostCall{dest, {}, {}, {}, 0});
+    serverCalls_.insert(call, ServerCall{dest, {}, {}, {}, 0});
     const bool carries = carriesBody(json);
-    emit commands_.callBotHost(call, host, method, target, carries ? QString(kJsonType) : QString(),
+    emit commands_.callServer(call, host, method, target, carries ? QString(kJsonType) : QString(),
         carries ? bodyOf(json) : QByteArray());
     return call;
 }
 
 QString SessionController::uploadToBotHost(const QString& host, const QString& target, const QString& fileUrl)
 {
-    const QString call = QString::number(++botHostCallSeq_);
+    const QString call = QString::number(++serverCallSeq_);
     QByteArray bytes;
     QString problem;
     try {
@@ -99,10 +99,10 @@ QString SessionController::uploadToBotHost(const QString& host, const QString& t
     if (bytes.isEmpty()) {
         const QString said = problem.isEmpty() ? tr("The file is empty") : problem;
         QMetaObject::invokeMethod(
-            this, [this, call, said]() { emit botHostAnswer(call, 0, {}, said); }, Qt::QueuedConnection);
+            this, [this, call, said]() { emit serverAnswer(call, 0, {}, said); }, Qt::QueuedConnection);
         return call;
     }
-    botHostCalls_.insert(call, BotHostCall{{}, host, target, bytes, 0});
+    serverCalls_.insert(call, ServerCall{{}, host, target, bytes, 0});
     sendUploadPiece(call);
     return call;
 }
@@ -121,22 +121,22 @@ QString SessionController::readFileBase64(const QString& fileUrl) const
 
 void SessionController::sendUploadPiece(const QString& call)
 {
-    const BotHostCall& held = botHostCalls_[call];
+    const ServerCall& held = serverCalls_[call];
     QUrlQuery query;
     query.addQueryItem(QStringLiteral("offset"), QString::number(held.sent));
     const QByteArray piece = held.upload.mid(held.sent, kUploadPieceBytes);
-    emit commands_.callBotHost(call, held.host, QStringLiteral("POST"),
+    emit commands_.callServer(call, held.host, QStringLiteral("POST"),
         held.target + QLatin1Char('?') + query.toString(QUrl::FullyEncoded), QString(kOctetType), piece);
 }
 
-void SessionController::saveBotHost(const QString& host, const QString& name)
+void SessionController::saveServer(const QString& host, const QString& name, const QString& kind)
 {
-    emit commands_.saveBotHost(host, name.trimmed());
+    emit commands_.saveServer(host, name.trimmed(), kind);
 }
 
-void SessionController::forgetBotHost(const QString& host)
+void SessionController::forgetServer(const QString& host)
 {
-    emit commands_.forgetBotHost(host);
+    emit commands_.forgetServer(host);
 }
 
 QVariantMap SessionController::readBotHostLink(const QString& link) const
@@ -154,13 +154,27 @@ QVariantMap SessionController::readBotHostLink(const QString& link) const
     return {{QStringLiteral("host"), host}, {QStringLiteral("invite"), invite}};
 }
 
-void SessionController::answerBotHost(
+QVariantMap SessionController::readGatewayAdminLink(const QString& link) const
+{
+    const std::string query = linkQuery(link.trimmed().toStdString(), kGatewayAdminKind);
+    if (query.empty()) {
+        return {};
+    }
+    const QUrlQuery fields(QString::fromStdString(query));
+    const QString host = fields.queryItemValue(QStringLiteral("d"));
+    if (host.isEmpty()) {
+        return {};
+    }
+    return {{QStringLiteral("host"), host}, {QStringLiteral("invite"), fields.queryItemValue(QStringLiteral("i"))}};
+}
+
+void SessionController::answerServer(
     const QString& call, const int status, const QString& contentType, const QByteArray& body, const QString& problem)
 {
-    if (!botHostCalls_.contains(call)) {
+    if (!serverCalls_.contains(call)) {
         return;
     }
-    BotHostCall& held = botHostCalls_[call];
+    ServerCall& held = serverCalls_[call];
     if (!held.upload.isEmpty() && problem.isEmpty() && status == kHttpOk) {
         held.sent = std::min<qint64>(held.sent + kUploadPieceBytes, held.upload.size());
         emit botHostUploadProgress(call, held.sent, held.upload.size());
@@ -169,7 +183,7 @@ void SessionController::answerBotHost(
             return;
         }
     }
-    const BotHostCall done = botHostCalls_.take(call);
+    const ServerCall done = serverCalls_.take(call);
     QVariant data;
     QString said = problem;
     if (isJson(contentType)) {
@@ -193,7 +207,7 @@ void SessionController::answerBotHost(
     if (said.isEmpty() && status != kHttpOk) {
         said = tr("The server answered %1").arg(status);
     }
-    emit botHostAnswer(call, status, data, said);
+    emit serverAnswer(call, status, data, said);
 }
 
 }  // namespace bazarish::app

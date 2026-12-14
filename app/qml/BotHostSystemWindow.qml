@@ -105,7 +105,7 @@ WindowPopup {
     }
     onOpened: root.refresh()
 
-    BotHostClient {
+    ServerClient {
         id: client
         session: root.session
         host: root.host

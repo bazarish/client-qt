@@ -1,11 +1,13 @@
 // Bazarish project (c) 2026
 #include "I2pController.hpp"
 
+#include "GatewayAddress.hpp"
 #include "Wire.hpp"
 
 #include <QVariantMap>
 
 #include <algorithm>
+#include <optional>
 #include <tuple>
 
 namespace bazarish::app {
@@ -119,6 +121,13 @@ bool I2pController::tunnelsBuilding() const
                 == QLatin1String("building");
         });
     return building || state_.destinations.isEmpty();
+}
+
+QString I2pController::gatewayOrigin() const
+{
+    const std::optional<client::GatewayAddress> address
+        = client::GatewayAddress::fromLink(state_.gatewayAddress.toStdString());
+    return address.has_value() ? QString::fromStdString(address->origin()) : QString();
 }
 
 QString I2pController::transport() const

@@ -41,7 +41,7 @@ ItemDelegate {
     onActiveChanged: if (root.active) { root.refresh() }
     Component.onCompleted: if (root.active) { root.refresh() }
 
-    BotHostClient {
+    ServerClient {
         id: client
         session: root.session
         host: root.host

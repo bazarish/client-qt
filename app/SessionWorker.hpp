@@ -134,7 +134,7 @@ public slots:
     void syncRead(const QString& peer, qint64 sentAtMs);
     void syncChatClear(const QString& peer);
     void emitSettings();
-    void syncBotHosts(const QByteArray& hosts);
+    void syncServers(const QByteArray& hosts);
     void clearChatForEveryone(const QString& peer);
     void sendChatTimer(const QString& peer, qint64 seconds);
     void addByInvite(const QString& uri, const QString& intro, const QString& opId,
@@ -254,7 +254,7 @@ signals:
     void contactsRefreshed(const QVector<ContactState>& contacts,
         const QStringList& blocked);
     void avatarReady(const QString& fingerprint, const QByteArray& data);
-    void botHostsSynced(const QByteArray& hosts);
+    void serversSynced(const QByteArray& hosts);
     void sendProgress(qint64 localId, int state);
     void sendResult(qint64 localId, bool ok, const QString& error);
     void sendPhase(qint64 localId, const QString& phase);

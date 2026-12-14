@@ -43,11 +43,11 @@ signals:
     void viewConversation(const QString& peer);
     void sendLogin(const QString& challenge);
     void fetchLogin(const QString& link);
-    void callBotHost(const QString& call, const QString& host, const QString& method, const QString& target,
+    void callServer(const QString& call, const QString& host, const QString& method, const QString& target,
         const QString& contentType, const QByteArray& body);
-    void saveBotHost(const QString& host, const QString& name);
+    void saveServer(const QString& host, const QString& name, const QString& kind);
     void searchCatalog(const QString& call, const QString& query);
-    void forgetBotHost(const QString& host);
+    void forgetServer(const QString& host);
     void cancelLoginFetch(const QString& link);
     void markRead(const QString& peer, qint64 id, const QString& e2eId, qint64 sentAtMs);
     void forgetReactionFlash(const QString& peer);
@@ -160,7 +160,7 @@ signals:
     void requestSyncRead(const QString& peer, qint64 sentAtMs);
     void requestSyncChatClear(const QString& peer);
     void requestEmitSettings();
-    void requestSyncBotHosts(const QByteArray& hosts);
+    void requestSyncServers(const QByteArray& hosts);
     void requestClearChatForEveryone(const QString& peer);
     void requestSendChatTimer(const QString& peer, qint64 seconds);
     void requestAddByInvite(const QString& uri, const QString& intro, const QString& opId,

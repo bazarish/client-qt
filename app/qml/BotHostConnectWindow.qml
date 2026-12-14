@@ -43,7 +43,7 @@ WindowPopup {
         if (name.length === 0) {
             return
         }
-        root.session.saveBotHost(root.joinedHost, name)
+        root.session.saveServer(root.joinedHost, name, "bot")
         const host = root.joinedHost
         root.close()
         root.connected(host, name)
@@ -57,7 +57,7 @@ WindowPopup {
         client.forget()
     }
 
-    BotHostClient {
+    ServerClient {
         id: client
         session: root.session
     }

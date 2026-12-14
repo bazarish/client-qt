@@ -9,7 +9,8 @@ ColumnLayout {
     property var session: null
     property var window: null
     property bool active: false
-    readonly property var hosts: root.session ? root.session.botHosts : []
+    readonly property var hosts: root.session
+        ? root.session.servers.filter(function(entry) { return entry.kind === "bot" }) : []
     spacing: 0
 
     function connectServer(link) {

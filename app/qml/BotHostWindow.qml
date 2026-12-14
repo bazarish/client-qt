@@ -118,7 +118,7 @@ WindowPopup {
         onTriggered: root.refresh()
     }
 
-    BotHostClient {
+    ServerClient {
         id: client
         session: root.session
         host: root.host
@@ -159,7 +159,7 @@ WindowPopup {
             iconName: "edit"
             onTriggered: askText.ask(qsTr("Rename the server"), qsTr("Server name"), root.name, qsTr("Save"),
                 function(name) {
-                    root.session.saveBotHost(root.host, name)
+                    root.session.saveServer(root.host, name, "bot")
                     root.name = name
                 })
         }
@@ -170,7 +170,7 @@ WindowPopup {
             onTriggered: confirm.ask(qsTr("Remove the server from the list?"),
                 qsTr("The server keeps running, and this account stays its admin"), qsTr("Remove"), true,
                 function() {
-                    root.session.forgetBotHost(root.host)
+                    root.session.forgetServer(root.host)
                     root.goBack()
                 })
         }

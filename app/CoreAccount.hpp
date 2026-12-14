@@ -116,14 +116,14 @@ private:
     void finishLoginSend(const QString& op, const QString& challenge, qint64 startedAtMs,
         std::optional<int> status, const QString& problem);
     void fetchLogin(const QString& link);
-    void callBotHost(const QString& call, const QString& host, const QString& method, const QString& target,
+    void callServer(const QString& call, const QString& host, const QString& method, const QString& target,
         const QString& contentType, const QByteArray& body);
-    void saveBotHost(const QString& host, const QString& name);
+    void saveServer(const QString& host, const QString& name, const QString& kind);
     void searchCatalog(const QString& call, const QString& query);
-    void forgetBotHost(const QString& host);
-    void loadBotHosts();
-    void takeBotHosts(const QByteArray& hosts);
-    void storeBotHosts(const QJsonArray& hosts);
+    void forgetServer(const QString& host);
+    void loadServers();
+    void takeServers(const QByteArray& hosts);
+    void storeServers(const QJsonArray& hosts);
     void cancelLoginFetch(const QString& link);
     void showLoginFetchStage(const QString& op, const QString& link, client::FetchStage stage);
     void finishLoginFetch(const QString& op, const QString& link,

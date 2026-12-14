@@ -286,7 +286,7 @@ WindowPopup {
                                 }
                             }
                             Label {
-                                text: qsTr("The gateway takes connections over HTTPS, so this application looks like ordinary web traffic. It removes the need for a local I2P router. The gateway sees the I2P addresses you reach, so it has to be one you trust. End-to-end protection of your data is unaffected.")
+                                text: qsTr("The gateway takes connections over HTTP; with TLS, this application looks like ordinary web traffic. It removes the need for a local I2P router. The gateway sees the I2P addresses you reach, so it has to be one you trust. End-to-end protection of your data is unaffected.")
                                 color: Theme.textDim; font.pixelSize: Theme.fontSmall
                                 wrapMode: Text.Wrap; Layout.fillWidth: true
                             }
@@ -294,7 +294,7 @@ WindowPopup {
                                 visible: !root.gatewayInput
                                 Layout.fillWidth: true
                                 Label {
-                                    text: I2p.gatewayHost
+                                    text: I2p.gatewayOrigin
                                     color: Theme.text
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
@@ -517,8 +517,18 @@ WindowPopup {
                     }
 
                     MenuButton {
+                        visible: transportTabs.currentIndex === 0
                         Layout.fillWidth: true
                         Layout.topMargin: 8
+                        iconName: "server"
+                        text: App.ownGateways.length === 0 ? qsTr("Add your own server") : qsTr("Gateway server")
+                        enabled: App.session !== null
+                        onClicked: root.openOwnGateway()
+                    }
+
+                    MenuButton {
+                        Layout.fillWidth: true
+                        Layout.topMargin: transportTabs.currentIndex === 0 ? 0 : 8
                         iconName: "info"
                         text: qsTr("I2P status")
                         onClicked: { root.close(); root.showRouterStatus() }
@@ -627,6 +637,81 @@ WindowPopup {
 
     property string gatewayProblem: ""
     property bool editingGateway: false
+    function openGateway(entry) {
+        gatewayWindow.session = App.accountSession(entry.accountId)
+        gatewayWindow.host = entry.host
+        gatewayWindow.name = entry.name
+        root.close()
+        gatewayWindow.openFrom(root)
+    }
+    function openOwnGateway() {
+        const owned = App.ownGateways
+        if (owned.length === 0) {
+            root.close()
+            gatewayConnect.openLink("", root)
+        } else if (owned.length === 1) {
+            root.openGateway(owned[0])
+        } else {
+            root.close()
+            gatewayPick.openFrom(root)
+        }
+    }
+    function openGatewayAdmin(link) {
+        gatewayConnect.openLink(link, null)
+    }
+    GatewayConnectWindow {
+        id: gatewayConnect
+        session: App.session
+        onConnected: function(host, name) {
+            root.openGateway({accountId: App.session.accountId, host: host, name: name})
+        }
+    }
+    GatewayWindow {
+        id: gatewayWindow
+    }
+    WindowPopup {
+        id: gatewayPick
+        hugsContent: true
+        margins: Theme.spacing
+        contentItem: ColumnLayout {
+            spacing: 0
+            WindowHeader {
+                title: qsTr("Gateway server")
+                showBack: gatewayPick.returnTo !== null
+                onBackClicked: gatewayPick.goBack()
+                onCloseClicked: gatewayPick.close()
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.margins: Theme.contentInset
+                spacing: 6
+                Repeater {
+                    model: App.ownGateways
+                    delegate: MenuButton {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        text: modelData.name + " - " + modelData.accountName
+                        onClicked: {
+                            gatewayPick.close()
+                            gatewayWindow.session = App.accountSession(modelData.accountId)
+                            gatewayWindow.host = modelData.host
+                            gatewayWindow.name = modelData.name
+                            gatewayWindow.openFrom(gatewayPick)
+                        }
+                    }
+                }
+                MenuButton {
+                    Layout.fillWidth: true
+                    iconName: "plus"
+                    text: qsTr("Add your own server")
+                    onClicked: {
+                        gatewayPick.close()
+                        gatewayConnect.openLink("", gatewayPick)
+                    }
+                }
+            }
+        }
+    }
     function offerGateway(link) {
         open()
         transportTabs.currentIndex = 0

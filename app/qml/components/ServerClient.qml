@@ -16,7 +16,7 @@ Item {
         return call
     }
     function call(method, target, body, done, failed) {
-        return root.hold(root.session.callBotHost(root.host, method, target, body === undefined ? null : body),
+        return root.hold(root.session.callServer(root.host, method, target, body === undefined ? null : body),
             done, failed)
     }
     function download(method, target, fileUrl, done, failed, body) {
@@ -35,7 +35,7 @@ Item {
 
     Connections {
         target: root.session
-        function onBotHostAnswer(call, status, data, problem) {
+        function onServerAnswer(call, status, data, problem) {
             const waiting = root.pending[call]
             if (waiting === undefined) {
                 return

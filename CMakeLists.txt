@@ -123,7 +123,7 @@ if(Qt6_FOUND)
         app/CoreAccount.hpp
         app/CoreCalls.cpp
         app/CoreChats.cpp
-        app/CoreBotHosts.cpp
+        app/CoreServers.cpp
         app/CoreCatalog.cpp
         app/CoreContacts.cpp
         app/CoreSending.cpp
@@ -170,7 +170,7 @@ if(Qt6_FOUND)
         app/SessionController.cpp
         app/SessionController.hpp
         app/SessionCalls.cpp
-        app/SessionBotHosts.cpp
+        app/SessionServers.cpp
         app/SessionVoice.cpp
         app/SessionTransfers.cpp
         app/SessionReactions.cpp
@@ -390,6 +390,8 @@ if(Qt6_FOUND)
             app/qml/BotHostConnectWindow.qml
             app/qml/BotHostWindow.qml
             app/qml/BotHostSystemWindow.qml
+            app/qml/GatewayConnectWindow.qml
+            app/qml/GatewayWindow.qml
             app/qml/BotAccountWindow.qml
             app/qml/BotChatsPane.qml
             app/qml/BotContactsPane.qml
@@ -448,7 +450,7 @@ if(Qt6_FOUND)
             app/qml/components/AvatarViewer.qml
             app/qml/components/SavedMark.qml
             app/qml/components/QrView.qml
-            app/qml/components/BotHostClient.qml
+            app/qml/components/ServerClient.qml
             app/qml/components/BotHint.qml
             app/qml/components/BotSectionTitle.qml
             app/qml/components/BotFact.qml

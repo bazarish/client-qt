@@ -67,7 +67,7 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestDropChatFiles", QT_TR_NOOP("Withdrawing a chat's files")},
         {"requestAcceptContact", QT_TR_NOOP("Agreeing to a contact request")},
         {"requestEmitSettings", QT_TR_NOOP("Telling your other devices")},
-        {"requestSyncBotHosts", QT_TR_NOOP("Telling your other devices")},
+        {"requestSyncServers", QT_TR_NOOP("Telling your other devices")},
         {"requestSyncRead", QT_TR_NOOP("Marking a chat read")},
         {"requestSyncChatPin", QT_TR_NOOP("Pinning a chat")},
         {"requestSyncChatClear", QT_TR_NOOP("Clearing a chat")},
@@ -241,8 +241,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         &SessionWorker::syncChatClear);
     connect(&commands_, &AccountCommands::requestEmitSettings, worker_,
         &SessionWorker::emitSettings);
-    connect(&commands_, &AccountCommands::requestSyncBotHosts, worker_, &SessionWorker::syncBotHosts);
-    connect(worker_, &SessionWorker::botHostsSynced, this, &CoreAccount::takeBotHosts);
+    connect(&commands_, &AccountCommands::requestSyncServers, worker_, &SessionWorker::syncServers);
+    connect(worker_, &SessionWorker::serversSynced, this, &CoreAccount::takeServers);
     connect(&commands_, &AccountCommands::requestSendChatTimer, worker_,
         &SessionWorker::sendChatTimer);
     connect(&commands_, &AccountCommands::requestClearChatForEveryone, worker_,
@@ -358,10 +358,10 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestSignLoginSig, this, &CoreAccount::signLogin);
     connect(&commands_, &AccountCommands::sendLogin, this, &CoreAccount::sendLogin);
     connect(&commands_, &AccountCommands::fetchLogin, this, &CoreAccount::fetchLogin);
-    connect(&commands_, &AccountCommands::callBotHost, this, &CoreAccount::callBotHost);
+    connect(&commands_, &AccountCommands::callServer, this, &CoreAccount::callServer);
     connect(&commands_, &AccountCommands::searchCatalog, this, &CoreAccount::searchCatalog);
-    connect(&commands_, &AccountCommands::saveBotHost, this, &CoreAccount::saveBotHost);
-    connect(&commands_, &AccountCommands::forgetBotHost, this, &CoreAccount::forgetBotHost);
+    connect(&commands_, &AccountCommands::saveServer, this, &CoreAccount::saveServer);
+    connect(&commands_, &AccountCommands::forgetServer, this, &CoreAccount::forgetServer);
     connect(&commands_, &AccountCommands::cancelLoginFetch, this, &CoreAccount::cancelLoginFetch);
     connect(&commands_, &AccountCommands::viewConversation, this, &CoreAccount::viewConversation);
     connect(&commands_, &AccountCommands::markRead, this, &CoreAccount::markRead);
@@ -919,7 +919,7 @@ void CoreAccount::open(const QString& file, const QString& passphrase, const boo
         recentEmoji_ << entry.toString();
     }
     emit events_.recentEmoji(recentEmoji_);
-    loadBotHosts();
+    loadServers();
     QMetaObject::invokeMethod(
         worker_,
         [worker = worker_, file, passphrase, startOnline]() {
