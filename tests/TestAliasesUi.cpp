@@ -22,6 +22,7 @@ namespace {
 constexpr int kSettleMs = 300;
 constexpr int kAliases = 500;
 constexpr int kDeposits = 300;
+constexpr int kDepositAddressRepeats = 80;
 constexpr int kMostRowsMade = 60;
 constexpr qreal kPixelSlack = 0.5;
 
@@ -230,6 +231,22 @@ try {
     CHECK(showsText(contentOf(wallet), QStringLiteral("Deposits: 300")));
     CHECK(showsText(contentOf(wallet), QStringLiteral("At most 10 deposits")));
     CHECK(session->property("checked").toStringList().isEmpty());
+    const QString trocadorText = QStringLiteral("Pay with another cryptocurrency via <a href=\"trocador\">Trocador</a>");
+    CHECK(showsText(contentOf(wallet), trocadorText));
+    for (QQuickItem* const item : descendants(contentOf(wallet))) {
+        if (item->property("text").toString() == trocadorText) {
+            CHECK(QMetaObject::invokeMethod(item, "linkActivated", Q_ARG(QString, QStringLiteral("trocador"))));
+        }
+    }
+    QObject* const trocadorWarning = popupOf(wallet, "LinkWarningDialog");
+    CHECK(trocadorWarning->property("opened").toBool());
+    CHECK(trocadorWarning->property("address").toString()
+        == QStringLiteral("https://trocador.app/anonpay/?ticker_to=xmr&network_to=Mainnet&address=8%1%2&ref=NkGyQ90sT4")
+               .arg(QString(kDepositAddressRepeats, QLatin1Char('A')), QStringLiteral("0")));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("4a-trocador-warning"));
+    CHECK(QMetaObject::invokeMethod(trocadorWarning, "close"));
+    QTest::qWait(kSettleMs);
     shoot(window, QStringLiteral("4-wallet-top"));
 
     QObject* const depositsWindow = popupOf(wallet, "AliasDepositsWindow");

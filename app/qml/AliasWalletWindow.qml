@@ -24,6 +24,9 @@ WindowPopup {
     readonly property int kClockDigits: 2
     readonly property string kDefaultDepositUsd: "10"
     readonly property int kMaxDepositUsd: 100000
+    readonly property string kTrocadorPayUrl: "https://trocador.app/anonpay/?ticker_to=xmr&network_to=Mainnet"
+    readonly property string kTrocadorRef: "NkGyQ90sT4"
+    readonly property string kTrocadorLink: "<a href=\"trocador\">Trocador</a>"
     property int nowSecs: 0
     property var askedQuote: ({})
     hugsContent: true
@@ -51,6 +54,9 @@ WindowPopup {
         const left = Math.max(0, until - root.nowSecs)
         const seconds = left % root.kSecondsPerMinute
         return Math.floor(left / root.kSecondsPerMinute) + ":" + String(seconds).padStart(root.kClockDigits, "0")
+    }
+    function trocadorUrl(address) {
+        return root.kTrocadorPayUrl + "&address=" + encodeURIComponent(address) + "&ref=" + root.kTrocadorRef
     }
     function moneroUri(address, xmr) {
         return "monero:" + address + (xmr.length > 0 ? "?tx_amount=" + xmr : "")
@@ -237,6 +243,16 @@ WindowPopup {
                             visible: head.deposit !== null && head.deposit.known
                             text: visible ? qsTr("Received: %1 USD").arg(head.deposit.credited) : ""
                         }
+                        Hint {
+                            id: trocadorHint
+                            text: qsTr("Pay with another cryptocurrency via %1").arg(root.kTrocadorLink)
+                            textFormat: Text.StyledText
+                            linkColor: Theme.accent
+                            onLinkActivated: trocadorWarning.ask(root.trocadorUrl(head.deposit.address))
+                            HoverHandler {
+                                cursorShape: trocadorHint.hoveredLink.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            }
+                        }
                         MenuButton {
                             visible: head.deposit !== null && head.deposit.known && head.deposit.takeable > 0
                             Layout.fillWidth: true
@@ -352,4 +368,6 @@ WindowPopup {
             }
         }
     }
+
+    LinkWarningDialog { id: trocadorWarning }
 }

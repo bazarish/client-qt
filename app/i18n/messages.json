@@ -7385,6 +7385,12 @@
       "zh": "1 XMR = %1 USD，锁定 %2",
       "ar": "1 XMR = %1 USD، مثبت لمدة %2"
     },
+    "Pay with another cryptocurrency via %1": {
+      "ru": "Оплатить другой криптовалютой через %1",
+      "es": "Pagar con otra criptomoneda vía %1",
+      "zh": "通过 %1 用其他加密货币支付",
+      "ar": "الدفع بعملة مشفرة أخرى عبر %1"
+    },
     "No fixed rate yet": {
       "ru": "Курс ещё не зафиксирован",
       "es": "Aún no hay tipo fijado",
