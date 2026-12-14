@@ -37,7 +37,7 @@ Popup {
     })
     readonly property bool replyable: root.story !== null && !root.story.mine && root.whole
 
-    readonly property int kPhotoMs: 5000
+    readonly property int kPhotoMs: 7500
     readonly property int kTickMs: 50
     readonly property int kSegmentHeight: 3
     readonly property int kSegmentGap: 4
