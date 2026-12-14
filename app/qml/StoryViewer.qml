@@ -25,6 +25,7 @@ Popup {
     property bool viewersShown: false
     property real pull: 0
     readonly property bool paused: root.held || root.typing || root.reacting || root.viewersShown
+        || linkWarning.visible
         || storyMenu.visible || swipe.active || root.pull > 0
     readonly property var kRefusalTexts: ({
         [Stories.kNotBuilt]: qsTr("Not published: the file cannot be read"),
@@ -417,10 +418,22 @@ Popup {
             Label {
                 id: caption
                 Layout.fillWidth: true
-                text: root.story ? root.story.text : ""
+                text: root.story ? App.linksHtml(root.story.text) : ""
+                textFormat: Text.StyledText
                 color: "white"
+                linkColor: "white"
                 wrapMode: Text.Wrap
                 visible: text.length > 0
+                onLinkActivated: function(link) {
+                    if (App.isAppLink(link)) {
+                        App.openLink(link)
+                    } else {
+                        linkWarning.ask(link)
+                    }
+                }
+                HoverHandler {
+                    cursorShape: caption.hoveredLink.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                }
             }
             Label {
                 id: seenBy
@@ -512,4 +525,5 @@ Popup {
                 : viewerButton.hovered ? Qt.rgba(1, 1, 1, root.kHoverWhite) : "transparent"
         }
     }
+    LinkWarningDialog { id: linkWarning }
 }

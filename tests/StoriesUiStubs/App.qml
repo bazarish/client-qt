@@ -19,4 +19,6 @@ QtObject {
     function copyText(text) {}
     function lockUi() {}
     function markupPlain(text) { return text }
+    function linksHtml(text) { return text.replace(/https?:\/\/\S+/g, function(url) { return "<a href=\"" + url + "\">" + url + "</a>" }) }
+    function isAppLink(link) { return false }
 }

@@ -20,6 +20,8 @@
 namespace {
 
 constexpr int kSettleMs = 400;
+constexpr qreal kLinkInset = 20;
+constexpr qreal kLastLineShare = 0.75;
 constexpr int kPictureEdge = 64;
 constexpr int kWide = 1280;
 constexpr int kNarrow = 720;
@@ -307,6 +309,21 @@ try {
     shoot(window, QStringLiteral("2-viewer-photo"));
 
     QQuickItem* const viewed = popupContent(viewer);
+    QQuickItem* caption = nullptr;
+    for (QQuickItem* const item : descendants(viewed)) {
+        if (item->isVisible() && item->property("text").toString().contains(QStringLiteral("<a href="))) {
+            caption = item;
+        }
+    }
+    CHECK(caption != nullptr);
+    QTest::mouseClick(window, Qt::LeftButton, {}, caption->mapToScene(QPointF(kLinkInset, caption->height() * kLastLineShare)).toPoint());
+    QObject* const linkWarning = findTyped(window, "LinkWarningDialog");
+    CHECK(QTest::qWaitFor([linkWarning]() { return linkWarning->property("opened").toBool(); }, kLoadMs));
+    CHECK(linkWarning->property("address").toString() == QStringLiteral("https://example.org/plovdiv"));
+    CHECK(viewer->property("paused").toBool());
+    shoot(window, QStringLiteral("2b-viewer-link-warning"));
+    CHECK(QMetaObject::invokeMethod(linkWarning, "close"));
+    CHECK(QTest::qWaitFor([viewer]() { return !viewer->property("paused").toBool(); }, kLoadMs));
     QQuickItem* const closeButton = buttonWithIcon(viewed, QStringLiteral("close"));
     CHECK(closeButton != nullptr);
     QTest::mouseMove(window, closeButton->mapToScene(QPointF(closeButton->width() / 2, closeButton->height() / 2)).toPoint());

@@ -31,7 +31,7 @@ ApplicationWindow {
             window.story("m2", "fp-me", true, 1, true, 3, false, ""),
             window.story("c1", "fp-carol", false, 3, false, 0, true, "Seen already"),
             window.story("b1", "fp-bob", false, 4, false, 0, true, "First one"),
-            window.story("b2", "fp-bob", false, 2, false, 0, false, "A caption that runs over two lines so the footer has to wrap it nicely"),
+            window.story("b2", "fp-bob", false, 2, false, 0, false, "A caption that runs over two lines so the footer wraps it, see https://example.org/plovdiv"),
             window.story("b3", "fp-bob", false, 1, true, 1, false, "")
         ]
         property bool canPublishStory: true
