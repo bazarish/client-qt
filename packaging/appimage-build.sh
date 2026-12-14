@@ -120,13 +120,26 @@ export QMAKE="$QTDIR/bin/qmake"
 export LD_LIBRARY_PATH="$QTDIR/lib:/opt/openssl/lib:${LD_LIBRARY_PATH:-}"
 export EXTRA_QT_MODULES="multimedia"
 export EXTRA_PLATFORM_PLUGINS="libqwayland-egl.so;libqwayland-generic.so"
-# libxcb-glx belongs to the host's GL stack: an older bundled copy breaks GLX on a newer host.
+# The wayland platform finds its EGL buffer integration here; linuxdeploy-plugin-qt skips it.
+readonly kWaylandGraphics=plugins/wayland-graphics-integration-client
+mkdir -p "$APPDIR/usr/$kWaylandGraphics"
+cp "$QTDIR/$kWaylandGraphics/libqt-plugin-wayland-egl.so" "$APPDIR/usr/$kWaylandGraphics/"
 "./linuxdeploy-$kDeploy.AppImage" --appdir "$APPDIR" \
   -e "$APPDIR/usr/bin/bazarish" \
+  --deploy-deps-only "$APPDIR/usr/$kWaylandGraphics" \
   -d "$APPDIR/usr/share/applications/bazarish.desktop" \
   -i "$APPDIR/usr/share/icons/hicolor/512x512/apps/bazarish.png" \
-  --exclude-library "libxcb-glx.so*" \
-  --plugin qt --output appimage
+  --plugin qt
+# The qt plugin deploys past --exclude-library, so the host's own copies are taken out after it.
+# libxcb-glx belongs to the host's GL stack: an older bundled copy breaks GLX on a newer host.
+# libxkbcommon parses the host's Compose files: an older bundled copy rejects their newer keysyms.
+readonly kHostLibraries=("libxcb-glx.so*" "libxkbcommon.so*")
+for library in "${kHostLibraries[@]}"; do
+    rm -f "$APPDIR"/usr/lib/$library
+done
+"./linuxdeploy-$kDeploy.AppImage" --appdir "$APPDIR" \
+  --exclude-library "${kHostLibraries[0]}" --exclude-library "${kHostLibraries[1]}" \
+  --output appimage
 
 mv /work/Bazarish*.AppImage /out/
 chmod 0777 /out/Bazarish*.AppImage
