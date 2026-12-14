@@ -12,6 +12,7 @@ WindowPopup {
     signal showInvite()
     signal showSignWithKey()
     signal showStorage()
+    signal showOwnServers()
     signal showConnectionLog()
     signal showIdentifiers()
 
@@ -563,6 +564,13 @@ WindowPopup {
                         iconName: "disk"
                         text: qsTr("Disk usage")
                         onClicked: { root.close(); root.showStorage() }
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        iconName: "server"
+                        text: qsTr("My servers")
+                        enabled: root.session !== null
+                        onClicked: { root.close(); root.showOwnServers() }
                     }
                 }
                 Hairline { }

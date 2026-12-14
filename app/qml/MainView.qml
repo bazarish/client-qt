@@ -92,8 +92,7 @@ Item {
         id: appLinks
         target: App
         function onInviteLinkOpened(link) { newChat.openInvite(link) }
-        function onBotHostLinkOpened(link) { newChat.openBotHost(link) }
-        function onGatewayAdminLinkOpened(link) { appSettings.openGatewayAdmin(link) }
+        function onOwnServerLinkOpened(link) { ownServers.openAdd(link, null) }
         function onSignLinkOpened(link) {
             if (root.session && !root.session.primaryDevice) {
                 window.showToast(qsTr("Only the primary device signs in by key"))
@@ -187,7 +186,12 @@ Item {
         }
     }
 
-    NewChatSheet { id: newChat; session: root.session }
+    NewChatSheet {
+        id: newChat
+        session: root.session
+        onConnectServerAsked: function(link) { ownServers.openAdd(link, newChat) }
+    }
+    OwnServers { id: ownServers; session: root.session }
     InviteSheet { id: inviteSheet; session: root.session; aliasesPage: aliasesPage }
     AliasesPage { id: aliasesPage; session: root.session }
     SignWithKeySheet { id: signWithKeySheet; session: root.session }
@@ -303,6 +307,7 @@ Item {
     AppSettingsPage {
         id: appSettings
         onShowRouterStatus: routerStatus.openFrom(appSettings)
+        onShowOwnServers: ownServers.openList(appSettings)
     }
     DownloadsSheet {
         id: downloads
@@ -319,6 +324,7 @@ Item {
         onShowInvite: inviteSheet.openFrom(settings)
         onShowSignWithKey: signWithKeySheet.open()
         onShowStorage: storagePage.openFrom(settings)
+        onShowOwnServers: ownServers.openList(settings)
         onShowConnectionLog: connectionLog.openFrom(settings)
         onShowIdentifiers: identifiersPage.openFrom(settings)
     }

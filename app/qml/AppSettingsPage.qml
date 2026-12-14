@@ -8,6 +8,7 @@ WindowPopup {
     id: root
     bottomMargin: typing ? App.keyboardInset : 0
     signal showRouterStatus()
+    signal showOwnServers()
 
     contentItem: ColumnLayout {
         spacing: 0
@@ -521,9 +522,12 @@ WindowPopup {
                         Layout.fillWidth: true
                         Layout.topMargin: 8
                         iconName: "server"
-                        text: App.ownGateways.length === 0 ? qsTr("Add your own server") : qsTr("Gateway server")
+                        text: qsTr("My servers")
                         enabled: App.session !== null
-                        onClicked: root.openOwnGateway()
+                        onClicked: {
+                            root.close()
+                            root.showOwnServers()
+                        }
                     }
 
                     MenuButton {
@@ -637,81 +641,6 @@ WindowPopup {
 
     property string gatewayProblem: ""
     property bool editingGateway: false
-    function openGateway(entry) {
-        gatewayWindow.session = App.accountSession(entry.accountId)
-        gatewayWindow.host = entry.host
-        gatewayWindow.name = entry.name
-        root.close()
-        gatewayWindow.openFrom(root)
-    }
-    function openOwnGateway() {
-        const owned = App.ownGateways
-        if (owned.length === 0) {
-            root.close()
-            gatewayConnect.openLink("", root)
-        } else if (owned.length === 1) {
-            root.openGateway(owned[0])
-        } else {
-            root.close()
-            gatewayPick.openFrom(root)
-        }
-    }
-    function openGatewayAdmin(link) {
-        gatewayConnect.openLink(link, null)
-    }
-    GatewayConnectWindow {
-        id: gatewayConnect
-        session: App.session
-        onConnected: function(host, name) {
-            root.openGateway({accountId: App.session.accountId, host: host, name: name})
-        }
-    }
-    GatewayWindow {
-        id: gatewayWindow
-    }
-    WindowPopup {
-        id: gatewayPick
-        hugsContent: true
-        margins: Theme.spacing
-        contentItem: ColumnLayout {
-            spacing: 0
-            WindowHeader {
-                title: qsTr("Gateway server")
-                showBack: gatewayPick.returnTo !== null
-                onBackClicked: gatewayPick.goBack()
-                onCloseClicked: gatewayPick.close()
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.margins: Theme.contentInset
-                spacing: 6
-                Repeater {
-                    model: App.ownGateways
-                    delegate: MenuButton {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        text: modelData.name + " - " + modelData.accountName
-                        onClicked: {
-                            gatewayPick.close()
-                            gatewayWindow.session = App.accountSession(modelData.accountId)
-                            gatewayWindow.host = modelData.host
-                            gatewayWindow.name = modelData.name
-                            gatewayWindow.openFrom(gatewayPick)
-                        }
-                    }
-                }
-                MenuButton {
-                    Layout.fillWidth: true
-                    iconName: "plus"
-                    text: qsTr("Add your own server")
-                    onClicked: {
-                        gatewayPick.close()
-                        gatewayConnect.openLink("", gatewayPick)
-                    }
-                }
-            }
-        }
-    }
     function offerGateway(link) {
         open()
         transportTabs.currentIndex = 0

@@ -387,11 +387,30 @@ if(Qt6_FOUND)
             app/qml/BotPublicPane.qml
             app/qml/CatalogSearchPane.qml
             app/qml/BotHostRow.qml
-            app/qml/BotHostConnectWindow.qml
             app/qml/BotHostWindow.qml
             app/qml/BotHostSystemWindow.qml
-            app/qml/GatewayConnectWindow.qml
             app/qml/GatewayWindow.qml
+            app/qml/AddServerWindow.qml
+            app/qml/EndpointField.qml
+            app/qml/FrontForm.qml
+            app/qml/MyServersWindow.qml
+            app/qml/OwnServers.qml
+            app/qml/ServerAccountsPane.qml
+            app/qml/ServerAddressesPane.qml
+            app/qml/ServerCorePane.qml
+            app/qml/ServerFacadePage.qml
+            app/qml/ServerFacadesPane.qml
+            app/qml/ServerGatewayPage.qml
+            app/qml/ServerGatewaysPane.qml
+            app/qml/ServerLogsPane.qml
+            app/qml/ServerPaneFooter.qml
+            app/qml/ServerPanelPane.qml
+            app/qml/ServerPortalPane.qml
+            app/qml/ServerRegistrationPane.qml
+            app/qml/ServerRouterFacts.qml
+            app/qml/ServerUserPage.qml
+            app/qml/ServerUsersPane.qml
+            app/qml/ServerWindow.qml
             app/qml/BotAccountWindow.qml
             app/qml/BotChatsPane.qml
             app/qml/BotContactsPane.qml
@@ -733,6 +752,17 @@ if(Qt6_FOUND)
         target_compile_options(TestCatalogUi PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestCatalogUi COMMAND TestCatalogUi)
         set_tests_properties(TestCatalogUi PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
+
+        add_executable(TestServerUi tests/TestServerUi.cpp)
+        target_compile_definitions(TestServerUi PRIVATE
+            BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
+            BAZARISH_SERVER_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/ServerUiStubs")
+        target_link_libraries(TestServerUi PRIVATE bazarish_test_util
+            Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
+        target_compile_options(TestServerUi PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestServerUi COMMAND TestServerUi)
+        set_tests_properties(TestServerUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
         add_executable(TestStoriesUi tests/TestStoriesUi.cpp)

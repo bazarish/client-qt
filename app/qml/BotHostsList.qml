@@ -13,21 +13,11 @@ ColumnLayout {
         ? root.session.servers.filter(function(entry) { return entry.kind === "bot" }) : []
     spacing: 0
 
-    function connectServer(link) {
-        root.window.close()
-        connectWindow.openLink(link || "", root.window)
-    }
     function openHost(entry) {
         hostWindow.host = entry.host
         hostWindow.name = entry.name
         root.window.close()
         hostWindow.openFrom(root.window)
-    }
-
-    BotHostConnectWindow {
-        id: connectWindow
-        session: root.session
-        onConnected: function(host, name) { root.openHost({host: host, name: name}) }
     }
 
     BotHostWindow {

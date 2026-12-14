@@ -1,0 +1,20 @@
+// Bazarish project (c) 2026
+pragma Singleton
+import QtQuick
+QtObject {
+    property bool lightTheme: true
+    property bool mobile: false
+    property int keyboardInset: 0
+    property bool windowFocused: true
+    property bool inFront: true
+    property bool cameraSupported: false
+    property var camera: null
+    property bool clipboardOffersPaste: false
+    property string aliasSigil: "!"
+    function holdFeedback() {}
+    function holdSelection() {}
+    function copyText(text) {}
+    function isAppLink(link) { return false }
+    function openLink(link) {}
+    function humanBytes(bytes) { return bytes + " B" }
+}

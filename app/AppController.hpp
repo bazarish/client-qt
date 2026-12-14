@@ -46,7 +46,6 @@ class AppController : public QObject {
     Q_PROPERTY(QObject* accountList READ accountList CONSTANT)
     Q_PROPERTY(QObject* accounts READ accounts CONSTANT)
     Q_PROPERTY(QObject* session READ session NOTIFY sessionChanged)
-    Q_PROPERTY(QVariantList ownGateways READ ownGateways NOTIFY ownGatewaysChanged)
     Q_PROPERTY(bool hasAccounts READ hasAccounts NOTIFY accountListChanged)
     Q_PROPERTY(bool hasOpenAccounts READ hasOpenAccounts NOTIFY accountsChanged)
     Q_PROPERTY(int unreadElsewhere READ unreadElsewhere NOTIFY accountsChanged)
@@ -137,8 +136,6 @@ public:
 
     Q_INVOKABLE static QString humanBytes(qint64 bytes);
     Q_INVOKABLE void openLink(const QString& link);
-    Q_INVOKABLE QObject* accountSession(const QString& id) const;
-    QVariantList ownGateways() const;
     Q_INVOKABLE bool isAppLink(const QString& link) const;
 
     Q_INVOKABLE void createAccount(const QString& name, const QString& passphrase);
@@ -342,8 +339,6 @@ signals:
     void ringingChanged();
     void ringLevelChanged();
     void raiseRequested();
-    void ownGatewaysChanged();
-    void gatewayAdminLinkOpened(const QString& link);
     void sessionChanged();
     void accountOpened();
     void accountOpenFailed(const QString& error);
@@ -360,7 +355,7 @@ signals:
     void inviteLinkOpened(const QString& link);
     void serverLinkOpened(const QString& link);
     void signLinkOpened(const QString& link);
-    void botHostLinkOpened(const QString& link);
+    void ownServerLinkOpened(const QString& link);
     void pairLinkOpened(const QString& link);
     void gatewayLinkOpened(const QString& link, const QString& host);
     void linkRefused(const QString& reason);

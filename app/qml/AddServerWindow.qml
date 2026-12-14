@@ -8,25 +8,51 @@ WindowPopup {
     id: root
     property var session: null
     property string joinedHost: ""
+    property string joinedKind: ""
     property string errorText: ""
     property string prefill: ""
-    readonly property var parsed: root.session ? root.session.readGatewayAdminLink(linkField.text) : ({})
+    readonly property var parsed: root.session ? root.session.readServerLink(linkField.text) : ({})
     readonly property bool linkReady: root.parsed.host !== undefined
-    readonly property string kInstallCommand:
-        "curl -fsSL https://bazarish.org/setup.sh | sudo sh -s bazarish-gateway"
     readonly property int kUnauthorized: 401
+    readonly property string kSetup: "curl -fsSL https://bazarish.org/setup.sh | sudo sh -s "
+    readonly property var scenarios: [
+        {
+            title: qsTr("Full server"),
+            hint: qsTr("Accounts, mail, the portal with the reseed and a gateway for devices"),
+            packages: "bazarish-server-core bazarish-server-service bazarish-facade bazarish-gateway bazarish-admin-panel"
+        },
+        {
+            title: qsTr("Gateway only"),
+            hint: qsTr("Lets devices reach I2P where it is blocked"),
+            packages: "bazarish-gateway"
+        },
+        {
+            title: qsTr("Bots"),
+            hint: qsTr("Bots, groups and seeders"),
+            packages: "bazarish-bot"
+        }
+    ]
+    readonly property var joins: ({
+        bot: {path: "/ui/admins/join", check: ""},
+        gateway: {path: "/ui/admin/join", check: "/ui/status"},
+        server: {path: "/api/admin/join", check: "/api/me"}
+    })
     hugsContent: true
     margins: Theme.spacing
     bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
-    signal connected(string host, string name)
+    signal connected(string host, string name, string kind)
 
     function openLink(link, from) {
         root.prefill = link
         root.openFrom(from)
     }
+    function failed(problem, status) {
+        root.errorText = status === root.kUnauthorized ? qsTr("This account does not manage this server") : problem
+    }
     function joined() {
         root.joinedHost = client.host
-        nameField.text = qsTr("My gateway")
+        nameField.text = root.joinedKind === "bot" ? qsTr("My bots")
+            : root.joinedKind === "gateway" ? qsTr("My gateway") : qsTr("My server")
         nameField.inputField.forceActiveFocus()
         nameField.inputField.selectAll()
     }
@@ -36,30 +62,38 @@ WindowPopup {
         }
         root.errorText = ""
         client.host = root.parsed.host
-        if (root.parsed.invite.length === 0) {
-            client.call("GET", "/ui/status", undefined, root.joined, function(problem, status) {
-                root.errorText = status === root.kUnauthorized
-                    ? qsTr("This account does not manage this gateway") : problem
-            })
-            return
-        }
-        client.call("POST", "/ui/admin/join", {invite: root.parsed.invite}, root.joined, function(problem) {
-            root.errorText = problem
-        })
+        const invite = root.parsed.invite
+        client.call("GET", "/hello", undefined, function(hello) {
+            const way = root.joins[hello.kind]
+            if (way === undefined) {
+                root.errorText = qsTr("This server is of a kind the app does not know")
+                return
+            }
+            root.joinedKind = hello.kind
+            if (invite.length > 0) {
+                client.call("POST", way.path, {invite: invite}, root.joined, root.failed)
+            } else if (way.check.length > 0) {
+                client.call("GET", way.check, undefined, root.joined, root.failed)
+            } else {
+                root.errorText = qsTr("The link has no invite")
+            }
+        }, root.failed)
     }
     function save() {
         const name = nameField.text.trim()
         if (name.length === 0) {
             return
         }
-        root.session.saveServer(root.joinedHost, name, "gateway")
+        root.session.saveServer(root.joinedHost, name, root.joinedKind)
         const host = root.joinedHost
+        const kind = root.joinedKind
         root.close()
-        root.connected(host, name)
+        root.connected(host, name, kind)
     }
 
     onAboutToShow: {
         root.joinedHost = ""
+        root.joinedKind = ""
         root.errorText = ""
         linkField.text = root.prefill
         root.prefill = ""
@@ -92,25 +126,13 @@ WindowPopup {
                 Layout.fillWidth: true
                 spacing: 12
 
-                BotFact {
-                    label: qsTr("Install command for your own Linux server")
-                    value: root.kInstallCommand
-                    copyable: true
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: qsTr("Paste the link the server printed, or scan its QR code")
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                    wrapMode: Text.Wrap
-                }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
                     FormField {
                         id: linkField
                         Layout.fillWidth: true
-                        label: qsTr("Link")
+                        label: qsTr("Link the server printed")
                         enabled: !client.busy
                         inputField.onAccepted: root.join()
                     }
@@ -123,7 +145,7 @@ WindowPopup {
                 Label {
                     visible: linkField.text.trim().length > 0 && !root.linkReady
                     Layout.fillWidth: true
-                    text: qsTr("This is not a link to a gateway")
+                    text: qsTr("This is not a link to a server")
                     color: Theme.warn
                     font.pixelSize: Theme.fontSmall
                     wrapMode: Text.Wrap
@@ -162,6 +184,35 @@ WindowPopup {
                         onClicked: root.join()
                     }
                 }
+
+                Hairline { }
+
+                BotSectionTitle { text: qsTr("Installing on your Linux server") }
+                TabBar {
+                    id: scenarioTabs
+                    Layout.fillWidth: true
+                    background: Rectangle {
+                        radius: Theme.radius
+                        color: Theme.surface
+                        border.color: Theme.border
+                    }
+                    Repeater {
+                        model: root.scenarios
+                        delegate: ModeTab {
+                            required property var modelData
+                            text: modelData.title
+                        }
+                    }
+                }
+                BotHint { text: root.scenarios[scenarioTabs.currentIndex].hint }
+                BotFact {
+                    label: qsTr("Command")
+                    value: root.kSetup + root.scenarios[scenarioTabs.currentIndex].packages
+                    copyable: true
+                }
+                BotHint {
+                    text: qsTr("At the end the server prints a link. Paste it above or scan its QR code.")
+                }
             }
 
             ColumnLayout {
@@ -171,7 +222,7 @@ WindowPopup {
 
                 Label {
                     Layout.fillWidth: true
-                    text: qsTr("This account manages the gateway now")
+                    text: qsTr("This account manages the server now")
                     color: Theme.success
                     wrapMode: Text.Wrap
                 }

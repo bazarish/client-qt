@@ -139,33 +139,22 @@ void SessionController::forgetServer(const QString& host)
     emit commands_.forgetServer(host);
 }
 
-QVariantMap SessionController::readBotHostLink(const QString& link) const
+QVariantMap SessionController::readServerLink(const QString& link) const
 {
-    const std::string query = linkQuery(link.trimmed().toStdString(), kBotHostKind);
-    if (query.empty()) {
-        return {};
+    const std::string text = link.trimmed().toStdString();
+    for (const char* const kind : {kServerAdminKind, kGatewayAdminKind, kBotHostKind}) {
+        const std::string query = linkQuery(text, kind);
+        if (query.empty()) {
+            continue;
+        }
+        const QUrlQuery fields(QString::fromStdString(query));
+        const QString host = fields.queryItemValue(QStringLiteral("d"));
+        if (host.isEmpty()) {
+            return {};
+        }
+        return {{QStringLiteral("host"), host}, {QStringLiteral("invite"), fields.queryItemValue(QStringLiteral("i"))}};
     }
-    const QUrlQuery fields(QString::fromStdString(query));
-    const QString host = fields.queryItemValue(QStringLiteral("d"));
-    const QString invite = fields.queryItemValue(QStringLiteral("i"));
-    if (host.isEmpty() || invite.isEmpty()) {
-        return {};
-    }
-    return {{QStringLiteral("host"), host}, {QStringLiteral("invite"), invite}};
-}
-
-QVariantMap SessionController::readGatewayAdminLink(const QString& link) const
-{
-    const std::string query = linkQuery(link.trimmed().toStdString(), kGatewayAdminKind);
-    if (query.empty()) {
-        return {};
-    }
-    const QUrlQuery fields(QString::fromStdString(query));
-    const QString host = fields.queryItemValue(QStringLiteral("d"));
-    if (host.isEmpty()) {
-        return {};
-    }
-    return {{QStringLiteral("host"), host}, {QStringLiteral("invite"), fields.queryItemValue(QStringLiteral("i"))}};
+    return {};
 }
 
 void SessionController::answerServer(

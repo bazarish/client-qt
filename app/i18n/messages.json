@@ -8747,12 +8747,6 @@
       "zh": "邀请管理员",
       "ar": "دعوة مشرف"
     },
-    "Link": {
-      "ru": "Ссылка",
-      "es": "Enlace",
-      "zh": "链接",
-      "ar": "الرابط"
-    },
     "Members / waiting for approval / blocked": {
       "ru": "Участники / ждут одобрения / заблокированы",
       "es": "Miembros / esperando aprobación / bloqueados",
@@ -8789,12 +8783,6 @@
       "zh": "新做种者",
       "ar": "باذر جديد"
     },
-    "New server": {
-      "ru": "Новый сервер",
-      "es": "Nuevo servidor",
-      "zh": "新服务器",
-      "ar": "خادم جديد"
-    },
     "No bots": {
       "ru": "Ботов нет",
       "es": "No hay bots",
@@ -8824,12 +8812,6 @@
       "es": "Pegue el desafío de un sitio que inicia sesión con una clave de Bazarish",
       "zh": "粘贴使用 Bazarish 密钥登录的网站给出的质询",
       "ar": "الصق التحدي من موقع يسجّل الدخول بمفتاح Bazarish"
-    },
-    "Paste the link the server printed, or scan its QR code": {
-      "ru": "Вставьте ссылку, которую выдал сервер, или отсканируйте его QR-код",
-      "es": "Pegue el enlace que mostró el servidor o escanee su código QR",
-      "zh": "粘贴服务器给出的链接，或扫描其二维码",
-      "ar": "الصق الرابط الذي أظهره الخادم أو امسح رمز QR الخاص به"
     },
     "Quota, GB": {
       "ru": "Квота, ГБ",
@@ -8981,12 +8963,6 @@
       "zh": "服务器继续运行，此账户仍是其管理员",
       "ar": "يستمر الخادم في العمل ويبقى هذا الحساب مشرفًا عليه"
     },
-    "This is not a link to a bot server": {
-      "ru": "Это не ссылка на сервер ботов",
-      "es": "Este no es un enlace a un servidor de bots",
-      "zh": "这不是机器人服务器的链接",
-      "ar": "هذا ليس رابطًا لخادم روبوتات"
-    },
     "Token": {
       "ru": "Токен",
       "es": "Token",
@@ -9004,12 +8980,6 @@
       "es": "Subiendo...",
       "zh": "正在上传...",
       "ar": "جارٍ الرفع..."
-    },
-    "You are an admin of this server now": {
-      "ru": "Теперь вы администратор этого сервера",
-      "es": "Ahora es administrador de este servidor",
-      "zh": "你现在是此服务器的管理员",
-      "ar": "أنت الآن مشرف على هذا الخادم"
     },
     "Open to everyone": {
       "ru": "Открытое",
@@ -9076,12 +9046,6 @@
       "es": "Por I2P, a través del proxy HTTP de un router I2P:",
       "zh": "通过 I2P，经由 I2P 路由器的 HTTP 代理：",
       "ar": "عبر I2P، من خلال وكيل HTTP لموجّه I2P:"
-    },
-    "Install command for your own Linux server": {
-      "ru": "Команда установки на своём Linux-сервере",
-      "es": "Comando de instalación en su propio servidor Linux",
-      "zh": "在自己的 Linux 服务器上的安装命令",
-      "ar": "أمر التثبيت على خادم Linux الخاص بك"
     },
     "Queued": {
       "ru": "В очереди",
@@ -9281,12 +9245,6 @@
       "zh": "网关",
       "ar": "البوابة"
     },
-    "Gateway server": {
-      "ru": "Сервер шлюза",
-      "es": "Servidor de la pasarela",
-      "zh": "网关服务器",
-      "ar": "خادم البوابة"
-    },
     "Let's Encrypt": {
       "ru": "Let's Encrypt",
       "es": "Let's Encrypt",
@@ -9359,29 +9317,11 @@
       "zh": "流",
       "ar": "التدفقات"
     },
-    "This account does not manage this gateway": {
-      "ru": "Этот аккаунт не управляет этим шлюзом",
-      "es": "Esta cuenta no gestiona esta pasarela",
-      "zh": "此账户不管理此网关",
-      "ar": "هذا الحساب لا يدير هذه البوابة"
-    },
-    "This account manages the gateway now": {
-      "ru": "Теперь этот аккаунт управляет шлюзом",
-      "es": "Esta cuenta gestiona ahora la pasarela",
-      "zh": "此账户现在管理该网关",
-      "ar": "يدير هذا الحساب البوابة الآن"
-    },
     "This device uses it": {
       "ru": "Это устройство им пользуется",
       "es": "Este dispositivo la usa",
       "zh": "此设备正在使用",
       "ar": "يستخدمها هذا الجهاز"
-    },
-    "This is not a link to a gateway": {
-      "ru": "Это не ссылка на шлюз",
-      "es": "No es un enlace a una pasarela",
-      "zh": "这不是网关链接",
-      "ar": "هذا ليس رابطًا إلى بوابة"
     },
     "Torrents": {
       "ru": "Торренты",
@@ -9448,6 +9388,1200 @@
       "es": "La pasarela acepta conexiones por HTTP; con TLS, la actividad de la aplicación se parece a tráfico web corriente. Elimina la necesidad de un router I2P local. La pasarela ve las direcciones I2P a las que te conectas, así que tiene que ser de confianza. La protección de extremo a extremo de tus datos no se ve afectada.",
       "zh": "网关通过 HTTP 接受连接，使用 TLS 时应用的活动看起来像普通网页流量。使用网关就不再需要本地 I2P 路由器。网关能看到你访问的 I2P 地址，因此必须是你信任的。数据的端到端保护不受影响。",
       "ar": "تستقبل البوابة الاتصالات عبر HTTP، ومع TLS يبدو نشاط التطبيق كحركة ويب عادية. ويغني استخدامها عن موجّه I2P محلي. وترى البوابة عناوين I2P التي تقصدها، فلا بدّ أن تكون موثوقة. ولا تتأثر حماية بياناتك من طرف إلى طرف."
+    },
+    "%1 MiB": {
+      "ru": "%1 МиБ",
+      "es": "%1 MiB",
+      "zh": "%1 MiB",
+      "ar": "⁦%1⁩ م.ب"
+    },
+    "%1 of %2": {
+      "ru": "%1 из %2",
+      "es": "%1 de %2",
+      "zh": "%1 / %2",
+      "ar": "⁦%1⁩ من ⁦%2⁩"
+    },
+    "A quota is a whole number of MiB": {
+      "ru": "Квота — целое число МиБ",
+      "es": "La cuota es un número entero de MiB",
+      "zh": "配额必须是整数 MiB",
+      "ar": "الحصة عدد صحيح من الميغابايت"
+    },
+    "A reseed cannot be a .b32.i2p address: %1": {
+      "ru": "Reseed не может быть адресом .b32.i2p: %1",
+      "es": "Un reseed no puede ser una dirección .b32.i2p: %1",
+      "zh": "reseed 不能是 .b32.i2p 地址：%1",
+      "ar": "لا يمكن أن يكون الـ reseed عنوان ‎.b32.i2p‎: ⁦%1⁩"
+    },
+    "About": {
+      "ru": "Сведения",
+      "es": "Información",
+      "zh": "信息",
+      "ar": "معلومات"
+    },
+    "Account deleted": {
+      "ru": "Аккаунт удалён",
+      "es": "Cuenta eliminada",
+      "zh": "账号已删除",
+      "ar": "حُذف الحساب"
+    },
+    "Account owner": {
+      "ru": "Владелец аккаунта",
+      "es": "Titular de la cuenta",
+      "zh": "账号所有者",
+      "ar": "مالك الحساب"
+    },
+    "Accounts: %1": {
+      "ru": "Аккаунтов: %1",
+      "es": "Cuentas: %1",
+      "zh": "账号：%1",
+      "ar": "الحسابات: ⁦%1⁩"
+    },
+    "Accounts: %1 of %2": {
+      "ru": "Аккаунтов: %1 из %2",
+      "es": "Cuentas: %1 de %2",
+      "zh": "账号：%1 / %2",
+      "ar": "الحسابات: ⁦%1⁩ من ⁦%2⁩"
+    },
+    "Add to reseeds": {
+      "ru": "Добавить в reseed",
+      "es": "Añadir a los reseeds",
+      "zh": "加入 reseed 列表",
+      "ar": "أضف إلى عناوين reseed"
+    },
+    "Addresses": {
+      "ru": "Адреса",
+      "es": "Direcciones",
+      "zh": "地址",
+      "ar": "العناوين"
+    },
+    "Administrator": {
+      "ru": "Администратор",
+      "es": "Administrador",
+      "zh": "管理员",
+      "ar": "المشرف"
+    },
+    "Applies at once": {
+      "ru": "Применяется сразу",
+      "es": "Se aplica al instante",
+      "zh": "立即生效",
+      "ar": "يُطبَّق فورًا"
+    },
+    "Applies now. Sockets change after a restart.": {
+      "ru": "Применяется сразу. Сокеты меняются после перезапуска.",
+      "es": "Se aplica ya. Los sockets cambian tras un reinicio.",
+      "zh": "立即生效。套接字在重启后更改。",
+      "ar": "يُطبَّق فورًا. تتغير المقابس بعد إعادة التشغيل."
+    },
+    "Approval": {
+      "ru": "Одобрение",
+      "es": "Aprobación",
+      "zh": "审批",
+      "ar": "الموافقة"
+    },
+    "Approve": {
+      "ru": "Одобрить",
+      "es": "Aprobar",
+      "zh": "批准",
+      "ar": "موافقة"
+    },
+    "Approved": {
+      "ru": "Одобрено",
+      "es": "Aprobada",
+      "zh": "已批准",
+      "ar": "تمت الموافقة"
+    },
+    "Back in service": {
+      "ru": "Снова обслуживается",
+      "es": "De nuevo en servicio",
+      "zh": "已恢复服务",
+      "ar": "عاد إلى الخدمة"
+    },
+    "Back into service": {
+      "ru": "Вернуть в обслуживание",
+      "es": "Volver a dar servicio",
+      "zh": "恢复服务",
+      "ar": "إعادة إلى الخدمة"
+    },
+    "Backends": {
+      "ru": "Бэкенды",
+      "es": "Backends",
+      "zh": "后端",
+      "ar": "الخوادم الخلفية"
+    },
+    "Ban": {
+      "ru": "Блокировка",
+      "es": "Bloqueo",
+      "zh": "封禁",
+      "ar": "الحظر"
+    },
+    "Ban key": {
+      "ru": "Заблокировать ключ",
+      "es": "Bloquear la clave",
+      "zh": "封禁密钥",
+      "ar": "حظر المفتاح"
+    },
+    "Ban lifted": {
+      "ru": "Блокировка снята",
+      "es": "Bloqueo retirado",
+      "zh": "已解除封禁",
+      "ar": "رُفع الحظر"
+    },
+    "Bazarish admin panel": {
+      "ru": "Панель администратора Bazarish",
+      "es": "Panel de administración de Bazarish",
+      "zh": "Bazarish 管理面板",
+      "ar": "لوحة إدارة Bazarish"
+    },
+    "Changes the message the owner sees. The account stays stopped.": {
+      "ru": "Меняет сообщение, которое видит владелец. Аккаунт остаётся остановленным.",
+      "es": "Cambia el mensaje que ve el titular. La cuenta sigue detenida.",
+      "zh": "更改所有者看到的消息。账号仍处于停止状态。",
+      "ar": "يغيّر الرسالة التي يراها المالك. يبقى الحساب متوقفًا."
+    },
+    "Config file": {
+      "ru": "Файл конфигурации",
+      "es": "Archivo de configuración",
+      "zh": "配置文件",
+      "ar": "ملف الإعدادات"
+    },
+    "Contacts for approval": {
+      "ru": "Контакты для одобрения",
+      "es": "Contactos para la aprobación",
+      "zh": "审批联系方式",
+      "ar": "جهات الاتصال للموافقة"
+    },
+    "Deletes the account. The key can register again.": {
+      "ru": "Удаляет аккаунт. Ключ сможет зарегистрироваться снова.",
+      "es": "Elimina la cuenta. La clave puede registrarse de nuevo.",
+      "zh": "删除账号。该密钥可以重新注册。",
+      "ar": "يحذف الحساب. يمكن للمفتاح التسجيل مجددًا."
+    },
+    "Deletes the account. The key cannot register again.": {
+      "ru": "Удаляет аккаунт. Ключ больше не сможет зарегистрироваться.",
+      "es": "Elimina la cuenta. La clave no puede volver a registrarse.",
+      "zh": "删除账号。该密钥无法再注册。",
+      "ar": "يحذف الحساب. لا يمكن للمفتاح التسجيل مجددًا."
+    },
+    "Descriptor": {
+      "ru": "Дескриптор",
+      "es": "Descriptor",
+      "zh": "描述符",
+      "ar": "الواصف"
+    },
+    "Direct": {
+      "ru": "Напрямую",
+      "es": "Directo",
+      "zh": "直连",
+      "ar": "مباشر"
+    },
+    "Facades": {
+      "ru": "Фасады",
+      "es": "Fachadas",
+      "zh": "门面",
+      "ar": "الواجهات"
+    },
+    "Facades and the messaging server connect here. Not public.": {
+      "ru": "Сюда подключаются фасады и сервер сообщений. Не публичный адрес.",
+      "es": "Aquí se conectan las fachadas y el servidor de mensajes. No es público.",
+      "zh": "门面和消息服务器在这里连接。不公开。",
+      "ar": "تتصل هنا الواجهات وخادم الرسائل. ليس عامًا."
+    },
+    "For gateways with a route to this facade, over TLS. Empty: off.": {
+      "ru": "Для шлюзов с маршрутом к этому фасаду, по TLS. Пусто — выключено.",
+      "es": "Para pasarelas con ruta a esta fachada, por TLS. Vacío: desactivado.",
+      "zh": "供有路由到此门面的网关使用，经 TLS。留空：关闭。",
+      "ar": "للبوابات التي لها مسار إلى هذه الواجهة، عبر TLS. فارغ: متوقف."
+    },
+    "Gateway %1 routes the new address directly": {
+      "ru": "Шлюз %1 направляет на новый адрес напрямую",
+      "es": "La pasarela %1 enruta directamente a la dirección nueva",
+      "zh": "网关 %1 直接路由到新地址",
+      "ar": "تُوجّه البوابة ⁦%1⁩ إلى العنوان الجديد مباشرة"
+    },
+    "Gateway %1 was not reached: %2": {
+      "ru": "Шлюз %1 недоступен: %2",
+      "es": "No se pudo contactar la pasarela %1: %2",
+      "zh": "无法连接网关 %1：%2",
+      "ar": "تعذّر الوصول إلى البوابة ⁦%1⁩: ⁦%2⁩"
+    },
+    "Gateway socket": {
+      "ru": "Сокет для шлюзов",
+      "es": "Socket de pasarelas",
+      "zh": "网关套接字",
+      "ar": "مقبس البوابات"
+    },
+    "Gateways": {
+      "ru": "Шлюзы",
+      "es": "Pasarelas",
+      "zh": "网关",
+      "ar": "البوابات"
+    },
+    "Gateways connect here without I2P. Not public.": {
+      "ru": "Сюда шлюзы подключаются без I2P. Не публичный адрес.",
+      "es": "Aquí se conectan sin I2P las pasarelas. No es público.",
+      "zh": "网关在这里不经 I2P 连接。不公开。",
+      "ar": "تتصل البوابات هنا دون I2P. ليس عامًا."
+    },
+    "I2P": {
+      "ru": "I2P",
+      "es": "I2P",
+      "zh": "I2P",
+      "ar": "I2P"
+    },
+    "Key banned": {
+      "ru": "Ключ заблокирован",
+      "es": "Clave bloqueada",
+      "zh": "密钥已封禁",
+      "ar": "حُظر المفتاح"
+    },
+    "Lift the ban": {
+      "ru": "Снять блокировку",
+      "es": "Retirar el bloqueo",
+      "zh": "解除封禁",
+      "ar": "رفع الحظر"
+    },
+    "Listens on": {
+      "ru": "Слушает",
+      "es": "Escucha en",
+      "zh": "监听",
+      "ar": "يستمع على"
+    },
+    "Log level": {
+      "ru": "Уровень журнала",
+      "es": "Nivel de registro",
+      "zh": "日志级别",
+      "ar": "مستوى السجل"
+    },
+    "Logs": {
+      "ru": "Журнал",
+      "es": "Registro",
+      "zh": "日志",
+      "ar": "السجل"
+    },
+    "Mailbox size for new accounts": {
+      "ru": "Размер почтового ящика нового аккаунта",
+      "es": "Tamaño del buzón de las cuentas nuevas",
+      "zh": "新账号的邮箱大小",
+      "ar": "حجم صندوق البريد للحسابات الجديدة"
+    },
+    "Message to the owner": {
+      "ru": "Сообщение владельцу",
+      "es": "Mensaje al titular",
+      "zh": "给所有者的消息",
+      "ar": "رسالة إلى المالك"
+    },
+    "Message updated": {
+      "ru": "Сообщение обновлено",
+      "es": "Mensaje actualizado",
+      "zh": "消息已更新",
+      "ar": "حُدّثت الرسالة"
+    },
+    "Messaging server": {
+      "ru": "Сервер сообщений",
+      "es": "Servidor de mensajes",
+      "zh": "消息服务器",
+      "ar": "خادم الرسائل"
+    },
+    "MiB": {
+      "ru": "МиБ",
+      "es": "MiB",
+      "zh": "MiB",
+      "ar": "م.ب"
+    },
+    "New accounts": {
+      "ru": "Новые аккаунты",
+      "es": "Cuentas nuevas",
+      "zh": "新账号",
+      "ar": "الحسابات الجديدة"
+    },
+    "One per line. Clients without an I2P router start from these.": {
+      "ru": "По одному в строке. С них начинают клиенты без роутера I2P.",
+      "es": "Una por línea. Los clientes sin router I2P empiezan desde aquí.",
+      "zh": "每行一个。没有 I2P 路由器的客户端从这些地址启动。",
+      "ar": "واحد في كل سطر. يبدأ منها العملاء الذين لا يملكون موجّه I2P."
+    },
+    "Operator": {
+      "ru": "Оператор",
+      "es": "Operador",
+      "zh": "操作员",
+      "ar": "المشغّل"
+    },
+    "Panel": {
+      "ru": "Панель",
+      "es": "Panel",
+      "zh": "面板",
+      "ar": "اللوحة"
+    },
+    "Portal": {
+      "ru": "Портал",
+      "es": "Portal",
+      "zh": "门户",
+      "ar": "البوابة الإلكترونية"
+    },
+    "Public address": {
+      "ru": "Публичный адрес",
+      "es": "Dirección pública",
+      "zh": "公网地址",
+      "ar": "العنوان العام"
+    },
+    "Public portal addresses. Each also serves the reseed.": {
+      "ru": "Публичные адреса портала. На каждом также доступен reseed.",
+      "es": "Direcciones públicas del portal. Cada una sirve también el reseed.",
+      "zh": "门户的公网地址。每个地址也提供 reseed。",
+      "ar": "العناوين العامة للبوابة الإلكترونية. يقدّم كل منها الـ reseed أيضًا."
+    },
+    "Quota set to %1 MiB": {
+      "ru": "Квота: %1 МиБ",
+      "es": "Cuota fijada en %1 MiB",
+      "zh": "配额已设为 %1 MiB",
+      "ar": "عُيّنت الحصة إلى ⁦%1⁩ م.ب"
+    },
+    "Registered on the portal but not opened in the app yet. Nothing to approve.": {
+      "ru": "Зарегистрирован на портале, но ещё не открыт в приложении. Одобрять нечего.",
+      "es": "Registrada en el portal, pero aún no abierta en la aplicación. No hay nada que aprobar.",
+      "zh": "已在门户注册，但尚未在应用中打开。无需批准。",
+      "ar": "مسجّل في البوابة الإلكترونية ولم يُفتح في التطبيق بعد. لا شيء للموافقة عليه."
+    },
+    "Registration": {
+      "ru": "Регистрация",
+      "es": "Registro",
+      "zh": "注册",
+      "ar": "التسجيل"
+    },
+    "Return to service": {
+      "ru": "Вернуть в обслуживание",
+      "es": "Devolver al servicio",
+      "zh": "恢复服务",
+      "ar": "إعادة إلى الخدمة"
+    },
+    "Revokes the address. The account waits for approval again, and its owner sees this message.": {
+      "ru": "Отзывает адрес. Аккаунт снова ждёт одобрения, владелец видит это сообщение.",
+      "es": "Revoca la dirección. La cuenta vuelve a esperar aprobación y su titular ve este mensaje.",
+      "zh": "撤销地址。账号重新等待批准，所有者会看到这条消息。",
+      "ar": "يلغي العنوان. ينتظر الحساب الموافقة مجددًا، ويرى مالكه هذه الرسالة."
+    },
+    "Role": {
+      "ru": "Роль",
+      "es": "Rol",
+      "zh": "角色",
+      "ar": "الدور"
+    },
+    "Saved, but the descriptor was not updated: %1": {
+      "ru": "Сохранено, но дескриптор не обновлён: %1",
+      "es": "Guardado, pero el descriptor no se actualizó: %1",
+      "zh": "已保存，但描述符未更新：%1",
+      "ar": "حُفظ، لكن الواصف لم يُحدَّث: ⁦%1⁩"
+    },
+    "Saved, but the gateways were not linked: %1": {
+      "ru": "Сохранено, но шлюзы не связаны: %1",
+      "es": "Guardado, pero las pasarelas no se enlazaron: %1",
+      "zh": "已保存，但网关未关联：%1",
+      "ar": "حُفظ، لكن البوابات لم تُربط: ⁦%1⁩"
+    },
+    "Search by fingerprint or address": {
+      "ru": "Поиск по отпечатку или адресу",
+      "es": "Buscar por huella o dirección",
+      "zh": "按指纹或地址搜索",
+      "ar": "البحث بالبصمة أو العنوان"
+    },
+    "Server service": {
+      "ru": "Сервис сервера",
+      "es": "Servicio del servidor",
+      "zh": "服务器服务",
+      "ar": "خدمة الخادم"
+    },
+    "Service for this account has been stopped": {
+      "ru": "Обслуживание этого аккаунта остановлено",
+      "es": "Se ha detenido el servicio de esta cuenta",
+      "zh": "此账号的服务已停止",
+      "ar": "أُوقفت الخدمة لهذا الحساب"
+    },
+    "Services this panel manages": {
+      "ru": "Сервисы под управлением панели",
+      "es": "Servicios que gestiona este panel",
+      "zh": "此面板管理的服务",
+      "ar": "الخدمات التي تديرها هذه اللوحة"
+    },
+    "Shown in the app before signing in to the portal": {
+      "ru": "Показывается в приложении перед входом на портал",
+      "es": "Se muestra en la aplicación antes de entrar al portal",
+      "zh": "登录门户前在应用中显示",
+      "ar": "يظهر في التطبيق قبل الدخول إلى البوابة الإلكترونية"
+    },
+    "Shown to accounts waiting for approval": {
+      "ru": "Показывается аккаунтам, ожидающим одобрения",
+      "es": "Se muestra a las cuentas que esperan aprobación",
+      "zh": "向等待批准的账号显示",
+      "ar": "يظهر للحسابات التي تنتظر الموافقة"
+    },
+    "Sign-in": {
+      "ru": "Вход",
+      "es": "Acceso",
+      "zh": "登录",
+      "ar": "الدخول"
+    },
+    "Socket": {
+      "ru": "Сокет",
+      "es": "Socket",
+      "zh": "套接字",
+      "ar": "المقبس"
+    },
+    "Sockets": {
+      "ru": "Сокеты",
+      "es": "Sockets",
+      "zh": "套接字",
+      "ar": "المقابس"
+    },
+    "Storage is a whole number of MiB": {
+      "ru": "Хранилище — целое число МиБ",
+      "es": "El almacenamiento es un número entero de MiB",
+      "zh": "存储必须是整数 MiB",
+      "ar": "التخزين عدد صحيح من الميغابايت"
+    },
+    "Storage quota": {
+      "ru": "Квота хранилища",
+      "es": "Cuota de almacenamiento",
+      "zh": "存储配额",
+      "ar": "حصة التخزين"
+    },
+    "TLS pin": {
+      "ru": "TLS-отпечаток",
+      "es": "Huella TLS",
+      "zh": "TLS 指纹",
+      "ar": "بصمة TLS"
+    },
+    "Take out of service": {
+      "ru": "Снять с обслуживания",
+      "es": "Retirar del servicio",
+      "zh": "停止服务",
+      "ar": "إخراج من الخدمة"
+    },
+    "The account is served from now on": {
+      "ru": "Аккаунт обслуживается с этого момента",
+      "es": "La cuenta recibe servicio desde ahora",
+      "zh": "账号从现在起获得服务",
+      "ar": "يُخدم الحساب من الآن"
+    },
+    "The app publishes the address again within a minute": {
+      "ru": "Приложение снова опубликует адрес в течение минуты",
+      "es": "La aplicación vuelve a publicar la dirección en menos de un minuto",
+      "zh": "应用会在一分钟内重新发布地址",
+      "ar": "يعيد التطبيق نشر العنوان خلال دقيقة"
+    },
+    "The descriptor carries the new address": {
+      "ru": "В дескрипторе новый адрес",
+      "es": "El descriptor lleva la dirección nueva",
+      "zh": "描述符已包含新地址",
+      "ar": "يحمل الواصف العنوان الجديد"
+    },
+    "The descriptor was not changed: %1": {
+      "ru": "Дескриптор не изменён: %1",
+      "es": "El descriptor no cambió: %1",
+      "zh": "描述符未更改：%1",
+      "ar": "لم يتغير الواصف: ⁦%1⁩"
+    },
+    "The facade and the server service connect here. Not public.": {
+      "ru": "Сюда подключаются фасад и сервис сервера. Не публичный адрес.",
+      "es": "Aquí se conectan la fachada y el servicio del servidor. No es público.",
+      "zh": "门面和服务器服务在这里连接。不公开。",
+      "ar": "تتصل هنا الواجهة وخدمة الخادم. ليس عامًا."
+    },
+    "The key may register again": {
+      "ru": "Ключ сможет зарегистрироваться снова",
+      "es": "La clave podrá registrarse de nuevo",
+      "zh": "该密钥可以重新注册",
+      "ar": "يمكن للمفتاح التسجيل مجددًا"
+    },
+    "The name of this site": {
+      "ru": "Название этого сайта",
+      "es": "El nombre de este sitio",
+      "zh": "此网站的名称",
+      "ar": "اسم هذا الموقع"
+    },
+    "The panel already has a %1": {
+      "ru": "В панели уже есть %1",
+      "es": "El panel ya tiene un %1",
+      "zh": "面板已有一个 %1",
+      "ar": "في اللوحة ⁦%1⁩ بالفعل"
+    },
+    "This panel connects here. Not public.": {
+      "ru": "Сюда подключается эта панель. Не публичный адрес.",
+      "es": "Aquí se conecta este panel. No es público.",
+      "zh": "此面板在这里连接。不公开。",
+      "ar": "تتصل هذه اللوحة هنا. ليس عامًا."
+    },
+    "Tunnel length: minimal is one, max is three": {
+      "ru": "Длина туннеля: minimal — один, max — три",
+      "es": "Longitud del túnel: minimal es uno, max tres",
+      "zh": "隧道长度：minimal 为一，max 为三",
+      "ar": "طول النفق: minimal واحد وmax ثلاثة"
+    },
+    "Tunnel length: minimal is one, max is three. Calls always use %1.": {
+      "ru": "Длина туннеля: minimal — один, max — три. Звонки всегда используют %1.",
+      "es": "Longitud del túnel: minimal es uno, max tres. Las llamadas siempre usan %1.",
+      "zh": "隧道长度：minimal 为一，max 为三。通话始终使用 %1。",
+      "ar": "طول النفق: minimal واحد وmax ثلاثة. تستخدم المكالمات دائمًا ⁦%1⁩."
+    },
+    "Two services are named %1": {
+      "ru": "Два сервиса с именем %1",
+      "es": "Dos servicios se llaman %1",
+      "zh": "有两个服务都叫 %1",
+      "ar": "خدمتان باسم ⁦%1⁩"
+    },
+    "Undelegate": {
+      "ru": "Отозвать делегирование",
+      "es": "Retirar la delegación",
+      "zh": "撤销委托",
+      "ar": "إلغاء التفويض"
+    },
+    "Update message": {
+      "ru": "Обновить сообщение",
+      "es": "Actualizar el mensaje",
+      "zh": "更新消息",
+      "ar": "تحديث الرسالة"
+    },
+    "Used to connect clients": {
+      "ru": "Используется для подключения клиентов",
+      "es": "Se usa para conectar a los clientes",
+      "zh": "用于连接客户端",
+      "ar": "يُستخدم لاتصال العملاء"
+    },
+    "While waiting": {
+      "ru": "Во время ожидания",
+      "es": "Mientras espera",
+      "zh": "等待期间",
+      "ar": "أثناء الانتظار"
+    },
+    "approved": {
+      "ru": "одобрен",
+      "es": "aprobada",
+      "zh": "已批准",
+      "ar": "موافَق عليه"
+    },
+    "banned": {
+      "ru": "заблокирован",
+      "es": "bloqueada",
+      "zh": "已封禁",
+      "ar": "محظور"
+    },
+    "delegated": {
+      "ru": "делегирован",
+      "es": "delegada",
+      "zh": "已委托",
+      "ar": "مفوَّض"
+    },
+    "down": {
+      "ru": "недоступен",
+      "es": "caído",
+      "zh": "离线",
+      "ar": "متوقف"
+    },
+    "lapsed": {
+      "ru": "истёк",
+      "es": "caducada",
+      "zh": "已过期",
+      "ar": "منتهٍ"
+    },
+    "lapsed, last %1": {
+      "ru": "истёк, последний раз %1",
+      "es": "caducada, la última %1",
+      "zh": "已过期，最后一次 %1",
+      "ar": "منتهٍ، آخر مرة ⁦%1⁩"
+    },
+    "no account": {
+      "ru": "нет аккаунта",
+      "es": "sin cuenta",
+      "zh": "无账号",
+      "ar": "بلا حساب"
+    },
+    "no answer": {
+      "ru": "нет ответа",
+      "es": "sin respuesta",
+      "zh": "无应答",
+      "ar": "لا رد"
+    },
+    "none": {
+      "ru": "нет",
+      "es": "ninguna",
+      "zh": "无",
+      "ar": "لا شيء"
+    },
+    "none published": {
+      "ru": "не опубликован",
+      "es": "ninguna publicada",
+      "zh": "未发布",
+      "ar": "لم يُنشر"
+    },
+    "not in the descriptor": {
+      "ru": "нет в дескрипторе",
+      "es": "fuera del descriptor",
+      "zh": "不在描述符中",
+      "ar": "ليس في الواصف"
+    },
+    "not set": {
+      "ru": "не задано",
+      "es": "sin definir",
+      "zh": "未设置",
+      "ar": "غير محدد"
+    },
+    "out of service": {
+      "ru": "снят",
+      "es": "fuera de servicio",
+      "zh": "已停用",
+      "ar": "موقوف"
+    },
+    "out of service, until %1": {
+      "ru": "снят, до %1",
+      "es": "fuera de servicio, hasta %1",
+      "zh": "已停用，有效至 %1",
+      "ar": "موقوف، حتى ⁦%1⁩"
+    },
+    "pending": {
+      "ru": "ожидает",
+      "es": "pendiente",
+      "zh": "待审批",
+      "ar": "قيد الانتظار"
+    },
+    "unknown": {
+      "ru": "неизвестно",
+      "es": "desconocido",
+      "zh": "未知",
+      "ar": "غير معروف"
+    },
+    "unknown (%1)": {
+      "ru": "неизвестно (%1)",
+      "es": "desconocido (%1)",
+      "zh": "未知（%1）",
+      "ar": "غير معروف (⁦%1⁩)"
+    },
+    "up": {
+      "ru": "работает",
+      "es": "activo",
+      "zh": "在线",
+      "ar": "يعمل"
+    },
+    "%1 (this account)": {
+      "ru": "%1 (этот аккаунт)",
+      "es": "%1 (esta cuenta)",
+      "zh": "%1（本账户）",
+      "ar": "⁦%1⁩ (هذا الحساب)"
+    },
+    "%1 min": {
+      "ru": "%1 мин",
+      "es": "%1 min",
+      "zh": "%1 分钟",
+      "ar": "⁦%1⁩ د"
+    },
+    "A removed administrator loses access after Save": {
+      "ru": "Удалённый администратор теряет доступ после сохранения",
+      "es": "Un administrador quitado pierde el acceso al guardar",
+      "zh": "移除的管理员在保存后失去访问权限",
+      "ar": "يفقد المشرف المحذوف الوصول بعد الحفظ"
+    },
+    "A service needs a name, an https address and a TLS pin": {
+      "ru": "Сервису нужны имя, адрес https и TLS-пин",
+      "es": "Un servicio necesita un nombre, una dirección https y un pin TLS",
+      "zh": "服务需要名称、https 地址和 TLS 指纹",
+      "ar": "تحتاج الخدمة إلى اسم وعنوان https وبصمة TLS"
+    },
+    "Accounts are served right after registration": {
+      "ru": "Аккаунты обслуживаются сразу после регистрации",
+      "es": "Las cuentas se atienden justo después del registro",
+      "zh": "账户注册后立即提供服务",
+      "ar": "تُخدم الحسابات فور التسجيل"
+    },
+    "Accounts inactive this long are deleted. 0 keeps them forever.": {
+      "ru": "Аккаунты, неактивные столько дней, удаляются. 0 - хранить всегда.",
+      "es": "Las cuentas inactivas durante este tiempo se eliminan. 0 las conserva siempre.",
+      "zh": "闲置达到该天数的账户将被删除。0 表示永久保留。",
+      "ar": "تُحذف الحسابات غير النشطة طوال هذه المدة. 0 يبقيها دائمًا."
+    },
+    "Accounts, mail, the portal with the reseed and a gateway for devices": {
+      "ru": "Аккаунты, почта, портал с ресидом и шлюз для устройств",
+      "es": "Cuentas, correo, el portal con el reseed y una pasarela para dispositivos",
+      "zh": "账户、邮件、带 reseed 的门户以及供设备使用的网关",
+      "ar": "الحسابات والبريد والبوابة مع الـ reseed وبوابة للأجهزة"
+    },
+    "Add address": {
+      "ru": "Добавить адрес",
+      "es": "Añadir dirección",
+      "zh": "添加地址",
+      "ar": "إضافة عنوان"
+    },
+    "Add service": {
+      "ru": "Добавить сервис",
+      "es": "Añadir servicio",
+      "zh": "添加服务",
+      "ar": "إضافة خدمة"
+    },
+    "All facades": {
+      "ru": "Все фасады",
+      "es": "Todas las fachadas",
+      "zh": "所有门面",
+      "ar": "كل الواجهات"
+    },
+    "All gateways": {
+      "ru": "Все шлюзы",
+      "es": "Todas las pasarelas",
+      "zh": "所有网关",
+      "ar": "كل البوابات"
+    },
+    "All users": {
+      "ru": "Все пользователи",
+      "es": "Todos los usuarios",
+      "zh": "所有用户",
+      "ar": "كل المستخدمين"
+    },
+    "Allocated by quota": {
+      "ru": "Выделено квотами",
+      "es": "Asignado por cuotas",
+      "zh": "按配额分配",
+      "ar": "المخصص بالحصص"
+    },
+    "At the end the server prints a link. Paste it above or scan its QR code.": {
+      "ru": "В конце сервер выведет ссылку. Вставьте её выше или отсканируйте QR-код.",
+      "es": "Al final el servidor muestra un enlace. Pégalo arriba o escanea su código QR.",
+      "zh": "最后服务器会输出一个链接。将其粘贴到上方，或扫描其二维码。",
+      "ar": "في النهاية يطبع الخادم رابطًا. الصقه في الأعلى أو امسح رمز QR الخاص به."
+    },
+    "Ban this key?": {
+      "ru": "Заблокировать этот ключ?",
+      "es": "¿Bloquear esta clave?",
+      "zh": "封禁此密钥？",
+      "ar": "حظر هذا المفتاح؟"
+    },
+    "Banned": {
+      "ru": "Заблокированные",
+      "es": "Bloqueadas",
+      "zh": "已封禁",
+      "ar": "المحظورة"
+    },
+    "Bots, groups and seeders": {
+      "ru": "Боты, группы и сидеры",
+      "es": "Bots, grupos y seeders",
+      "zh": "机器人、群组和做种器",
+      "ar": "البوتات والمجموعات والموزعات"
+    },
+    "Clients try facades in the listed order": {
+      "ru": "Клиенты пробуют фасады в порядке списка",
+      "es": "Los clientes prueban las fachadas en el orden de la lista",
+      "zh": "客户端按列表顺序尝试门面",
+      "ar": "يجرب العملاء الواجهات بترتيب القائمة"
+    },
+    "Clients with only the old address lose the server until they get the new link": {
+      "ru": "Клиенты со старым адресом теряют сервер, пока не получат новую ссылку",
+      "es": "Los clientes con solo la dirección antigua pierden el servidor hasta recibir el nuevo enlace",
+      "zh": "只有旧地址的客户端在拿到新链接前将无法连接服务器",
+      "ar": "يفقد العملاء الذين لديهم العنوان القديم فقط الخادمَ حتى يحصلوا على الرابط الجديد"
+    },
+    "Command": {
+      "ru": "Команда",
+      "es": "Comando",
+      "zh": "命令",
+      "ar": "الأمر"
+    },
+    "Delegation": {
+      "ru": "Делегирование",
+      "es": "Delegación",
+      "zh": "委托",
+      "ar": "التفويض"
+    },
+    "Delete this account?": {
+      "ru": "Удалить этот аккаунт?",
+      "es": "¿Eliminar esta cuenta?",
+      "zh": "删除此账户？",
+      "ar": "حذف هذا الحساب؟"
+    },
+    "Delete when idle for, days": {
+      "ru": "Удалять после простоя, дней",
+      "es": "Eliminar tras inactividad, días",
+      "zh": "闲置多少天后删除",
+      "ar": "الحذف بعد الخمول، بالأيام"
+    },
+    "Deletion date": {
+      "ru": "Дата удаления",
+      "es": "Fecha de eliminación",
+      "zh": "删除日期",
+      "ar": "تاريخ الحذف"
+    },
+    "Each socket needs a port from 1 to 65535": {
+      "ru": "Каждому сокету нужен порт от 1 до 65535",
+      "es": "Cada socket necesita un puerto de 1 a 65535",
+      "zh": "每个套接字都需要 1 到 65535 之间的端口",
+      "ar": "يحتاج كل مقبس إلى منفذ من 1 إلى 65535"
+    },
+    "Full server": {
+      "ru": "Полный сервер",
+      "es": "Servidor completo",
+      "zh": "完整服务器",
+      "ar": "خادم كامل"
+    },
+    "Gateway only": {
+      "ru": "Только шлюз",
+      "es": "Solo pasarela",
+      "zh": "仅网关",
+      "ar": "بوابة فقط"
+    },
+    "Give %1 a new address?": {
+      "ru": "Дать %1 новый адрес?",
+      "es": "¿Dar a %1 una dirección nueva?",
+      "zh": "为 %1 更换新地址？",
+      "ar": "منح ⁦%1⁩ عنوانًا جديدًا؟"
+    },
+    "Give the link only to your users": {
+      "ru": "Давайте ссылку только своим пользователям",
+      "es": "Da el enlace solo a tus usuarios",
+      "zh": "只把链接给你的用户",
+      "ar": "أعطِ الرابط لمستخدميك فقط"
+    },
+    "I2P address": {
+      "ru": "Адрес I2P",
+      "es": "Dirección I2P",
+      "zh": "I2P 地址",
+      "ar": "عنوان I2P"
+    },
+    "I2P router log": {
+      "ru": "Журнал роутера I2P",
+      "es": "Registro del router I2P",
+      "zh": "I2P 路由器日志",
+      "ar": "سجل موجّه I2P"
+    },
+    "Installing on your Linux server": {
+      "ru": "Установка на свой сервер Linux",
+      "es": "Instalación en tu servidor Linux",
+      "zh": "在你的 Linux 服务器上安装",
+      "ar": "التثبيت على خادم Linux الخاص بك"
+    },
+    "Invite an administrator": {
+      "ru": "Пригласить администратора",
+      "es": "Invitar a un administrador",
+      "zh": "邀请管理员",
+      "ar": "دعوة مشرف"
+    },
+    "It is dropped when the list is saved": {
+      "ru": "Он будет убран при сохранении списка",
+      "es": "Se quita al guardar la lista",
+      "zh": "保存列表时将其移除",
+      "ar": "تُزال عند حفظ القائمة"
+    },
+    "It is unreachable for a few seconds": {
+      "ru": "Несколько секунд он будет недоступен",
+      "es": "Estará inaccesible unos segundos",
+      "zh": "它将在几秒钟内无法访问",
+      "ar": "سيتعذر الوصول إليها لبضع ثوانٍ"
+    },
+    "It will not register here again": {
+      "ru": "Он больше не сможет здесь зарегистрироваться",
+      "es": "No podrá volver a registrarse aquí",
+      "zh": "它将无法再在此注册",
+      "ar": "لن يتمكن من التسجيل هنا مجددًا"
+    },
+    "Lets devices reach I2P where it is blocked": {
+      "ru": "Даёт устройствам доступ к I2P там, где она заблокирована",
+      "es": "Permite a los dispositivos llegar a I2P donde está bloqueada",
+      "zh": "让设备在 I2P 被封锁的地方也能接入",
+      "ar": "تتيح للأجهزة الوصول إلى I2P حيث تكون محجوبة"
+    },
+    "Link the server printed": {
+      "ru": "Ссылка, которую вывел сервер",
+      "es": "Enlace que mostró el servidor",
+      "zh": "服务器输出的链接",
+      "ar": "الرابط الذي طبعه الخادم"
+    },
+    "Mailbox": {
+      "ru": "Почтовый ящик",
+      "es": "Buzón",
+      "zh": "邮箱",
+      "ar": "صندوق البريد"
+    },
+    "Message": {
+      "ru": "Сообщение",
+      "es": "Mensaje",
+      "zh": "消息",
+      "ar": "الرسالة"
+    },
+    "Moderated registration": {
+      "ru": "Регистрация с одобрением",
+      "es": "Registro moderado",
+      "zh": "需审核的注册",
+      "ar": "تسجيل خاضع للموافقة"
+    },
+    "My bots": {
+      "ru": "Мои боты",
+      "es": "Mis bots",
+      "zh": "我的机器人",
+      "ar": "بوتاتي"
+    },
+    "My server": {
+      "ru": "Мой сервер",
+      "es": "Mi servidor",
+      "zh": "我的服务器",
+      "ar": "خادمي"
+    },
+    "My servers": {
+      "ru": "Мои серверы",
+      "es": "Mis servidores",
+      "zh": "我的服务器",
+      "ar": "خوادمي"
+    },
+    "Network": {
+      "ru": "Сеть",
+      "es": "Red",
+      "zh": "网络",
+      "ar": "الشبكة"
+    },
+    "No facades yet. Add them in the panel section": {
+      "ru": "Фасадов пока нет. Добавьте их в разделе панели",
+      "es": "Aún no hay fachadas. Añádelas en la sección del panel",
+      "zh": "还没有门面。请在面板部分添加",
+      "ar": "لا توجد واجهات بعد. أضفها في قسم اللوحة"
+    },
+    "No gateways yet. Add them in the panel section": {
+      "ru": "Шлюзов пока нет. Добавьте их в разделе панели",
+      "es": "Aún no hay pasarelas. Añádelas en la sección del panel",
+      "zh": "还没有网关。请在面板部分添加",
+      "ar": "لا توجد بوابات بعد. أضفها في قسم اللوحة"
+    },
+    "No services yet. Add them in the panel section": {
+      "ru": "Сервисов пока нет. Добавьте их в разделе панели",
+      "es": "Aún no hay servicios. Añádelos en la sección del panel",
+      "zh": "还没有服务。请在面板部分添加",
+      "ar": "لا توجد خدمات بعد. أضفها في قسم اللوحة"
+    },
+    "On disk": {
+      "ru": "На диске",
+      "es": "En disco",
+      "zh": "磁盘占用",
+      "ar": "على القرص"
+    },
+    "Open the link in the app of the account that will manage the server. It works once, for 10 minutes": {
+      "ru": "Откройте ссылку в приложении аккаунта, который будет управлять сервером. Она одноразовая и действует 10 минут",
+      "es": "Abre el enlace en la app de la cuenta que gestionará el servidor. Sirve una vez, durante 10 minutos",
+      "zh": "在将要管理服务器的账户的应用中打开链接。仅可使用一次，有效期 10 分钟",
+      "ar": "افتح الرابط في تطبيق الحساب الذي سيدير الخادم. يعمل مرة واحدة لمدة 10 دقائق"
+    },
+    "Panel addresses for signing in from a browser, one per line": {
+      "ru": "Адреса панели для входа из браузера, по одному в строке",
+      "es": "Direcciones del panel para entrar desde un navegador, una por línea",
+      "zh": "用于从浏览器登录的面板地址，每行一个",
+      "ar": "عناوين اللوحة لتسجيل الدخول من المتصفح، عنوان في كل سطر"
+    },
+    "Pending": {
+      "ru": "Ожидают",
+      "es": "Pendientes",
+      "zh": "待处理",
+      "ar": "قيد الانتظار"
+    },
+    "Reason": {
+      "ru": "Причина",
+      "es": "Motivo",
+      "zh": "原因",
+      "ar": "السبب"
+    },
+    "Reason shown to the key": {
+      "ru": "Причина, которую увидит ключ",
+      "es": "Motivo que verá la clave",
+      "zh": "向该密钥显示的原因",
+      "ar": "السبب الذي يظهر للمفتاح"
+    },
+    "Registered": {
+      "ru": "Зарегистрирован",
+      "es": "Registrada",
+      "zh": "注册时间",
+      "ar": "تاريخ التسجيل"
+    },
+    "Remove %1 from the panel?": {
+      "ru": "Убрать %1 из панели?",
+      "es": "¿Quitar %1 del panel?",
+      "zh": "从面板中移除 %1？",
+      "ar": "إزالة ⁦%1⁩ من اللوحة؟"
+    },
+    "Restart the panel": {
+      "ru": "Перезапустить панель",
+      "es": "Reiniciar el panel",
+      "zh": "重启面板",
+      "ar": "إعادة تشغيل اللوحة"
+    },
+    "Restart the panel?": {
+      "ru": "Перезапустить панель?",
+      "es": "¿Reiniciar el panel?",
+      "zh": "重启面板？",
+      "ar": "إعادة تشغيل اللوحة؟"
+    },
+    "Restart the service?": {
+      "ru": "Перезапустить сервис?",
+      "es": "¿Reiniciar el servicio?",
+      "zh": "重启该服务？",
+      "ar": "إعادة تشغيل الخدمة؟"
+    },
+    "Saved. Logging applies now, the rest after a restart": {
+      "ru": "Сохранено. Журнал меняется сразу, остальное после перезапуска",
+      "es": "Guardado. El registro se aplica ya, lo demás tras reiniciar",
+      "zh": "已保存。日志设置立即生效，其余在重启后生效",
+      "ar": "تم الحفظ. يُطبق السجل الآن والباقي بعد إعادة التشغيل"
+    },
+    "Saved. Sockets change after a restart": {
+      "ru": "Сохранено. Сокеты сменятся после перезапуска",
+      "es": "Guardado. Los sockets cambian tras reiniciar",
+      "zh": "已保存。套接字在重启后更改",
+      "ar": "تم الحفظ. تتغير المقابس بعد إعادة التشغيل"
+    },
+    "Saved. The socket changes after a restart": {
+      "ru": "Сохранено. Сокет сменится после перезапуска",
+      "es": "Guardado. El socket cambia tras reiniciar",
+      "zh": "已保存。套接字在重启后更改",
+      "ar": "تم الحفظ. يتغير المقبس بعد إعادة التشغيل"
+    },
+    "Sign-in needs a name, an address and a role": {
+      "ru": "Для входа нужны имя, адрес и роль",
+      "es": "El inicio de sesión necesita un nombre, una dirección y un rol",
+      "zh": "登录需要名称、地址和角色",
+      "ar": "يحتاج تسجيل الدخول إلى اسم وعنوان ودور"
+    },
+    "Storage, MiB": {
+      "ru": "Хранилище, МиБ",
+      "es": "Almacenamiento, MiB",
+      "zh": "存储空间，MiB",
+      "ar": "التخزين، م.ب"
+    },
+    "The link has no invite": {
+      "ru": "В ссылке нет приглашения",
+      "es": "El enlace no tiene invitación",
+      "zh": "该链接不含邀请",
+      "ar": "الرابط لا يحتوي على دعوة"
+    },
+    "The panel needs a port from 1 to 65535": {
+      "ru": "Панели нужен порт от 1 до 65535",
+      "es": "El panel necesita un puerto de 1 a 65535",
+      "zh": "面板需要 1 到 65535 之间的端口",
+      "ar": "تحتاج اللوحة إلى منفذ من 1 إلى 65535"
+    },
+    "The portal needs a port from 1 to 65535": {
+      "ru": "Порталу нужен порт от 1 до 65535",
+      "es": "El portal necesita un puerto de 1 a 65535",
+      "zh": "门户需要 1 到 65535 之间的端口",
+      "ar": "تحتاج البوابة إلى منفذ من 1 إلى 65535"
+    },
+    "The server sets up the web server and the certificate": {
+      "ru": "Сервер сам настроит веб-сервер и сертификат",
+      "es": "El servidor configura el servidor web y el certificado",
+      "zh": "服务器会自行配置 Web 服务器和证书",
+      "ar": "يُعد الخادم خادم الويب والشهادة بنفسه"
+    },
+    "The server sets up the web server and the certificate. The address also serves the reseed.": {
+      "ru": "Сервер сам настроит веб-сервер и сертификат. По этому адресу работает и ресид.",
+      "es": "El servidor configura el servidor web y el certificado. La dirección también sirve el reseed.",
+      "zh": "服务器会自行配置 Web 服务器和证书。该地址也提供 reseed。",
+      "ar": "يُعد الخادم خادم الويب والشهادة بنفسه. يخدم العنوان الـ reseed أيضًا."
+    },
+    "The service restarted": {
+      "ru": "Сервис перезапустился",
+      "es": "El servicio se reinició",
+      "zh": "服务已重启",
+      "ar": "أُعيد تشغيل الخدمة"
+    },
+    "The services keep running": {
+      "ru": "Сервисы продолжат работать",
+      "es": "Los servicios siguen funcionando",
+      "zh": "服务会继续运行",
+      "ar": "تستمر الخدمات في العمل"
+    },
+    "This account does not manage this server": {
+      "ru": "Этот аккаунт не управляет этим сервером",
+      "es": "Esta cuenta no gestiona este servidor",
+      "zh": "此账户不管理该服务器",
+      "ar": "هذا الحساب لا يدير هذا الخادم"
+    },
+    "This account manages the server now": {
+      "ru": "Теперь этот аккаунт управляет сервером",
+      "es": "Esta cuenta gestiona ahora el servidor",
+      "zh": "此账户现在管理该服务器",
+      "ar": "يدير هذا الحساب الخادم الآن"
+    },
+    "This is not a link to a server": {
+      "ru": "Это не ссылка на сервер",
+      "es": "Esto no es un enlace a un servidor",
+      "zh": "这不是服务器链接",
+      "ar": "هذا ليس رابطًا إلى خادم"
+    },
+    "This server is of a kind the app does not know": {
+      "ru": "Приложение не знает сервер такого вида",
+      "es": "La app no conoce este tipo de servidor",
+      "zh": "应用不认识这种类型的服务器",
+      "ar": "لا يعرف التطبيق هذا النوع من الخوادم"
+    },
+    "Traffic received / sent": {
+      "ru": "Трафик получено / отправлено",
+      "es": "Tráfico recibido / enviado",
+      "zh": "流量 接收 / 发送",
+      "ar": "حركة المرور المستلمة / المرسلة"
+    },
+    "Tunnels in / out / transit": {
+      "ru": "Туннели вх. / исх. / транзит",
+      "es": "Túneles entrada / salida / tránsito",
+      "zh": "隧道 入站 / 出站 / 中转",
+      "ar": "الأنفاق الواردة / الصادرة / العابرة"
+    },
+    "Tunnels, up to %1": {
+      "ru": "Туннели, до %1",
+      "es": "Túneles, hasta %1",
+      "zh": "隧道，最多 %1",
+      "ar": "الأنفاق، حتى ⁦%1⁩"
+    },
+    "Undelegated, the account is on hold": {
+      "ru": "Делегирование отозвано, аккаунт остановлен",
+      "es": "Delegación retirada, la cuenta está en espera",
+      "zh": "已撤销委托，账户已暂停",
+      "ar": "سُحب التفويض، والحساب موقوف"
+    },
+    "You approve each new account": {
+      "ru": "Каждый новый аккаунт одобряете вы",
+      "es": "Apruebas cada cuenta nueva",
+      "zh": "每个新账户都需要你批准",
+      "ar": "توافق أنت على كل حساب جديد"
+    },
+    "bots": {
+      "ru": "боты",
+      "es": "bots",
+      "zh": "机器人",
+      "ar": "بوتات"
+    },
+    "full server": {
+      "ru": "полный сервер",
+      "es": "servidor completo",
+      "zh": "完整服务器",
+      "ar": "خادم كامل"
+    },
+    "gateway": {
+      "ru": "шлюз",
+      "es": "pasarela",
+      "zh": "网关",
+      "ar": "بوابة"
+    },
+    "memory %1, peak %2": {
+      "ru": "память %1, пик %2",
+      "es": "memoria %1, pico %2",
+      "zh": "内存 %1，峰值 %2",
+      "ar": "الذاكرة ⁦%1⁩، الذروة ⁦%2⁩"
+    },
+    "requests %1/min, %2/h, %3/day": {
+      "ru": "запросы %1/мин, %2/ч, %3/сут",
+      "es": "peticiones %1/min, %2/h, %3/día",
+      "zh": "请求 %1/分钟，%2/小时，%3/天",
+      "ar": "الطلبات ⁦%1⁩/د، ⁦%2⁩/س، ⁦%3⁩/يوم"
+    },
+    "sessions %1, destinations %2, streams %3": {
+      "ru": "сессии %1, адреса %2, потоки %3",
+      "es": "sesiones %1, destinos %2, flujos %3",
+      "zh": "会话 %1，目的地 %2，流 %3",
+      "ar": "الجلسات ⁦%1⁩، الوجهات ⁦%2⁩، التدفقات ⁦%3⁩"
+    },
+    "version %1, up %2": {
+      "ru": "версия %1, работает %2",
+      "es": "versión %1, activo %2",
+      "zh": "版本 %1，已运行 %2",
+      "ar": "الإصدار ⁦%1⁩، يعمل منذ ⁦%2⁩"
     }
   }
 }

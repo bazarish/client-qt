@@ -54,7 +54,6 @@ const QString kIntruderPhotoKey = QStringLiteral("app-lock-intruder");
 constexpr int kSecondsPerMinute = 60;
 constexpr int kMinutesPerHour = 60;
 constexpr std::size_t kLoggedKindChars = 16;
-constexpr char kServerKindGateway[] = "gateway";
 
 const QString kAppScope = QStringLiteral("app");
 // The core judges input over minutes; one report in this span is all it needs.
@@ -278,8 +277,6 @@ void AppController::startSession(const QString& id)
     relay_.sendFrom(id, ctrl->commands());
     relay_.deliverTo(id, ctrl->events());
     connect(ctrl, &SessionController::openFailed, this, &AppController::accountOpenFailed);
-    connect(ctrl, &SessionController::serversChanged, this, &AppController::ownGatewaysChanged);
-    connect(ctrl, &SessionController::identityChanged, this, &AppController::ownGatewaysChanged);
     connect(ctrl, &SessionController::microphoneRefused, this, &AppController::microphoneRefused);
     connect(ctrl, &SessionController::callChanged, this, &AppController::refreshCallSession);
     connect(ctrl, &SessionController::passphraseChangeAsked, this,
@@ -319,7 +316,6 @@ void AppController::endSession(const QString& id)
     ctrl->stopVoiceTake();
     relay_.forget(id);
     sessions_.removeAll(ctrl);
-    emit ownGatewaysChanged();
     if (activeId_ == id) {
         activeId_.clear();
         emit sessionChanged();
@@ -347,28 +343,6 @@ SessionController* AppController::sessionFor(const QString& id) const
         }
     }
     return nullptr;
-}
-
-QObject* AppController::accountSession(const QString& id) const
-{
-    return sessionFor(id);
-}
-
-QVariantList AppController::ownGateways() const
-{
-    QVariantList found;
-    for (const SessionController* const ctrl : sessions_) {
-        for (const QVariant& entry : ctrl->servers()) {
-            QVariantMap server = entry.toMap();
-            if (server.value(QStringLiteral("kind")).toString() != QLatin1String(kServerKindGateway)) {
-                continue;
-            }
-            server.insert(QStringLiteral("accountId"), ctrl->accountId());
-            server.insert(QStringLiteral("accountName"), ctrl->displayName());
-            found.append(server);
-        }
-    }
-    return found;
 }
 
 QObject* AppController::session()
@@ -753,11 +727,6 @@ void AppController::openLink(const QString& link)
         emit pairLinkOpened(uri);
         return;
     }
-    if (kindIs(bazarish::kGatewayAdminKind)) {
-        emit raiseRequested();
-        emit gatewayAdminLinkOpened(uri);
-        return;
-    }
     if (kindIs(bazarish::kGatewayKind)) {
         const std::optional<client::GatewayAddress> gateway
             = client::GatewayAddress::fromLink(uri.toStdString());
@@ -770,8 +739,9 @@ void AppController::openLink(const QString& link)
         return;
     }
     const bool invite = kindIs(bazarish::kInviteKind);
-    const bool botHost = kindIs(bazarish::kBotHostKind);
-    if (!invite && !sign && !botHost && !kindIs(bazarish::kServerKind)) {
+    const bool ownServer = kindIs(bazarish::kBotHostKind) || kindIs(bazarish::kGatewayAdminKind)
+        || kindIs(bazarish::kServerAdminKind);
+    if (!invite && !sign && !ownServer && !kindIs(bazarish::kServerKind)) {
         bazarish::log::warn("asked to open a link this client does not know: {}",
             tail.substr(0, std::min(tail.find('?'), kLoggedKindChars)));
         emit linkRefused(tr("This link is not one Bazarish knows"));
@@ -790,8 +760,8 @@ void AppController::openLink(const QString& link)
         emit signLinkOpened(uri);
         return;
     }
-    if (botHost) {
-        emit botHostLinkOpened(uri);
+    if (ownServer) {
+        emit ownServerLinkOpened(uri);
         return;
     }
     emit serverLinkOpened(uri);

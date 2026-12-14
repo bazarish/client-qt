@@ -543,8 +543,7 @@ public:
     Q_INVOKABLE QString avatarToBotHost(const QString& host, const QString& target, QObject* grab);
     Q_INVOKABLE void saveServer(const QString& host, const QString& name, const QString& kind);
     Q_INVOKABLE void forgetServer(const QString& host);
-    Q_INVOKABLE QVariantMap readBotHostLink(const QString& link) const;
-    Q_INVOKABLE QVariantMap readGatewayAdminLink(const QString& link) const;
+    Q_INVOKABLE QVariantMap readServerLink(const QString& link) const;
     Q_INVOKABLE void cancelLoginFetch(const QString& link);
     Q_INVOKABLE QVariantMap describeLoginChallenge(const QString& challenge) const;
     Q_INVOKABLE void askForContacts();

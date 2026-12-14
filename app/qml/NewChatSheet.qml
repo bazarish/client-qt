@@ -16,6 +16,7 @@ WindowPopup {
     property string errorText: ""
     property string prefillTarget: ""
     readonly property string kGreeting: qsTr("Hi, add me?")
+    signal connectServerAsked(string link)
     readonly property int kInputLine: 38
     readonly property int kInputLimit: 120
     readonly property int kInputPadding: 18
@@ -71,11 +72,6 @@ WindowPopup {
         root.prefillTarget = ""
     }
 
-    function openBotHost(link) {
-        root.open()
-        root.showingBots = true
-        hostsList.connectServer(link)
-    }
 
     function startRequest(fn) { errorText = ""; fn(); close() }
 
@@ -144,7 +140,10 @@ WindowPopup {
                 visible: root.showingBots && !root.showingSearch
                 iconName: "plus"
                 Accessible.name: qsTr("Connect a server")
-                onClicked: hostsList.connectServer()
+                onClicked: {
+                    root.close()
+                    root.connectServerAsked("")
+                }
             }
         }
 
