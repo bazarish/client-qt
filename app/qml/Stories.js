@@ -61,3 +61,21 @@ function firstUnseen(group) {
     const at = group.stories.findIndex(story => !story.mine && !story.seen)
     return at < 0 ? 0 : at
 }
+
+function key(group) {
+    return group.mine ? "" : group.author
+}
+
+function withOrder(order, groups) {
+    const known = order.slice()
+    for (const group of groups) {
+        if (known.indexOf(key(group)) < 0) {
+            known.push(key(group))
+        }
+    }
+    return known
+}
+
+function inOrder(groups, order) {
+    return groups.slice().sort((left, right) => order.indexOf(key(left)) - order.indexOf(key(right)))
+}

@@ -10,6 +10,7 @@ Popup {
     id: root
     property var session: null
     property var groups: []
+    property var order: []
     property int groupIndex: 0
     property int storyIndex: 0
     readonly property var group: root.groupIndex >= 0 && root.groupIndex < root.groups.length
@@ -62,6 +63,7 @@ Popup {
         for (let at = 0; at < groups.length; ++at) {
             const index = groups[at].stories.findIndex(story => story.id === id)
             if (index >= 0) {
+                root.order = Stories.withOrder([], groups)
                 root.groups = groups
                 root.groupIndex = at
                 root.storyIndex = index
@@ -106,6 +108,7 @@ Popup {
     background: Rectangle { color: "black" }
 
     function show(groups, index) {
+        root.order = Stories.withOrder([], groups)
         root.groups = groups
         root.groupIndex = index
         root.storyIndex = Stories.firstUnseen(groups[index])
@@ -169,12 +172,22 @@ Popup {
                 return
             }
             const id = root.story.id
-            const author = root.group.author
-            const mine = root.group.mine
-            const groups = Stories.groups(root.session.stories, App.storiesInBackground)
-            const at = groups.findIndex(group => group.author === author && group.mine === mine)
+            const current = Stories.key(root.group)
+            const fresh = Stories.groups(root.session.stories, App.storiesInBackground)
+            const order = Stories.withOrder(root.order, fresh)
+            const groups = Stories.inOrder(fresh, order)
+            root.order = order
+            const at = groups.findIndex(group => Stories.key(group) === current)
             if (at < 0) {
-                root.close()
+                const next = groups.findIndex(group => order.indexOf(Stories.key(group)) > order.indexOf(current))
+                if (next < 0) {
+                    root.close()
+                    return
+                }
+                root.groups = groups
+                root.groupIndex = next
+                root.storyIndex = Stories.firstUnseen(groups[next])
+                root.begin()
                 return
             }
             const wasWhole = root.whole
@@ -182,7 +195,7 @@ Popup {
             root.groupIndex = at
             const index = groups[at].stories.findIndex(story => story.id === id)
             root.storyIndex = Math.max(0, Math.min(index < 0 ? root.storyIndex : index, groups[at].stories.length - 1))
-            if (!wasWhole && root.whole) {
+            if (index < 0 || (!wasWhole && root.whole)) {
                 root.begin()
             }
         }

@@ -615,6 +615,38 @@ try {
     CHECK(dragged > atStart);
     CHECK(wheeled > atStart);
 
+    const auto made = [window](const QString& id, const QString& author, const int hoursAgo, const bool seen) {
+        QVariant story;
+        CHECK(QMetaObject::invokeMethod(window, "story", Q_RETURN_ARG(QVariant, story), Q_ARG(QVariant, id),
+            Q_ARG(QVariant, author), Q_ARG(QVariant, false), Q_ARG(QVariant, hoursAgo), Q_ARG(QVariant, false),
+            Q_ARG(QVariant, 0), Q_ARG(QVariant, seen), Q_ARG(QVariant, QString())));
+        return story;
+    };
+    const auto shownId = [viewer]() { return viewer->property("story").toMap().value(QStringLiteral("id")).toString(); };
+    const auto stepOn = [viewer]() { CHECK(QMetaObject::invokeMethod(viewer, "step", Q_ARG(QVariant, 1))); };
+    CHECK(session->setProperty("marksSeen", true));
+    CHECK(session->setProperty("stories", QVariantList{made(QStringLiteral("b1"), QStringLiteral("fp-bob"), 5, true),
+        made(QStringLiteral("b2"), QStringLiteral("fp-bob"), 1, false),
+        made(QStringLiteral("c1"), QStringLiteral("fp-carol"), 2, false),
+        made(QStringLiteral("d1"), QStringLiteral("fp-dan"), 3, false)}));
+    QVariant found;
+    CHECK(QMetaObject::invokeMethod(viewer, "showStory", Q_RETURN_ARG(QVariant, found), Q_ARG(QVariant, QStringLiteral("b2"))));
+    CHECK(found.toBool());
+    CHECK(shownId() == QStringLiteral("b2"));
+    stepOn();
+    CHECK(viewer->property("opened").toBool());
+    CHECK(shownId() == QStringLiteral("c1"));
+    QVariantList withoutCarol = session->property("stories").toList();
+    withoutCarol.removeIf([](const QVariant& story) {
+        return story.toMap().value(QStringLiteral("author")).toString() == QStringLiteral("fp-carol");
+    });
+    CHECK(session->setProperty("stories", withoutCarol));
+    CHECK(viewer->property("opened").toBool());
+    CHECK(shownId() == QStringLiteral("d1"));
+    stepOn();
+    CHECK(QTest::qWaitFor([viewer]() { return !viewer->property("opened").toBool(); }, kLoadMs));
+    std::printf("TestStoriesUi: the viewer walks every author though one turns seen or goes away\n");
+
     std::fprintf(stderr, "TestStoriesUi passed\n");
     return 0;
 } catch (...) {

@@ -50,7 +50,13 @@ ApplicationWindow {
         function storyPictureUrl(id) { return pictures + (id === "b2" ? "tall.png" : "wide.png") }
         function posterUrl(id) { return pictures + "poster.png" }
         function storyThumbUrl(id) { return pictures + "wide.png" }
-        function openStory(author, id) { opened = opened.concat([id]) }
+        property bool marksSeen: false
+        function openStory(author, id) {
+            opened = opened.concat([id])
+            if (marksSeen) {
+                stories = stories.map(story => story.id === id ? Object.assign({}, story, { seen: true }) : story)
+            }
+        }
         function fetchStory(author, id) { fetched = fetched.concat([id]) }
         function deleteStory(id) { deleted = deleted.concat([id]) }
         function replyToStory(author, id, text) { replies = replies.concat([id + ":" + text]) }
