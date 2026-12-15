@@ -40,9 +40,6 @@ ListView {
         property string value: ""
         property string icon: ""
         property color iconColor: Theme.text
-        property string rate: ""
-        property string rateIcon: ""
-        property color rateColor: Theme.text
         property bool link: false
         signal valueClicked()
         Layout.fillWidth: true
@@ -75,18 +72,6 @@ ListView {
                 enabled: valueLabel.parent.link
                 onTapped: valueLabel.parent.valueClicked()
             }
-        }
-        Icon {
-            visible: parent.rateIcon.length > 0
-            name: parent.rateIcon
-            color: parent.rateColor
-            size: Theme.iconInline
-            weight: 2.5
-        }
-        Label {
-            visible: parent.rate.length > 0
-            text: parent.rate
-            color: Theme.text
         }
     }
 
@@ -359,25 +344,35 @@ ListView {
                 value: root.sheet.sizeText(root.row)
             }
             Fact {
-                label: qsTr("Leechers")
-                value: root.row.leecherCount
-                rateIcon: "up"
-                rateColor: Theme.green
-                rate: root.sheet.perSecond(root.row.uploadRate)
-            }
-            Repeater {
-                model: root.topPeers(root.row.leechers)
-                delegate: PeerRow { }
+                icon: "down"
+                iconColor: Theme.accent
+                label: qsTr("Download speed")
+                value: root.sheet.perSecond(root.row.downloadRate)
             }
             Fact {
-                label: qsTr("Seeders")
+                icon: "up"
+                iconColor: Theme.green
+                label: qsTr("Upload speed")
+                value: root.sheet.perSecond(root.row.uploadRate)
+            }
+            Fact {
+                icon: "people"
+                iconColor: Theme.textDim
+                label: qsTr("Have the whole file")
                 value: root.row.seeders
-                rateIcon: "down"
-                rateColor: Theme.accent
-                rate: root.sheet.perSecond(root.row.downloadRate)
             }
             Repeater {
                 model: root.topPeers(root.row.seederPeers)
+                delegate: PeerRow { }
+            }
+            Fact {
+                icon: "people"
+                iconColor: Theme.textDim
+                label: qsTr("Still downloading")
+                value: root.row.leecherCount
+            }
+            Repeater {
+                model: root.topPeers(root.row.leechers)
                 delegate: PeerRow { }
             }
             Fact {

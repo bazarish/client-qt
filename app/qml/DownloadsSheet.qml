@@ -102,8 +102,8 @@ WindowPopup {
             : App.humanBytes(row.size)
     }
 
-    function countAndRate(count, bytes) {
-        return count + " (" + root.perSecond(bytes) + ")"
+    function rateOfFiles(bytes, count) {
+        return qsTr("%1, files: %2").arg(root.perSecond(bytes)).arg(count)
     }
 
     function showsProgress(row) {
@@ -211,26 +211,26 @@ WindowPopup {
                 Layout.topMargin: Theme.contentInset
                 spacing: 6
                 Icon {
-                    name: "up"
-                    color: Theme.green
-                    size: Theme.iconInline
-                    weight: 2.5
-                }
-                Label {
-                    text: root.countAndRate(root.seedingCount, root.uploadRate)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                }
-                Icon {
-                    Layout.leftMargin: 18
                     name: "down"
                     color: Theme.accent
                     size: Theme.iconInline
                     weight: 2.5
                 }
                 Label {
+                    text: root.rateOfFiles(root.downloadRate, root.fetchingCount)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+                Icon {
+                    Layout.leftMargin: 18
+                    name: "up"
+                    color: Theme.green
+                    size: Theme.iconInline
+                    weight: 2.5
+                }
+                Label {
                     Layout.fillWidth: true
-                    text: root.countAndRate(root.fetchingCount, root.downloadRate)
+                    text: root.rateOfFiles(root.uploadRate, root.seedingCount)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                     elide: Text.ElideRight
@@ -495,26 +495,38 @@ WindowPopup {
                                     Layout.rightMargin: Theme.contentInset
                                     spacing: 4
                                     Icon {
-                                        name: "up"
-                                        color: Theme.green
-                                        size: Theme.iconInline
-                                        weight: 2.5
-                                    }
-                                    Label {
-                                        text: root.countAndRate(row.modelData.leecherCount, row.modelData.uploadRate)
-                                        color: Theme.textDim
-                                        font.pixelSize: Theme.fontSmall
-                                    }
-                                    Icon {
-                                        Layout.leftMargin: 12
                                         name: "down"
                                         color: Theme.accent
                                         size: Theme.iconInline
                                         weight: 2.5
                                     }
                                     Label {
+                                        text: root.perSecond(row.modelData.downloadRate)
+                                        color: Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                    }
+                                    Icon {
+                                        Layout.leftMargin: 12
+                                        name: "up"
+                                        color: Theme.green
+                                        size: Theme.iconInline
+                                        weight: 2.5
+                                    }
+                                    Label {
+                                        text: root.perSecond(row.modelData.uploadRate)
+                                        color: Theme.textDim
+                                        font.pixelSize: Theme.fontSmall
+                                    }
+                                    Icon {
+                                        Layout.leftMargin: 12
+                                        name: "people"
+                                        color: Theme.textDim
+                                        size: Theme.iconInline
+                                        weight: 2.5
+                                    }
+                                    Label {
                                         Layout.fillWidth: true
-                                        text: root.countAndRate(row.modelData.seeders, row.modelData.downloadRate)
+                                        text: row.modelData.seeders + row.modelData.leecherCount
                                         color: Theme.textDim
                                         font.pixelSize: Theme.fontSmall
                                         elide: Text.ElideRight

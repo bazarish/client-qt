@@ -178,8 +178,9 @@ try {
     CHECK(session->property("watched").toList() == QVariantList{true});
     QQuickItem* const content = popupContent(sheet);
     shoot(window, QStringLiteral("1-list"));
-    CHECK(shows(content, "text", QStringLiteral("1 (514 KB/s)")));
-    CHECK(shows(content, "text", QStringLiteral("1 (96 KB/s)")));
+    CHECK(shows(content, "text", QStringLiteral("514 KB/s, files: 1")));
+    CHECK(shows(content, "text", QStringLiteral("96 KB/s, files: 1")));
+    CHECK(shows(content, "text", QStringLiteral("14")) && shows(content, "text", QStringLiteral("8")));
     QStringList folderRows;
     for (QQuickItem* const item : descendants(content)) {
         if (item->inherits("QQuickLabel") && item->isVisible() && item->property("text").toString().endsWith(".iso")) {
@@ -261,6 +262,9 @@ try {
     CHECK(shows(content, "text", QStringLiteral("disc/readme.txt")));
     CHECK(shows(content, "text", QStringLiteral("Copy magnet")) && shows(content, "text", QStringLiteral("Save .torrent")));
     CHECK(shownNames(content) == (QStringList{QStringLiteral("public.iso"), QStringLiteral("/tmp/public.iso")}));
+    for (const char* const label : {"Download speed", "Upload speed", "Have the whole file", "Still downloading"}) {
+        CHECK(shows(content, "text", QString::fromLatin1(label)));
+    }
     shoot(window, QStringLiteral("6-details"));
     const auto buttonIn = [](QQuickItem* const root, const char* property, const QString& value) {
         for (QQuickItem* const item : descendants(root)) {

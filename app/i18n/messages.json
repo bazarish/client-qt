@@ -6071,11 +6071,35 @@
       "zh": "做种者",
       "ar": "الموزّعون"
     },
-    "Leechers": {
-      "ru": "Личеры",
-      "es": "Leechers",
-      "zh": "下载者",
-      "ar": "المنزّلون"
+    "Download speed": {
+      "ru": "Скорость скачивания",
+      "es": "Velocidad de descarga",
+      "zh": "下载速度",
+      "ar": "سرعة التنزيل"
+    },
+    "Upload speed": {
+      "ru": "Скорость раздачи",
+      "es": "Velocidad de subida",
+      "zh": "上传速度",
+      "ar": "سرعة الرفع"
+    },
+    "Have the whole file": {
+      "ru": "С полным файлом",
+      "es": "Con el archivo completo",
+      "zh": "拥有完整文件",
+      "ar": "لديهم الملف كاملًا"
+    },
+    "Still downloading": {
+      "ru": "Ещё скачивают",
+      "es": "Aún descargando",
+      "zh": "仍在下载",
+      "ar": "ما زالوا ينزّلون"
+    },
+    "%1, files: %2": {
+      "ru": "%1, файлов: %2",
+      "es": "%1, archivos: %2",
+      "zh": "%1，文件：%2",
+      "ar": "⁦%1⁩، الملفات: ⁦%2⁩"
     },
     "Downloaded since start": {
       "ru": "Получено с запуска",
