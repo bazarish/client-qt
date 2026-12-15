@@ -96,7 +96,6 @@ const QString kDayAndTime = QStringLiteral("dd.MM.yyyy HH:mm");
 bool forwardable(const StoredMessage& message)
 {
     return message.type != QLatin1StringView(bazarish::client::kTypeSeed)
-        && message.type != QLatin1StringView(bazarish::client::kTypeVideo)
         && message.type != QLatin1StringView(bazarish::client::kTypeUnsupported);
 }
 
@@ -504,10 +503,7 @@ void SessionController::connectServer(const QStringList& facades, const QString&
 
 void SessionController::onConnectProgress(const int percent, const QString& phase)
 {
-    if (percent < connectPercent_) {
-        return;
-    }
-    connectPercent_ = percent;
+    connectPercent_ = std::max(connectPercent_, percent);
     connectPhase_ = phase;
     emit connectStateChanged();
 }

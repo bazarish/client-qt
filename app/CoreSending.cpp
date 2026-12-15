@@ -487,8 +487,9 @@ void CoreAccount::forwardMessage(const QString& fromPeer, const QString& e2eId,
     if (source.id == 0) {
         return;
     }
-    StoredMessage m = outgoing(ownDevice_, toPeer, source.type, newE2eId, QString(),
-        DeliveryStatus::Queued, store_.newestOrderKey(toPeer));
+    const bool video = source.type == QLatin1String(client::kTypeVideo);
+    StoredMessage m = outgoing(ownDevice_, toPeer, video ? QStringLiteral("file") : source.type, newE2eId,
+        QString(), DeliveryStatus::Queued, store_.newestOrderKey(toPeer));
     m.text = source.text;
     m.forwarded = true;
     m.partOf = source.type == QStringLiteral("audio") ? QString() : partOf;
@@ -612,8 +613,8 @@ void CoreAccount::editMessage(
         reportUnsaved();
         return;
     }
-    restartDelivery(peer, localId);
-    emit commands_.requestSendEdit(peer, e2eId, localId, text);
+    emit events_.rowChanged(peer, localId);
+    emit commands_.requestSendEdit(peer, e2eId, text);
 }
 
 void CoreAccount::deleteMessage(const QString& peer, const qint64 localId, const QString& e2eId,

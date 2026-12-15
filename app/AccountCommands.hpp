@@ -127,8 +127,7 @@ signals:
         const QString& ref);
     void requestSendCommand(const QString& opId, const QString& peer, const QString& command,
         const QString& args);
-    void requestSendEdit(const QString& peer, const QString& refId, qint64 localId,
-        const QString& text);
+    void requestSendEdit(const QString& peer, const QString& refId, const QString& text);
     void requestSendDelete(const QString& peer, const QString& refId);
     // An empty infoHash takes every file off that seeder.
     void requestStopSeeding(const QString& peer, const QString& infoHash);

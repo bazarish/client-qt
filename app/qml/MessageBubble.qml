@@ -1513,7 +1513,7 @@ Item {
                     ContextMenuItem {
                         text: qsTr("Forward")
                         iconName: "forward"
-                        visible: delegate.actionable && !delegate.isUnsupported && !delegate.isSeed && !delegate.isMedia
+                        visible: delegate.actionable && !delegate.isUnsupported && !delegate.isSeed
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.forwardRequested(model.e2eId)
                     }

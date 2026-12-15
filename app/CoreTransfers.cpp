@@ -75,11 +75,8 @@ void CoreAccount::onConnectRequested()
 
 void CoreAccount::onConnectProgress(const int percent, const QString& phase)
 {
-    if (percent < connectPercent_) {
-        return;
-    }
-    connectPercent_ = percent;
-    log_.update(kConnectOperationId, phase, {}, percent / kPercentFull);
+    connectPercent_ = std::max(connectPercent_, percent);
+    log_.update(kConnectOperationId, phase, {}, connectPercent_ / kPercentFull);
 }
 
 void CoreAccount::settleConnect(const bool connected, const QString& note)

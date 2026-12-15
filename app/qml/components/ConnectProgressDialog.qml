@@ -9,6 +9,23 @@ Dialog {
     property var session: null
 
     property bool suppressed: false
+    readonly property int kTickMs: 1000
+    readonly property int kSecondsInMinute: 60
+    readonly property int kClockDigits: 2
+    property real startedAt: 0
+    property int elapsed: 0
+
+    function clock(seconds) {
+        const rest = seconds % root.kSecondsInMinute
+        return Math.floor(seconds / root.kSecondsInMinute) + ":" + String(rest).padStart(root.kClockDigits, "0")
+    }
+
+    Timer {
+        interval: root.kTickMs
+        repeat: true
+        running: root.startedAt > 0
+        onTriggered: root.elapsed = Math.floor((Date.now() - root.startedAt) / root.kTickMs)
+    }
 
     modal: true
     focus: true
@@ -23,10 +40,15 @@ Dialog {
         target: root.session
         function onConnectStateChanged() {
             if (root.session.connecting) {
+                if (root.startedAt === 0) {
+                    root.startedAt = Date.now()
+                    root.elapsed = 0
+                }
                 if (!root.suppressed) {
                     root.open()
                 }
             } else {
+                root.startedAt = 0
                 root.suppressed = false
                 root.close()
             }
@@ -67,6 +89,11 @@ Dialog {
                 }
                 Label {
                     text: (root.session ? root.session.connectPercent : 0) + "%"
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+                Label {
+                    text: root.clock(root.elapsed)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                 }

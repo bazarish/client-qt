@@ -471,6 +471,21 @@ bazarish::client::DeliveryWatch watchFor(
     return watch;
 }
 
+// An edit rides after its message was delivered or read; its own trip leaves that status alone.
+bazarish::client::DeliveryWatch editWatch(const std::shared_ptr<SessionPostHold>& hold)
+{
+    bazarish::client::DeliveryWatch watch;
+    watch.onOutcome = [hold](const bazarish::client::OutboundCourier::Outcome& outcome) {
+        if (outcome.stored) {
+            return;
+        }
+        withHeldWorker(*hold, [&outcome](SessionWorker& worker) {
+            emit worker.actionFailed(SessionWorker::tr("The edit was not delivered: %1").arg(refusalText(outcome)));
+        });
+    };
+    return watch;
+}
+
 QVariantMap overviewMap(const bazarish::client::AccountOverview& overview)
 {
     QVariantList devices;
@@ -1499,6 +1514,9 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         emit actionFailed(tr("no account is open"));
         return;
     }
+    if (connectRetry_ != nullptr) {
+        connectRetry_->stop();
+    }
     const std::string progressAccount = session_->fingerprint();
     try {
         emit connectProgress(5, tr("Preparing"));
@@ -2118,14 +2136,13 @@ void SessionWorker::sendCommand(
     }
 }
 
-void SessionWorker::sendEdit(
-    const QString& peer, const QString& refId, qint64 localId, const QString& text)
+void SessionWorker::sendEdit(const QString& peer, const QString& refId, const QString& text)
 {
     try {
         openSession().sendEdit(peer.toStdString(), refId.toStdString(), text.toStdString(), {},
-            watchFor(postHold_, localId));
+            editWatch(postHold_));
     } catch (const std::exception& e) {
-        emit sendResult(localId, false, QString::fromUtf8(e.what()));
+        emit actionFailed(tr("The edit was not delivered: %1").arg(QString::fromUtf8(e.what())));
     }
 }
 
