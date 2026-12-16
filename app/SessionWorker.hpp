@@ -138,6 +138,7 @@ public slots:
     void setBlocked(const QString& peer, bool blocked);
     void setContactNotifications(const QString& peer, bool on);
     void setContactCalls(const QString& peer, bool allowed);
+    void setContactStories(const QString& peer, bool taken);
     void syncChatPin(const QString& peer, bool pinned);
     void syncRead(const QString& peer, qint64 sentAtMs);
     void syncChatClear(const QString& peer);

@@ -434,6 +434,7 @@ public:
     Q_INVOKABLE QVariantList blockedList() const;
     Q_INVOKABLE bool contactNotifications(const QString& peer) const;
     Q_INVOKABLE bool contactCalls(const QString& peer) const;
+    Q_INVOKABLE bool contactStories(const QString& peer) const;
     Q_INVOKABLE QString contactKind(const QString& peer) const;
     Q_INVOKABLE bool peerOnline(const QString& peer) const;
     Q_INVOKABLE bool peerTyping(const QString& peer) const;
@@ -444,6 +445,7 @@ public:
     Q_INVOKABLE void setVisibleChats(const QStringList& peers);
     Q_INVOKABLE void setContactNotifications(const QString& peer, bool on);
     Q_INVOKABLE void setContactCalls(const QString& peer, bool allowed);
+    Q_INVOKABLE void setContactStories(const QString& peer, bool taken);
     Q_INVOKABLE QString contactName(const QString& fp) const;
     Q_INVOKABLE void setAvatarFromGrab(QObject* grab);
     Q_PROPERTY(bool hasAvatar READ hasAvatar NOTIFY avatarChanged)

@@ -1171,6 +1171,11 @@ bool SessionController::contactCalls(const QString& peer) const
     return book_.state(peer).calls;
 }
 
+bool SessionController::contactStories(const QString& peer) const
+{
+    return book_.state(peer).stories;
+}
+
 QString SessionController::contactKind(const QString& peer) const
 {
     return book_.state(peer).kind;
@@ -1398,6 +1403,17 @@ void SessionController::setContactCalls(const QString& peer, const bool allowed)
     ++contactsRevision_;
     emit contactsRevisionChanged();
     emit commands_.requestSetContactCalls(peer, allowed);
+}
+
+void SessionController::setContactStories(const QString& peer, const bool taken)
+{
+    if (peer.isEmpty()) {
+        return;
+    }
+    book_.edit(peer).stories = taken;
+    ++contactsRevision_;
+    emit contactsRevisionChanged();
+    emit commands_.requestSetContactStories(peer, taken);
 }
 
 void SessionController::unblockBeforeWriting(const QString& peer)

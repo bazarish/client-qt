@@ -39,7 +39,7 @@ ApplicationWindow {
             const fixed = {
                 "/hello": {kind: "server", version: "1"},
                 "/api/admin/join": {ok: true, you: kFingerprint},
-                "/api/admin/invite": {link: "https://bazari.sh/#serveradmin?d=x&i=y", qr: ""},
+                "/api/admin/invite": {link: "https://bazari.sh/#serveradmin?v=1&dest=x&invite=y", qr: ""},
                 "/api/me": {you: kFingerprint, version: "1", manageAddress: kHost},
                 "/api/panel": {admins: [kFingerprint, "other"], consumer: {name: "Panel", place: [], role: "Admin"},
                     services: [{name: "core", kind: "server-core", url: "https://127.0.0.1:8428", pin: "p1"},

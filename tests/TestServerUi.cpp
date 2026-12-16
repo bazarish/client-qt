@@ -131,7 +131,7 @@ try {
     CHECK(session != nullptr && add != nullptr && server != nullptr);
 
     CHECK(QMetaObject::invokeMethod(add, "openLink",
-        Q_ARG(QVariant, QStringLiteral("https://bazari.sh/#serveradmin?d=panel.b32.i2p&i=secret")),
+        Q_ARG(QVariant, QStringLiteral("https://bazari.sh/#serveradmin?v=1&dest=panel.b32.i2p&invite=secret")),
         Q_ARG(QVariant, QVariant())));
     QTest::qWait(kSettleMs);
     const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR");

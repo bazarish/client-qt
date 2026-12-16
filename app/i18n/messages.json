@@ -131,6 +131,18 @@
       "zh": "服务器的应答不正确",
       "ar": "ردّ الخادم بشكل غير صحيح"
     },
+    "Receive stories": {
+      "ru": "Получать истории",
+      "es": "Recibir historias",
+      "zh": "接收动态",
+      "ar": "تلقي القصص"
+    },
+    "Changing whether a contact's stories are received": {
+      "ru": "Изменение приёма историй контакта",
+      "es": "Cambiando si se reciben las historias de un contacto",
+      "zh": "正在更改是否接收联系人的动态",
+      "ar": "تغيير استقبال قصص جهة الاتصال"
+    },
     "No connection to the SAM router": {
       "ru": "Нет связи с SAM-роутером",
       "es": "Sin conexión con el router SAM",

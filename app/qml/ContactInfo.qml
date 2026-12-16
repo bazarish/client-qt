@@ -248,6 +248,20 @@ WindowPopup {
                         && root.session.contactCalls(root.session.activePeer)
                     onToggled: root.session.setContactCalls(root.session.activePeer, checked)
                 }
+                Label {
+                    visible: !root.inGroup && !root.bot
+                    text: qsTr("Receive stories")
+                    color: Theme.text
+                    font.pixelSize: Theme.fontSmall
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: contactSwitches.columns === 2
+                }
+                Toggle {
+                    visible: !root.inGroup && !root.bot
+                    checked: root.session !== null && root.session.contactsRevision >= 0
+                        && root.session.contactStories(root.session.activePeer)
+                    onToggled: root.session.setContactStories(root.session.activePeer, checked)
+                }
             }
 
             RowLayout {

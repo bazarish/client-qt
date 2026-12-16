@@ -91,6 +91,7 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestSetStoryFetching", QT_TR_NOOP("Changing how stories are fetched")},
         {"requestSetContactNotifications", QT_TR_NOOP("Changing a contact's notifications")},
         {"requestSetContactCalls", QT_TR_NOOP("Changing whether a contact may call")},
+        {"requestSetContactStories", QT_TR_NOOP("Changing whether a contact's stories are received")},
         {"requestClearConnectionLog", QT_TR_NOOP("Clearing the connection log")},
         {"requestStartPairing", QT_TR_NOOP("Preparing a link for a new device")},
         {"requestStopPairing", QT_TR_NOOP("Closing the link for a new device")},
@@ -235,6 +236,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         &SessionWorker::setContactNotifications);
     connect(&commands_, &AccountCommands::requestSetContactCalls, worker_,
         &SessionWorker::setContactCalls);
+    connect(&commands_, &AccountCommands::requestSetContactStories, worker_,
+        &SessionWorker::setContactStories);
     connect(&commands_, &AccountCommands::requestSyncChatPin, worker_, &SessionWorker::syncChatPin);
     connect(&commands_, &AccountCommands::requestSyncRead, worker_, &SessionWorker::syncRead);
     connect(&commands_, &AccountCommands::requestSyncChatClear, worker_,

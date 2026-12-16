@@ -155,6 +155,7 @@ signals:
     void requestSetBlocked(const QString& peer, bool blocked);
     void requestSetContactNotifications(const QString& peer, bool on);
     void requestSetContactCalls(const QString& peer, bool allowed);
+    void requestSetContactStories(const QString& peer, bool taken);
     void requestSyncChatPin(const QString& peer, bool pinned);
     void requestSyncRead(const QString& peer, qint64 sentAtMs);
     void requestSyncChatClear(const QString& peer);

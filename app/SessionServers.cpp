@@ -3,7 +3,7 @@
 
 #include "Documents.hpp"
 
-#include <bazarish/Links.hpp>
+#include <bazarish/ManageLink.hpp>
 
 #pragma push_macro("emit")
 #undef emit
@@ -141,20 +141,12 @@ void SessionController::forgetServer(const QString& host)
 
 QVariantMap SessionController::readServerLink(const QString& link) const
 {
-    const std::string text = link.trimmed().toStdString();
-    for (const char* const kind : {kServerAdminKind, kGatewayAdminKind, kBotHostKind}) {
-        const std::string query = linkQuery(text, kind);
-        if (query.empty()) {
-            continue;
-        }
-        const QUrlQuery fields(QString::fromStdString(query));
-        const QString host = fields.queryItemValue(QStringLiteral("d"));
-        if (host.isEmpty()) {
-            return {};
-        }
-        return {{QStringLiteral("host"), host}, {QStringLiteral("invite"), fields.queryItemValue(QStringLiteral("i"))}};
+    const std::optional<ManageLink> parsed = parseManageLink(link.trimmed().toStdString());
+    if (!parsed.has_value()) {
+        return {};
     }
-    return {};
+    return {{QStringLiteral("host"), QString::fromStdString(parsed->dest)},
+        {QStringLiteral("invite"), QString::fromStdString(parsed->invite)}};
 }
 
 void SessionController::answerServer(

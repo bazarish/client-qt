@@ -1294,6 +1294,7 @@ void SessionWorker::emitContacts()
         contact.writable = session_->canWriteTo(fp);
         contact.notifications = session_->contactNotifications(fp);
         contact.calls = session_->contactCalls(fp);
+        contact.stories = session_->contactStories(fp);
         contact.kind = QString::fromUtf8(bazarish::accountKindName(session_->contactKind(fp)));
         contact.status = QString::fromStdString(session_->contactStatus(fp));
         if (const std::optional<bazarish::client::SeederState> seeder = session_->seederState(fp)) {
@@ -2682,6 +2683,15 @@ void SessionWorker::setContactCalls(const QString& peer, const bool allowed)
     withSession([&] {
         session_->setContactCalls(peer.toStdString(), allowed);
         emitContacts();
+    });
+}
+
+void SessionWorker::setContactStories(const QString& peer, const bool taken)
+{
+    withSession([&] {
+        session_->setContactStories(peer.toStdString(), taken);
+        emitContacts();
+        emitStories();
     });
 }
 
