@@ -47,6 +47,8 @@ public:
     void start();
     void attachWindow(ChannelEnd& channel);
     void detachWindow();
+    bool idle() const;
+    void checkIdle();
 
     QVector<AccountRow> accountStatuses() const { return accountStatuses_; }
     bool notificationsEnabled() const { return notifications_; }
@@ -87,6 +89,7 @@ signals:
         const QString& title, const QString& body);
     void chatAllRead(const QString& accountId, const QString& peer);
     void readyToExit();
+    void becameIdle();
     void windowBroken(const QString& reason);
     void languageChosen(const QString& code);
 
@@ -189,6 +192,7 @@ private:
     std::optional<bool> portableWanted_;
     bool exiting_ = false;
     bool windowActive_ = false;
+    bool windowAttached_ = false;
     bool windowShown_ = true;
     bool screenOn_ = true;
     bool callScreenShown_ = false;

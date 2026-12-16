@@ -223,6 +223,7 @@ CoreHost::~CoreHost() = default;
 
 void CoreHost::attachWindow(ChannelEnd& channel)
 {
+    windowAttached_ = true;
     relay_.attach(channel);
     for (const CoreAccount* const account : sessions_) {
         emit events_.sessionStarted(account->accountId());
@@ -239,6 +240,7 @@ void CoreHost::attachWindow(ChannelEnd& channel)
 
 void CoreHost::detachWindow()
 {
+    windowAttached_ = false;
     relay_.detach();
     setWindowActive(false);
     setCallScreenShown(false);
@@ -969,6 +971,18 @@ void CoreHost::removeSession(CoreAccount* const account)
     account->beginShutdown();
 }
 
+bool CoreHost::idle() const
+{
+    return !exiting_ && !windowAttached_ && sessions_.isEmpty() && closingSessions_ == 0;
+}
+
+void CoreHost::checkIdle()
+{
+    if (idle()) {
+        emit becameIdle();
+    }
+}
+
 void CoreHost::onSessionClosed(const QString& id)
 {
     closing_.remove(id);
@@ -989,6 +1003,7 @@ void CoreHost::onSessionClosed(const QString& id)
     if (open) {
         open();
     }
+    checkIdle();
 }
 
 void CoreHost::setDeleting(const QString& id)
@@ -1724,6 +1739,7 @@ void CoreListener::accept()
             core_.detachWindow();
             window_ = nullptr;
             channel->deleteLater();
+            core_.checkIdle();
         });
         core_.attachWindow(*channel);
     }

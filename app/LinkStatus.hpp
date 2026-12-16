@@ -20,6 +20,7 @@ enum Value {
     ProxyUnreachable = static_cast<int>(client::LinkFailure::eProxyUnreachable),
     I2pUnreachable = static_cast<int>(client::LinkFailure::eI2pUnreachable),
     GatewayUnreachable = static_cast<int>(client::LinkFailure::eGatewayUnreachable),
+    SamUnreachable = static_cast<int>(client::LinkFailure::eSamUnreachable),
     GatewayRefused = static_cast<int>(client::LinkFailure::eGatewayRefused),
     TunnelsBuilding = static_cast<int>(client::LinkFailure::eTunnelsBuilding),
     ServerUnreachable = static_cast<int>(client::LinkFailure::eServerUnreachable),

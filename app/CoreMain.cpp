@@ -74,7 +74,15 @@ int runCore(int argc, char** argv)
 #ifdef Q_OS_ANDROID
     AndroidShade shade(core, notifier, translations);
     QObject::connect(&core, &CoreHost::readyToExit, &shade, &AndroidShade::stop);
+    QObject::connect(&core, &CoreHost::becameIdle, &shade, [&shade]() {
+        bazarish::log::info("core: no account is open and no window is attached; the core leaves");
+        shade.stop();
+        exitNow();
+    });
     AndroidShade::listening();
+    if (!AndroidShade::windowAsked()) {
+        core.checkIdle();
+    }
 #endif
     QObject::connect(&core, &CoreHost::readyToExit, &app, [&listener]() {
         listener.flushWindow();

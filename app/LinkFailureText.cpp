@@ -111,6 +111,8 @@ QString linkFailureText(const int failure, const FarSide side)
         return QObject::tr("The SOCKS proxy does not answer");
     case client::LinkFailure::eI2pUnreachable:
         return QObject::tr("No connection to the I2P network");
+    case client::LinkFailure::eSamUnreachable:
+        return QObject::tr("No connection to the SAM router");
     case client::LinkFailure::eGatewayUnreachable:
         return QObject::tr("No connection to the external gateway");
     case client::LinkFailure::eGatewayRefused:

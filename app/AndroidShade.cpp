@@ -200,6 +200,11 @@ void AndroidShade::listening()
     QJniObject::callStaticMethod<void>(kShade, "listening", "()V");
 }
 
+bool AndroidShade::windowAsked()
+{
+    return QJniObject::callStaticMethod<jboolean>(kShade, "windowAsked", "()Z");
+}
+
 void AndroidShade::stop()
 {
     QJniObject::callStaticMethod<void>(kShade, "stop", "()V");

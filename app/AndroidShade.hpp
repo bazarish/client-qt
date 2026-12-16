@@ -22,6 +22,7 @@ public:
     static void startRinging();
     static void stopRinging();
     static void listening();
+    static bool windowAsked();
     static void buzzForMessage();
 
     void stop();

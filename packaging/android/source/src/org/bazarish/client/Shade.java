@@ -76,6 +76,7 @@ public final class Shade {
     static String line = "";
     static volatile boolean presenceHidden = false;
     private static boolean listening = false;
+    private static boolean windowAsked = false;
     private static final List<ResultReceiver> waiting = new ArrayList<>();
     private static boolean nativesReady = false;
     private static final List<Intent> heldActions = new ArrayList<>();
@@ -90,11 +91,17 @@ public final class Shade {
 
     // A window waits for this before it connects: the core answers once its socket listens.
     static synchronized void whenListening(ResultReceiver receiver) {
+        windowAsked = true;
         if (listening) {
             receiver.send(0, null);
             return;
         }
         waiting.add(receiver);
+    }
+
+    // Started at boot, no window waits: with nothing to open the core leaves at once.
+    public static synchronized boolean windowAsked() {
+        return windowAsked;
     }
 
     public static synchronized void listening() {

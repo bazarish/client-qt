@@ -131,6 +131,12 @@
       "zh": "服务器的应答不正确",
       "ar": "ردّ الخادم بشكل غير صحيح"
     },
+    "No connection to the SAM router": {
+      "ru": "Нет связи с SAM-роутером",
+      "es": "Sin conexión con el router SAM",
+      "zh": "未连接到 SAM 路由器",
+      "ar": "لا اتصال بموجّه SAM"
+    },
     "No connection to the I2P network": {
       "ru": "Нет связи с сетью I2P",
       "es": "Sin conexión con la red I2P",
