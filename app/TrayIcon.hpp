@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QIcon>
 #include <QMenu>
 #include <QObject>
@@ -9,6 +10,7 @@
 #include <QSystemTrayIcon>
 
 #include <optional>
+#include <utility>
 
 class QWindow;
 
@@ -29,6 +31,10 @@ public:
 
 signals:
     void quitRequested();
+
+private slots:
+    void noticeInvoked(uint id, const QString& action);
+    void noticeClosed(uint id, uint reason);
 
 private:
     void buildMenu();
@@ -53,6 +59,8 @@ private:
     QPointer<QWindow> window_;
     QElapsedTimer sinceInactive_;
     std::optional<bool> bodyReadsMarkup_;
+    QHash<QString, uint> noticeOfChat_;
+    QHash<uint, std::pair<QString, QString>> chatOfNotice_;
 };
 
 }  // namespace bazarish::app

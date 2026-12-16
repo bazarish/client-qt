@@ -48,6 +48,7 @@ constexpr int kReadSyncIdleMs = 4000;
 // The newest rows a chat read from a notice looks through for the contact's last message.
 constexpr int kReadScanRows = 50;
 constexpr int kPresenceOrderSettleMs = 2000;
+constexpr qsizetype kBacklogNoticesAtMost = 3;
 constexpr int kCommandTickMs = 200;
 constexpr qint64 kCommandVisibleAfterMs = 400;
 
@@ -594,16 +595,20 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
             if (!contacts_.state(peer).notifications && !arrived.mentionsMe) {
                 return;
             }
+            QString preview;
             if (arrived.partOf.isEmpty()) {
-                emit messageNotification(peer, contacts_.peerName(peer),
-                    chatPreviewOf({arrived.text, arrived.type, arrived.attName, arrived.author, arrived.attMime}));
+                preview = chatPreviewOf({arrived.text, arrived.type, arrived.attName, arrived.author, arrived.attMime});
+            } else {
+                const StoredMessage head = store_.messageByE2e(arrived.partOf, peer);
+                const StoredMessage& named = head.id != 0 ? head : arrived;
+                preview = tr("Message extended: %1")
+                              .arg(chatPreviewOf({named.text, named.type, named.attName, {}, named.attMime}));
+            }
+            if (catchingUp_) {
+                holdNotice(peer, false, preview);
                 return;
             }
-            const StoredMessage head = store_.messageByE2e(arrived.partOf, peer);
-            const StoredMessage& named = head.id != 0 ? head : arrived;
-            emit messageNotification(peer, contacts_.peerName(peer),
-                tr("Message extended: %1")
-                    .arg(chatPreviewOf({named.text, named.type, named.attName, {}, named.attMime})));
+            emit messageNotification(peer, contacts_.peerName(peer), preview);
         });
     connect(&ingest_, &MessageIngest::reactionArrived, this,
         [this](const QString& peer, const QString& target, const QString& emoji) {
@@ -1028,6 +1033,7 @@ void CoreAccount::onSyncProgress(
     catchingUp_ = syncing;
     if (!catchingUp_) {
         releaseHeldReads();
+        releaseHeldNotices();
     }
 }
 
@@ -1072,8 +1078,54 @@ void CoreAccount::tellOfReaction(const QString& peer, const QString& target, con
     if (!message.outgoing || !contacts_.state(peer).notifications) {
         return;
     }
-    emit reactionNotification(peer, contacts_.peerName(peer), emoji,
-        chatPreviewOf({message.text, message.type, message.attName, message.author, message.attMime}));
+    const QString preview
+        = chatPreviewOf({message.text, message.type, message.attName, message.author, message.attMime});
+    if (catchingUp_) {
+        holdNotice(peer, true, preview);
+        return;
+    }
+    emit reactionNotification(peer, contacts_.peerName(peer), emoji, preview);
+}
+
+void CoreAccount::holdNotice(const QString& peer, const bool reaction, const QString& preview)
+{
+    HeldNotice& held = heldNotices_[peer];
+    if (held.messages == 0 && held.reactions == 0) {
+        heldNoticeOrder_.append(peer);
+    }
+    if (reaction) {
+        ++held.reactions;
+        if (held.messages == 0) {
+            held.preview = preview;
+        }
+        return;
+    }
+    ++held.messages;
+    held.preview = preview;
+}
+
+void CoreAccount::releaseHeldNotices()
+{
+    QStringList chats;
+    int messages = 0;
+    for (const QString& peer : heldNoticeOrder_) {
+        const HeldNotice& held = heldNotices_.value(peer);
+        const bool stillNew = held.messages > 0 ? store_.unreadCount(peer) > 0 : held.reactions > 0;
+        if (stillNew && peer != viewedPeer_) {
+            chats.append(peer);
+            messages += held.messages;
+        }
+    }
+    if (chats.size() > kBacklogNoticesAtMost) {
+        emit backlogSummary(messages, static_cast<int>(chats.size()));
+    } else {
+        for (const QString& peer : chats) {
+            const HeldNotice& held = heldNotices_.value(peer);
+            emit backlogNotification(peer, contacts_.peerName(peer), held.messages, held.reactions, held.preview);
+        }
+    }
+    heldNotices_.clear();
+    heldNoticeOrder_.clear();
 }
 
 void CoreAccount::noteReactionToFlash(const QString& peer, const QString& target)

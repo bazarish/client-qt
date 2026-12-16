@@ -91,6 +91,9 @@ signals:
     void changed();
     void callChanged();
     void messageNotification(const QString& peer, const QString& fromName, const QString& preview);
+    void backlogNotification(const QString& peer, const QString& fromName, int messages, int reactions,
+        const QString& preview);
+    void backlogSummary(int messages, int chats);
     void reactionNotification(const QString& peer, const QString& fromName, const QString& emoji,
         const QString& targetPreview);
     void chatAllRead(const QString& peer);
@@ -232,6 +235,8 @@ private:
     void onConnectProgress(int percent, const QString& phase);
     void onSyncProgress(bool syncing, bool shown, qint64 takenBytes, qint64 totalBytes);
     void releaseHeldReads();
+    void releaseHeldNotices();
+    void holdNotice(const QString& peer, bool reaction, const QString& preview);
     bool receiptsGoTo(const QString& peer) const;
     void settleConnect(bool connected, const QString& note);
     void sendCallback(
@@ -306,6 +311,13 @@ private:
         QString e2eId;
     };
     QHash<QString, HeldReceipt> heldReceipts_;
+    struct HeldNotice {
+        int messages = 0;
+        int reactions = 0;
+        QString preview;
+    };
+    QHash<QString, HeldNotice> heldNotices_;
+    QStringList heldNoticeOrder_;
     QHash<QString, qint64> readElsewhereAtMs_;
     QTimer presenceOrderTimer_;
     bool presenceFocused_ = false;

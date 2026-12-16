@@ -30,6 +30,11 @@ constexpr std::array<int, 5> kTraySizes{16, 22, 24, 32, 48};
 constexpr int kUnreadTintAlpha = 140;
 constexpr int kPopupMs = 6000;
 constexpr int kRecentlyActiveMs = 400;
+#if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
+const QString kNotificationsService = QStringLiteral("org.freedesktop.Notifications");
+const QString kNotificationsPath = QStringLiteral("/org/freedesktop/Notifications");
+const QString kNotificationsInterface = QStringLiteral("org.freedesktop.Notifications");
+#endif
 
 QIcon iconFromMaster(const QImage& master, const QColor& tint)
 {
@@ -94,6 +99,15 @@ TrayIcon::TrayIcon(AppController& app, QObject* const parent)
             }
         });
     connect(&tray_, &QSystemTrayIcon::messageClicked, this, &TrayIcon::openNotified);
+#if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.connect(kNotificationsService, kNotificationsPath, kNotificationsInterface,
+            QStringLiteral("ActionInvoked"), this, SLOT(noticeInvoked(uint, QString)))
+        || !bus.connect(kNotificationsService, kNotificationsPath, kNotificationsInterface,
+            QStringLiteral("NotificationClosed"), this, SLOT(noticeClosed(uint, uint)))) {
+        bazarish::log::warn("tray: a click on a notice will not open its chat: the bus refused the signals");
+    }
+#endif
     connect(&app_, &AppController::accountsChanged, this, &TrayIcon::refreshIcon);
     // A panel draws the exported menu it last read: rebuilt as it opens, it comes out collapsed.
     connect(&app_, &AppController::accountsChanged, this, &TrayIcon::refreshMenu);
@@ -216,12 +230,52 @@ void TrayIcon::openNotified()
     showWindow();
 }
 
+// A chat keeps one notice: the next replaces it, so a burst of messages is one notice that changes.
 void TrayIcon::showNotice(const QString& accountId, const QString& peer, const QString& title,
     const QString& body)
 {
     notifiedAccount_ = accountId;
     notifiedPeer_ = peer;
-    tray_.showMessage(title, bodyReadsMarkup() ? body.toHtmlEscaped() : body, idleIcon_, kPopupMs);
+    const QString shownBody = bodyReadsMarkup() ? body.toHtmlEscaped() : body;
+#if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
+    const QString chat = accountId + QLatin1Char('/') + peer;
+    QDBusMessage call = QDBusMessage::createMethodCall(kNotificationsService, kNotificationsPath,
+        kNotificationsInterface, QStringLiteral("Notify"));
+    call << QStringLiteral("Bazarish") << noticeOfChat_.value(chat, 0) << QStringLiteral("bazarish") << title
+         << shownBody << QStringList{QStringLiteral("default"), tr("Open")}
+         << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral("bazarish")}} << kPopupMs;
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(call);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) {
+        bazarish::log::warn("tray: the notification server took no notice: {}", reply.errorMessage().toStdString());
+        return;
+    }
+    const uint id = reply.arguments().constFirst().toUInt();
+    noticeOfChat_.insert(chat, id);
+    chatOfNotice_.insert(id, {accountId, peer});
+#else
+    tray_.showMessage(title, shownBody, idleIcon_, kPopupMs);
+#endif
+}
+
+void TrayIcon::noticeInvoked(const uint id, const QString& action)
+{
+    const auto found = chatOfNotice_.constFind(id);
+    if (found == chatOfNotice_.constEnd() || action != QLatin1String("default")) {
+        return;
+    }
+    notifiedAccount_ = found->first;
+    notifiedPeer_ = found->second;
+    openNotified();
+}
+
+void TrayIcon::noticeClosed(const uint id, const uint)
+{
+    const auto found = chatOfNotice_.constFind(id);
+    if (found == chatOfNotice_.constEnd()) {
+        return;
+    }
+    noticeOfChat_.remove(found->first + QLatin1Char('/') + found->second);
+    chatOfNotice_.erase(found);
 }
 
 // A notification server that reads markup in the body would read it in a correspondent's words.
@@ -229,11 +283,8 @@ bool TrayIcon::bodyReadsMarkup()
 {
     if (!bodyReadsMarkup_.has_value()) {
 #if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
-        const QDBusMessage reply = QDBusConnection::sessionBus().call(
-            QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
-                QStringLiteral("/org/freedesktop/Notifications"),
-                QStringLiteral("org.freedesktop.Notifications"),
-                QStringLiteral("GetCapabilities")));
+        const QDBusMessage reply = QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(
+            kNotificationsService, kNotificationsPath, kNotificationsInterface, QStringLiteral("GetCapabilities")));
         bodyReadsMarkup_ = reply.type() == QDBusMessage::ReplyMessage
             && !reply.arguments().isEmpty()
             && reply.arguments().constFirst().toStringList().contains(

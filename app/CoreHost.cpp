@@ -912,6 +912,40 @@ void CoreHost::openSession(const QString& id, const QString& passphrase, const b
             }
             emit reactionNotificationRequested(account->accountId(), peer, fromName, body);
         });
+    connect(account, &CoreAccount::backlogNotification, this,
+        [this, account](const QString& peer, const QString& fromName, const int messages, const int reactions,
+            const QString& preview) {
+            const bool onlyReactions = messages == 0;
+            const int count = onlyReactions ? reactions : messages;
+            QString counted;
+            if (onlyReactions) {
+                counted = count == 1 ? tr("New reaction") : tr("New reactions: %1").arg(count);
+            } else {
+                counted = count == 1 ? tr("New message") : tr("New messages: %1").arg(count);
+            }
+            QString title = fromName;
+            QString body;
+            if (hidesAllText()) {
+                title = counted;
+            } else if (!notificationText_ || preview.isEmpty()) {
+                body = sessions_.size() > 1 ? tr("%1, account %2").arg(counted, accountName(account)) : counted;
+            } else if (count == 1 && !onlyReactions) {
+                body = shortened(preview, kNotificationTextChars);
+            } else {
+                body = tr("%1, the last: %2").arg(counted, shortened(preview, kNotificationTextChars));
+            }
+            if (onlyReactions) {
+                emit reactionNotificationRequested(account->accountId(), peer, title, body);
+            } else {
+                emit notificationRequested(account->accountId(), peer, title, body);
+            }
+        });
+    connect(account, &CoreAccount::backlogSummary, this, [this, account](const int messages, const int chats) {
+        const QString title
+            = sessions_.size() > 1 ? tr("New messages for %1").arg(accountName(account)) : tr("New messages");
+        emit notificationRequested(account->accountId(), {}, title,
+            hidesAllText() ? QString() : tr("New messages: %1, chats: %2").arg(messages).arg(chats));
+    });
     connect(account, &CoreAccount::chatAllRead, this, [this, account](const QString& peer) {
         emit chatAllRead(account->accountId(), peer);
     });
