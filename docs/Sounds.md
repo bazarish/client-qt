@@ -37,7 +37,16 @@ noise made of sounds starting over each other. Reading what was announced clears
 the hold, and the next arrival is heard as it comes. The spacing follows the file:
 a longer recording of the user's own spaces itself further apart without anything
 being configured. Only the sound is rationed - every message still shows its
-popup.
+popup, and on a Linux desktop the popups of one chat are one notice that the next
+message replaces, so a burst in a group does not stack up.
+
+What came while the app was away is not a flood. While the mailbox backlog is
+being read after connecting, nothing is announced; when it is through, each chat
+that still has unread messages gets one notice saying how many came and, with the
+text of notifications on, the last of them. When more than three chats have
+something, a single notice says how many messages arrived in how many chats. A
+chat already read on another device in the meantime, or open in the window, is
+left out.
 
 ## Where a replacement goes
 
