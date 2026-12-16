@@ -131,6 +131,60 @@
       "zh": "服务器的应答不正确",
       "ar": "ردّ الخادم بشكل غير صحيح"
     },
+    "Reaction to your story": {
+      "ru": "Реакция на вашу историю",
+      "es": "Reacción a su historia",
+      "zh": "对您的动态的表情回应",
+      "ar": "تفاعل مع قصتك"
+    },
+    "Menu": {
+      "ru": "Меню",
+      "es": "Menú",
+      "zh": "菜单",
+      "ar": "القائمة"
+    },
+    "Call": {
+      "ru": "Позвонить",
+      "es": "Llamar",
+      "zh": "通话",
+      "ar": "اتصال"
+    },
+    "Contact info": {
+      "ru": "Информация о контакте",
+      "es": "Información del contacto",
+      "zh": "联系人信息",
+      "ar": "معلومات جهة الاتصال"
+    },
+    "Latest messages": {
+      "ru": "К последним сообщениям",
+      "es": "Últimos mensajes",
+      "zh": "最新消息",
+      "ar": "أحدث الرسائل"
+    },
+    "Hide the call screen": {
+      "ru": "Свернуть экран звонка",
+      "es": "Ocultar la pantalla de llamada",
+      "zh": "隐藏通话界面",
+      "ar": "إخفاء شاشة المكالمة"
+    },
+    "Scan a QR code": {
+      "ru": "Сканировать QR-код",
+      "es": "Escanear un código QR",
+      "zh": "扫描二维码",
+      "ar": "مسح رمز QR"
+    },
+    "Refresh": {
+      "ru": "Обновить",
+      "es": "Actualizar",
+      "zh": "刷新",
+      "ar": "تحديث"
+    },
+    "Emoji": {
+      "ru": "Эмодзи",
+      "es": "Emoji",
+      "zh": "表情符号",
+      "ar": "رموز تعبيرية"
+    },
     "New messages": {
       "ru": "Новые сообщения",
       "es": "Mensajes nuevos",

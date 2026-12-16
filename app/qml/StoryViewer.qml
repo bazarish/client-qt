@@ -22,7 +22,7 @@ Popup {
     property real elapsed: 0
     property bool held: false
     property bool typing: false
-    readonly property bool reacting: reactionPicker.visible
+    readonly property bool reacting: reactionPicker.visible || storyEmoji.visible
     property bool viewersShown: false
     property real pull: 0
     readonly property bool paused: root.held || root.typing || root.reacting || root.viewersShown
@@ -419,6 +419,14 @@ Popup {
                 GradientStop { position: 1; color: Qt.rgba(0, 0, 0, root.kScrim) }
             }
         }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            visible: footer.visible && replyRow.visible && root.typing
+            height: replyRow.height + 2 * root.kEdge + footer.keyboard
+            color: Theme.surface
+        }
         ColumnLayout {
             id: footer
             readonly property real keyboard: root.typing ? App.keyboardInset : 0
@@ -482,6 +490,8 @@ Popup {
                 }
             }
             RowLayout {
+                id: replyRow
+                readonly property bool writing: root.typing || replyField.text.trim().length > 0
                 visible: root.replyable
                 Layout.fillWidth: true
                 spacing: root.kEdge
@@ -489,34 +499,53 @@ Popup {
                     id: replyField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Reply...")
-                    color: "white"
-                    placeholderTextColor: Qt.rgba(1, 1, 1, root.kScrim)
+                    color: !root.typing ? "white" : Theme.text
+                    placeholderTextColor: root.typing ? Theme.textDim : Qt.rgba(1, 1, 1, root.kScrim)
                     background: Rectangle {
                         radius: height / 2
                         color: "transparent"
-                        border.color: Qt.rgba(1, 1, 1, root.kScrim)
+                        border.color: root.typing ? Theme.border : Qt.rgba(1, 1, 1, root.kScrim)
                     }
                     onActiveFocusChanged: root.typing = activeFocus
                     onAccepted: root.sendReply()
                 }
-                ViewerButton {
-                    visible: replyField.text.trim().length > 0
-                    iconName: "send"
-                    Accessible.name: qsTr("Send")
-                    onClicked: root.sendReply()
-                }
                 Label {
-                    visible: replyField.text.trim().length === 0
+                    visible: !replyRow.writing
                     text: root.story && root.story.myReaction.length > 0 ? root.story.myReaction : ""
                     font.family: Theme.fontFamily
                     font.pixelSize: root.kReactionSize
                 }
                 ViewerButton {
                     id: smileButton
-                    visible: replyField.text.trim().length === 0
                     iconName: "smile"
-                    Accessible.name: qsTr("Reaction")
-                    onClicked: reactionPicker.openFor(root.story.id, smileButton, root.contentItem)
+                    tint: root.typing ? Theme.textDim : "white"
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: replyRow.writing ? qsTr("Emoji") : qsTr("Reaction")
+                    onClicked: {
+                        if (replyRow.writing) {
+                            storyEmoji.visible ? storyEmoji.close() : storyEmoji.open()
+                        } else {
+                            reactionPicker.openFor(root.story.id, smileButton, root.contentItem)
+                        }
+                    }
+                    EmojiPicker {
+                        id: storyEmoji
+                        y: -height - root.kEdge
+                        x: smileButton.width - width
+                        recent: root.session ? root.session.recentEmoji : []
+                        onPicked: function(emoji) {
+                            replyField.insert(replyField.cursorPosition, emoji)
+                            root.session.rememberEmoji(emoji)
+                        }
+                    }
+                }
+                ViewerButton {
+                    visible: replyField.text.trim().length > 0
+                    iconName: "send"
+                    tint: root.typing ? Theme.accent : "white"
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: qsTr("Send")
+                    onClicked: root.sendReply()
                 }
             }
         }

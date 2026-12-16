@@ -192,12 +192,13 @@ try {
     QStringList reals{QStringLiteral("ChatList.qml"), QStringLiteral("StoryStrip.qml"),
         QStringLiteral("StoryViewer.qml"), QStringLiteral("StoryComposer.qml"), QStringLiteral("StoryAudienceWindow.qml"),
         QStringLiteral("StoryTrimBar.qml"), QStringLiteral("Theme.qml"),
-        QStringLiteral("ImageViewer.qml"), QStringLiteral("ReactionPicker.qml")};
+        QStringLiteral("ImageViewer.qml"), QStringLiteral("ReactionPicker.qml"), QStringLiteral("EmojiPicker.qml")};
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
         reals << QStringLiteral("components/") + name;
     }
     CHECK(QFile::copy(qmlDir + QStringLiteral("/Stories.js"), module + QStringLiteral("/Stories.js")));
     CHECK(QFile::copy(qmlDir + QStringLiteral("/Placement.js"), module + QStringLiteral("/Placement.js")));
+    CHECK(QFile::copy(qmlDir + QStringLiteral("/Emoji.js"), module + QStringLiteral("/Emoji.js")));
     for (const QString& real : reals) {
         const QString name = real.section('/', -1);
         if (stubs.contains(name)) {

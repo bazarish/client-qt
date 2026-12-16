@@ -160,7 +160,9 @@ Item {
     readonly property var replyInfo: (model.replyTo && model.replyTo.length > 0 && delegate.session)
         ? delegate.session.replyPreview(model.replyTo) : null
     readonly property bool hasReplyQuote: delegate.replyInfo !== null && delegate.replyInfo.found
-    readonly property bool answersStory: model.type === "text" && (model.attRef || "").length > 0
+    readonly property bool reactsToStory: model.type === "story.reaction"
+    readonly property bool answersStory: (model.type === "text" || delegate.reactsToStory)
+        && (model.attRef || "").length > 0
     readonly property int kStoryThumb: 36
 
     readonly property bool reactable: !delegate.isSystem && !delegate.isContactRequest && !delegate.isSeed
@@ -171,8 +173,8 @@ Item {
     readonly property int emojiCount: delegate.isSystem || model.type !== "text"
         || delegate.isContactRequest || (model.replyTo || "").length > 0 || delegate.answersStory
         ? 0 : App.emojiCount(model.text || "")
-    readonly property bool sticker: delegate.emojiCount > 0
-        && delegate.emojiCount <= delegate.kStickerMaxEmoji
+    readonly property bool sticker: delegate.reactsToStory
+        || (delegate.emojiCount > 0 && delegate.emojiCount <= delegate.kStickerMaxEmoji)
     readonly property var reactions: delegate.reactable ? model.reactions : []
     readonly property var freshReactions: delegate.reactable ? model.freshReactions : []
 
@@ -770,7 +772,8 @@ Item {
                         asynchronous: true
                     }
                     Label {
-                        text: model.outgoing ? qsTr("Reply to a story") : qsTr("Reply to your story")
+                        text: delegate.reactsToStory ? qsTr("Reaction to your story")
+                            : model.outgoing ? qsTr("Reply to a story") : qsTr("Reply to your story")
                         color: Theme.accent
                         font.pixelSize: 11
                         font.weight: Font.Medium
@@ -989,7 +992,7 @@ Item {
                 }
                 Binding on font.pixelSize {
                     when: delegate.sticker
-                    value: delegate.emojiCount === 1
+                    value: delegate.emojiCount === 1 || (delegate.reactsToStory && App.emojiCount(model.text || "") === 1)
                         ? delegate.kStickerOnePixels : delegate.kStickerFewPixels
                     restoreMode: Binding.RestoreBindingOrValue
                 }
