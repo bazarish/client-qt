@@ -28,7 +28,10 @@ Item {
     readonly property alias shownText: label.text
     readonly property var shownId: model.msgId
     property bool grown: false
-    ListView.onReused: grown = false
+    ListView.onReused: {
+        grown = false
+        column.ensurePolished()
+    }
 
     width: ListView.view ? ListView.view.width : 0
     implicitHeight: column.implicitHeight
