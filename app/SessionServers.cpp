@@ -4,6 +4,7 @@
 #include "Documents.hpp"
 
 #include <bazarish/ManageLink.hpp>
+#include <bazarish/SealedPeer.hpp>
 
 #pragma push_macro("emit")
 #undef emit
@@ -145,7 +146,7 @@ QVariantMap SessionController::readServerLink(const QString& link) const
     if (!parsed.has_value()) {
         return {};
     }
-    return {{QStringLiteral("host"), QString::fromStdString(parsed->dest)},
+    return {{QStringLiteral("host"), QString::fromStdString(peer::formatAddress(peer::Address{parsed->dest, parsed->key}))},
         {QStringLiteral("invite"), QString::fromStdString(parsed->invite)}};
 }
 
