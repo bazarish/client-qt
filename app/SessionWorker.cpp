@@ -521,6 +521,7 @@ SessionWorker::~SessionWorker()
     stopEventWaiter();
     stopOverview();
     stopApprovalWaiter();
+    stopFormerServerWaiter();
     stopErrands();
 }
 
@@ -1515,10 +1516,16 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         emit actionFailed(tr("no account is open"));
         return;
     }
+    if (session_->isConnected() && !session_->isPrimary()
+        && serverFp.trimmed().toStdString() != session_->endpoint().serverFingerprint) {
+        emit actionFailed(tr("Only the primary device changes the account's server"));
+        return;
+    }
     if (connectRetry_ != nullptr) {
         connectRetry_->stop();
     }
     const std::string progressAccount = session_->fingerprint();
+    bool refacaded = false;
     try {
         emit connectProgress(5, tr("Preparing"));
         bazarish::client::setConnectProgressSink(progressAccount,
@@ -1553,6 +1560,13 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         stopOverview();
         stopApprovalWaiter();
         stopErrands();
+        const bool wasConnected = session_->isConnected();
+        const ServerEndpoint former = session_->endpoint();
+        if (wasConnected && former.serverFingerprint != endpoint.serverFingerprint) {
+            session_->leaveServer();
+        }
+        refacaded = wasConnected && former.serverFingerprint == endpoint.serverFingerprint
+            && former != endpoint;
         session_->connectServer(endpoint);
         emitFacadeInfo();
         // Registering publishes this account's card, which a switched-off account must not do.
@@ -1605,6 +1619,13 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         return;
     }
     lookupGiveUpAt_.reset();
+    if (refacaded && session_->isPrimary()) {
+        try {
+            session_->announceServer();
+        } catch (const std::exception& error) {
+            bazarish::log::warn("the account's devices were not told the new facades: {}", error.what());
+        }
+    }
     emit connectProgress(100, tr("Connected"));
     bazarish::client::setConnectProgressSink(progressAccount, {});
     emit connectionChanged(true, "active");
@@ -1632,6 +1653,7 @@ void SessionWorker::setSyncEnabled(bool on)
         stopEventWaiter();
         stopOverview();
         stopApprovalWaiter();
+        stopFormerServerWaiter();
         stopMaintenance();
     }
 }
@@ -1657,6 +1679,153 @@ void SessionWorker::sync()
     drainMailbox();
     settleDrain();
     emitInvite();
+    followIfSettled();
+    startFormerServerWaiter();
+}
+
+void SessionWorker::followIfSettled()
+{
+    if (!session_ || followQueued_ || !session_->serverToFollow().has_value()) {
+        return;
+    }
+    {
+        const std::lock_guard<std::mutex> lock(drainMutex_);
+        if (!drainSettled_ || !streamed_.empty()) {
+            return;
+        }
+    }
+    followQueued_ = true;
+    QMetaObject::invokeMethod(this, [this]() { followServer(); }, Qt::QueuedConnection);
+}
+
+void SessionWorker::followServer()
+{
+    followQueued_ = false;
+    if (!session_ || !session_->serverToFollow().has_value()) {
+        return;
+    }
+    stopEventWaiter();
+    stopOverview();
+    stopApprovalWaiter();
+    stopErrands();
+    bool moved = false;
+    try {
+        moved = session_->followServer();
+    } catch (const std::exception& error) {
+        bazarish::log::warn("joining the account's new server failed: {}", error.what());
+        emit actionFailed(
+            tr("Joining the account's new server failed: %1").arg(QString::fromUtf8(error.what())));
+    }
+    emitFacadeInfo();
+    emitDeviceState();
+    startReceiving();
+    if (moved) {
+        emit actionOk(tr("The account moved to another server"));
+    }
+}
+
+void SessionWorker::startFormerServerWaiter()
+{
+    if (formerWaiter_.joinable() || !session_ || session_->switchedOff()) {
+        return;
+    }
+    const std::vector<ServerEndpoint> formers = session_->formerServersToRetire();
+    if (formers.empty()) {
+        return;
+    }
+    std::vector<std::pair<ServerEndpoint, Session::ContactFetchContext>> jobs;
+    Session::ServerNotice notice;
+    try {
+        notice = session_->serverNotice();
+        for (const ServerEndpoint& former : formers) {
+            jobs.emplace_back(former, session_->formerServerContext(former));
+        }
+    } catch (const std::exception& error) {
+        bazarish::log::warn("the former server waits to be retired: {}", error.what());
+        return;
+    }
+    formerWaiterRunning_ = std::make_shared<std::atomic<bool>>(true);
+    formerGate_.restart();
+    formerWaiter_ = std::thread([this, jobs, notice, running = formerWaiterRunning_]() {
+        const auto settled = [this](const ServerEndpoint& former, const std::string& refusal) {
+            QMetaObject::invokeMethod(
+                this, [this, former, refusal]() { formerServerSettled(former, refusal); },
+                Qt::QueuedConnection);
+        };
+        for (const auto& [former, context] : jobs) {
+            std::unique_ptr<bazarish::client::Client> client;
+            while (running->load()) {
+                try {
+                    if (!client) {
+                        client = Session::makeEventClient(context);
+                    }
+                    Session::retireFormerServer(*client, notice);
+                    settled(former, {});
+                    break;
+                } catch (const bazarish::client::ApiError& error) {
+                    if (!running->load()) {
+                        return;
+                    }
+                    if (error.httpStatus >= kFirstClientError && error.httpStatus < kFirstServerError) {
+                        const bool gone = error.code == bazarish::ErrorCode::eAccountUnknown;
+                        settled(former, gone ? std::string() : std::string(error.what()));
+                        break;
+                    }
+                    bazarish::log::info("the former server did not answer: {}", error.what());
+                } catch (const std::exception& error) {
+                    if (!running->load()) {
+                        return;
+                    }
+                    bazarish::log::info("the former server was not reached: {}", error.what());
+                }
+                const bazarish::client::MailWaitCause cause = client && client->serverBehindFacadeDown()
+                    ? formerGate_.awaitServer()
+                    : formerGate_.awaitCause(client ? client->facadeLookups() : bazarish::client::FacadeLookups{});
+                if (cause == bazarish::client::MailWaitCause::eStopped) {
+                    return;
+                }
+                if (client) {
+                    client->liftStandOff();
+                }
+            }
+        }
+        QMetaObject::invokeMethod(
+            this,
+            [this, running]() {
+                if (formerWaiterRunning_ == running) {
+                    stopFormerServerWaiter();
+                    startFormerServerWaiter();
+                }
+            },
+            Qt::QueuedConnection);
+    });
+}
+
+void SessionWorker::stopFormerServerWaiter()
+{
+    if (formerWaiterRunning_) {
+        formerWaiterRunning_->store(false);
+    }
+    formerGate_.stop();
+    if (formerWaiter_.joinable()) {
+        formerWaiter_.join();
+    }
+    formerWaiter_ = std::thread();
+    formerWaiterRunning_.reset();
+}
+
+void SessionWorker::formerServerSettled(const ServerEndpoint& former, const std::string& refusal)
+{
+    if (!session_) {
+        return;
+    }
+    session_->formerServerSettled(former);
+    if (refusal.empty()) {
+        bazarish::log::info("the former server no longer serves this account's address");
+        return;
+    }
+    emit actionFailed(tr("The former server did not stop serving the address: %1")
+                          .arg(QString::fromStdString(refusal)));
 }
 
 void SessionWorker::drainMailbox()
@@ -1721,7 +1890,8 @@ void SessionWorker::drainMailbox()
             ackPending(QString::fromStdString(m.pendingId));
             continue;
         }
-        if (m.contentType == "device.contact-name" || m.contentType == "device.i2p-master") {
+        if (m.contentType == "device.contact-name" || m.contentType == "device.i2p-master"
+            || m.contentType == bazarish::client::kTypeDeviceAccountServer) {
             ackPending(QString::fromStdString(m.pendingId));
             continue;
         }
@@ -2731,6 +2901,7 @@ void SessionWorker::shutdown()
     stopEventWaiter();
     stopOverview();
     stopApprovalWaiter();
+    stopFormerServerWaiter();
     stopErrands();
     stopMaintenance();
     if (callTimer_ != nullptr) {

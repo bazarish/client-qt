@@ -3575,12 +3575,6 @@
       "zh": "此账号",
       "ar": "هذا الحساب"
     },
-    "This account already has a server": {
-      "ru": "У этого аккаунта уже есть сервер",
-      "es": "Esta cuenta ya tiene un servidor",
-      "zh": "该账号已经有服务器",
-      "ar": "هذا الحساب لديه خادم بالفعل"
-    },
     "This account is locked": {
       "ru": "Этот аккаунт закрыт",
       "es": "Esta cuenta está cerrada",
@@ -10702,6 +10696,54 @@
       "es": "La edición no se entregó: %1",
       "zh": "修改未送达：%1",
       "ar": "لم يتم تسليم التعديل: %1"
+    },
+    "Use this server?": {
+      "ru": "Использовать этот сервер?",
+      "es": "¿Usar este servidor?",
+      "zh": "使用此服务器？",
+      "ar": "أتريد استخدام هذا الخادم؟"
+    },
+    "You can start using the new server %1. The former server then automatically stops serving your public I2P address and receiving incoming mail. The account's other devices are also told to connect to the new server.": {
+      "ru": "Вы можете начать пользоваться новым сервером %1. При этом прежний сервер автоматически прекратит обслуживание вашего публичного адреса I2P и приём входящей почты. Другие устройства аккаунта также получат указание о подключении к новому серверу.",
+      "es": "Puede empezar a usar el nuevo servidor %1. El servidor anterior dejará automáticamente de servir su dirección I2P pública y de recibir el correo entrante. Los demás dispositivos de la cuenta también recibirán la indicación de conectarse al nuevo servidor.",
+      "zh": "您可以开始使用新服务器 %1。原服务器将自动停止为您的公开 I2P 地址提供服务并停止接收传入邮件。账户的其他设备也会收到连接到新服务器的指示。",
+      "ar": "يمكنك البدء باستخدام الخادم الجديد %1. عندها يتوقف الخادم السابق تلقائيًا عن خدمة عنوان I2P العام الخاص بك وعن استقبال البريد الوارد. وتتلقى أجهزة الحساب الأخرى أيضًا تعليمات بالاتصال بالخادم الجديد."
+    },
+    "This server link cannot be read": {
+      "ru": "Не удаётся прочитать ссылку на сервер",
+      "es": "No se puede leer este enlace de servidor",
+      "zh": "无法读取此服务器链接",
+      "ar": "تعذّرت قراءة رابط الخادم هذا"
+    },
+    "The account already uses this server": {
+      "ru": "Аккаунт уже использует этот сервер",
+      "es": "La cuenta ya usa este servidor",
+      "zh": "该账户已在使用此服务器",
+      "ar": "الحساب يستخدم هذا الخادم بالفعل"
+    },
+    "Only the primary device changes the account's server": {
+      "ru": "Сервер аккаунта меняет только основное устройство",
+      "es": "Solo el dispositivo principal cambia el servidor de la cuenta",
+      "zh": "只有主设备可以更换账户的服务器",
+      "ar": "الجهاز الرئيسي وحده يغيّر خادم الحساب"
+    },
+    "Joining the account's new server failed: %1": {
+      "ru": "Не удалось подключиться к новому серверу аккаунта: %1",
+      "es": "No se pudo unir al nuevo servidor de la cuenta: %1",
+      "zh": "未能加入账户的新服务器：%1",
+      "ar": "تعذّر الانضمام إلى خادم الحساب الجديد: %1"
+    },
+    "The account moved to another server": {
+      "ru": "Аккаунт переехал на другой сервер",
+      "es": "La cuenta se ha trasladado a otro servidor",
+      "zh": "账户已迁移到另一台服务器",
+      "ar": "انتقل الحساب إلى خادم آخر"
+    },
+    "The former server did not stop serving the address: %1": {
+      "ru": "Прежний сервер не прекратил обслуживание адреса: %1",
+      "es": "El servidor anterior no ha dejado de servir la dirección: %1",
+      "zh": "原服务器未停止为该地址提供服务：%1",
+      "ar": "لم يتوقف الخادم السابق عن خدمة العنوان: %1"
     }
   }
 }

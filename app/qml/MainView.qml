@@ -106,11 +106,48 @@ Item {
                 return
             }
             if (root.session && root.session.connected) {
-                window.showToast(qsTr("This account already has a server"))
+                root.takeServerLink(link)
                 return
             }
             pageLoader.item.takeLink(link)
         }
+    }
+
+    function sameList(a, b) {
+        return a.length === b.length && a.every(function(item, i) { return item === b[i] })
+    }
+
+    function takeServerLink(link) {
+        const info = root.session.parseServerLink(link)
+        if (!info || !info.serverFp || info.serverFp.length === 0) {
+            window.showToast(qsTr("This server link cannot be read"))
+            return
+        }
+        const facades = info.facades || []
+        const reseeds = info.reseeds || []
+        if (info.serverFp === root.session.serverFingerprint) {
+            if (root.sameList(facades, root.session.configuredFacades)) {
+                window.showToast(qsTr("The account already uses this server"))
+                return
+            }
+            root.session.connectServer(facades, info.serverFp, reseeds)
+            return
+        }
+        if (!root.session.primaryDevice) {
+            window.showToast(qsTr("Only the primary device changes the account's server"))
+            return
+        }
+        serverMoveDialog.facades = facades
+        serverMoveDialog.reseeds = reseeds
+        serverMoveDialog.ask(info.serverFp)
+    }
+
+    ServerMoveDialog {
+        id: serverMoveDialog
+        property var facades: []
+        property var reseeds: []
+        parent: Overlay.overlay
+        onConfirmed: root.session.connectServer(facades, fingerprint, reseeds)
     }
 
     Component {

@@ -522,6 +522,7 @@ if(Qt6_FOUND)
             app/qml/components/ServerConnectForm.qml
             app/qml/components/ConnectProgressDialog.qml
             app/qml/components/LinkWarningDialog.qml
+            app/qml/components/ServerMoveDialog.qml
             app/qml/components/CallGlow.qml
             app/qml/components/CallButton.qml
             app/qml/components/CopyableError.qml

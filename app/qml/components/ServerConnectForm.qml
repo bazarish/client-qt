@@ -80,6 +80,11 @@ ColumnLayout {
         flashRevert.start()
     }
 
+    function connect() {
+        form.session.connectServer(form.facadeList(), fpField.text.trim(), form.reseedList())
+        form.submitted()
+    }
+
     function takeLink(uri) {
         linkField.text = uri
         form.parseLink()
@@ -103,6 +108,12 @@ ColumnLayout {
 
     Timer { id: parseTimer; interval: 300; onTriggered: form.parseLink() }
     Timer { id: flashRevert; onTriggered: form.linkBorderColor = Theme.controlEdge }
+
+    ServerMoveDialog {
+        id: moveDialog
+        parent: Overlay.overlay
+        onConfirmed: form.connect()
+    }
 
     ListModel { id: facadeModel }
     ListModel { id: reseedModel }
@@ -277,9 +288,12 @@ ColumnLayout {
         enabled: form.session && !form.session.connecting
             && form.facadeList().length > 0 && fpField.displayText.trim().length > 0
         onClicked: {
-            form.session.connectServer(form.facadeList(), fpField.text.trim(),
-                form.reseedList())
-            form.submitted()
+            if (form.session.connected && form.session.primaryDevice
+                    && fpField.text.trim() !== form.session.serverFingerprint) {
+                moveDialog.ask(fpField.text.trim())
+                return
+            }
+            form.connect()
         }
         background: Rectangle { radius: 10; color: !parent.enabled ? Theme.surfaceAlt : (parent.hovered ? Theme.accentHover : Theme.accent) }
         contentItem: IconLabel {
