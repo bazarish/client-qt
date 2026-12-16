@@ -217,6 +217,7 @@ WindowPopup {
                         }
                         IconButton {
                             id: copyHost
+                            Accessible.name: qsTr("Copy")
                             anchors.top: parent.top
                             anchors.right: parent.right
                             anchors.margins: 2
@@ -273,6 +274,7 @@ WindowPopup {
                             }
                             IconButton {
                                 id: lookUp
+                                Accessible.name: qsTr("Refresh")
                                 Layout.alignment: Qt.AlignVCenter
                                 implicitWidth: root.kRefreshButton
                                 implicitHeight: root.kRefreshButton

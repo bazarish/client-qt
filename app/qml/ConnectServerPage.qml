@@ -13,6 +13,7 @@ Item {
     }
 
     IconButton {
+        Accessible.name: qsTr("Back")
         iconName: "back"
         anchors.left: parent.left
         anchors.top: parent.top
@@ -25,6 +26,7 @@ Item {
 
     IconButton {
         id: gearButton
+        Accessible.name: qsTr("Settings")
         iconName: "gear"
         anchors.top: parent.top
         anchors.right: parent.right

@@ -213,6 +213,7 @@ ColumnLayout {
                     onTextChanged: facadeModel.setProperty(index, "url", text)
                 }
                 IconButton {
+                    Accessible.name: qsTr("Remove")
                     iconName: "close"
                     visible: facadeModel.count > 1
                     onClicked: facadeModel.remove(index)
@@ -248,6 +249,7 @@ ColumnLayout {
                     onTextChanged: reseedModel.setProperty(index, "url", text)
                 }
                 IconButton {
+                    Accessible.name: qsTr("Remove")
                     iconName: "close"
                     visible: reseedModel.count > 1
                     onClicked: reseedModel.remove(index)

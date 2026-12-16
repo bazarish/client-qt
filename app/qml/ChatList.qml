@@ -185,11 +185,13 @@ Item {
                     }
                 }
                 IconButton {
+                    Accessible.name: qsTr("Settings")
                     visible: !root.narrow
                     iconName: "gear"
                     onClicked: root.appSettingsRequested()
                 }
                 IconButton {
+                    Accessible.name: qsTr("Menu")
                     visible: root.narrow
                     iconName: "burger"
                     onClicked: narrowMenu.open()

@@ -140,6 +140,7 @@ WindowPopup {
                         }
                         IconButton {
                             id: rowMore
+                            Accessible.name: qsTr("More")
                             visible: rowActions.locked
                             iconName: "more"
                             onClicked: rowActions.deleteShown = !rowActions.deleteShown

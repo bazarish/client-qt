@@ -325,6 +325,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                 }
                 IconButton {
+                    Accessible.name: qsTr("Close")
                     iconName: "close"
                     Layout.alignment: Qt.AlignTop
                     onClicked: backgroundAsk.close()

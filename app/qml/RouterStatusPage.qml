@@ -353,6 +353,7 @@ WindowPopup {
                         }
                         IconButton {
                             id: copyTransports
+                            Accessible.name: qsTr("Copy")
                             anchors.top: parent.top
                             anchors.right: parent.right
                             anchors.margins: 2

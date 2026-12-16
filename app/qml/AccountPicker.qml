@@ -23,6 +23,7 @@ Item {
 
     IconButton {
         id: gearButton
+        Accessible.name: qsTr("Settings")
         iconName: "gear"
         anchors.top: parent.top
         anchors.right: parent.right
@@ -143,6 +144,7 @@ Item {
                         }
                         IconButton {
                             id: rowMore
+                            Accessible.name: qsTr("More")
                             visible: (model.encrypted && !model.open) || model.serverless
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             iconName: "more"

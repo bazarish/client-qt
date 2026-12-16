@@ -308,6 +308,7 @@ Popup {
                             Layout.fillWidth: true
                             spacing: 8
                             IconButton {
+                                Accessible.name: voiceLine.playing && !voiceLine.paused ? qsTr("Stop") : qsTr("Play")
                                 iconName: voiceLine.playing && !voiceLine.paused ? "close" : "play"
                                 tint: Theme.accent
                                 onClicked: voiceLine.paused ? popup.session.toggleVoicePause()

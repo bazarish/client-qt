@@ -23,6 +23,7 @@ ColumnLayout {
         Layout.minimumHeight: Theme.headerRowHeight
         spacing: 8
         IconButton {
+            Accessible.name: qsTr("Back")
             visible: root.showBack
             iconName: "back"
             onClicked: root.backClicked()
@@ -40,6 +41,7 @@ ColumnLayout {
             spacing: 8
         }
         IconButton {
+            Accessible.name: qsTr("Close")
             visible: root.showClose
             iconName: "close"
             onClicked: root.closeClicked()

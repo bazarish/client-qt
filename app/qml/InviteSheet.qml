@@ -34,6 +34,7 @@ WindowPopup {
             onBackClicked: root.goBack()
             onCloseClicked: root.close()
             IconButton {
+                Accessible.name: qsTr("QR code")
                 iconName: "qr"
                 visible: root.hasAliases && root.hasInvite
                 tint: root.showQr ? Theme.accent : Theme.textDim

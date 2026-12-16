@@ -151,6 +151,7 @@ Popup {
     contentItem: Item {
 
         IconButton {
+            Accessible.name: qsTr("Hide the call screen")
             iconName: "chevron"
             visible: root.callState === "outgoing" || root.callState === "active"
             anchors.top: parent.top

@@ -207,7 +207,11 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.Wrap
             }
-            IconButton { iconName: "close"; onClicked: root.session.cancelEdit() }
+            IconButton {
+                Accessible.name: qsTr("Cancel")
+                iconName: "close"
+                onClicked: root.session.cancelEdit()
+            }
         }
 
         RowLayout {
@@ -239,7 +243,11 @@ Rectangle {
                     Layout.fillWidth: true
                 }
             }
-            IconButton { iconName: "close"; onClicked: root.session.cancelReply() }
+            IconButton {
+                Accessible.name: qsTr("Cancel")
+                iconName: "close"
+                onClicked: root.session.cancelReply()
+            }
         }
 
         GridView {
@@ -400,6 +408,7 @@ Rectangle {
                 // Taking focus from the field would close a phone's keyboard under the finger.
                 IconButton {
                     id: attachButton
+                    Accessible.name: qsTr("Attach")
                     iconName: "attach"
                     iconSize: root.kBarIconSize
                     focusPolicy: Qt.NoFocus
@@ -411,6 +420,7 @@ Rectangle {
                         -attachMenu.implicitHeight - root.kAttachMenuGap)
                 }
                 IconButton {
+                    Accessible.name: qsTr("Emoji")
                     iconName: "smile"
                     iconSize: root.kBarIconSize
                     focusPolicy: Qt.NoFocus
@@ -658,6 +668,7 @@ Rectangle {
 
             IconButton {
                 id: sendButton
+                Accessible.name: root.editing ? qsTr("Save") : (records ? qsTr("Record") : qsTr("Send"))
                 readonly property bool records: !root.editing && root.pendingCount === 0
                     && input.length === 0 && input.preeditText.length === 0
                 iconName: root.editing ? "check" : (records ? "mic" : "send")

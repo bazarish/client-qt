@@ -109,7 +109,11 @@ Item {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
-                IconButton { iconName: "close"; onClicked: overlay.open = false }
+                IconButton {
+                    Accessible.name: qsTr("Close")
+                    iconName: "close"
+                    onClicked: overlay.open = false
+                }
             }
             Hairline { }
 

@@ -150,6 +150,7 @@ WindowPopup {
                             }
                         }
                         IconButton {
+                            Accessible.name: qsTr("Invite")
                             iconName: "link"
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: { root.close(); root.showInvite() }

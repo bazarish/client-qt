@@ -370,6 +370,7 @@ Item {
                 anchors.rightMargin: 6
                 spacing: 10
                 IconButton {
+                    Accessible.name: qsTr("Back")
                     visible: root.narrow
                     iconName: "back"
                     onClicked: if (root.session) { root.session.closeConversation() }
@@ -537,11 +538,13 @@ Item {
                     }
                 }
                 IconButton {
+                    Accessible.name: qsTr("Search")
                     visible: !root.lookingUp
                     iconName: "search"
                     onClicked: searchPopup.openSearch()
                 }
                 IconButton {
+                    Accessible.name: qsTr("Call")
                     readonly property string kind: root.session && root.session.contactsRevision >= 0
                         ? root.session.contactKind(root.session.activePeer) : ""
                     visible: !root.savedChat && !root.lookingUp && kind === "user"
@@ -549,6 +552,7 @@ Item {
                     onClicked: root.callRequested()
                 }
                 IconButton {
+                    Accessible.name: qsTr("Contact info")
                     visible: !root.lookingUp
                     iconName: "info"
                     onClicked: root.contactInfoRequested()
@@ -564,6 +568,7 @@ Item {
                     anchors.rightMargin: 6
                     spacing: 10
                     IconButton {
+                        Accessible.name: qsTr("Cancel")
                         iconName: "close"
                         onClicked: root.clearChosen()
                     }
@@ -575,14 +580,17 @@ Item {
                         Layout.fillWidth: true
                     }
                     IconButton {
+                        Accessible.name: qsTr("Copy")
                         iconName: "copy"
                         onClicked: root.copyChosen()
                     }
                     IconButton {
+                        Accessible.name: qsTr("Forward")
                         iconName: "forward"
                         onClicked: forwardSheet.openForMany(root.chosenIds())
                     }
                     IconButton {
+                        Accessible.name: qsTr("Delete")
                         iconName: "trash"
                         onClicked: deleteChosenDialog.open()
                     }
@@ -972,6 +980,7 @@ Item {
 
             RoundButton {
                 id: jumpButton
+                Accessible.name: qsTr("Latest messages")
                 focusPolicy: Theme.pressFocus
                 // Measured by distance: the bottom can sit below the visible area, so atYEnd is unreliable.
                 visible: messages.count > 0
