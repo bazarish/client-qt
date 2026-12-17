@@ -5,6 +5,7 @@
 
 #include <ApiClient.hpp>
 #include <LinkFailure.hpp>
+#include <LoginSigner.hpp>
 #include <bazarish/RegistryWallet.hpp>
 
 #include <QObject>
@@ -220,6 +221,9 @@ QString failureText(const std::exception& error, const FarSide side)
         if (const std::optional<QString> text = registryRefusalText(*refused); text.has_value()) {
             return *text;
         }
+    }
+    if (dynamic_cast<const client::LoginUnconfirmed*>(&error) != nullptr) {
+        return QObject::tr("The site did not confirm it received the signature");
     }
     const std::optional<client::FailureCause> cause = client::carriedCause(error);
     if (!cause.has_value()) {

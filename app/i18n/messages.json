@@ -10750,6 +10750,12 @@
       "es": "El servidor anterior no respondió durante %1 días: cambie los demás dispositivos manualmente",
       "zh": "原服务器 %1 天未响应：请手动切换其他设备",
       "ar": "لم يستجب الخادم السابق لمدة %1 أيام: انقل الأجهزة الأخرى يدويًا"
+    },
+    "The site did not confirm it received the signature": {
+      "ru": "Сайт не подтвердил получение подписи",
+      "es": "El sitio no confirmó que recibió la firma",
+      "zh": "网站未确认收到签名",
+      "ar": "لم يؤكد الموقع استلام التوقيع"
     }
   }
 }
