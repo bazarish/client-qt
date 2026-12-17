@@ -37,19 +37,18 @@
 namespace bazarish::app {
 namespace {
 
-constexpr int kCallerPictureSide = 192;
+constexpr int kAvatarSide = 192;
 
-QByteArray callerPicture(const CoreHost& core)
+QByteArray avatarPng(const QString& fingerprint, const QByteArray& stored)
 {
-    const QImage picture = avatarImage(core.ringingPeerFingerprint(),
-        AvatarStore::decode(core.ringingAvatar()), kCallerPictureSide);
+    const QImage picture = circled(avatarImage(fingerprint, AvatarStore::decode(stored), kAvatarSide));
     QByteArray png;
     QBuffer buffer(&png);
     if (!buffer.open(QIODevice::WriteOnly)) {
-        throw std::runtime_error("the caller's picture buffer could not be opened");
+        throw std::runtime_error("the avatar buffer could not be opened");
     }
     if (!picture.save(&buffer, "PNG")) {
-        throw std::runtime_error("the caller's picture could not be encoded");
+        throw std::runtime_error("the avatar could not be encoded");
     }
     return png;
 }
@@ -262,12 +261,22 @@ void AndroidShade::notifyMessage(const QString& accountId, const QString& peer,
     const QJniObject text = javaString(body);
     const QJniObject markRead = javaString(tr("Mark as read"));
     const QJniObject onLockScreen = javaString(reaction ? tr("New reaction") : tr("New message"));
+    QByteArray stored;
+    QString ownName;
+    const QByteArray png
+        = core_.showsAvatar(accountId, peer, stored, ownName) ? avatarPng(peer, stored) : QByteArray();
+    const QJniObject self = javaString(ownName);
+    QJniEnvironment env;
+    const jbyteArray picture = env->NewByteArray(static_cast<jsize>(png.size()));
+    env->SetByteArrayRegion(
+        picture, 0, static_cast<jsize>(png.size()), reinterpret_cast<const jbyte*>(png.constData()));
     QJniObject::callStaticMethod<void>(kShade, "notifyMessage",
         "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z"
-        "Ljava/lang/String;Ljava/lang/String;)V",
+        "Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;)V",
         account.object<jstring>(), fingerprint.object<jstring>(), heading.object<jstring>(),
         text.object<jstring>(), static_cast<jboolean>(reaction), markRead.object<jstring>(),
-        onLockScreen.object<jstring>());
+        onLockScreen.object<jstring>(), picture, self.object<jstring>());
+    env->DeleteLocalRef(picture);
 }
 
 void AndroidShade::clearMessage(const QString& accountId, const QString& peer)
@@ -293,7 +302,7 @@ void AndroidShade::followRinging()
         const QJniObject fingerprint = javaString(core_.ringingPeerFingerprint());
         const QJniObject heading = javaString(core_.ringingPeer());
         const QJniObject text = javaString(tr("Incoming audio call"));
-        const QByteArray png = callerPicture(core_);
+        const QByteArray png = avatarPng(core_.ringingPeerFingerprint(), core_.ringingAvatar());
         QJniEnvironment env;
         const jbyteArray picture = env->NewByteArray(static_cast<jsize>(png.size()));
         env->SetByteArrayRegion(picture, 0, static_cast<jsize>(png.size()),

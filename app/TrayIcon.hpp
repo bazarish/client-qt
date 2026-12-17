@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 #include <QHash>
 #include <QIcon>
+#include <QImage>
 #include <QMenu>
 #include <QObject>
 #include <QPointer>
@@ -44,6 +45,7 @@ private:
     void showWindow();
     void toggleWindow();
     bool bodyReadsMarkup();
+    QImage noticeImage(const QString& peer) const;
 
     AppController& app_;
     QSystemTrayIcon tray_;

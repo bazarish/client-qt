@@ -1555,6 +1555,18 @@ QByteArray CoreHost::ringingAvatar() const
     return account != nullptr ? account->avatarOf(ringingPeerFingerprint_) : QByteArray();
 }
 
+bool CoreHost::showsAvatar(
+    const QString& accountId, const QString& peer, QByteArray& avatar, QString& ownName) const
+{
+    const CoreAccount* const account = sessionFor(accountId);
+    if (account == nullptr || peer.isEmpty() || hidesAllText()) {
+        return false;
+    }
+    avatar = account->avatarOf(peer);
+    ownName = accountName(account);
+    return true;
+}
+
 void CoreHost::setOnline(const QString& id, const bool on)
 {
     CoreAccount* const account = sessionFor(id);

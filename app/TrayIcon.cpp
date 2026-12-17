@@ -2,6 +2,8 @@
 #include "TrayIcon.hpp"
 
 #include "AppController.hpp"
+#include "AvatarStore.hpp"
+#include "Identicon.hpp"
 
 #pragma push_macro("emit")
 #undef emit
@@ -10,17 +12,20 @@
 
 #include <QAction>
 #include <QImage>
+#include <QImageReader>
 #include <QPainter>
 #include <QPixmap>
 #include <QWindow>
 
 #if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
+#include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #endif
 
 #include <algorithm>
 #include <array>
+#include <stdexcept>
 
 namespace bazarish::app {
 
@@ -30,7 +35,11 @@ constexpr std::array<int, 5> kTraySizes{16, 22, 24, 32, 48};
 constexpr int kUnreadTintAlpha = 140;
 constexpr int kPopupMs = 6000;
 constexpr int kRecentlyActiveMs = 400;
+constexpr int kNoticeImageSide = 128;
 #if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
+// Desktop Notifications Specification 1.2: image-data is (iiibiiay), RGBA, 8 bits per sample.
+constexpr int kImageBitsPerSample = 8;
+constexpr int kImageChannels = 4;
 const QString kNotificationsService = QStringLiteral("org.freedesktop.Notifications");
 const QString kNotificationsPath = QStringLiteral("/org/freedesktop/Notifications");
 const QString kNotificationsInterface = QStringLiteral("org.freedesktop.Notifications");
@@ -51,6 +60,20 @@ QIcon iconFromMaster(const QImage& master, const QColor& tint)
     }
     return icon;
 }
+
+#if defined(Q_OS_LINUX) && defined(BAZARISH_HAVE_QTDBUS)
+QDBusArgument imageData(const QImage& image)
+{
+    const QImage rgba = image.convertToFormat(QImage::Format_RGBA8888);
+    QDBusArgument data;
+    data.beginStructure();
+    data << rgba.width() << rgba.height() << static_cast<int>(rgba.bytesPerLine()) << true
+         << kImageBitsPerSample << kImageChannels
+         << QByteArray(reinterpret_cast<const char*>(rgba.constBits()), rgba.sizeInBytes());
+    data.endStructure();
+    return data;
+}
+#endif
 
 QString statusOf(const AccountRow& account)
 {
@@ -243,7 +266,9 @@ void TrayIcon::showNotice(const QString& accountId, const QString& peer, const Q
         kNotificationsInterface, QStringLiteral("Notify"));
     call << QStringLiteral("Bazarish") << noticeOfChat_.value(chat, 0) << QStringLiteral("bazarish") << title
          << shownBody << QStringList{QStringLiteral("default"), tr("Open")}
-         << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral("bazarish")}} << kPopupMs;
+         << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral("bazarish")},
+                {QStringLiteral("image-data"), QVariant::fromValue(imageData(noticeImage(peer)))}}
+         << kPopupMs;
     const QDBusMessage reply = QDBusConnection::sessionBus().call(call);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) {
         bazarish::log::warn("tray: the notification server took no notice: {}", reply.errorMessage().toStdString());
@@ -276,6 +301,24 @@ void TrayIcon::noticeClosed(const uint id, const uint)
     }
     noticeOfChat_.remove(found->first + QLatin1Char('/') + found->second);
     chatOfNotice_.erase(found);
+}
+
+QImage TrayIcon::noticeImage(const QString& peer) const
+{
+    if (!peer.isEmpty() && !(app_.uiLocked() && app_.uiLockHidesAll())) {
+        return circled(avatarImage(peer, AvatarStore::instance().image(peer), kNoticeImageSide));
+    }
+    if (app_.lightTheme()) {
+        return QImage(QStringLiteral(":/icon/bazarish.png"))
+            .scaled(kNoticeImageSide, kNoticeImageSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    }
+    QImageReader reader(QStringLiteral(":/icon/icon-dark.svg"));
+    reader.setScaledSize(QSize(kNoticeImageSide, kNoticeImageSide));
+    const QImage icon = reader.read();
+    if (icon.isNull()) {
+        throw std::runtime_error("tray: the dark icon does not read: " + reader.errorString().toStdString());
+    }
+    return icon;
 }
 
 // A notification server that reads markup in the body would read it in a correspondent's words.

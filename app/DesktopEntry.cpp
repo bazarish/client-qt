@@ -10,7 +10,6 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
-#include <QImage>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QString>
@@ -25,11 +24,18 @@ const char* const kEntryName = "bazarish";
 const char* const kWmClass = "Bazarish";
 constexpr int kInstalledIconSize = 512;
 
-bool writeIfMissing(const QString& path, const QByteArray& content)
+QByteArray contentOf(const QString& path)
 {
-    if (QFile::exists(path)) {
-        return false;
+    QFile in(path);
+    if (!in.open(QIODevice::ReadOnly)) {
+        throw std::runtime_error(
+            "desktop entry: cannot read " + path.toStdString() + ": " + in.errorString().toStdString());
     }
+    return in.readAll();
+}
+
+void writeFile(const QString& path, const QByteArray& content)
+{
     QFile out(path);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         throw std::runtime_error(
@@ -39,6 +45,14 @@ bool writeIfMissing(const QString& path, const QByteArray& content)
         throw std::runtime_error(
             "desktop entry: cannot write " + path.toStdString() + ": " + out.errorString().toStdString());
     }
+}
+
+bool writeIfMissing(const QString& path, const QByteArray& content)
+{
+    if (QFile::exists(path)) {
+        return false;
+    }
+    writeFile(path, content);
     return true;
 }
 
@@ -63,11 +77,10 @@ void ensureDesktopEntry()
 
     const QString iconPath
         = iconDir + QStringLiteral("/") + QLatin1String(kEntryName) + QStringLiteral(".png");
-    if (!QFile::exists(iconPath)) {
-        const QImage master(QStringLiteral(":/icon/bazarish.png"));
-        if (!master.save(iconPath, "PNG")) {
-            throw std::runtime_error("desktop entry: cannot write " + iconPath.toStdString());
-        }
+    const QByteArray icon = contentOf(QStringLiteral(":/icon/bazarish.png"));
+    if (!QFile::exists(iconPath) || contentOf(iconPath) != icon) {
+        writeFile(iconPath, icon);
+        bazarish::log::info("desktop entry: icon written to {}", iconPath.toStdString());
     }
 
     const QString entryPath

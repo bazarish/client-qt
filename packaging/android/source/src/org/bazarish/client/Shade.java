@@ -12,6 +12,10 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
@@ -34,6 +38,7 @@ import android.service.notification.StatusBarNotification;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class Shade {
@@ -237,7 +242,8 @@ public final class Shade {
     }
 
     public static void notifyMessage(String account, String peer, String title, String body,
-            boolean reaction, String markReadLabel, String lockScreenTitle) {
+            boolean reaction, String markReadLabel, String lockScreenTitle, byte[] picture,
+            String ownName) {
         String channel = reaction ? CHANNEL_REACTIONS : messagesChannel();
         Notification onLockScreen = new Notification.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_notification)
@@ -254,6 +260,9 @@ public final class Shade {
             .setCategory(Notification.CATEGORY_MESSAGE)
             .setContentIntent(opening(account, peer))
             .setAutoCancel(true);
+        if (picture.length > 0) {
+            showSender(built, account, peer, title, body, picture, ownName);
+        }
         if (!reaction) {
             built.addAction(new Notification.Action.Builder(
                     Icon.createWithResource(app, R.drawable.ic_notification), markReadLabel,
@@ -269,9 +278,44 @@ public final class Shade {
         }
         app.getSystemService(NotificationManager.class)
             .notify(account + "/" + peer, MESSAGE_ID, shown);
+        if (shown.getShortcutId() != null) {
+            // The posted notice keeps the shortcut cached; off the dynamic list, no launcher lists the chat.
+            app.getSystemService(ShortcutManager.class)
+                .removeDynamicShortcuts(Collections.singletonList(shown.getShortcutId()));
+        }
         if (mayInterrupt(channel)) {
             wakeScreen();
         }
+    }
+
+    // The system draws a sender's picture in place of the app's only for a conversation, which a shortcut names.
+    private static void showSender(Notification.Builder built, String account, String peer,
+            String title, String body, byte[] picture, String ownName) {
+        Bitmap decoded = BitmapFactory.decodeByteArray(picture, 0, picture.length);
+        if (decoded == null) {
+            throw new IllegalArgumentException("the sender's picture does not decode");
+        }
+        Icon avatar = Icon.createWithBitmap(decoded);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            built.setLargeIcon(avatar);
+            return;
+        }
+        Person sender = new Person.Builder().setKey(peer).setName(title).setIcon(avatar).build();
+        String id = account + "/" + peer;
+        ShortcutInfo conversation = new ShortcutInfo.Builder(app, id)
+            .setShortLabel(title)
+            .setIcon(avatar)
+            .setPerson(sender)
+            .setLongLived(true)
+            .setIntent(notice().setAction(Intent.ACTION_VIEW)
+                .putExtra(EXTRA_ACCOUNT, account)
+                .putExtra(EXTRA_PEER, peer))
+            .build();
+        app.getSystemService(ShortcutManager.class).pushDynamicShortcut(conversation);
+        Person self = new Person.Builder().setName(ownName).build();
+        built.setShortcutId(id)
+            .setStyle(new Notification.MessagingStyle(self)
+                .addMessage(body, System.currentTimeMillis(), sender));
     }
 
     // A message lights a sleeping screen for a moment, as a phone call's would.

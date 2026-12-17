@@ -77,6 +77,8 @@ struct QrcodeFree {
     void operator()(QRcode* const code) const { QRcode_free(code); }
 };
 
+}  // namespace
+
 // Cut here: a scene-graph mask is a shader effect, which the software renderer does not draw.
 QImage circled(const QImage& square)
 {
@@ -96,8 +98,6 @@ QImage circled(const QImage& square)
     keep.end();
     return rounded;
 }
-
-}  // namespace
 
 AvatarProvider::AvatarProvider()
     : QQuickImageProvider(QQuickImageProvider::Image, QQuickImageProvider::ForceAsynchronousImageLoading)

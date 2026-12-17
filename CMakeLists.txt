@@ -322,6 +322,7 @@ if(Qt6_FOUND)
         BASE app/icon
         FILES
             app/icon/bazarish.png
+            app/icon/icon-dark.svg
             app/icon/logo.svg
             app/icon/logo-onlight.svg
             app/icon/mark.svg

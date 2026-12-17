@@ -60,6 +60,7 @@ public:
     QString ringingPeer() const { return ringingPeer_; }
     QString ringingPeerFingerprint() const { return ringingPeerFingerprint_; }
     QByteArray ringingAvatar() const;
+    bool showsAvatar(const QString& accountId, const QString& peer, QByteArray& avatar, QString& ownName) const;
     bool callLive() const { return callLive_; }
     bool callTalking() const { return callTalking_; }
     bool speakerOn() const { return speakerOn_; }
