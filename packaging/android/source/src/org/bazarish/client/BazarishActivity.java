@@ -2,6 +2,7 @@
 package org.bazarish.client;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Process;
 
@@ -46,6 +47,12 @@ public class BazarishActivity extends QtActivity {
     protected void onPause() {
         Window.setResumed(false);
         super.onPause();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        Window.followKeyboard(config);
     }
 
     // Qt marks its window active only on a touch, so a system prompt's focus is followed here.

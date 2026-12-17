@@ -138,6 +138,11 @@ void keyboardCovers(JNIEnv*, jclass, jint pixels)
     });
 }
 
+void hardwareKeyboardChanged(JNIEnv*, jclass, jboolean on)
+{
+    inWindowThread<AppController>(gApp, [on](AppController& app) { app.setHardwareKeyboard(on); });
+}
+
 void coreAnswered(JNIEnv*, jclass)
 {
     inWindowThread<AndroidWindow>(gWindow, [](AndroidWindow& window) {
@@ -165,6 +170,7 @@ AndroidWindow::AndroidWindow(AppController& app, QObject* const parent)
         {"ownerConfirmed", "(Z)V", reinterpret_cast<void*>(ownerConfirmed)},
         {"resumedChanged", "(Z)V", reinterpret_cast<void*>(resumedChanged)},
         {"focusChanged", "(Z)V", reinterpret_cast<void*>(focusChanged)},
+        {"hardwareKeyboardChanged", "(Z)V", reinterpret_cast<void*>(hardwareKeyboardChanged)},
     };
     QJniEnvironment env;
     if (!env.registerNativeMethods(kWindow, natives, static_cast<int>(std::size(natives)))) {

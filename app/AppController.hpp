@@ -74,6 +74,7 @@ class AppController : public QObject {
     Q_PROPERTY(bool screenCapture READ screenCapture WRITE setScreenCapture
             NOTIFY screenCaptureChanged)
     Q_PROPERTY(qreal keyboardInset READ keyboardInset NOTIFY keyboardInsetChanged)
+    Q_PROPERTY(bool hardwareKeyboard READ hardwareKeyboard NOTIFY hardwareKeyboardChanged)
     Q_PROPERTY(QString i2pdVersion READ i2pdVersion CONSTANT)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
 
@@ -198,6 +199,8 @@ public:
     void setScreenCapture(bool on);
     qreal keyboardInset() const { return keyboardInset_; }
     void setKeyboardInset(qreal inset);
+    bool hardwareKeyboard() const { return hardwareKeyboard_; }
+    void setHardwareKeyboard(bool on);
 
     qreal ringLevel() const { return ringLevel_; }
     QString ringingPeer() const { return ringingPeer_; }
@@ -335,6 +338,7 @@ signals:
     void cameraChanged();
     void screenCaptureChanged();
     void keyboardInsetChanged();
+    void hardwareKeyboardChanged();
     void ringingChanged();
     void ringLevelChanged();
     void raiseRequested();
@@ -408,6 +412,7 @@ private:
     QString camera_;
     bool screenCapture_ = false;
     qreal keyboardInset_ = 0;
+    bool hardwareKeyboard_ = false;
     QString ringingAccount_;
     QString ringingPeer_;
     QString ringingPeerFingerprint_;

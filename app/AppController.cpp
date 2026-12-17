@@ -453,6 +453,15 @@ void AppController::setKeyboardInset(const qreal inset)
     emit keyboardInsetChanged();
 }
 
+void AppController::setHardwareKeyboard(const bool on)
+{
+    if (hardwareKeyboard_ == on) {
+        return;
+    }
+    hardwareKeyboard_ = on;
+    emit hardwareKeyboardChanged();
+}
+
 void AppController::refreshCallSession()
 {
     SessionController* calling = nullptr;

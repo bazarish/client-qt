@@ -537,6 +537,7 @@ Rectangle {
                         selectedTextColor: inputScroll.palette.highlightedText
                         wrapMode: TextEdit.Wrap
                         selectByMouse: true
+                        inputMethodHints: App.hardwareKeyboard ? Qt.ImhNoPredictiveText : Qt.ImhNone
                         // Qt 6.8 leaves out of contentHeight a composing word that wraps in an empty field.
                         readonly property real laidOutHeight: lineCount > 0
                             ? Math.max(contentHeight, positionToRectangle(length).bottom - topPadding)

@@ -5,5 +5,6 @@ import Bazarish
 
 Controls.TextArea {
     id: field
+    inputMethodHints: App.hardwareKeyboard ? Qt.ImhNoPredictiveText : Qt.ImhNone
     PhoneSelection { field: field }
 }

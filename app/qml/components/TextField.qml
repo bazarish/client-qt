@@ -5,6 +5,7 @@ import Bazarish
 
 Controls.TextField {
     id: field
+    inputMethodHints: App.hardwareKeyboard ? Qt.ImhNoPredictiveText : Qt.ImhNone
     background: Rectangle {
         radius: 8
         color: Theme.control

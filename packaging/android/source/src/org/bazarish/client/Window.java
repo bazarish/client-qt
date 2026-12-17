@@ -13,6 +13,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.content.pm.verify.domain.DomainVerificationManager;
 import android.content.pm.verify.domain.DomainVerificationUserState;
 import android.hardware.biometrics.BiometricManager;
@@ -93,6 +94,7 @@ public final class Window {
     static native void ownerConfirmed(boolean ok);
     static native void resumedChanged(boolean on);
     static native void focusChanged(boolean on);
+    static native void hardwareKeyboardChanged(boolean on);
 
     private Window() {}
 
@@ -241,6 +243,13 @@ public final class Window {
     // Held under the same lock as a tap's delivery, so a tap during startup is either held or delivered.
     public static synchronized void nativesRegistered() {
         nativesReady = true;
+        followKeyboard(app.getResources().getConfiguration());
+    }
+
+    static void followKeyboard(Configuration config) {
+        if (nativesReady) {
+            hardwareKeyboardChanged(config.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO);
+        }
     }
 
     static synchronized void openNotice(Context context, Intent intent) {
