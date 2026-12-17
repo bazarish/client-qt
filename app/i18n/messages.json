@@ -10744,6 +10744,12 @@
       "es": "El servidor anterior no ha dejado de servir la dirección: %1",
       "zh": "原服务器未停止为该地址提供服务：%1",
       "ar": "لم يتوقف الخادم السابق عن خدمة العنوان: %1"
+    },
+    "The former server did not answer for %1 days: move the other devices by hand": {
+      "ru": "Прежний сервер не отвечал %1 дней: переключите остальные устройства вручную",
+      "es": "El servidor anterior no respondió durante %1 días: cambie los demás dispositivos manualmente",
+      "zh": "原服务器 %1 天未响应：请手动切换其他设备",
+      "ar": "لم يستجب الخادم السابق لمدة %1 أيام: انقل الأجهزة الأخرى يدويًا"
     }
   }
 }

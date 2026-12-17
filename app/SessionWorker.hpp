@@ -438,6 +438,8 @@ private:
     std::thread formerWaiter_;
     bazarish::client::MailWaitGate formerGate_;
     std::shared_ptr<std::atomic<bool>> formerWaiterRunning_;
+    std::mutex formerPauseMutex_;
+    std::condition_variable formerPauseOver_;
     bool followQueued_ = false;
     bazarish::client::MailWaitGate approvalGate_;
     std::shared_ptr<std::atomic<bool>> approvalWaiterRunning_;
@@ -445,7 +447,9 @@ private:
     void stopApprovalWaiter();
     void startFormerServerWaiter();
     void stopFormerServerWaiter();
-    void formerServerSettled(const bazarish::client::ServerEndpoint& former, const std::string& refusal);
+    enum class FormerOutcome { eWithdrawn, eRefused, eLapsed };
+    void formerServerSettled(const bazarish::client::ServerEndpoint& former, FormerOutcome outcome,
+        const std::string& refusal);
     void followIfSettled();
     void followServer();
     void approvalAnswered(const bazarish::client::I2pDestStatus& status);

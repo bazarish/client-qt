@@ -758,6 +758,14 @@ void SessionWorker::startEventWaiter()
                 }
                 if (!answered) {
                     bazarish::log::info("the server answered the mail wait");
+                    QMetaObject::invokeMethod(
+                        this,
+                        [this, served = context.endpoint.serverFingerprint]() {
+                            if (session_) {
+                                session_->servedBy(served);
+                            }
+                        },
+                        Qt::QueuedConnection);
                 }
                 answered = true;
                 askedAfterRegistering = false;
@@ -1516,11 +1524,6 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         emit actionFailed(tr("no account is open"));
         return;
     }
-    if (session_->isConnected() && !session_->isPrimary()
-        && serverFp.trimmed().toStdString() != session_->endpoint().serverFingerprint) {
-        emit actionFailed(tr("Only the primary device changes the account's server"));
-        return;
-    }
     if (connectRetry_ != nullptr) {
         connectRetry_->stop();
     }
@@ -1562,7 +1565,7 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         stopErrands();
         const bool wasConnected = session_->isConnected();
         const ServerEndpoint former = session_->endpoint();
-        if (wasConnected && former.serverFingerprint != endpoint.serverFingerprint) {
+        if (wasConnected && session_->isPrimary() && former.serverFingerprint != endpoint.serverFingerprint) {
             session_->leaveServer();
         }
         refacaded = wasConnected && former.serverFingerprint == endpoint.serverFingerprint
@@ -1729,16 +1732,16 @@ void SessionWorker::startFormerServerWaiter()
     if (formerWaiter_.joinable() || !session_ || session_->switchedOff()) {
         return;
     }
-    const std::vector<ServerEndpoint> formers = session_->formerServersToRetire();
+    const std::vector<Session::FormerServer> formers = session_->formerServersToRetire();
     if (formers.empty()) {
         return;
     }
-    std::vector<std::pair<ServerEndpoint, Session::ContactFetchContext>> jobs;
+    std::vector<std::pair<Session::FormerServer, Session::ContactFetchContext>> jobs;
     Session::ServerNotice notice;
     try {
         notice = session_->serverNotice();
-        for (const ServerEndpoint& former : formers) {
-            jobs.emplace_back(former, session_->formerServerContext(former));
+        for (const Session::FormerServer& former : formers) {
+            jobs.emplace_back(former, session_->formerServerContext(former.endpoint));
         }
     } catch (const std::exception& error) {
         bazarish::log::warn("the former server waits to be retired: {}", error.what());
@@ -1747,20 +1750,28 @@ void SessionWorker::startFormerServerWaiter()
     formerWaiterRunning_ = std::make_shared<std::atomic<bool>>(true);
     formerGate_.restart();
     formerWaiter_ = std::thread([this, jobs, notice, running = formerWaiterRunning_]() {
-        const auto settled = [this](const ServerEndpoint& former, const std::string& refusal) {
+        const auto settled = [this](const ServerEndpoint& former, const FormerOutcome outcome,
+                                 const std::string& refusal) {
             QMetaObject::invokeMethod(
-                this, [this, former, refusal]() { formerServerSettled(former, refusal); },
+                this,
+                [this, former, outcome, refusal]() { formerServerSettled(former, outcome, refusal); },
                 Qt::QueuedConnection);
         };
         for (const auto& [former, context] : jobs) {
             std::unique_ptr<bazarish::client::Client> client;
             while (running->load()) {
+                const bazarish::client::FormerServerRetry retry = bazarish::client::formerServerRetry(
+                    std::chrono::milliseconds(bazarish::nowMillis() - former.leftAt));
+                if (retry.pace == bazarish::client::FormerServerPace::eLapsed) {
+                    settled(former.endpoint, FormerOutcome::eLapsed, {});
+                    break;
+                }
                 try {
                     if (!client) {
                         client = Session::makeEventClient(context);
                     }
                     Session::retireFormerServer(*client, notice);
-                    settled(former, {});
+                    settled(former.endpoint, FormerOutcome::eWithdrawn, {});
                     break;
                 } catch (const bazarish::client::ApiError& error) {
                     if (!running->load()) {
@@ -1768,7 +1779,8 @@ void SessionWorker::startFormerServerWaiter()
                     }
                     if (error.httpStatus >= kFirstClientError && error.httpStatus < kFirstServerError) {
                         const bool gone = error.code == bazarish::ErrorCode::eAccountUnknown;
-                        settled(former, gone ? std::string() : std::string(error.what()));
+                        settled(former.endpoint, gone ? FormerOutcome::eWithdrawn : FormerOutcome::eRefused,
+                            error.what());
                         break;
                     }
                     bazarish::log::info("the former server did not answer: {}", error.what());
@@ -1777,6 +1789,14 @@ void SessionWorker::startFormerServerWaiter()
                         return;
                     }
                     bazarish::log::info("the former server was not reached: {}", error.what());
+                }
+                if (retry.pace == bazarish::client::FormerServerPace::eSpaced) {
+                    std::unique_lock<std::mutex> lock(formerPauseMutex_);
+                    if (formerPauseOver_.wait_for(
+                            lock, retry.pause, [&running]() { return !running->load(); })) {
+                        return;
+                    }
+                    continue;
                 }
                 const bazarish::client::MailWaitCause cause = client && client->serverBehindFacadeDown()
                     ? formerGate_.awaitServer()
@@ -1806,6 +1826,10 @@ void SessionWorker::stopFormerServerWaiter()
     if (formerWaiterRunning_) {
         formerWaiterRunning_->store(false);
     }
+    {
+        const std::lock_guard<std::mutex> lock(formerPauseMutex_);
+    }
+    formerPauseOver_.notify_all();
     formerGate_.stop();
     if (formerWaiter_.joinable()) {
         formerWaiter_.join();
@@ -1814,18 +1838,28 @@ void SessionWorker::stopFormerServerWaiter()
     formerWaiterRunning_.reset();
 }
 
-void SessionWorker::formerServerSettled(const ServerEndpoint& former, const std::string& refusal)
+void SessionWorker::formerServerSettled(
+    const ServerEndpoint& former, const FormerOutcome outcome, const std::string& refusal)
 {
     if (!session_) {
         return;
     }
     session_->formerServerSettled(former);
-    if (refusal.empty()) {
-        bazarish::log::info("the former server no longer serves this account's address");
-        return;
+    switch (outcome) {
+        case FormerOutcome::eWithdrawn:
+            bazarish::log::info("the former server no longer serves this account's address");
+            return;
+        case FormerOutcome::eRefused:
+            emit actionFailed(tr("The former server did not stop serving the address: %1")
+                                  .arg(QString::fromStdString(refusal)));
+            return;
+        case FormerOutcome::eLapsed:
+            bazarish::log::warn("the former server did not answer in {} days: no more tries",
+                bazarish::client::kFormerServerSpan.count());
+            emit actionFailed(tr("The former server did not answer for %1 days: move the other devices by hand")
+                                  .arg(bazarish::client::kFormerServerSpan.count()));
+            return;
     }
-    emit actionFailed(tr("The former server did not stop serving the address: %1")
-                          .arg(QString::fromStdString(refusal)));
 }
 
 void SessionWorker::drainMailbox()
