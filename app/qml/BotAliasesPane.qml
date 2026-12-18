@@ -10,10 +10,41 @@ ScrollColumn {
     property var client: null
     property string base: ""
     property var account: null
-    property var aliasState: ({aliases: [], checking: false})
+    property var aliasState: ({aliases: [], checking: false, busy: ""})
     property string errorText: ""
+    property string doneText: ""
+    property var pending: null
+    property string chosenDeposit: ""
+    property var askedQuote: ({})
+    property real lastDepositCheckMs: 0
+    property int nowSecs: Math.floor(Date.now() / kMsPerSecond)
+    property string offerFor: ""
+    property string offerCode: ""
+    property string receivingCode: ""
+    property string tokensCode: ""
+    property string tokensNote: ""
     readonly property int kPollMs: 1000
+    readonly property int kIdlePollMs: 5000
+    readonly property int kDepositCheckMs: 30000
     readonly property int kMsPerSecond: 1000
+    readonly property int kSecondsPerMinute: 60
+    readonly property int kClockDigits: 2
+    readonly property int kDateChars: 10
+    readonly property int kDepositsTab: 3
+    readonly property string kDefaultDepositUsd: "10"
+    readonly property string kTrocadorPayUrl: "https://trocador.app/anonpay/?ticker_to=xmr&network_to=Mainnet"
+    readonly property string kTrocadorRef: "NkGyQ90sT4"
+    readonly property string kTrocadorName: "Trocador"
+    readonly property var wallet: root.aliasState.wallet !== undefined ? root.aliasState.wallet
+        : ({deposits: [], gifts: [], ready: false})
+    readonly property var deposits: root.wallet.deposits
+    readonly property var current: {
+        const chosen = root.deposits.find(deposit => deposit.id === root.chosenDeposit)
+        return chosen !== undefined ? chosen : (root.deposits.length > 0 ? root.deposits[0] : null)
+    }
+    readonly property bool busy: root.aliasState.busy !== "" || root.pending !== null
+    readonly property bool depositsFull: root.wallet.maxDeposits !== undefined
+        && root.deposits.length >= root.wallet.maxDeposits
 
     inset: Theme.contentInset
     spacing: 8
@@ -23,34 +54,127 @@ ScrollColumn {
     }
     function show(data) {
         root.aliasState = data
+        root.settle()
     }
     function refresh() {
-        root.client.call("GET", root.base + "/aliases", undefined, root.show, root.failed)
+        root.client.call("GET", root.base + "/aliases", undefined, function(data) {
+            root.show(data)
+            root.upkeep()
+        }, root.failed)
     }
     function check() {
         root.errorText = ""
         root.client.call("POST", root.base + "/aliases", {check: true}, root.show, root.failed)
     }
-    function point(alias) {
-        root.client.call("POST", root.base + "/aliases", {alias: alias.alias, resolving: !alias.resolving}, root.show,
-            root.failed)
+    function act(body, onDone) {
+        root.errorText = ""
+        root.doneText = ""
+        root.client.call("POST", root.base + "/aliases", body, function(data) {
+            root.pending = {action: body.action !== undefined ? body.action : "point", onDone: onDone}
+            root.show(data)
+        }, root.failed)
+    }
+    function settle() {
+        const done = root.aliasState.done
+        if (root.pending === null || root.aliasState.busy !== "" || done === undefined
+                || done.action !== root.pending.action) {
+            return
+        }
+        const finished = root.pending
+        root.pending = null
+        if (!done.ok) {
+            if (finished.action !== "deposit.check") {
+                root.errorText = done.error
+            }
+            return
+        }
+        root.doneText = root.doneSaid(done)
+        if (finished.onDone) {
+            finished.onDone(done)
+        }
+    }
+    function doneSaid(done) {
+        const usd = done.usd !== undefined ? done.usd : 0
+        switch (done.action) {
+        case "point": return qsTr("Done")
+        case "deposit.open": return qsTr("Opened")
+        case "deposit.redeem": return qsTr("%1 USD taken").arg(usd)
+        case "deposit.remove": return qsTr("Deleted")
+        case "buy": return qsTr("Bought")
+        case "renew": return qsTr("Renewed")
+        case "accept": return qsTr("Taken")
+        case "tokens.take": return qsTr("%1 USD received").arg(usd)
+        case "gift.return": return usd === 0 ? qsTr("The code was already used") : qsTr("%1 USD returned").arg(usd)
+        }
+        return ""
+    }
+    function quoted(deposit) {
+        return deposit !== null && deposit.quoteUntil !== undefined && deposit.quoteUntil > root.nowSecs
+    }
+    function upkeep() {
+        root.nowSecs = Math.floor(Date.now() / root.kMsPerSecond)
+        const deposit = root.current
+        if (root.busy || tabs.currentIndex !== root.kDepositsTab || deposit === null || !deposit.known) {
+            return
+        }
+        if (!root.quoted(deposit)) {
+            const until = deposit.quoteUntil !== undefined ? deposit.quoteUntil : 0
+            if (root.askedQuote[deposit.id] !== until) {
+                root.askedQuote[deposit.id] = until
+                root.act({action: "deposit.quote", subject: deposit.id})
+            }
+            return
+        }
+        if (Date.now() - root.lastDepositCheckMs >= root.kDepositCheckMs) {
+            root.lastDepositCheckMs = Date.now()
+            root.act({action: "deposit.check", subject: deposit.id})
+        }
+    }
+    function fullName(alias) {
+        return alias.alias + (alias.word.length > 0 ? "-" + alias.word : "")
+    }
+    function dateText(seconds) {
+        return new Date(seconds * root.kMsPerSecond).toISOString().slice(0, root.kDateChars)
     }
     function stateText(alias) {
+        const until = qsTr("until %1").arg(root.dateText(alias.notAfter))
         if (!alias.resolving) {
-            return qsTr("answers nobody")
+            return until + ", " + qsTr("answers nobody")
         }
-        return alias.live ? qsTr("renews %1").arg(new Date(alias.renewAfter * root.kMsPerSecond)
-            .toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat)) : qsTr("pointing it here...")
+        return until + ", " + (alias.live ? qsTr("leads here") : qsTr("pointing it here..."))
+    }
+    function countdown(until) {
+        const left = Math.max(0, until - root.nowSecs)
+        return Math.floor(left / root.kSecondsPerMinute) + ":"
+            + String(left % root.kSecondsPerMinute).padStart(root.kClockDigits, "0")
+    }
+    function moneroUri(address, xmr) {
+        return "monero:" + address + (xmr.length > 0 ? "?tx_amount=" + xmr : "")
+    }
+    function showQr(title, text) {
+        qrSheet.title = title
+        qrSheet.link = text
+        qrSheet.open()
     }
 
-    onClientChanged: if (root.client) { root.refresh() }
+    onClientChanged: if (root.client) {
+        root.client.call("GET", root.base + "/aliases", undefined, function(data) {
+            root.show(data)
+            if (data.busy === "") {
+                root.act({action: "refresh"})
+            }
+        }, root.failed)
+    }
 
     Timer {
-        interval: root.kPollMs
+        interval: root.busy || root.aliasState.checking === true ? root.kPollMs : root.kIdlePollMs
         repeat: true
-        running: root.aliasState.checking === true
+        running: root.client !== null
         onTriggered: root.refresh()
     }
+
+    ShareLinkSheet { id: qrSheet }
+    LinkWarningDialog { id: trocadorWarning }
 
     CopyableError {
         visible: root.errorText.length > 0
@@ -59,54 +183,434 @@ ScrollColumn {
         reason: root.errorText
     }
 
+    Label {
+        Layout.fillWidth: true
+        text: root.wallet.balanceUsd !== undefined ? qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd) : "..."
+        color: Theme.text
+        font.pixelSize: Theme.fontLarge
+    }
     BotHint {
-        visible: root.aliasState.aliases.length === 0
-        text: qsTr("No alias is registered to this account")
+        visible: root.aliasState.renewalShort === true
+        text: qsTr("The wallet does not cover the next renewal")
+    }
+    BotHint {
+        visible: root.busy || root.doneText.length > 0
+        text: root.busy ? qsTr("Asking the alias registry...") : root.doneText
     }
 
-    Repeater {
-        model: root.aliasState.aliases
-        delegate: RowLayout {
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 8
-            ColumnLayout {
+    TabBar {
+        id: tabs
+        Layout.fillWidth: true
+        background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.border }
+        ModeTab { text: qsTr("My aliases") }
+        ModeTab { text: qsTr("Buy an alias") }
+        ModeTab { text: qsTr("Receive an alias") }
+        ModeTab { text: qsTr("Deposits") }
+        ModeTab { text: qsTr("Send from the wallet") }
+    }
+
+    ColumnLayout {
+        visible: tabs.currentIndex === 0
+        Layout.fillWidth: true
+        spacing: 8
+
+        BotHint {
+            visible: root.aliasState.aliases.length === 0
+            text: qsTr("No aliases yet")
+        }
+        Repeater {
+            model: root.aliasState.aliases
+            delegate: ColumnLayout {
+                id: aliasRow
+                required property var modelData
                 Layout.fillWidth: true
-                spacing: 0
+                spacing: 4
                 Label {
                     Layout.fillWidth: true
-                    text: App.aliasSigil + modelData.alias
+                    text: App.aliasSigil + root.fullName(aliasRow.modelData)
                     color: Theme.text
                     elide: Text.ElideRight
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: root.stateText(modelData) + (modelData.live ? " · " + qsTr("points here") : "")
+                    text: root.stateText(aliasRow.modelData)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                     wrapMode: Text.Wrap
                 }
+                ButtonRow {
+                    Layout.fillWidth: true
+                    MenuButton {
+                        Layout.fillWidth: true
+                        text: aliasRow.modelData.resolving ? qsTr("Point nowhere") : qsTr("Point here")
+                        enabled: !root.busy
+                        onClicked: root.act({alias: aliasRow.modelData.alias, resolving: !aliasRow.modelData.resolving})
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Renew for a year")
+                        enabled: !root.busy && root.wallet.balanceUsd !== undefined
+                            && root.wallet.balanceUsd >= aliasRow.modelData.priceUsd
+                        onClicked: root.act({action: "renew", subject: aliasRow.modelData.alias})
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Give away")
+                        onClicked: {
+                            root.offerFor = root.offerFor === aliasRow.modelData.alias ? "" : aliasRow.modelData.alias
+                            root.offerCode = ""
+                        }
+                    }
+                }
+                ColumnLayout {
+                    visible: root.offerFor === aliasRow.modelData.alias
+                    Layout.fillWidth: true
+                    spacing: 8
+                    BotHint { text: qsTr("Ask the receiver for a receiving code and make an offer code from it") }
+                    FormField {
+                        id: offerReceiving
+                        Layout.fillWidth: true
+                        label: qsTr("Receiving code")
+                        inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Make an offer code")
+                        enabled: !root.busy && offerReceiving.displayText.trim().length > 0
+                        onClicked: root.act({action: "offer", subject: aliasRow.modelData.alias,
+                            code: offerReceiving.displayText.trim()}, function(done) { root.offerCode = done.code })
+                    }
+                    AliasCodeBox { code: root.offerFor === aliasRow.modelData.alias ? root.offerCode : "" }
+                }
+            }
+        }
+        BotHint {
+            visible: root.aliasState.checked !== undefined && root.aliasState.checked !== null
+                && !(root.aliasState.checked.ok && root.aliasState.aliases.length === 0)
+            text: visible ? root.aliasState.checked.note : ""
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Item { Layout.fillWidth: true }
+            MenuButton {
+                text: root.aliasState.checking ? qsTr("Asking...") : qsTr("Check aliases")
+                enabled: !root.aliasState.checking
+                onClicked: root.check()
+            }
+        }
+    }
+
+    ColumnLayout {
+        visible: tabs.currentIndex === 1
+        Layout.fillWidth: true
+        spacing: 8
+        readonly property string typed: buyName.displayText.trim()
+        readonly property string problem: root.session && typed.length > 0 ? root.session.aliasProblem(typed) : ""
+        readonly property int price: root.session && typed.length > 0 && problem.length === 0
+            ? root.session.aliasPriceUsd(typed) : 0
+
+        FormField {
+            id: buyName
+            Layout.fillWidth: true
+            label: qsTr("Alias, with a word after a dash if wanted")
+            placeholder: qsTr("name or name-word")
+            inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+        }
+        Label {
+            visible: text.length > 0
+            color: parent.problem.length > 0 ? Theme.warn : Theme.textDim
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+            text: parent.problem.length > 0 ? parent.problem
+                : (parent.price > 0 ? qsTr("%1 USD a year").arg(parent.price) : "")
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            primary: true
+            text: qsTr("Buy for one year")
+            enabled: !root.busy && parent.price > 0 && root.wallet.balanceUsd !== undefined
+                && root.wallet.balanceUsd >= parent.price
+            onClicked: root.act({action: "buy", subject: parent.typed}, function() { buyName.text = "" })
+        }
+    }
+
+    ColumnLayout {
+        visible: tabs.currentIndex === 2
+        Layout.fillWidth: true
+        spacing: 8
+        readonly property string typed: receiveName.displayText.trim()
+        readonly property bool nameOk: root.session !== null && typed.length > 0
+            && root.session.aliasProblem(typed).length === 0
+
+        BotHint { text: qsTr("Give the receiving code to the holder, take the alias with the offer code they return") }
+        BotHint {
+            visible: !root.wallet.ready
+            text: qsTr("An alias is received into the wallet, it opens with the first deposit")
+        }
+        FormField {
+            id: receiveName
+            Layout.fillWidth: true
+            label: qsTr("Alias to receive")
+            inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            text: qsTr("Make a receiving code")
+            enabled: !root.busy && parent.nameOk
+            onClicked: root.act({action: "receive", subject: parent.typed},
+                function(done) { root.receivingCode = done.code })
+        }
+        AliasCodeBox { code: root.receivingCode }
+        FormField {
+            id: acceptOffer
+            Layout.fillWidth: true
+            label: qsTr("Offer code")
+            inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            primary: true
+            text: qsTr("Take the alias")
+            enabled: !root.busy && parent.nameOk && acceptOffer.displayText.trim().length > 0
+            onClicked: root.act({action: "accept", subject: parent.typed, code: acceptOffer.displayText.trim()},
+                function() {
+                    acceptOffer.text = ""
+                    root.receivingCode = ""
+                })
+        }
+    }
+
+    ColumnLayout {
+        id: depositPane
+        visible: tabs.currentIndex === root.kDepositsTab
+        Layout.fillWidth: true
+        spacing: 8
+        readonly property var deposit: root.current
+        readonly property bool quoted: root.quoted(deposit)
+        readonly property string xmr: quoted && root.session
+            ? root.session.aliasDepositXmr(deposit.rate, deposit.leftoverMicroUsd, deposit.feeUsd,
+                parseInt(depositUsd.text) || 0)
+            : ""
+
+        BotHint { text: qsTr("The wallet is paid in Monero through a deposit address") }
+        BotHint {
+            visible: depositPane.deposit === null
+            text: qsTr("No deposits yet")
+        }
+        ColumnLayout {
+            visible: depositPane.deposit !== null
+            Layout.fillWidth: true
+            spacing: 8
+            BotSectionTitle { text: qsTr("Deposit address") }
+            MiddleElided {
+                full: depositPane.deposit !== null ? depositPane.deposit.address : ""
+                color: Theme.text
+                Layout.fillWidth: true
+            }
+            ButtonRow {
+                Layout.fillWidth: true
+                MenuButton {
+                    Layout.fillWidth: true
+                    text: qsTr("Copy")
+                    onClicked: App.copyText(depositPane.deposit.address)
+                }
+                MenuButton {
+                    Layout.fillWidth: true
+                    text: qsTr("QR code")
+                    onClicked: root.showQr(qsTr("Deposit address"), root.moneroUri(depositPane.deposit.address, ""))
+                }
+            }
+            BotHint {
+                visible: depositPane.deposit !== null && depositPane.deposit.known
+                text: visible ? qsTr("Received: %1 USD").arg(depositPane.deposit.credited) : ""
+            }
+            BotHint {
+                visible: depositPane.deposit !== null && depositPane.deposit.failure !== undefined
+                text: visible ? depositPane.deposit.failure : ""
+            }
+            BotHint {
+                visible: depositPane.deposit !== null && depositPane.deposit.known
+                text: depositPane.quoted
+                    ? qsTr("1 XMR = %1 USD, fixed for %2").arg(depositPane.deposit.rateText)
+                        .arg(root.countdown(depositPane.deposit.quoteUntil))
+                    : qsTr("Waiting for the registry's XMR/USD rate")
+            }
+            FormField {
+                id: depositUsd
+                Layout.fillWidth: true
+                label: qsTr("Rate calculator")
+                text: root.kDefaultDepositUsd
+                inputField.inputMethodHints: Qt.ImhDigitsOnly
+                validator: IntValidator { bottom: 1 }
+            }
+            BotHint {
+                visible: depositPane.xmr.length > 0
+                text: qsTr("Send exactly %1 XMR to get %2 USD").arg(depositPane.xmr).arg(parseInt(depositUsd.text) || 0)
+            }
+            BotHint {
+                visible: depositPane.xmr.length > 0 && depositPane.deposit.feeUsd > 0
+                text: visible ? qsTr("Including a one-time %1 USD for the wallet storage").arg(depositPane.deposit.feeUsd) : ""
+            }
+            ButtonRow {
+                Layout.fillWidth: true
+                MenuButton {
+                    Layout.fillWidth: true
+                    visible: depositPane.xmr.length > 0
+                    text: qsTr("QR code")
+                    onClicked: root.showQr(qsTr("Deposit address"),
+                        root.moneroUri(depositPane.deposit.address, depositPane.xmr))
+                }
+                MenuButton {
+                    Layout.fillWidth: true
+                    text: qsTr("Pay with another cryptocurrency via %1").arg(root.kTrocadorName)
+                    onClicked: trocadorWarning.ask(root.kTrocadorPayUrl + "&address="
+                        + encodeURIComponent(depositPane.deposit.address) + "&ref=" + root.kTrocadorRef)
+                }
             }
             MenuButton {
-                text: modelData.resolving ? qsTr("Point nowhere") : qsTr("Point here")
-                onClicked: root.point(modelData)
+                visible: depositPane.deposit !== null && depositPane.deposit.known && depositPane.deposit.takeable > 0
+                Layout.fillWidth: true
+                primary: true
+                text: visible ? qsTr("Take %1 USD into the wallet").arg(depositPane.deposit.takeable) : ""
+                enabled: !root.busy
+                onClicked: root.act({action: "deposit.redeem", subject: depositPane.deposit.id})
+            }
+            BotHint {
+                visible: depositPane.deposit !== null && depositPane.deposit.known && depositPane.deposit.takeable > 0
+                    && depositPane.deposit.feeUsd > 0
+                text: visible ? qsTr("Less a one-time %1 USD for the wallet storage").arg(depositPane.deposit.feeUsd) : ""
+            }
+        }
+        BotSectionTitle {
+            visible: root.deposits.length > 1
+            text: qsTr("Deposits: %1").arg(root.deposits.length)
+        }
+        Repeater {
+            model: root.deposits.length > 1 ? root.deposits : []
+            delegate: RowLayout {
+                id: depositRow
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 8
+                MiddleElided {
+                    full: depositRow.modelData.address
+                    color: depositRow.modelData.id === (root.current ? root.current.id : "") ? Theme.text : Theme.textDim
+                    Layout.fillWidth: true
+                }
+                MenuButton {
+                    text: qsTr("Select")
+                    onClicked: root.chosenDeposit = depositRow.modelData.id
+                }
+                MenuButton {
+                    text: qsTr("Delete")
+                    enabled: !root.busy
+                    onClicked: confirm.ask(qsTr("Delete the deposit?"),
+                        qsTr("Payments to this address will no longer show in the wallet."), qsTr("Delete"), true,
+                        function() { root.act({action: "deposit.remove", subject: depositRow.modelData.id}) })
+                }
+            }
+        }
+        BotHint {
+            visible: root.depositsFull
+            text: qsTr("At most %1 deposits").arg(root.wallet.maxDeposits)
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            text: qsTr("New deposit address")
+            enabled: !root.busy && !root.depositsFull
+            onClicked: root.act({action: "deposit.open"}, function() { root.chosenDeposit = "" })
+        }
+    }
+
+    ColumnLayout {
+        visible: tabs.currentIndex === 4
+        Layout.fillWidth: true
+        spacing: 8
+
+        BotHint { text: qsTr("The balance is handed over through a code. Whoever uses the code first receives it.") }
+        FormField {
+            id: sendSum
+            Layout.fillWidth: true
+            label: qsTr("Sum, USD")
+            inputField.inputMethodHints: Qt.ImhDigitsOnly
+            validator: IntValidator { bottom: 1 }
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            primary: true
+            text: qsTr("Make a code")
+            enabled: !root.busy && (parseInt(sendSum.text) || 0) > 0
+            onClicked: root.act({action: "tokens.give", usd: parseInt(sendSum.text)}, function(done) {
+                sendSum.text = ""
+                root.tokensNote = qsTr("%1 USD left the wallet").arg(done.usd)
+                root.tokensCode = done.code
+            })
+        }
+        BotHint {
+            visible: root.tokensCode.length > 0
+            text: root.tokensNote
+        }
+        AliasCodeBox { code: root.tokensCode }
+        MenuButton {
+            visible: root.tokensCode.length > 0
+            Layout.fillWidth: true
+            text: qsTr("QR code")
+            onClicked: root.showQr(qsTr("Transfer code"), root.tokensCode)
+        }
+
+        BotSectionTitle { text: qsTr("Receive into the wallet") }
+        FormField {
+            id: takeCode
+            Layout.fillWidth: true
+            label: qsTr("Transfer code")
+            inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            text: qsTr("Receive")
+            enabled: !root.busy && takeCode.displayText.trim().length > 0
+            onClicked: root.act({action: "tokens.take", code: takeCode.displayText.trim()}, function() { takeCode.text = "" })
+        }
+
+        BotSectionTitle {
+            visible: root.wallet.gifts.length > 0
+            text: qsTr("Recent transfers")
+        }
+        Repeater {
+            model: root.wallet.gifts
+            delegate: ColumnLayout {
+                id: giftRow
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 4
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("%1 USD, valid until %2").arg(giftRow.modelData.usd).arg(root.dateText(giftRow.modelData.until))
+                    color: Theme.text
+                    wrapMode: Text.Wrap
+                }
+                ButtonRow {
+                    Layout.fillWidth: true
+                    MenuButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Show the code")
+                        enabled: !root.busy
+                        onClicked: root.act({action: "gift.code", subject: giftRow.modelData.id}, function(done) {
+                            root.tokensNote = qsTr("The code works once")
+                            root.tokensCode = done.code
+                        })
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Return to the wallet")
+                        enabled: !root.busy
+                        onClicked: root.act({action: "gift.return", subject: giftRow.modelData.id})
+                    }
+                }
             }
         }
     }
 
-    BotHint {
-        visible: root.aliasState.checked !== undefined && root.aliasState.checked !== null
-            && !(root.aliasState.checked.ok && root.aliasState.aliases.length === 0)
-        text: visible ? root.aliasState.checked.note : ""
-    }
-
-    RowLayout {
-        Layout.fillWidth: true
-        Item { Layout.fillWidth: true }
-        MenuButton {
-            text: root.aliasState.checking ? qsTr("Asking...") : qsTr("Check aliases")
-            enabled: !root.aliasState.checking
-            onClicked: root.check()
-        }
-    }
+    BotConfirm { id: confirm }
 }

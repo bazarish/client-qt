@@ -8261,12 +8261,6 @@
       "zh": "名称或指纹",
       "ar": "الاسم أو البصمة"
     },
-    "No alias is registered to this account": {
-      "ru": "За этим аккаунтом нет алиасов",
-      "es": "Esta cuenta no tiene alias registrados",
-      "zh": "本账户没有注册别名",
-      "ar": "لا يوجد اسم مستعار مسجّل لهذا الحساب"
-    },
     "No conversations yet": {
       "ru": "Переписки пока нет",
       "es": "Aún no hay conversaciones",
@@ -8722,18 +8716,6 @@
       "es": "sin conexión %1 min",
       "zh": "离线 %1 分钟",
       "ar": "غير متصل ⁦%1⁩ دقيقة"
-    },
-    "points here": {
-      "ru": "указывает сюда",
-      "es": "apunta aquí",
-      "zh": "指向这里",
-      "ar": "يشير إلى هنا"
-    },
-    "renews %1": {
-      "ru": "продлевается %1",
-      "es": "se renueva el %1",
-      "zh": "%1 续费",
-      "ar": "يُجدَّد في ⁦%1⁩"
     },
     "unnamed account": {
       "ru": "аккаунт без имени",
