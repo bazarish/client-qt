@@ -33,6 +33,7 @@ ScrollColumn {
         target.text = alias
     }
     function add() {
+        Qt.inputMethod.commit()
         const typed = target.text.trim()
         if (typed.length === 0) {
             return
@@ -146,7 +147,7 @@ ScrollColumn {
         MenuButton {
             primary: true
             text: qsTr("Send request")
-            enabled: target.text.trim().length > 0
+            enabled: target.displayText.trim().length > 0
             onClicked: root.add()
         }
     }

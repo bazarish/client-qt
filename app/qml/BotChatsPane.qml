@@ -79,6 +79,7 @@ ColumnLayout {
             }, function() { retry.start() })
     }
     function send() {
+        Qt.inputMethod.commit()
         const text = composer.text.trim()
         if (text.length === 0) {
             return
@@ -381,7 +382,7 @@ ColumnLayout {
             MenuButton {
                 primary: true
                 text: root.editing ? qsTr("Save") : qsTr("Send")
-                enabled: composer.text.trim().length > 0
+                enabled: composer.displayText.trim().length > 0
                 onClicked: root.send()
             }
         }

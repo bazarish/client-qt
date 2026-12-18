@@ -7,6 +7,7 @@ Item {
     property string host: ""
     property var pending: ({})
     readonly property bool busy: Object.keys(root.pending).length > 0
+    readonly property int kUnauthorized: 401
     signal uploadProgress(string call, real sent, real total)
 
     function hold(call, done, failed) {
@@ -45,7 +46,7 @@ Item {
             root.pending = now
             if (problem.length > 0) {
                 if (waiting.failed) {
-                    waiting.failed(problem, status)
+                    waiting.failed(status === root.kUnauthorized ? qsTr("Access denied") : problem, status)
                 }
                 return
             }

@@ -11,7 +11,7 @@ WindowPopup {
     property string joinedKind: ""
     property string errorText: ""
     property string prefill: ""
-    readonly property var parsed: root.session ? root.session.readServerLink(linkField.text) : ({})
+    readonly property var parsed: root.session ? root.session.readServerLink(linkField.displayText) : ({})
     readonly property bool linkReady: root.parsed.host !== undefined
     readonly property int kUnauthorized: 401
     readonly property string kSetup: "curl -fsSL https://bazarish.org/setup.sh | sudo sh -s "
@@ -80,6 +80,7 @@ WindowPopup {
         }, root.failed)
     }
     function save() {
+        Qt.inputMethod.commit()
         const name = nameField.text.trim()
         if (name.length === 0) {
             return
@@ -143,7 +144,7 @@ WindowPopup {
                     }
                 }
                 Label {
-                    visible: linkField.text.trim().length > 0 && !root.linkReady
+                    visible: linkField.displayText.trim().length > 0 && !root.linkReady
                     Layout.fillWidth: true
                     text: qsTr("This is not a link to a server")
                     color: Theme.warn
@@ -238,7 +239,7 @@ WindowPopup {
                     MenuButton {
                         primary: true
                         text: qsTr("Save")
-                        enabled: nameField.text.trim().length > 0
+                        enabled: nameField.displayText.trim().length > 0
                         onClicked: root.save()
                     }
                 }

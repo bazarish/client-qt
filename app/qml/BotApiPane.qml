@@ -29,6 +29,7 @@ ScrollColumn {
         root.errorText = problem
     }
     function issue() {
+        Qt.inputMethod.commit()
         const name = tokenName.text.trim()
         root.errorText = ""
         root.client.call("POST", root.base + "/tokens", {name: name}, function(token) {
@@ -112,7 +113,7 @@ ScrollColumn {
         Layout.fillWidth: true
         label: qsTr("Name")
         placeholder: qsTr("what this token is for")
-        inputField.onAccepted: if (tokenName.text.trim().length > 0) { root.issue() }
+        inputField.onAccepted: if (tokenName.displayText.trim().length > 0) { root.issue() }
     }
     RowLayout {
         Layout.fillWidth: true
@@ -120,7 +121,7 @@ ScrollColumn {
         MenuButton {
             primary: true
             text: qsTr("Issue")
-            enabled: tokenName.text.trim().length > 0
+            enabled: tokenName.displayText.trim().length > 0
             onClicked: root.issue()
         }
     }

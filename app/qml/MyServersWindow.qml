@@ -7,7 +7,7 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
-    readonly property var kindNames: ({bot: qsTr("bots"), gateway: qsTr("gateway"), server: qsTr("full server")})
+    readonly property var kindNames: ({bot: qsTr("bots & groups"), gateway: qsTr("gateway"), server: qsTr("full server")})
     readonly property var hosts: root.session ? root.session.servers.filter(function(entry) {
         return root.kindNames[entry.kind] !== undefined
     }) : []
@@ -47,6 +47,7 @@ WindowPopup {
             }
             MenuButton {
                 Layout.fillWidth: true
+                Layout.topMargin: root.hosts.length > 0 ? Theme.contentInset : 0
                 iconName: "plus"
                 text: qsTr("Add your own server")
                 onClicked: root.addAsked()
