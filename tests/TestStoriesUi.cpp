@@ -350,6 +350,9 @@ try {
     click(window, shownWithText(popupContent(picker), QString::fromUtf8("\xe2\x9d\xa4\xef\xb8\x8f")));
     CHECK(list(session, "reacted") == QStringList{QString::fromUtf8("b2:\xe2\x9d\xa4\xef\xb8\x8f")});
     CHECK(!picker->property("opened").toBool());
+    CHECK(window->property("toasts").toStringList()
+        == QStringList{QStringLiteral("Reaction sent: ") + QString::fromUtf8("\xe2\x9d\xa4\xef\xb8\x8f")});
+    CHECK(QMetaObject::invokeMethod(window, "clearToasts"));
 
     QQuickItem* field = nullptr;
     for (QQuickItem* const item : descendants(viewed)) {

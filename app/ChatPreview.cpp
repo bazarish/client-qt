@@ -5,6 +5,8 @@
 #include "SystemNotes.hpp"
 #include "TorrentShelf.hpp"
 
+#include "Stories.hpp"
+
 #include <QObject>
 
 namespace bazarish::app {
@@ -32,7 +34,9 @@ QString attachmentLabel(const QString& type, const QString& mime)
 QString chatPreviewOf(const TranscriptStore::LastMessage& last)
 {
     QString preview;
-    if (!last.text.isEmpty()) {
+    if (last.type == QLatin1String(bazarish::client::kTypeStoryReaction)) {
+        preview = QObject::tr("Reaction to the story: %1").arg(last.text);
+    } else if (!last.text.isEmpty()) {
         preview = isServiceMessage(last.type) ? systemNoteText(last.text)
                                               : markup::toPlain(last.text);
     } else if (last.type.isEmpty()) {

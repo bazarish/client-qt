@@ -10756,6 +10756,24 @@
       "es": "El sitio no confirmó que recibió la firma",
       "zh": "网站未确认收到签名",
       "ar": "لم يؤكد الموقع استلام التوقيع"
+    },
+    "Reaction sent: %1": {
+      "ru": "Реакция отправлена: %1",
+      "es": "Reacción enviada: %1",
+      "zh": "已发送回应：%1",
+      "ar": "أُرسل التفاعل: %1"
+    },
+    "Reaction removed": {
+      "ru": "Реакция убрана",
+      "es": "Reacción retirada",
+      "zh": "已撤回回应",
+      "ar": "أُزيل التفاعل"
+    },
+    "Reaction to the story: %1": {
+      "ru": "Реакция на историю: %1",
+      "es": "Reacción a la historia: %1",
+      "zh": "对动态的回应：%1",
+      "ar": "تفاعل مع القصة: %1"
     }
   }
 }

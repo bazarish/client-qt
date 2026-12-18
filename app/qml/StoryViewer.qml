@@ -85,6 +85,10 @@ Popup {
         replyField.focus = false
         window.showToast(qsTr("Reply sent"))
     }
+    function react(emoji) {
+        root.session.reactToStory(root.story.author, root.story.id, emoji)
+        window.showToast(emoji.length > 0 ? qsTr("Reaction sent: %1").arg(emoji) : qsTr("Reaction removed"))
+    }
     onPausedChanged: {
         if (!root.video || !root.whole) {
             return
@@ -486,6 +490,7 @@ Popup {
                         text: root.story.reactions[modelData] || ""
                         font.family: Theme.fontFamily
                         font.pixelSize: root.kReactionSize
+                        renderType: Text.NativeRendering
                     }
                 }
             }
@@ -514,6 +519,8 @@ Popup {
                     text: root.story && root.story.myReaction.length > 0 ? root.story.myReaction : ""
                     font.family: Theme.fontFamily
                     font.pixelSize: root.kReactionSize
+                    renderType: Text.NativeRendering
+                    Layout.alignment: Qt.AlignVCenter
                 }
                 ViewerButton {
                     id: smileButton
@@ -554,8 +561,7 @@ Popup {
     ReactionPicker {
         id: reactionPicker
         session: root.session
-        onPicked: emoji => root.session.reactToStory(root.story.author, root.story.id,
-            root.story.myReaction === emoji ? "" : emoji)
+        onPicked: emoji => root.react(root.story.myReaction === emoji ? "" : emoji)
     }
 
     component ViewerButton: IconButton {

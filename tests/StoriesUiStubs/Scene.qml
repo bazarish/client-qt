@@ -10,6 +10,7 @@ ApplicationWindow {
     visible: true
     property var toasts: []
     function showToast(message) { toasts = toasts.concat([message]) }
+    function clearToasts() { toasts = [] }
 
     readonly property real hourMs: 3600000
     readonly property real now: Date.now()
@@ -60,7 +61,10 @@ ApplicationWindow {
         function fetchStory(author, id) { fetched = fetched.concat([id]) }
         function deleteStory(id) { deleted = deleted.concat([id]) }
         function replyToStory(author, id, text) { replies = replies.concat([id + ":" + text]) }
-        function reactToStory(author, id, emoji) { reacted = reacted.concat([id + ":" + emoji]) }
+        function reactToStory(author, id, emoji) {
+            reacted = reacted.concat([id + ":" + emoji])
+            stories = stories.map(story => story.id === id ? Object.assign({}, story, { myReaction: emoji }) : story)
+        }
         function storyContacts() {
             return [{ fingerprint: "fp-bob", name: "Bob" }, { fingerprint: "fp-carol", name: "Carol" },
                 { fingerprint: "fp-dan", name: "Dan" }]

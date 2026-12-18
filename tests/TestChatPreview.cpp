@@ -42,6 +42,11 @@ try {
     file.mime = QStringLiteral("inode/directory");
     CHECK(chatPreviewOf(file) == QStringLiteral("[folder] **draft**.txt"));
 
+    TranscriptStore::LastMessage reaction;
+    reaction.type = QStringLiteral("story.reaction");
+    reaction.text = QString::fromUtf8("\xf0\x9f\x94\xa5");
+    CHECK(chatPreviewOf(reaction) == QStringLiteral("Reaction to the story: ") + reaction.text);
+
     std::printf("TestChatPreview: all checks passed\n");
     return 0;
 } catch (...) {
