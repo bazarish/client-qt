@@ -488,7 +488,6 @@ Popup {
                     }
                     Label {
                         text: root.story.reactions[modelData] || ""
-                        font.family: Theme.fontFamily
                         font.pixelSize: root.kReactionSize
                         renderType: Text.NativeRendering
                     }
@@ -517,7 +516,6 @@ Popup {
                 Label {
                     visible: !replyRow.writing
                     text: root.story && root.story.myReaction.length > 0 ? root.story.myReaction : ""
-                    font.family: Theme.fontFamily
                     font.pixelSize: root.kReactionSize
                     renderType: Text.NativeRendering
                     Layout.alignment: Qt.AlignVCenter
