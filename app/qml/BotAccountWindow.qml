@@ -63,6 +63,7 @@ WindowPopup {
     }
 
     onAboutToShow: {
+        root.loadingHeight = root.returnTo ? root.returnTo.height : 0
         root.account = null
         root.section = ""
         root.errorText = ""
@@ -70,6 +71,8 @@ WindowPopup {
     }
     onOpened: root.refresh()
     hugsContent: root.section.length === 0
+    property real loadingHeight: 0
+    implicitHeight: Math.max(root.account === null ? root.loadingHeight : 0, implicitContentHeight)
     backStaysInside: root.section.length > 0
 
     Shortcut {
