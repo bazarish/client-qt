@@ -9,7 +9,11 @@ WindowPopup {
     property var session: null
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property var deposits: wallet.deposits ? wallet.deposits : []
-    readonly property var newest: deposits.length > 0 ? deposits[0] : null
+    readonly property string choice: session ? session.aliasDepositChoice : ""
+    readonly property var current: {
+        const chosen = root.deposits.find(deposit => deposit.id === root.choice)
+        return chosen !== undefined ? chosen : (root.deposits.length > 0 ? root.deposits[0] : null)
+    }
     readonly property int maxDeposits: wallet.maxDeposits !== undefined ? wallet.maxDeposits : 0
     readonly property bool depositsFull: deposits.length >= maxDeposits
     readonly property var gifts: wallet.gifts ? wallet.gifts : []
@@ -39,7 +43,7 @@ WindowPopup {
         return deposit !== null && deposit.quoteUntil !== undefined && deposit.quoteUntil > root.nowSecs
     }
     function refreshQuote() {
-        const deposit = root.newest
+        const deposit = root.current
         if (!root.opened || !root.canAct || deposit === null || !deposit.known || root.quoted(deposit)) {
             return
         }
@@ -83,16 +87,16 @@ WindowPopup {
     Timer {
         interval: root.kPollMs
         repeat: true
-        running: root.opened && root.quoted(root.newest)
+        running: root.opened && root.quoted(root.current)
         onTriggered: {
             if (root.canAct) {
-                root.session.checkAliasDeposit(root.newest.id)
+                root.session.checkAliasDeposit(root.current.id)
             }
         }
     }
 
     AliasSendWindow { id: sendWindow; session: root.session }
-    AliasDepositsWindow { id: depositsWindow; session: root.session }
+    AliasDepositsWindow { id: depositsWindow; session: root.session; currentId: root.current ? root.current.id : "" }
     AliasTakeWindow { id: takeWindow; session: root.session }
 
     ShareLinkSheet {
@@ -139,7 +143,7 @@ WindowPopup {
 
             ColumnLayout {
                 id: head
-                readonly property var deposit: root.newest
+                readonly property var deposit: root.current
                 readonly property bool quoted: root.quoted(deposit)
                 readonly property string xmr: quoted
                     ? root.session.aliasDepositXmr(deposit.rate, deposit.leftoverMicroUsd,
@@ -243,6 +247,10 @@ WindowPopup {
                             visible: head.deposit !== null && head.deposit.known
                             text: visible ? qsTr("Received: %1 USD").arg(head.deposit.credited) : ""
                         }
+                        AliasDepositState {
+                            deposit: head.deposit
+                            pending: head.deposit !== null && !head.deposit.known && head.deposit.failure === undefined
+                        }
                         Hint {
                             id: trocadorHint
                             text: qsTr("Pay with another cryptocurrency via %1").arg(root.kTrocadorLink)
@@ -270,7 +278,7 @@ WindowPopup {
                 Layout.fillWidth: true
                 spacing: 8
                 RowLayout {
-                    visible: root.newest !== null
+                    visible: root.current !== null
                     Layout.fillWidth: true
                     spacing: 8
                     MenuButton {

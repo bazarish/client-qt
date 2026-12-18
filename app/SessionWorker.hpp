@@ -490,6 +490,8 @@ private:
     };
     std::map<std::string, HeldQuote> aliasQuotes_;
     std::map<std::string, bazarish::client::Session::AliasDeposit> aliasDepositStates_;
+    std::map<std::string, QString> aliasDepositFailures_;
+    std::map<std::string, qint64> aliasDepositChecks_;
 };
 
 }  // namespace bazarish::app

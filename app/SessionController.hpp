@@ -148,6 +148,7 @@ class SessionController : public QObject {
     Q_PROPERTY(QString aliasNote READ aliasNote NOTIFY aliasChanged)
     Q_PROPERTY(bool aliasBusy READ aliasBusy NOTIFY aliasChanged)
     Q_PROPERTY(QVariantMap aliasWallet READ aliasWallet NOTIFY aliasWalletChanged)
+    Q_PROPERTY(QString aliasDepositChoice READ aliasDepositChoice NOTIFY aliasDepositChoiceChanged)
     Q_PROPERTY(int delegationDays READ delegationDays WRITE setDelegationDays
             NOTIFY delegationDaysChanged)
     Q_PROPERTY(int minDelegationDays READ minDelegationDays CONSTANT)
@@ -588,6 +589,8 @@ public:
     Q_INVOKABLE void redeemAliasDeposit(const QString& id);
     Q_INVOKABLE void quoteAliasDeposit(const QString& id);
     Q_INVOKABLE void checkAliasDeposit(const QString& id);
+    QString aliasDepositChoice() const { return aliasDepositChoice_; }
+    Q_INVOKABLE void chooseAliasDeposit(const QString& id);
     Q_INVOKABLE QString aliasDepositXmr(qint64 microUsdPerXmr, qint64 leftoverMicroUsd, qint64 feeUsd, int usd) const;
     Q_INVOKABLE int aliasPriceUsd(const QString& nameWithWord) const;
     Q_INVOKABLE void buyAlias(const QString& nameWithWord, int years);
@@ -721,6 +724,7 @@ signals:
     void pairingFinished(bool ok);
     void aliasChanged();
     void aliasWalletChanged();
+    void aliasDepositChoiceChanged();
     void aliasCodeReady(const QString& kind, const QString& code);
 
 private slots:
@@ -840,6 +844,7 @@ private:
     QString aliasNote_;
     bool aliasBusy_ = false;
     QVariantMap aliasWallet_;
+    QString aliasDepositChoice_;
     int delegationDays_ = static_cast<int>(bazarish::kDefaultDelegationDays);
     bool editing_ = false;
     qint64 editingLocalId_ = 0;

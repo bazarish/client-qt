@@ -7,6 +7,9 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
+    property string currentId: ""
+    readonly property int kCurrentEdge: 2
+    readonly property int kSpinnerBox: 40
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property var deposits: wallet.deposits ? wallet.deposits : []
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice
@@ -17,14 +20,39 @@ WindowPopup {
     margins: Theme.spacing
 
     function askState(deposit) {
-        if (root.askedState[deposit.id] === true) {
+        if (root.askedState[deposit.id] !== undefined) {
             return
         }
-        root.askedState[deposit.id] = true
+        const asked = Object.assign({}, root.askedState)
+        asked[deposit.id] = deposit.checks !== undefined ? deposit.checks : 0
+        root.askedState = asked
         root.session.checkAliasDeposit(deposit.id)
+    }
+    function recheck(deposit) {
+        if (root.pending(deposit)) {
+            return
+        }
+        const asked = Object.assign({}, root.askedState)
+        delete asked[deposit.id]
+        root.askedState = asked
+        root.askState(deposit)
+    }
+    function pending(deposit) {
+        const asked = root.askedState[deposit.id]
+        return asked !== undefined && (deposit.checks !== undefined ? deposit.checks : 0) === asked
     }
 
     onAboutToShow: root.askedState = ({})
+
+    function choose(deposit) {
+        if (deposit.id !== root.currentId) {
+            root.session.chooseAliasDeposit(deposit.id)
+            if (!deposit.known) {
+                root.askState(deposit)
+            }
+        }
+        root.close()
+    }
 
     component CopyButton: IconButton {
         id: copyButton
@@ -92,6 +120,7 @@ WindowPopup {
                 width: ListView.view.width
                 implicitHeight: depositCard.implicitHeight
                 readonly property bool wanted: root.opened && !depositRow.modelData.known
+                readonly property bool pending: root.pending(depositRow.modelData)
                 readonly property bool empty: depositRow.modelData.known
                     && depositRow.modelData.leftoverMicroUsd === 0
                 onWantedChanged: {
@@ -111,7 +140,13 @@ WindowPopup {
                     implicitHeight: rowColumn.implicitHeight + 2 * Theme.contentInset
                     radius: 10
                     color: Theme.surface
-                    border.color: Theme.controlEdge
+                    border.color: depositRow.modelData.id === root.currentId ? Theme.accent : Theme.controlEdge
+                    border.width: depositRow.modelData.id === root.currentId ? root.kCurrentEdge : 1
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.choose(depositRow.modelData)
+                    }
                     ColumnLayout {
                         id: rowColumn
                         anchors.fill: parent
@@ -127,6 +162,27 @@ WindowPopup {
                             }
                             CopyButton { value: depositRow.modelData.address }
                             IconButton {
+                                visible: !depositRow.pending
+                                iconName: "refresh"
+                                tint: Theme.textDim
+                                enabled: root.session !== null && root.session.connected
+                                Accessible.name: qsTr("Check")
+                                onClicked: root.recheck(depositRow.modelData)
+                            }
+                            Item {
+                                visible: depositRow.pending
+                                implicitWidth: root.kSpinnerBox
+                                implicitHeight: root.kSpinnerBox
+                                BeamSpinner {
+                                    anchors.centerIn: parent
+                                    width: Theme.iconInline
+                                    height: Theme.iconInline
+                                    beam: 2
+                                    color: Theme.textDim
+                                    running: depositRow.pending
+                                }
+                            }
+                            IconButton {
                                 visible: depositRow.empty
                                 iconName: "trash"
                                 tint: Theme.textDim
@@ -139,11 +195,15 @@ WindowPopup {
                             }
                         }
                         Label {
-                            text: depositRow.modelData.known
-                                ? qsTr("Received: %1 USD").arg(depositRow.modelData.credited) : "..."
+                            visible: depositRow.modelData.known
+                            text: visible ? qsTr("Received: %1 USD").arg(depositRow.modelData.credited) : ""
                             color: Theme.textDim
                             font.pixelSize: Theme.fontSmall
                             Layout.fillWidth: true
+                        }
+                        AliasDepositState {
+                            deposit: depositRow.modelData
+                            pending: false
                         }
                         MenuButton {
                             visible: depositRow.modelData.known && depositRow.modelData.takeable > 0

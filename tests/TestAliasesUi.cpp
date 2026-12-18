@@ -258,6 +258,15 @@ try {
     CHECK(!checkedAtTop.isEmpty() && checkedAtTop.size() < kMostRowsMade);
     CHECK(checkedAtTop.size() == rowsOf(depositList).size() - 1);
     CHECK(!checkedAtTop.contains(QStringLiteral("dep0")));
+    {
+        QQuickItem* const recheck = itemWith(contentOf(depositsWindow), "iconName", QStringLiteral("refresh"));
+        CHECK(recheck->isVisible());
+        CHECK(QMetaObject::invokeMethod(recheck, "clicked"));
+        QTest::qWait(kSettleMs);
+        CHECK(session->property("checked").toStringList().contains(QStringLiteral("dep0")));
+        CHECK(!recheck->isVisible());
+        shoot(window, QStringLiteral("5d-deposit-rechecking"));
+    }
     checkRowsInset(depositList, inset);
     shoot(window, QStringLiteral("5-deposits-top"));
 
@@ -279,8 +288,27 @@ try {
     CHECK(QSet<QString>(checkedAtEnd.begin(), checkedAtEnd.end()).size() == checkedAtEnd.size());
     checkRowsInset(depositList, inset);
     shoot(window, QStringLiteral("5b-deposits-end"));
-    CHECK(QMetaObject::invokeMethod(depositsWindow, "close"));
+    const QVariantList depositRows = session->property("aliasWallet").toMap().value(QStringLiteral("deposits")).toList();
+    CHECK(QMetaObject::invokeMethod(depositsWindow, "choose", Q_ARG(QVariant, depositRows.at(0))));
     QTest::qWait(kSettleMs);
+    CHECK(!depositsWindow->property("opened").toBool());
+    CHECK(session->property("aliasDepositChoice").toString().isEmpty());
+    constexpr int kChosenDeposit = 7;
+    CHECK(QMetaObject::invokeMethod(depositsWindow, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(depositsWindow, "choose", Q_ARG(QVariant, depositRows.at(kChosenDeposit))));
+    QTest::qWait(kSettleMs);
+    CHECK(!depositsWindow->property("opened").toBool());
+    CHECK(session->property("aliasDepositChoice").toString() == QStringLiteral("dep%1").arg(kChosenDeposit));
+    CHECK(depositsWindow->property("currentId").toString() == QStringLiteral("dep%1").arg(kChosenDeposit));
+    CHECK(session->property("checked").toStringList().contains(QStringLiteral("dep%1").arg(kChosenDeposit)));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Waiting for the registry")));
+    shoot(window, QStringLiteral("5c-deposit-chosen"));
+    CHECK(QMetaObject::invokeMethod(depositsWindow, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(depositsWindow, "choose", Q_ARG(QVariant, depositRows.at(0))));
+    QTest::qWait(kSettleMs);
+    CHECK(depositsWindow->property("currentId").toString() == QStringLiteral("dep0"));
 
     constexpr int kSentUsd = 7;
     QObject* const send = popupOf(wallet, "AliasSendWindow");

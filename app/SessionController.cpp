@@ -2341,6 +2341,7 @@ void SessionController::refreshAliasWallet()
 
 void SessionController::openAliasDeposit()
 {
+    chooseAliasDeposit(QString());
     emit commands_.requestOpenAliasDeposit();
 }
 
@@ -2357,6 +2358,15 @@ void SessionController::quoteAliasDeposit(const QString& id)
 void SessionController::checkAliasDeposit(const QString& id)
 {
     emit commands_.requestCheckAliasDeposit(id);
+}
+
+void SessionController::chooseAliasDeposit(const QString& id)
+{
+    if (aliasDepositChoice_ == id) {
+        return;
+    }
+    aliasDepositChoice_ = id;
+    emit aliasDepositChoiceChanged();
 }
 
 QString SessionController::aliasDepositXmr(
@@ -2425,6 +2435,9 @@ void SessionController::takeAliasTokens(const QString& code)
 
 void SessionController::removeAliasDeposit(const QString& id)
 {
+    if (aliasDepositChoice_ == id) {
+        chooseAliasDeposit(QString());
+    }
     emit commands_.requestRemoveAliasDeposit(id);
 }
 

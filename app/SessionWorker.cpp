@@ -3168,6 +3168,12 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
         row[QStringLiteral("id")] = QString::fromStdString(deposit.id);
         row[QStringLiteral("address")] = QString::fromStdString(deposit.address);
         row[QStringLiteral("known")] = known;
+        const auto failed = aliasDepositFailures_.find(plain.id);
+        if (failed != aliasDepositFailures_.end()) {
+            row[QStringLiteral("failure")] = failed->second;
+        }
+        const auto checks = aliasDepositChecks_.find(plain.id);
+        row[QStringLiteral("checks")] = checks != aliasDepositChecks_.end() ? checks->second : 0;
         row[QStringLiteral("credited")] = usdText(deposit.creditedMicroUsd);
         row[QStringLiteral("takeable")] = static_cast<qint64>(deposit.takeableUsd);
         row[QStringLiteral("feeUsd")] = static_cast<qint64>(deposit.cellFeeDueUsd);
@@ -3758,12 +3764,18 @@ void SessionWorker::checkAliasDeposit(const QString& id)
     if (!session_ || !session_->isPrimary()) {
         return;
     }
-    try {
-        aliasDepositStates_[id.toStdString()] = session_->aliasDepositState(id.toStdString());
+    const std::string key = id.toStdString();
+    if (aliasDepositFailures_.erase(key) > 0) {
         emitAliasWallet(false);
+    }
+    try {
+        aliasDepositStates_[key] = session_->aliasDepositState(key);
     } catch (const std::exception& error) {
         bazarish::log::info("alias deposit not checked: {}", error.what());
+        aliasDepositFailures_[key] = failureText(error, FarSide::eRegistry);
     }
+    ++aliasDepositChecks_[key];
+    emitAliasWallet(false);
 }
 
 void SessionWorker::redeemAliasDeposit(const QString& id)

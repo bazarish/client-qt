@@ -59,6 +59,7 @@ ApplicationWindow {
         property string shownGift: ""
         property string returnedGift: ""
         property string removedDeposit: ""
+        property string aliasDepositChoice: ""
         signal aliasCodeReady(string kind, string code)
         function refreshAliasWallet() { refreshes += 1 }
         function checkAliasDeposit(id) { checked = checked.concat([id]) }
@@ -87,6 +88,7 @@ ApplicationWindow {
         }
         function returnAliasGift(id, usd) { returnedGift = id }
         function removeAliasDeposit(id) { removedDeposit = id }
+        function chooseAliasDeposit(id) { aliasDepositChoice = id }
         function takeAliasTokens(code) {
             takenCode = code
             aliasCodeReady("taken", String(givenUsd))
