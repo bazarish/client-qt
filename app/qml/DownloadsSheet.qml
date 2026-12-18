@@ -179,7 +179,7 @@ WindowPopup {
             onBackClicked: root.detailId = ""
             onCloseClicked: root.close()
             IconButton {
-                visible: root.detail === null && I2p.transport !== "sam"
+                visible: root.detail === null
                 iconName: "plus"
                 Accessible.name: qsTr("Add")
                 onClicked: addMenu.open()
