@@ -242,7 +242,7 @@ Item {
             if (root.session.loginAccepted) {
                 window.showToast(qsTr("The site accepted the signature"))
             } else if (!signWithKeySheet.opened) {
-                window.showToast(qsTr("Not sent: %1").arg(root.session.loginSendStatus))
+                window.showToast(qsTr("Error: %1").arg(root.session.loginSendStatus))
             }
         }
     }

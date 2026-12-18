@@ -465,7 +465,7 @@ ListView {
                 label: qsTr("Files")
                 value: root.files === null ? "" : root.files.length
             }
-            BusyIndicator {
+            BeamSpinner {
                 visible: root.files === null
                 running: visible
                 Layout.alignment: Qt.AlignHCenter

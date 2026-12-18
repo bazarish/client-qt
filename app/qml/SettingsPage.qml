@@ -89,7 +89,7 @@ WindowPopup {
                                 size: 56
                                 opacity: avatarSlot.busy ? 0.35 : 1.0
                             }
-                            BusyIndicator {
+                            BeamSpinner {
                                 anchors.centerIn: parent
                                 running: avatarSlot.busy
                                 visible: avatarSlot.busy

@@ -255,7 +255,7 @@ WindowPopup {
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
-                            BusyIndicator {
+                            BeamSpinner {
                                 visible: root.consumer.link === true && !root.fetchProblem
                                 running: visible
                                 Layout.alignment: Qt.AlignHCenter
@@ -388,14 +388,16 @@ WindowPopup {
                         visible: root.sendPending
                         Layout.fillWidth: true
                         spacing: 6
-                        ProgressBar {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 4
-                            indeterminate: true
-                        }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
+                            BeamSpinner {
+                                Layout.preferredWidth: Theme.iconInline
+                                Layout.preferredHeight: Theme.iconInline
+                                beam: 2
+                                color: Theme.textDim
+                                running: root.sendPending
+                            }
                             Label {
                                 text: root.sendingThis ? root.session.loginSendStatus : ""
                                 color: Theme.textDim
@@ -413,7 +415,7 @@ WindowPopup {
 
                     Label {
                         visible: root.sendProblem.length > 0
-                        text: qsTr("Not sent: %1").arg(root.sendProblem)
+                        text: qsTr("Error: %1").arg(root.sendProblem)
                         color: Theme.danger
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true

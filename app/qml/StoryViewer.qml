@@ -314,7 +314,7 @@ Popup {
             background: Rectangle { radius: width / 2; color: Qt.rgba(0, 0, 0, root.kScrim) }
             onClicked: root.session.fetchStory(root.story.author, root.story.id)
         }
-        BusyIndicator {
+        BeamSpinner {
             anchors.centerIn: parent
             visible: root.video && root.story !== null && root.story.phase === Stories.kFetching
             running: visible
