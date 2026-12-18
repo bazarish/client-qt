@@ -7,6 +7,7 @@ import Bazarish
 WindowPopup {
     id: root
     bottomMargin: typing ? App.keyboardInset : 0
+    hugsContent: true
     property var session: null
     readonly property string shareLink: (session && session.activePeer.length > 0
         && session.contactsRevision >= 0) ? session.contactInvite(session.activePeer) : ""
