@@ -10774,6 +10774,30 @@
       "es": "Reacción a la historia: %1",
       "zh": "对动态的回应：%1",
       "ar": "تفاعل مع القصة: %1"
+    },
+    "Waiting for the registry's rate": {
+      "ru": "Ждём курс от реестра",
+      "es": "Esperando la tasa del registro",
+      "zh": "正在等待注册表的汇率",
+      "ar": "بانتظار سعر السجل"
+    },
+    "Less a one-time %1 USD for the wallet": {
+      "ru": "За вычетом разовых %1 USD за создание кошелька",
+      "es": "Menos un pago único de %1 USD por la cartera",
+      "zh": "扣除一次性 %1 USD 钱包费用",
+      "ar": "مخصومًا منه %1 USD لمرة واحدة مقابل المحفظة"
+    },
+    "Manage": {
+      "ru": "Управление",
+      "es": "Gestionar",
+      "zh": "管理",
+      "ar": "إدارة"
+    },
+    "Creating the wallet and taking the deposit": {
+      "ru": "Создание кошелька и зачисление депозита",
+      "es": "Creando el monedero y abonando el depósito",
+      "zh": "正在创建钱包并入账存款",
+      "ar": "جارٍ إنشاء المحفظة وإضافة الإيداع"
     }
   }
 }

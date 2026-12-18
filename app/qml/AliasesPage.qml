@@ -115,8 +115,8 @@ WindowPopup {
                                 Layout.fillWidth: true
                             }
                             MenuButton {
-                                iconName: "plus"
-                                text: qsTr("Top up")
+                                iconName: "monero"
+                                text: qsTr("Manage")
                                 enabled: root.canAct
                                 onClicked: walletWindow.open()
                             }

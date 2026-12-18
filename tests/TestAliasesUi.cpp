@@ -310,6 +310,38 @@ try {
     QTest::qWait(kSettleMs);
     CHECK(depositsWindow->property("currentId").toString() == QStringLiteral("dep0"));
 
+    const QVariantMap unpaidWallet = session->property("aliasWallet").toMap();
+    QVariantMap paidWallet = unpaidWallet;
+    QVariantList paidRows = paidWallet.value(QStringLiteral("deposits")).toList();
+    QVariantMap paid = paidRows.at(0).toMap();
+    paid.remove(QStringLiteral("quoteUntil"));
+    paid[QStringLiteral("credited")] = QStringLiteral("20.00");
+    paid[QStringLiteral("takeable")] = 10;
+    paid[QStringLiteral("feeUsd")] = 10;
+    paidRows[0] = paid;
+    paidWallet[QStringLiteral("deposits")] = paidRows;
+    CHECK(session->setProperty("aliasWallet", paidWallet));
+    CHECK(QMetaObject::invokeMethod(wallet, "close"));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(wallet, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Waiting for the registry's rate")));
+    CHECK(!showsText(contentOf(wallet), QStringLiteral("No fixed rate yet")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Less a one-time 10 USD for the wallet")));
+    QQuickItem* const takeButton = itemWith(contentOf(wallet), "text", QStringLiteral("Take 10 USD into the wallet"));
+    CHECK(QMetaObject::invokeMethod(takeButton, "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(!takeButton->isVisible());
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Creating the wallet and taking the deposit")));
+    shoot(window, QStringLiteral("5e-deposit-taking"));
+    CHECK(session->setProperty("aliasBusy", true));
+    CHECK(session->setProperty("aliasBusy", false));
+    QTest::qWait(kSettleMs);
+    CHECK(!showsText(contentOf(wallet), QStringLiteral("Creating the wallet and taking the deposit")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("No fixed rate yet")));
+    CHECK(session->setProperty("aliasWallet", unpaidWallet));
+    QTest::qWait(kSettleMs);
+
     constexpr int kSentUsd = 7;
     QObject* const send = popupOf(wallet, "AliasSendWindow");
     CHECK(QMetaObject::invokeMethod(send, "open"));

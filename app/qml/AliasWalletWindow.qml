@@ -33,6 +33,14 @@ WindowPopup {
     readonly property string kTrocadorLink: "<a href=\"trocador\">Trocador</a>"
     property int nowSecs: 0
     property var askedQuote: ({})
+    property string quoting: ""
+    property string redeeming: ""
+    onBusyChanged: {
+        if (!root.busy) {
+            root.quoting = ""
+            root.redeeming = ""
+        }
+    }
     hugsContent: true
     margins: Theme.spacing
 
@@ -52,6 +60,7 @@ WindowPopup {
             return
         }
         root.askedQuote[deposit.id] = until
+        root.quoting = deposit.id
         root.session.quoteAliasDeposit(deposit.id)
     }
     function countdown(until) {
@@ -215,7 +224,12 @@ WindowPopup {
                         }
                         Hint {
                             visible: head.deposit !== null && head.deposit.known && !head.quoted
+                                && root.quoting !== head.deposit.id
                             text: qsTr("No fixed rate yet")
+                        }
+                        AliasBusyNote {
+                            busy: head.deposit !== null && !head.quoted && root.quoting === head.deposit.id
+                            text: qsTr("Waiting for the registry's rate")
                         }
                         RowLayout {
                             Layout.fillWidth: true
@@ -263,15 +277,30 @@ WindowPopup {
                         }
                         MenuButton {
                             visible: head.deposit !== null && head.deposit.known && head.deposit.takeable > 0
+                                && root.redeeming !== head.deposit.id
                             Layout.fillWidth: true
                             primary: true
                             text: visible ? qsTr("Take %1 USD into the wallet").arg(head.deposit.takeable) : ""
                             enabled: root.canAct
-                            onClicked: root.session.redeemAliasDeposit(head.deposit.id)
+                            onClicked: {
+                                root.redeeming = head.deposit.id
+                                root.session.redeemAliasDeposit(head.deposit.id)
+                            }
+                        }
+                        AliasBusyNote {
+                            busy: head.deposit !== null && root.redeeming === head.deposit.id
+                            text: head.deposit !== null && head.deposit.feeUsd > 0
+                                ? qsTr("Creating the wallet and taking the deposit")
+                                : qsTr("Taking the deposit into the wallet")
+                        }
+                        Hint {
+                            visible: head.deposit !== null && head.deposit.known && head.deposit.takeable > 0
+                                && head.deposit.feeUsd > 0
+                            text: visible ? qsTr("Less a one-time %1 USD for the wallet").arg(head.deposit.feeUsd) : ""
                         }
                     }
                 }
-                AliasBusyNote { busy: root.busy }
+                AliasBusyNote { busy: root.busy && root.quoting.length === 0 && root.redeeming.length === 0 }
             }
 
             ColumnLayout {

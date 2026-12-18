@@ -7,6 +7,7 @@ import Bazarish
 RowLayout {
     id: root
     property bool busy: false
+    property string text: qsTr("Waiting for the registry")
     visible: busy
     Layout.fillWidth: true
     spacing: 8
@@ -18,7 +19,7 @@ RowLayout {
         running: root.busy
     }
     Label {
-        text: qsTr("Waiting for the registry")
+        text: root.text
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
         Layout.fillWidth: true

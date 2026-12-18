@@ -78,6 +78,8 @@ Item {
                         case "down":    return "M 12 5 L 12 18 M 6 12 L 12 18 L 18 12"
                         case "check":   return "M 5 13 L 10 18 L 19 7"
                         case "plus":    return "M 12 5 L 12 19 M 5 12 L 19 12"
+                        case "monero":  return "M 21 12 A 9 9 0 1 0 3 12 A 9 9 0 1 0 21 12 Z "
+                                             + "M 3.5 15 H 7 V 8 L 12 13 L 17 8 V 15 H 20.5"
                         case "search":  return "M 11 4 A 7 7 0 1 1 10.99 4 M 16 16 L 20 20"
                         case "refresh": return "M 20 12 A 8 8 0 1 1 17 5.7 M 15.83 1.88 L 17 5.7 L 13.18 6.88"
                         case "info":    return "M 12 3 A 9 9 0 1 1 11.99 3 M 12 11 L 12 17 M 12 7.5 L 12 8"
