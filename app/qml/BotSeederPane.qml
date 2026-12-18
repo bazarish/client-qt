@@ -14,7 +14,6 @@ ScrollColumn {
     property var users: []
     property var names: ({})
     property string errorText: ""
-    property string savedText: ""
     readonly property real kBytesPerGigabyte: 1024 * 1024 * 1024
     readonly property int kQuotaSteps: 100
     readonly property int kShortFingerprint: 12
@@ -35,17 +34,29 @@ ScrollColumn {
         root.client.call("GET", root.base + "/seeder", undefined, function(data) {
             root.config = data.config
             root.users = data.users
-            autoAccept.checked = data.config.autoAccept
-            quota.text = String(root.gigabytes(data.config.defaultQuota))
-            fileLimit.text = String(data.config.defaultFileLimit)
         }, root.failed)
     }
     function save() {
         root.errorText = ""
-        root.savedText = ""
         root.client.call("POST", root.base + "/seeder", {autoAccept: autoAccept.checked,
             defaultQuota: root.bytesOf(quota.text), defaultFileLimit: Number(fileLimit.text)},
-            function() { root.savedText = qsTr("Saved") }, root.failed)
+            root.refresh, root.failed)
+    }
+    function nameOf(user) {
+        return root.names[user.fingerprint] || user.fingerprint.slice(0, root.kShortFingerprint) + "..."
+    }
+    function openDefaults() {
+        autoAccept.checked = root.config.autoAccept
+        quota.text = String(root.gigabytes(root.config.defaultQuota))
+        fileLimit.text = String(root.config.defaultFileLimit)
+        defaults.open()
+    }
+    function openLimits(user) {
+        limits.fingerprint = user.fingerprint
+        limits.heading = root.nameOf(user)
+        ownQuota.text = String(root.gigabytes(user.quota))
+        ownFiles.text = String(user.fileLimit)
+        limits.open()
     }
     function act(body) {
         root.errorText = ""
@@ -76,118 +87,158 @@ ScrollColumn {
 
     RowLayout {
         Layout.fillWidth: true
-        Label {
+        BotSectionTitle {
             Layout.fillWidth: true
-            text: qsTr("Serve new users without approval")
-            color: Theme.text
-            wrapMode: Text.Wrap
+            Layout.topMargin: 0
+            text: qsTr("Users")
         }
-        Toggle { id: autoAccept }
-    }
-    FormField {
-        id: quota
-        Layout.fillWidth: true
-        label: qsTr("Quota for a new user, GB")
-        inputField.inputMethodHints: Qt.ImhFormattedNumbersOnly
-        validator: DoubleValidator { bottom: 0 }
-    }
-    FormField {
-        id: fileLimit
-        Layout.fillWidth: true
-        label: qsTr("File limit for a new user")
-        inputField.inputMethodHints: Qt.ImhDigitsOnly
-        validator: IntValidator { bottom: 0 }
-    }
-    BotHint {
-        visible: root.savedText.length > 0
-        text: root.savedText
-        color: Theme.success
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        Item { Layout.fillWidth: true }
-        MenuButton {
-            primary: true
-            text: qsTr("Save")
+        IconButton {
+            iconName: "gear"
             enabled: root.config !== null
-            onClicked: root.save()
+            Accessible.name: qsTr("New users")
+            onClicked: root.openDefaults()
         }
     }
-
-    BotSectionTitle { text: qsTr("Users") }
     BotHint {
         visible: root.users.length === 0
         text: qsTr("Nobody uses this seeder yet")
     }
     Repeater {
         model: root.users
-        delegate: ColumnLayout {
+        delegate: RowLayout {
             id: userRow
             required property var modelData
             Layout.fillWidth: true
-            Layout.topMargin: 4
             spacing: 4
-            Label {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: root.names[userRow.modelData.fingerprint]
-                    || userRow.modelData.fingerprint.slice(0, root.kShortFingerprint) + "..."
-                color: Theme.text
-                elide: Text.ElideRight
+                spacing: 0
+                Label {
+                    Layout.fillWidth: true
+                    text: root.nameOf(userRow.modelData)
+                    color: Theme.text
+                    elide: Text.ElideRight
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: root.serviceText(userRow.modelData.service) + " · "
+                        + App.humanBytes(userRow.modelData.used) + "/" + App.humanBytes(userRow.modelData.quota)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    elide: Text.ElideRight
+                }
             }
-            BotHint {
-                text: root.serviceText(userRow.modelData.service) + " · "
-                    + qsTr("%1 of %2, files: %3 of %4").arg(App.humanBytes(userRow.modelData.used))
-                        .arg(App.humanBytes(userRow.modelData.quota)).arg(userRow.modelData.files)
-                        .arg(userRow.modelData.fileLimit)
+            MenuButton {
+                primary: userRow.modelData.service !== "active"
+                text: userRow.modelData.service === "active" ? qsTr("Suspend") : qsTr("Serve")
+                onClicked: root.act({fingerprint: userRow.modelData.fingerprint,
+                    service: userRow.modelData.service === "active" ? "suspended" : "active"})
             }
+            IconButton {
+                iconName: "gear"
+                Accessible.name: qsTr("Limits")
+                onClicked: root.openLimits(userRow.modelData)
+            }
+            IconButton {
+                iconName: "trash"
+                tint: Theme.danger
+                Accessible.name: qsTr("Remove")
+                onClicked: confirm.ask(qsTr("Remove %1?").arg(root.nameOf(userRow.modelData)),
+                    qsTr("The seeder stops keeping this user's files"), qsTr("Remove"), true, function() {
+                        root.client.call("DELETE", root.base + "/seeder/users/"
+                            + encodeURIComponent(userRow.modelData.fingerprint), undefined, root.refresh, root.failed)
+                    })
+            }
+        }
+    }
+
+    BotConfirm { id: confirm }
+
+    KeyboardDialog {
+        id: defaults
+        header: WindowHeader {
+            title: qsTr("New users")
+            showClose: false
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("Save")
+            onAccepted: defaults.accept()
+            onRejected: defaults.reject()
+        }
+        onAccepted: root.save()
+        contentItem: ColumnLayout {
+            spacing: 8
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                FormField {
-                    id: ownQuota
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                Layout.topMargin: 14
+                Label {
                     Layout.fillWidth: true
-                    label: qsTr("Quota, GB")
-                    text: String(root.gigabytes(userRow.modelData.quota))
-                    inputField.inputMethodHints: Qt.ImhFormattedNumbersOnly
-                    validator: DoubleValidator { bottom: 0 }
+                    text: qsTr("Serve new users without approval")
+                    color: Theme.text
+                    wrapMode: Text.Wrap
                 }
-                MenuButton {
-                    Layout.alignment: Qt.AlignBottom
-                    text: qsTr("Set")
-                    onClicked: root.act({fingerprint: userRow.modelData.fingerprint, quota: root.bytesOf(ownQuota.text)})
-                }
+                Toggle { id: autoAccept }
             }
-            RowLayout {
+            FormField {
+                id: quota
                 Layout.fillWidth: true
-                spacing: 8
-                FormField {
-                    id: ownFiles
-                    Layout.fillWidth: true
-                    label: qsTr("File limit")
-                    text: String(userRow.modelData.fileLimit)
-                    inputField.inputMethodHints: Qt.ImhDigitsOnly
-                    validator: IntValidator { bottom: 0 }
-                }
-                MenuButton {
-                    Layout.alignment: Qt.AlignBottom
-                    text: qsTr("Set")
-                    onClicked: root.act({fingerprint: userRow.modelData.fingerprint, fileLimit: Number(ownFiles.text)})
-                }
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                label: qsTr("Quota for a new user, GB")
+                inputField.inputMethodHints: Qt.ImhFormattedNumbersOnly
+                validator: DoubleValidator { bottom: 0 }
             }
-            ButtonRow {
+            FormField {
+                id: fileLimit
                 Layout.fillWidth: true
-                MenuButton {
-                    primary: userRow.modelData.service !== "active"
-                    text: userRow.modelData.service === "active" ? qsTr("Suspend") : qsTr("Serve")
-                    onClicked: root.act({fingerprint: userRow.modelData.fingerprint,
-                        service: userRow.modelData.service === "active" ? "suspended" : "active"})
-                }
-                MenuButton {
-                    danger: true
-                    text: qsTr("Remove")
-                    onClicked: root.client.call("DELETE", root.base + "/seeder/users/"
-                        + encodeURIComponent(userRow.modelData.fingerprint), undefined, root.refresh, root.failed)
-                }
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                Layout.bottomMargin: 14
+                label: qsTr("File limit for a new user")
+                inputField.inputMethodHints: Qt.ImhDigitsOnly
+                validator: IntValidator { bottom: 0 }
+            }
+        }
+    }
+
+    KeyboardDialog {
+        id: limits
+        property string fingerprint: ""
+        property string heading: ""
+        header: WindowHeader {
+            title: limits.heading
+            showClose: false
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("Save")
+            onAccepted: limits.accept()
+            onRejected: limits.reject()
+        }
+        onAccepted: root.act({fingerprint: limits.fingerprint, quota: root.bytesOf(ownQuota.text),
+            fileLimit: Number(ownFiles.text)})
+        contentItem: ColumnLayout {
+            spacing: 8
+            FormField {
+                id: ownQuota
+                Layout.fillWidth: true
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                Layout.topMargin: 14
+                label: qsTr("Quota, GB")
+                inputField.inputMethodHints: Qt.ImhFormattedNumbersOnly
+                validator: DoubleValidator { bottom: 0 }
+            }
+            FormField {
+                id: ownFiles
+                Layout.fillWidth: true
+                Layout.leftMargin: 14
+                Layout.rightMargin: 14
+                Layout.bottomMargin: 14
+                label: qsTr("File limit")
+                inputField.inputMethodHints: Qt.ImhDigitsOnly
+                validator: IntValidator { bottom: 0 }
             }
         }
     }

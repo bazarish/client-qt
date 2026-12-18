@@ -501,41 +501,6 @@ Item {
                             Layout.fillWidth: true
                         }
                     }
-                    RowLayout {
-                        id: seederLine
-                        readonly property var state: root.session && root.session.contactsRevision >= 0
-                            && peerLine.kind === "seeder" ? root.session.seederState(peerLine.peer) : ({})
-                        readonly property bool serving: seederLine.state.service === "active"
-                        readonly property real kQuotaBarWidth: 96
-                        visible: peerLine.kind === "seeder" && seederLine.state.service !== undefined
-                        spacing: 6
-                        Layout.fillWidth: true
-                        Rectangle {
-                            width: Theme.presenceDot
-                            height: width
-                            radius: width / 2
-                            color: seederLine.serving ? Theme.greenFill : Theme.danger
-                        }
-                        Label {
-                            text: seederLine.serving ? qsTr("Accepts files") : qsTr("Does not accept files")
-                            color: Theme.textFaint
-                            font.pixelSize: Theme.fontSmall
-                        }
-                        ProgressBar {
-                            Layout.preferredWidth: seederLine.kQuotaBarWidth
-                            Layout.preferredHeight: 4
-                            from: 0
-                            to: Math.max(1, seederLine.state.quota || 0)
-                            value: seederLine.state.used || 0
-                        }
-                        Label {
-                            text: App.humanBytes(seederLine.state.used || 0) + "/" + App.humanBytes(seederLine.state.quota || 0)
-                            color: Theme.textFaint
-                            font.pixelSize: Theme.fontSmall
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-                    }
                 }
                 IconButton {
                     Accessible.name: qsTr("Search")
@@ -656,6 +621,47 @@ Item {
             }
         }
         Hairline { visible: groupSettingsStrip.visible }
+
+        RowLayout {
+            id: seederLine
+            readonly property var state: root.session && root.session.contactsRevision >= 0
+                && peerLine.kind === "seeder" ? root.session.seederState(peerLine.peer) : ({})
+            readonly property bool serving: seederLine.state.service === "active"
+            readonly property real kQuotaBarWidth: 96
+            visible: peerLine.kind === "seeder" && seederLine.state.service !== undefined
+            spacing: 6
+            Layout.fillWidth: true
+            Layout.leftMargin: 12
+            Layout.rightMargin: 12
+            Layout.topMargin: 6
+            Layout.bottomMargin: 6
+            Rectangle {
+                width: Theme.presenceDot
+                height: width
+                radius: width / 2
+                color: seederLine.serving ? Theme.greenFill : Theme.danger
+            }
+            Label {
+                text: seederLine.serving ? qsTr("Accepts files") : qsTr("Does not accept files")
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontSmall
+            }
+            ProgressBar {
+                Layout.preferredWidth: seederLine.kQuotaBarWidth
+                Layout.preferredHeight: 4
+                from: 0
+                to: Math.max(1, seederLine.state.quota || 0)
+                value: seederLine.state.used || 0
+            }
+            Label {
+                text: App.humanBytes(seederLine.state.used || 0) + "/" + App.humanBytes(seederLine.state.quota || 0)
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontSmall
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+        }
+        Hairline { visible: seederLine.visible }
 
         RowLayout {
             id: pinStrip

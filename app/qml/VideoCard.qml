@@ -1,6 +1,7 @@
 // Bazarish project (c) 2026
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Bazarish
 
 Rectangle {
@@ -17,6 +18,8 @@ Rectangle {
     property string poster: ""
     property bool sending: false
     property real progress: -1
+    property real received: 0
+    property real total: 0
     property string stage: ""
     property real room: root.kMaxEdge
     readonly property int kMaxEdge: 320
@@ -27,6 +30,8 @@ Rectangle {
     readonly property int kBeam: 3
     readonly property int kBarHeight: 4
     readonly property int kBandPadding: 6
+    readonly property int kStopEdge: 22
+    readonly property bool backgroundFetch: root.fetching && !root.sending && !videoLoader.active
     readonly property real aspect: shot.status === Image.Ready && shot.implicitHeight > 0
         ? shot.implicitWidth / shot.implicitHeight : root.kWide
     signal saveRequested()
@@ -81,6 +86,50 @@ Rectangle {
         from: 0
         to: 1
         value: root.progress
+    }
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        visible: root.backgroundFetch
+        height: fetchRow.implicitHeight + 2 * root.kBandPadding
+        color: Qt.rgba(0, 0, 0, root.kShade)
+        z: 1
+        RowLayout {
+            id: fetchRow
+            anchors.fill: parent
+            anchors.margins: root.kBandPadding
+            spacing: root.kBandPadding
+            ProgressBar {
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.kBarHeight
+                from: 0
+                to: 1
+                indeterminate: root.total <= 0
+                value: root.total > 0 ? root.received / root.total : 0
+            }
+            Label {
+                text: root.total > 0 ? App.humanBytes(root.received) + " / " + App.humanBytes(root.total) : ""
+                color: "white"
+                font.pixelSize: Theme.fontSmall
+            }
+            Button {
+                id: stopFetch
+                focusPolicy: Theme.pressFocus
+                implicitWidth: root.kStopEdge
+                implicitHeight: root.kStopEdge
+                padding: 0
+                hoverEnabled: true
+                Accessible.name: qsTr("Stop")
+                onClicked: root.session.cancelTransfer(root.e2eId)
+                background: Rectangle {
+                    radius: 4
+                    color: stopFetch.hovered ? Qt.rgba(1, 1, 1, root.kShade / 2) : "transparent"
+                    border.color: "white"
+                }
+                contentItem: Icon { name: "close"; color: "white"; size: 10 }
+            }
+        }
     }
     Rectangle {
         anchors.centerIn: parent

@@ -7829,12 +7829,6 @@
       "zh": "%1 小时 %2 分钟",
       "ar": "⁦%1⁩ س ⁦%2⁩ د"
     },
-    "%1 of %2, files: %3 of %4": {
-      "ru": "%1 из %2, файлов: %3 из %4",
-      "es": "%1 de %2, archivos: %3 de %4",
-      "zh": "%1 / %2，文件：%3 / %4",
-      "ar": "⁦%1⁩ من ⁦%2⁩، الملفات: ⁦%3⁩ من ⁦%4⁩"
-    },
     "**bold** *italic* ~~strikethrough~~ ```code```": {
       "ru": "**жирный** *курсив* ~~зачёркнутый~~ ```код```",
       "es": "**negrita** *cursiva* ~~tachado~~ ```código```",
@@ -8986,12 +8980,6 @@
       "es": "Ajustes del servidor",
       "zh": "服务器设置",
       "ar": "إعدادات الخادم"
-    },
-    "Set": {
-      "ru": "Задать",
-      "es": "Fijar",
-      "zh": "设置",
-      "ar": "تعيين"
     },
     "Stop keeping the history?": {
       "ru": "Перестать хранить историю?",
@@ -10792,6 +10780,36 @@
       "es": "Acceso denegado",
       "zh": "访问被拒绝",
       "ar": "تم رفض الوصول"
+    },
+    "New users": {
+      "ru": "Новые пользователи",
+      "es": "Usuarios nuevos",
+      "zh": "新用户",
+      "ar": "المستخدمون الجدد"
+    },
+    "Limits": {
+      "ru": "Лимиты",
+      "es": "Límites",
+      "zh": "限额",
+      "ar": "الحدود"
+    },
+    "Remove %1?": {
+      "ru": "Убрать %1?",
+      "es": "¿Quitar a %1?",
+      "zh": "移除 %1？",
+      "ar": "إزالة %1؟"
+    },
+    "The seeder stops keeping this user's files": {
+      "ru": "Сидер перестаёт хранить файлы этого пользователя",
+      "es": "El seeder deja de guardar los archivos de este usuario",
+      "zh": "做种者将不再保存此用户的文件",
+      "ar": "يتوقف الباذر عن حفظ ملفات هذا المستخدم"
+    },
+    "The content is not encrypted, the seeder can read it": {
+      "ru": "Содержимое не зашифровано, сидер может его прочитать",
+      "es": "El contenido no está cifrado, el seeder puede leerlo",
+      "zh": "内容未加密，做种者可以读取",
+      "ar": "المحتوى غير مشفّر ويستطيع الباذر قراءته"
     }
   }
 }

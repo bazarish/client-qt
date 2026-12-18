@@ -15,7 +15,7 @@ ColumnLayout {
 
     readonly property bool elsewhere: root.entry.outgoing && root.session !== null
         && root.session.deviceId.length > 0 && root.entry.device !== root.session.deviceId
-    readonly property bool fetchable: !root.entry.outgoing || root.elsewhere
+    readonly property bool fetchable: !root.seed && (!root.entry.outgoing || root.elsewhere)
     readonly property bool keyed: root.session !== null && root.session.fileKeyed(root.entry.e2eId)
     readonly property bool folder: root.entry.attMime === "inode/directory"
     readonly property bool stored: root.keyed && !root.folder && root.fetchable
@@ -220,9 +220,10 @@ ColumnLayout {
     readonly property var seeder: root.seed && root.entry.seeder ? root.entry.seeder : ({})
     readonly property string seederPhase: root.seeder.state || ""
     Label {
-        visible: root.seed && root.seeder.encrypted === true
+        visible: root.seed && root.seeder.encrypted !== undefined
         Layout.fillWidth: true
-        text: qsTr("The content is encrypted, the seeder cannot read it")
+        text: root.seeder.encrypted === true ? qsTr("The content is encrypted, the seeder cannot read it")
+            : qsTr("The content is not encrypted, the seeder can read it")
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
         font.italic: true

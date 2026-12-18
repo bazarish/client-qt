@@ -139,12 +139,12 @@ Item {
     }
     readonly property bool isMedia: model.type === "video"
     readonly property bool fileShown: delegate.isAttachment && !delegate.isAlbum && model.attMime !== "inode/directory"
-    readonly property bool filePlayed: delegate.fileShown && delegate.session !== null
+    readonly property bool filePlayed: delegate.fileShown && !delegate.isSeed && delegate.session !== null
         && delegate.session.playableKind(model.attName).length > 0
     readonly property bool fileVideo: delegate.filePlayed && delegate.session.playableKind(model.attName) === "video"
     readonly property string posterUrl: (delegate.isMedia || delegate.fileVideo) && delegate.session
         ? delegate.session.posterUrl(model.e2eId) : ""
-    readonly property bool fileStored: delegate.fileShown && delegate.session !== null
+    readonly property bool fileStored: delegate.fileShown && !delegate.isSeed && delegate.session !== null
         && delegate.session.fileInStore(model.e2eId, model.outgoing, model.device, model.localPath)
     readonly property bool isAttachment: !delegate.isPicture && !delegate.isVoice && !delegate.isMedia
         && ((model.attName && model.attName.length > 0)
@@ -1019,6 +1019,8 @@ Item {
                     fetching: model.downloading === true || (model.transferStage || "").length > 0
                     sending: model.outgoing && !model.downloading && (model.transferStage || "").length > 0
                     progress: model.uploadProgress
+                    received: model.downloadReceived
+                    total: model.downloadTotal
                     stage: model.outgoing ? (model.transferStage || "") : ""
                     poster: delegate.posterUrl
                     room: delegate.contentRoom

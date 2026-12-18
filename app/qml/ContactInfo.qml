@@ -235,7 +235,7 @@ WindowPopup {
                     onToggled: root.session.setContactNotifications(root.session.activePeer, checked)
                 }
                 Label {
-                    visible: !root.inGroup
+                    visible: !root.inGroup && !root.bot
                     text: qsTr("Allow calls")
                     color: Theme.text
                     font.pixelSize: Theme.fontSmall
@@ -244,7 +244,7 @@ WindowPopup {
                     horizontalAlignment: contactSwitches.columns === 4 ? Text.AlignRight : Text.AlignLeft
                 }
                 Toggle {
-                    visible: !root.inGroup
+                    visible: !root.inGroup && !root.bot
                     checked: root.session !== null && root.session.contactsRevision >= 0
                         && root.session.contactCalls(root.session.activePeer)
                     onToggled: root.session.setContactCalls(root.session.activePeer, checked)
