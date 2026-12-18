@@ -326,9 +326,6 @@ WindowPopup {
                     id: section
                     required property var modelData
                     readonly property var listed: root.ofKind(modelData.kind)
-                    readonly property bool creatable: modelData.kind !== "seeder"
-                        || (root.system !== null && root.system.transport !== "sam")
-                    visible: section.creatable || section.listed.length > 0
                     Layout.fillWidth: true
                     spacing: 2
                     RowLayout {
@@ -339,7 +336,6 @@ WindowPopup {
                             text: section.modelData.title
                         }
                         IconButton {
-                            visible: section.creatable
                             iconName: "plus"
                             Accessible.name: section.modelData.create
                             onClicked: root.create(section.modelData)
