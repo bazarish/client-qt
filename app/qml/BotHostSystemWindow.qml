@@ -224,11 +224,6 @@ WindowPopup {
                 label: qsTr("Uptime")
                 value: root.system ? root.uptime(root.system.uptimeSeconds) : ""
             }
-            BotFact {
-                label: qsTr("Management address")
-                value: root.settings ? root.settings.manageAddress : ""
-                copyable: true
-            }
 
             BotSectionTitle { text: qsTr("Transport") }
             BotHint { text: qsTr("All accounts on this server use one router") }
