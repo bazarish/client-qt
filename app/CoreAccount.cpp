@@ -861,9 +861,18 @@ client::LinkFailure CoreAccount::shownFailure() const
     return reachable_ ? client::LinkFailure::eNone : linkFailure_;
 }
 
+int CoreAccount::shownUnread() const
+{
+    int total = store_.unreadTotal() - store_.unreadCount(QString());
+    if (!fingerprint().isEmpty()) {
+        total -= store_.unreadCount(fingerprint());
+    }
+    return total;
+}
+
 void CoreAccount::recountUnread()
 {
-    const int total = store_.unreadTotal();
+    const int total = shownUnread();
     if (total == unread_) {
         return;
     }
@@ -904,7 +913,7 @@ void CoreAccount::open(const QString& file, const QString& passphrase, const boo
     }
     unsentAtOpen_ = *unsent;
     ownDevice_ = QString::fromStdString(*device);
-    unread_ = store_.unreadTotal();
+    unread_ = shownUnread();
     store_.core().onExpiryStamped([this](const std::int64_t atMs) { armExpiry(atMs); });
     sweepExpired();
     const SecretBytes key = client::accountkey::keyFor(toPath(file), passphrase.toStdString());

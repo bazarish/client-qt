@@ -142,6 +142,7 @@ private:
     void reportUnsaved();
     void armExpiry(qint64 atMs);
     bool isSavedChat(const QString& peer) const;
+    int shownUnread() const;
     void sendText(
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
     void convertMedia(qint64 id);
