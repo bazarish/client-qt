@@ -34,12 +34,34 @@ WindowPopup {
     property int nowSecs: 0
     property var askedQuote: ({})
     property string quoting: ""
+    property bool quoteSeen: false
     property string redeeming: ""
-    onBusyChanged: {
-        if (!root.busy) {
-            root.quoting = ""
-            root.redeeming = ""
+    property bool redeemSeen: false
+    readonly property bool canTake: session !== null && session.connected && session.primaryDevice
+        && root.redeeming.length === 0
+
+    // An asked op waits in the worker's queue before it runs: it is over once seen running and gone.
+    function trackOps() {
+        if (root.quoting.length > 0) {
+            if (root.session.operationRunning("alias-quote-" + root.quoting)) {
+                root.quoteSeen = true
+            } else if (root.quoteSeen) {
+                root.quoting = ""
+                root.quoteSeen = false
+            }
         }
+        if (root.redeeming.length > 0) {
+            if (root.session.operationRunning("alias-redeem-" + root.redeeming)) {
+                root.redeemSeen = true
+            } else if (root.redeemSeen) {
+                root.redeeming = ""
+                root.redeemSeen = false
+            }
+        }
+    }
+    Connections {
+        target: root.session
+        function onOperationsChanged() { root.trackOps() }
     }
     hugsContent: true
     margins: Theme.spacing
@@ -61,6 +83,7 @@ WindowPopup {
         }
         root.askedQuote[deposit.id] = until
         root.quoting = deposit.id
+        root.quoteSeen = false
         root.session.quoteAliasDeposit(deposit.id)
     }
     function countdown(until) {
@@ -220,7 +243,7 @@ WindowPopup {
                         }
                         Hint {
                             visible: head.xmr.length > 0 && head.deposit.feeUsd > 0
-                            text: visible ? qsTr("Including a one-time %1 USD for the wallet").arg(head.deposit.feeUsd) : ""
+                            text: visible ? qsTr("Including a one-time %1 USD for the wallet storage").arg(head.deposit.feeUsd) : ""
                         }
                         Hint {
                             visible: head.deposit !== null && head.deposit.known && !head.quoted
@@ -229,7 +252,7 @@ WindowPopup {
                         }
                         AliasBusyNote {
                             busy: head.deposit !== null && !head.quoted && root.quoting === head.deposit.id
-                            text: qsTr("Waiting for the registry's rate")
+                            text: qsTr("Waiting for the registry's XMR/USD rate")
                         }
                         RowLayout {
                             Layout.fillWidth: true
@@ -260,10 +283,28 @@ WindowPopup {
                         Hint {
                             visible: head.deposit !== null && head.deposit.known
                             text: visible ? qsTr("Received: %1 USD").arg(head.deposit.credited) : ""
+                            color: visible && parseFloat(head.deposit.credited) > 0 ? Theme.text : Theme.textDim
+                        }
+                        RowLayout {
+                            visible: head.deposit !== null && !head.deposit.known && head.deposit.failure === undefined
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Hint {
+                                text: qsTr("Received:")
+                                Layout.fillWidth: false
+                            }
+                            BeamSpinner {
+                                Layout.preferredWidth: Theme.iconInline
+                                Layout.preferredHeight: Theme.iconInline
+                                beam: 2
+                                color: Theme.textDim
+                                running: parent.visible
+                            }
+                            Item { Layout.fillWidth: true }
                         }
                         AliasDepositState {
                             deposit: head.deposit
-                            pending: head.deposit !== null && !head.deposit.known && head.deposit.failure === undefined
+                            pending: false
                         }
                         Hint {
                             id: trocadorHint
@@ -281,8 +322,9 @@ WindowPopup {
                             Layout.fillWidth: true
                             primary: true
                             text: visible ? qsTr("Take %1 USD into the wallet").arg(head.deposit.takeable) : ""
-                            enabled: root.canAct
+                            enabled: root.canTake
                             onClicked: {
+                                root.redeemSeen = false
                                 root.redeeming = head.deposit.id
                                 root.session.redeemAliasDeposit(head.deposit.id)
                             }
@@ -290,13 +332,13 @@ WindowPopup {
                         AliasBusyNote {
                             busy: head.deposit !== null && root.redeeming === head.deposit.id
                             text: head.deposit !== null && head.deposit.feeUsd > 0
-                                ? qsTr("Creating the wallet and taking the deposit")
+                                ? qsTr("Creating the wallet storage and taking the deposit")
                                 : qsTr("Taking the deposit into the wallet")
                         }
                         Hint {
                             visible: head.deposit !== null && head.deposit.known && head.deposit.takeable > 0
                                 && head.deposit.feeUsd > 0
-                            text: visible ? qsTr("Less a one-time %1 USD for the wallet").arg(head.deposit.feeUsd) : ""
+                            text: visible ? qsTr("Less a one-time %1 USD for the wallet storage").arg(head.deposit.feeUsd) : ""
                         }
                     }
                 }
@@ -401,8 +443,11 @@ WindowPopup {
                         }
                     }
                 }
-                AliasSyncNote { Layout.topMargin: 8 }
             }
+        }
+        AliasSyncNote {
+            Layout.margins: Theme.contentInset
+            Layout.topMargin: 8
         }
     }
 

@@ -60,7 +60,14 @@ ApplicationWindow {
         property string returnedGift: ""
         property string removedDeposit: ""
         property string aliasDepositChoice: ""
+        property var runningOps: []
         signal aliasCodeReady(string kind, string code)
+        signal operationsChanged()
+        function operationRunning(id) { return runningOps.indexOf(id) >= 0 }
+        function setRunningOps(ids) {
+            runningOps = ids
+            operationsChanged()
+        }
         function refreshAliasWallet() { refreshes += 1 }
         function checkAliasDeposit(id) { checked = checked.concat([id]) }
         function quoteAliasDeposit(id) {}

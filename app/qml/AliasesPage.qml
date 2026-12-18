@@ -215,13 +215,10 @@ WindowPopup {
                     }
                 }
             }
-
-            footer: ColumnLayout {
-                x: Theme.contentInset
-                width: list.width - 2 * Theme.contentInset
-                spacing: 8
-                AliasSyncNote { Layout.topMargin: 8 }
-            }
+        }
+        AliasSyncNote {
+            Layout.margins: Theme.contentInset
+            Layout.topMargin: 8
         }
     }
 }

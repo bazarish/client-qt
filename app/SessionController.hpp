@@ -264,6 +264,7 @@ public:
     QObject* conversation() { return &conversation_; }
     QObject* operations() { return &operations_; }
     int activeOperations() const { return operations_.runningCount(); }
+    Q_INVOKABLE bool operationRunning(const QString& id) const { return operations_.running(id); }
     bool acceptCalls() const { return acceptCalls_; }
     QVariantList aliasHoldings() const { return aliasHoldings_; }
     QString aliasNote() const { return aliasNote_; }
