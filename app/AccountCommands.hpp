@@ -51,6 +51,7 @@ signals:
     void cancelLoginFetch(const QString& link);
     void markRead(const QString& peer, qint64 id, const QString& e2eId, qint64 sentAtMs);
     void forgetReactionFlash(const QString& peer);
+    void aliasesShown(bool shown);
     void sendText(
         const QString& peer, const QString& text, const QString& replyTo, const QString& e2eId);
     void sendStoryReply(const QString& peer, const QString& text, const QString& story, const QString& e2eId);

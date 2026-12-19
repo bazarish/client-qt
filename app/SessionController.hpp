@@ -586,6 +586,7 @@ public:
     Q_INVOKABLE void setAliasBinding(const QString& alias, bool on);
     QVariantMap aliasWallet() const { return aliasWallet_; }
     Q_INVOKABLE void refreshAliasWallet();
+    Q_INVOKABLE void setAliasesShown(bool shown);
     Q_INVOKABLE void openAliasDeposit();
     Q_INVOKABLE void redeemAliasDeposit(const QString& id);
     Q_INVOKABLE void quoteAliasDeposit(const QString& id);

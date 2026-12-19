@@ -4,6 +4,7 @@
 
 #include "ChatPreview.hpp"
 #include "DeliveryStatus.hpp"
+#include "I2pRouter.hpp"
 #include "LinkFailureText.hpp"
 #include "OperationLog.hpp"
 #include "PathText.hpp"
@@ -371,6 +372,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::markRead, this, &CoreAccount::markRead);
     connect(&commands_, &AccountCommands::forgetReactionFlash, this,
         &CoreAccount::forgetReactionFlash);
+    connect(&commands_, &AccountCommands::aliasesShown, this,
+        [](const bool shown) { client::setWarmPoolBoosted(shown); });
     connect(&commands_, &AccountCommands::requestSetSendReceipts, this,
         [this](const bool on) { sendReceipts_ = on; });
 

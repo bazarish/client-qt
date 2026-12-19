@@ -28,8 +28,10 @@ WindowPopup {
 
     onOpened: {
         root.query = ""
+        root.session.setAliasesShown(true)
         root.refresh()
     }
+    onClosed: root.session.setAliasesShown(false)
 
     AliasWalletWindow { id: walletWindow; session: root.session }
     AliasBuyWindow { id: buyWindow; session: root.session }

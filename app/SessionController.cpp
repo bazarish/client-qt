@@ -2329,6 +2329,11 @@ bool SessionController::aliasBusy() const
     return aliasBusy_ || operations_.runningCount(kAliasOpKind) > 0;
 }
 
+void SessionController::setAliasesShown(const bool shown)
+{
+    emit commands_.aliasesShown(shown);
+}
+
 void SessionController::refreshAliasWallet()
 {
     if (aliasBusy_) {
