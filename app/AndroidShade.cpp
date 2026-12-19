@@ -102,6 +102,11 @@ void screenChanged(JNIEnv*, jclass, const jboolean on)
     inCoreThread([on](CoreHost& core) { core.screenChanged(on == JNI_TRUE); });
 }
 
+void startedAlone(JNIEnv*, jclass)
+{
+    inCoreThread([](CoreHost& core) { core.checkIdle(); });
+}
+
 }  // namespace
 
 AndroidShade::AndroidShade(CoreHost& core, Notifier& notifier, Translations& translations,
@@ -115,6 +120,7 @@ AndroidShade::AndroidShade(CoreHost& core, Notifier& notifier, Translations& tra
         {"networkChanged", "()V", reinterpret_cast<void*>(networkChanged)},
         {"networkLost", "()V", reinterpret_cast<void*>(networkLost)},
         {"screenChanged", "(Z)V", reinterpret_cast<void*>(screenChanged)},
+        {"startedAlone", "()V", reinterpret_cast<void*>(startedAlone)},
     };
     QJniEnvironment env;
     if (!env.registerNativeMethods(kShade, natives, static_cast<int>(std::size(natives)))) {
@@ -197,11 +203,6 @@ void AndroidShade::buzzForMessage()
 void AndroidShade::listening()
 {
     QJniObject::callStaticMethod<void>(kShade, "listening", "()V");
-}
-
-bool AndroidShade::windowAsked()
-{
-    return QJniObject::callStaticMethod<jboolean>(kShade, "windowAsked", "()Z");
 }
 
 void AndroidShade::stop()

@@ -9,7 +9,7 @@ public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
-            context.startForegroundService(new Intent(context, BazarishService.class));
+            context.startForegroundService(new Intent(context, BazarishService.class).setAction(Shade.ACTION_BOOT));
         }
     }
 }

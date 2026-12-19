@@ -55,6 +55,7 @@ public final class Shade {
     static final String ACTION_RING = "org.bazarish.client.RING";
     static final String ACTION_DECLINE = "org.bazarish.client.DECLINE";
     static final String ACTION_MARK_READ = "org.bazarish.client.MARK_READ";
+    static final String ACTION_BOOT = "org.bazarish.client.BOOT";
     // Not exported: what a notice asks of the window cannot come from another app.
     static final String NOTICE_ENTRY = "org.bazarish.client.NoticeEntry";
     static final int PRESENCE_ID = 1;
@@ -91,6 +92,7 @@ public final class Shade {
     static native void networkChanged();
     static native void networkLost();
     static native void screenChanged(boolean on);
+    static native void startedAlone();
 
     private Shade() {}
 
@@ -102,11 +104,6 @@ public final class Shade {
             return;
         }
         waiting.add(receiver);
-    }
-
-    // Started at boot, no window waits: with nothing to open the core leaves at once.
-    public static synchronized boolean windowAsked() {
-        return windowAsked;
     }
 
     public static synchronized void listening() {
@@ -196,6 +193,8 @@ public final class Shade {
             String peer = action.getStringExtra(EXTRA_PEER);
             clearMessage(account, peer);
             markRead(account, peer);
+        } else if (ACTION_BOOT.equals(action.getAction()) && !windowAsked) {
+            startedAlone();
         }
     }
 

@@ -80,9 +80,6 @@ int runCore(int argc, char** argv)
         exitNow();
     });
     AndroidShade::listening();
-    if (!AndroidShade::windowAsked()) {
-        core.checkIdle();
-    }
 #endif
     QObject::connect(&core, &CoreHost::readyToExit, &app, [&listener]() {
         listener.flushWindow();
