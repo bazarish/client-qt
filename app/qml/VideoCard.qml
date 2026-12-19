@@ -36,6 +36,7 @@ Rectangle {
     readonly property real aspect: shot.status === Image.Ready && shot.implicitHeight > 0
         ? shot.implicitWidth / shot.implicitHeight : root.kWide
     signal saveRequested()
+    signal saveAsRequested()
     signal refused()
     implicitWidth: Math.min(root.kMaxEdge, root.room, root.kMaxEdge * root.aspect)
     implicitHeight: Math.round(root.implicitWidth / root.aspect)
@@ -105,26 +106,13 @@ Rectangle {
         }
         Icon {
             anchors.centerIn: parent
-            name: root.idle ? "save" : root.loading ? "close" : "play"
+            name: root.idle ? "save" : "play"
             color: "white"
             size: Theme.iconInline * 2
         }
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                if (root.idle) {
-                    root.fetch()
-                } else if (root.loading) {
-                    root.asked = false
-                    root.session.cancelTransfer(root.e2eId)
-                } else {
-                    videoLoader.active = true
-                }
-            }
-        }
     }
     Accessible.role: Accessible.Button
-    Accessible.name: root.idle ? qsTr("Download") : root.loading ? qsTr("Stop") : qsTr("Play")
+    Accessible.name: root.idle ? qsTr("Download") : qsTr("Play")
 
     function refresh() {
         if (!root.session || root.outgoing) {
@@ -176,6 +164,7 @@ Rectangle {
             fetching: root.fetching
             onClosed: videoLoader.active = false
             onSaveRequested: root.saveRequested()
+            onSaveAsRequested: root.saveAsRequested()
             onRefused: root.refused()
         }
         onLoaded: item.open()

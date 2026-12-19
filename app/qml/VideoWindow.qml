@@ -27,8 +27,11 @@ Popup {
     readonly property bool waiting: root.opened && (!root.attached
         || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.StalledMedia
         || player.mediaStatus === MediaPlayer.BufferingMedia)
+    readonly property bool onDisk: root.session !== null && root.path.length > 0 && root.session.fileExists(root.path)
+    readonly property bool downloading: !root.outgoing && root.fetching && !root.stream.whole
     signal refused()
     signal saveRequested()
+    signal saveAsRequested()
     parent: Overlay.overlay
     x: 0
     y: 0
@@ -125,6 +128,16 @@ Popup {
                 implicitHeight: root.kBusySize
                 beam: root.kBeam
             }
+            IconButton {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: Theme.contentInset
+                visible: root.onDisk || (root.stored && root.stream.whole)
+                iconName: root.onDisk ? "folder" : "save"
+                tint: "white"
+                Accessible.name: root.onDisk ? qsTr("Open") : qsTr("Save as")
+                onClicked: root.onDisk ? root.session.showInFolder(root.path) : root.saveAsRequested()
+            }
             Label {
                 anchors.centerIn: parent
                 visible: player.error !== MediaPlayer.NoError
@@ -149,7 +162,9 @@ Popup {
                     title: root.stream.whole ? App.humanBytes(root.size)
                         : App.humanBytes(root.stream.have) + " / " + App.humanBytes(root.size)
                     loading: root.waiting
+                    stoppable: root.downloading
                     onPlayRequested: root.tryPlay()
+                    onStopRequested: root.session.cancelTransfer(root.e2eId)
                 }
                 IconButton {
                     iconName: "close"

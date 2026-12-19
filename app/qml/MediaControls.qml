@@ -15,6 +15,7 @@ RowLayout {
     property bool pending: false
     property string title: ""
     property real shrink: 1
+    property bool stoppable: false
     readonly property bool playing: root.player !== null && root.player.playbackState === MediaPlayer.PlayingState
     readonly property int kMsPerSecond: 1000
     readonly property int kTrackHeight: 4
@@ -25,6 +26,7 @@ RowLayout {
     readonly property int kBeam: 3
     signal playRequested()
     signal cancelRequested()
+    signal stopRequested()
     spacing: 8
 
     Item {
@@ -113,5 +115,12 @@ RowLayout {
                 + Format.minutesSeconds(Math.floor(Math.max(0, root.player.duration) / root.kMsPerSecond))
         color: Theme.text
         font.pixelSize: Theme.fontSmall
+    }
+    IconButton {
+        visible: root.stoppable
+        shrink: root.shrink
+        iconName: "stop"
+        Accessible.name: qsTr("Stop")
+        onClicked: root.stopRequested()
     }
 }

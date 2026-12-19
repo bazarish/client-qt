@@ -1023,6 +1023,7 @@ Item {
                     poster: delegate.posterUrl
                     room: delegate.contentRoom
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
+                    onSaveAsRequested: delegate.saveStoredAs()
                     onRefused: window.showToast(qsTr("The video format does not suit streaming"))
                 }
             }
