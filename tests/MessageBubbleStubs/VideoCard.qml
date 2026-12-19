@@ -20,5 +20,6 @@ Item {
     property string stage
     property real room
     signal saveRequested()
+    signal saveAsRequested()
     signal refused()
 }
