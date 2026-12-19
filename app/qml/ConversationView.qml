@@ -648,6 +648,7 @@ Item {
             }
             ProgressBar {
                 Layout.preferredWidth: seederLine.kQuotaBarWidth
+                Layout.fillWidth: root.narrow
                 Layout.preferredHeight: 4
                 from: 0
                 to: Math.max(1, seederLine.state.quota || 0)
@@ -658,7 +659,7 @@ Item {
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
-                Layout.fillWidth: true
+                Layout.fillWidth: !root.narrow
             }
         }
         Hairline { visible: seederLine.visible }
