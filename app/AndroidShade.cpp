@@ -205,6 +205,16 @@ void AndroidShade::listening()
     QJniObject::callStaticMethod<void>(kShade, "listening", "()V");
 }
 
+void AndroidShade::windowArrived()
+{
+    QJniObject::callStaticMethod<void>(kShade, "windowArrived", "()V");
+}
+
+void AndroidShade::leaveIfAlone()
+{
+    QJniObject::callStaticMethod<void>(kShade, "leaveIfAlone", "()V");
+}
+
 void AndroidShade::stop()
 {
     QJniObject::callStaticMethod<void>(kShade, "stop", "()V");

@@ -91,6 +91,7 @@ signals:
     void chatAllRead(const QString& accountId, const QString& peer);
     void readyToExit();
     void becameIdle();
+    void windowArrived();
     void windowBroken(const QString& reason);
     void languageChosen(const QString& code);
 

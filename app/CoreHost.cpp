@@ -224,6 +224,7 @@ CoreHost::~CoreHost() = default;
 void CoreHost::attachWindow(ChannelEnd& channel)
 {
     windowAttached_ = true;
+    emit windowArrived();
     relay_.attach(channel);
     for (const CoreAccount* const account : sessions_) {
         emit events_.sessionStarted(account->accountId());

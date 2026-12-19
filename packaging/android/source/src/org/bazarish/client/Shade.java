@@ -27,6 +27,7 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
+import android.os.Process;
 import android.os.SystemClock;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
@@ -82,7 +83,7 @@ public final class Shade {
     static String line = "";
     static volatile boolean presenceHidden = false;
     private static boolean listening = false;
-    private static boolean windowAsked = false;
+    private static int windowsAwaited = 0;
     private static final List<ResultReceiver> waiting = new ArrayList<>();
     private static boolean nativesReady = false;
     private static final List<Intent> heldActions = new ArrayList<>();
@@ -98,12 +99,27 @@ public final class Shade {
 
     // A window waits for this before it connects: the core answers once its socket listens.
     static synchronized void whenListening(ResultReceiver receiver) {
-        windowAsked = true;
+        ++windowsAwaited;
         if (listening) {
             receiver.send(0, null);
             return;
         }
         waiting.add(receiver);
+    }
+
+    public static synchronized void windowArrived() {
+        if (windowsAwaited > 0) {
+            --windowsAwaited;
+        }
+    }
+
+    // Under the same lock as a window's ask: an ask either keeps the core or reaches it after the restart.
+    public static synchronized void leaveIfAlone() {
+        if (windowsAwaited > 0) {
+            return;
+        }
+        stop();
+        Process.killProcess(Process.myPid());
     }
 
     public static synchronized void listening() {
@@ -193,7 +209,7 @@ public final class Shade {
             String peer = action.getStringExtra(EXTRA_PEER);
             clearMessage(account, peer);
             markRead(account, peer);
-        } else if (ACTION_BOOT.equals(action.getAction()) && !windowAsked) {
+        } else if (ACTION_BOOT.equals(action.getAction())) {
             startedAlone();
         }
     }
