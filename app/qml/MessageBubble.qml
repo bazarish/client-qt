@@ -1019,8 +1019,6 @@ Item {
                     fetching: model.downloading === true || (model.transferStage || "").length > 0
                     sending: model.outgoing && !model.downloading && (model.transferStage || "").length > 0
                     progress: model.uploadProgress
-                    received: model.downloadReceived
-                    total: model.downloadTotal
                     stage: model.outgoing ? (model.transferStage || "") : ""
                     poster: delegate.posterUrl
                     room: delegate.contentRoom

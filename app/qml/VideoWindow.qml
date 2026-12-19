@@ -146,6 +146,8 @@ Popup {
                     Layout.fillWidth: true
                     player: root.attached ? player : null
                     buffered: root.buffered
+                    title: root.stream.whole ? App.humanBytes(root.size)
+                        : App.humanBytes(root.stream.have) + " / " + App.humanBytes(root.size)
                     loading: root.waiting
                     onPlayRequested: root.tryPlay()
                 }
