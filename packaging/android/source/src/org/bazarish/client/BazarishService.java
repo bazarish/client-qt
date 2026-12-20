@@ -47,6 +47,7 @@ public class BazarishService extends QtServiceBase {
     @Override
     @SuppressWarnings("deprecation")
     public int onStartCommand(Intent intent, int flags, int startId) {
+        Shade.started(startId);
         if (intent == null) {
             return START_NOT_STICKY;
         }

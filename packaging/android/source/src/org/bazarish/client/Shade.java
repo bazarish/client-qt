@@ -83,7 +83,8 @@ public final class Shade {
     static String line = "";
     static volatile boolean presenceHidden = false;
     private static boolean listening = false;
-    private static int windowsAwaited = 0;
+    private static boolean windowAwaited = false;
+    private static int lastStart = 0;
     private static final List<ResultReceiver> waiting = new ArrayList<>();
     private static boolean nativesReady = false;
     private static final List<Intent> heldActions = new ArrayList<>();
@@ -97,9 +98,13 @@ public final class Shade {
 
     private Shade() {}
 
+    static synchronized void started(int startId) {
+        lastStart = startId;
+    }
+
     // A window waits for this before it connects: the core answers once its socket listens.
     static synchronized void whenListening(ResultReceiver receiver) {
-        ++windowsAwaited;
+        windowAwaited = true;
         if (listening) {
             receiver.send(0, null);
             return;
@@ -108,17 +113,15 @@ public final class Shade {
     }
 
     public static synchronized void windowArrived() {
-        if (windowsAwaited > 0) {
-            --windowsAwaited;
-        }
+        windowAwaited = false;
     }
 
-    // Under the same lock as a window's ask: an ask either keeps the core or reaches it after the restart.
+    // The system refuses the stop while a start is on its way here, so no ask dies with this process.
     public static synchronized void leaveIfAlone() {
-        if (windowsAwaited > 0) {
+        if (windowAwaited || !BazarishService.running.get().stopSelfResult(lastStart)) {
             return;
         }
-        stop();
+        app.getSystemService(NotificationManager.class).cancelAll();
         Process.killProcess(Process.myPid());
     }
 
