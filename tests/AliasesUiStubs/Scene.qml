@@ -69,6 +69,7 @@ ApplicationWindow {
             operationsChanged()
         }
         function refreshAliasWallet() { refreshes += 1 }
+        function setAliasesShown(shown) {}
         function checkAliasDeposit(id) { checked = checked.concat([id]) }
         function quoteAliasDeposit(id) {}
         function openAliasDeposit() {}
