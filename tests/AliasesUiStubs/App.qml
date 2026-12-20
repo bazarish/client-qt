@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 QtObject {
     property bool lightTheme: true
+    property var session: null
     property bool mobile: false
     property int keyboardInset: 0
     property bool uiLockEnabled: false

@@ -180,6 +180,7 @@ private:
     void pinMessage(const QString& peer, qint64 localId, bool pinned);
     void rememberReaction(const QString& emoji);
     void rememberEmoji(const QString& emoji);
+    void chooseAliasDeposit(const QString& id);
     void pinChat(const QString& peer, bool pinned);
     void clearChat(const QString& peer, bool forEveryone);
     void setChatTimer(const QString& peer, qint64 seconds);

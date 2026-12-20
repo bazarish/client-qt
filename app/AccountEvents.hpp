@@ -114,6 +114,7 @@ inline constexpr Latch kAccountLatches[] = {
     {"reactionsToFlash"},
     {"recentReactions"},
     {"recentEmoji"},
+    {"aliasDepositChoice"},
     {"servers"},
     {"aliasHoldings"},
     {"aliasWallet"},
@@ -210,6 +211,7 @@ signals:
     void reactionsToFlash(const QStringList& flashing);
     void recentReactions(const QStringList& recent);
     void recentEmoji(const QStringList& recent);
+    void aliasDepositChoice(const QString& id);
     void groupChanged(const QString& peer);
     void memberListChanged(const QString& peer);
     void accountRenamed(const QString& name);

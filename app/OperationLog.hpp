@@ -19,6 +19,7 @@ public:
     void update(const QString& id, const QString& status, const QString& detail = {},
         double progress = kProgressUnknown);
     void setCancelId(const QString& id, const QString& cancelId);
+    void setDetail(const QString& id, const QString& detail);
     void finish(const QString& id, bool ok, const QString& finalStatus);
     void drop(const QString& id);
     bool has(const QString& id) const { return indexOf(id) >= 0; }

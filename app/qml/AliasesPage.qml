@@ -13,6 +13,8 @@ WindowPopup {
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice
     readonly property bool busy: session !== null && session.aliasBusy
     property string query: ""
+    property string fresh: ""
+    readonly property int freshMs: 4000
     readonly property var shown: held.filter(row => root.query.length === 0
         || root.fullName(row).toLowerCase().indexOf(root.query) >= 0)
     margins: Theme.spacing
@@ -39,6 +41,20 @@ WindowPopup {
         id: receiveWindow
         session: root.session
         onTopUpWanted: walletWindow.open()
+        onReceived: alias => {
+            root.query = ""
+            root.fresh = alias
+            freshTimer.restart()
+            const at = root.shown.findIndex(row => row.alias === alias)
+            if (at >= 0) {
+                list.positionViewAtIndex(at, ListView.Contain)
+            }
+        }
+    }
+    Timer {
+        id: freshTimer
+        interval: root.freshMs
+        onTriggered: root.fresh = ""
     }
     AliasWindow { id: aliasWindow; session: root.session }
 
@@ -110,10 +126,8 @@ WindowPopup {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            Label {
-                                text: root.wallet.balanceUsd !== undefined ? qsTr("%1 USD").arg(root.wallet.balanceUsd) : "..."
-                                color: Theme.text
-                                font.pixelSize: Theme.fontLarge
+                            AliasWalletBalance {
+                                session: root.session
                                 Layout.fillWidth: true
                             }
                             MenuButton {
@@ -160,6 +174,7 @@ WindowPopup {
                 TextField {
                     visible: root.held.length > 0
                     Layout.fillWidth: true
+                    Layout.bottomMargin: root.shown.length > 0 ? list.spacing : 0
                     text: root.query
                     placeholderText: qsTr("Search")
                     color: Theme.text
@@ -187,6 +202,8 @@ WindowPopup {
                     implicitHeight: aliasColumn.implicitHeight + 2 * Theme.contentInset
                     radius: 10
                     color: rowHover.hovered ? Theme.surfaceAlt : Theme.surface
+                    border.width: aliasRow.modelData.alias === root.fresh ? 2 : 0
+                    border.color: Theme.selectedMark
                     HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler {
                         onTapped: {

@@ -278,6 +278,12 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
     });
     connect(&events_, &AccountEvents::serverAnswered, this, &SessionController::answerServer);
     connect(&events_, &AccountEvents::catalogFound, this, &SessionController::catalogResult);
+    connect(&events_, &AccountEvents::aliasDepositChoice, this, [this](const QString& id) {
+        if (aliasDepositChoice_ != id) {
+            aliasDepositChoice_ = id;
+            emit aliasDepositChoiceChanged();
+        }
+    });
     connect(&events_, &AccountEvents::recentEmoji, this, [this](const QStringList& recent) {
         recentEmoji_ = recent;
         emit recentEmojiChanged();
@@ -2372,6 +2378,7 @@ void SessionController::chooseAliasDeposit(const QString& id)
     }
     aliasDepositChoice_ = id;
     emit aliasDepositChoiceChanged();
+    emit commands_.chooseAliasDeposit(id);
 }
 
 QString SessionController::aliasDepositXmr(

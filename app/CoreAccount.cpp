@@ -52,6 +52,7 @@ constexpr int kPresenceOrderSettleMs = 2000;
 constexpr qsizetype kBacklogNoticesAtMost = 3;
 constexpr int kCommandTickMs = 200;
 constexpr qint64 kCommandVisibleAfterMs = 400;
+constexpr char kAliasDepositChoiceName[] = "alias-deposit-choice";
 
 const char* commandTitle(const QByteArray& signalName)
 {
@@ -140,6 +141,8 @@ QString loginStageText(const client::FetchStage stage)
         return CoreAccount::tr("Building an address to send from...");
     case client::FetchStage::eReaching:
         return CoreAccount::tr("Reaching the site...");
+    case client::FetchStage::eSending:
+        return CoreAccount::tr("Sending to the site...");
     case client::FetchStage::eWaiting:
         return CoreAccount::tr("Waiting for the site's answer...");
     }
@@ -432,6 +435,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         [this](const QString& id, const QString& kind, const QString& title,
             const QString& status) { log_.begin(id, kind, title, status); });
     connect(worker_, &SessionWorker::opDone, &log_, &OperationLog::finish);
+    connect(worker_, &SessionWorker::opStage, &log_, &OperationLog::setDetail);
     connect(worker_, &SessionWorker::approvalState, &events_, &AccountEvents::approvalState);
     connect(worker_, &SessionWorker::overviewReady, &events_, &AccountEvents::overviewReady);
     connect(worker_, &SessionWorker::overviewFailed, &events_, &AccountEvents::overviewFailed);
@@ -653,6 +657,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::react, this, &CoreAccount::react);
     connect(&commands_, &AccountCommands::pinMessage, this, &CoreAccount::pinMessage);
     connect(&commands_, &AccountCommands::rememberEmoji, this, &CoreAccount::rememberEmoji);
+    connect(&commands_, &AccountCommands::chooseAliasDeposit, this, &CoreAccount::chooseAliasDeposit);
     connect(&commands_, &AccountCommands::pinChat, this, &CoreAccount::pinChat);
     connect(&commands_, &AccountCommands::clearChat, this, &CoreAccount::clearChat);
     connect(&commands_, &AccountCommands::setChatTimer, this, &CoreAccount::setChatTimer);
@@ -939,6 +944,7 @@ void CoreAccount::open(const QString& file, const QString& passphrase, const boo
         recentEmoji_ << entry.toString();
     }
     emit events_.recentEmoji(recentEmoji_);
+    emit events_.aliasDepositChoice(QString::fromStdString(accountDb().text(kAliasDepositChoiceName)));
     loadServers();
     QMetaObject::invokeMethod(
         worker_,
@@ -1381,6 +1387,12 @@ void CoreAccount::onCommandFinished()
     if (commandQueue_.isEmpty()) {
         commandTimer_.stop();
     }
+}
+
+void CoreAccount::chooseAliasDeposit(const QString& id)
+{
+    accountDb().putText(kAliasDepositChoiceName, id.toStdString());
+    emit events_.aliasDepositChoice(id);
 }
 
 }  // namespace bazarish::app

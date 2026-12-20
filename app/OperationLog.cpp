@@ -59,6 +59,16 @@ void OperationLog::update(
     emit changed(row);
 }
 
+void OperationLog::setDetail(const QString& id, const QString& detail)
+{
+    const int at = indexOf(id);
+    if (at < 0 || rows_[at].detail == detail) {
+        return;
+    }
+    rows_[at].detail = detail;
+    emit changed(rows_[at]);
+}
+
 void OperationLog::setCancelId(const QString& id, const QString& cancelId)
 {
     const int at = indexOf(id);

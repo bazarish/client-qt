@@ -32,6 +32,7 @@ WindowPopup {
     readonly property string kTrocadorRef: "NkGyQ90sT4"
     readonly property string kTrocadorLink: "<a href=\"trocador\">Trocador</a>"
     property int nowSecs: 0
+    property string askedState: ""
     property var askedQuote: ({})
     property string quoting: ""
     property bool quoteSeen: false
@@ -81,7 +82,9 @@ WindowPopup {
         if (root.askedQuote[deposit.id] === until) {
             return
         }
-        root.askedQuote[deposit.id] = until
+        const asked = Object.assign({}, root.askedQuote)
+        asked[deposit.id] = until
+        root.askedQuote = asked
         root.quoting = deposit.id
         root.quoteSeen = false
         root.session.quoteAliasDeposit(deposit.id)
@@ -98,12 +101,28 @@ WindowPopup {
         return "monero:" + address + (xmr.length > 0 ? "?tx_amount=" + xmr : "")
     }
 
-    onDepositsChanged: root.refreshQuote()
+    function knowCurrent() {
+        const deposit = root.current
+        if (!root.opened || !root.canAct || deposit === null || deposit.known || deposit.failure !== undefined
+            || root.askedState === deposit.id) {
+            return
+        }
+        root.askedState = deposit.id
+        root.session.checkAliasDeposit(deposit.id)
+    }
+
+    onDepositsChanged: {
+        root.knowCurrent()
+        root.refreshQuote()
+    }
+    onCurrentChanged: root.knowCurrent()
     onAboutToShow: {
         root.askedQuote = ({})
+        root.askedState = ""
     }
     onOpened: {
         root.tick()
+        root.knowCurrent()
         root.refreshQuote()
     }
 
@@ -113,6 +132,7 @@ WindowPopup {
         running: root.opened
         onTriggered: {
             root.tick()
+            root.knowCurrent()
             root.refreshQuote()
         }
     }
@@ -184,10 +204,8 @@ WindowPopup {
                 Layout.fillWidth: true
                 spacing: 8
 
-                Label {
-                    text: root.wallet.balanceUsd !== undefined ? qsTr("%1 USD").arg(root.wallet.balanceUsd) : "..."
-                    color: Theme.text
-                    font.pixelSize: Theme.fontLarge
+                AliasWalletBalance {
+                    session: root.session
                     Layout.fillWidth: true
                 }
                 Hint {
@@ -247,11 +265,12 @@ WindowPopup {
                         }
                         Hint {
                             visible: head.deposit !== null && head.deposit.known && !head.quoted
-                                && root.quoting !== head.deposit.id
+                                && root.quoting !== head.deposit.id && root.askedQuote[head.deposit.id] !== undefined
                             text: qsTr("No fixed rate yet")
                         }
                         AliasBusyNote {
-                            busy: head.deposit !== null && !head.quoted && root.quoting === head.deposit.id
+                            busy: head.deposit !== null && head.deposit.known && !head.quoted
+                                && (root.quoting === head.deposit.id || root.askedQuote[head.deposit.id] === undefined)
                             text: qsTr("Waiting for the registry's XMR/USD rate")
                         }
                         RowLayout {
@@ -284,6 +303,10 @@ WindowPopup {
                             visible: head.deposit !== null && head.deposit.known
                             text: visible ? qsTr("Received: %1 USD").arg(head.deposit.credited) : ""
                             color: visible && parseFloat(head.deposit.credited) > 0 ? Theme.text : Theme.textDim
+                        }
+                        Hint {
+                            visible: head.deposit !== null && head.deposit.known && parseFloat(head.deposit.taken) > 0
+                            text: visible ? qsTr("Credited to the wallet: %1 USD").arg(head.deposit.taken) : ""
                         }
                         RowLayout {
                             visible: head.deposit !== null && !head.deposit.known && head.deposit.failure === undefined
@@ -444,10 +467,6 @@ WindowPopup {
                     }
                 }
             }
-        }
-        AliasSyncNote {
-            Layout.margins: Theme.contentInset
-            Layout.topMargin: 8
         }
     }
 

@@ -74,6 +74,7 @@ signals:
     void react(const QString& peer, const QString& e2eId, const QString& emoji);
     void pinMessage(const QString& peer, qint64 localId, bool pinned);
     void rememberEmoji(const QString& emoji);
+    void chooseAliasDeposit(const QString& id);
     void pinChat(const QString& peer, bool pinned);
     void clearChat(const QString& peer, bool forEveryone);
     void setChatTimer(const QString& peer, qint64 seconds);

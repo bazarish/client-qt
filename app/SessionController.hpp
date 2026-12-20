@@ -147,6 +147,8 @@ class SessionController : public QObject {
     Q_PROPERTY(QVariantList aliasHoldings READ aliasHoldings NOTIFY aliasChanged)
     Q_PROPERTY(QString aliasNote READ aliasNote NOTIFY aliasChanged)
     Q_PROPERTY(bool aliasBusy READ aliasBusy NOTIFY aliasChanged)
+    Q_PROPERTY(QString aliasStage READ aliasStage NOTIFY aliasChanged)
+    Q_PROPERTY(bool aliasWalletChecking READ aliasWalletChecking NOTIFY aliasChanged)
     Q_PROPERTY(QVariantMap aliasWallet READ aliasWallet NOTIFY aliasWalletChanged)
     Q_PROPERTY(QString aliasDepositChoice READ aliasDepositChoice NOTIFY aliasDepositChoiceChanged)
     Q_PROPERTY(int delegationDays READ delegationDays WRITE setDelegationDays
@@ -269,6 +271,8 @@ public:
     QVariantList aliasHoldings() const { return aliasHoldings_; }
     QString aliasNote() const { return aliasNote_; }
     bool aliasBusy() const;
+    QString aliasStage() const { return operations_.runningDetail(kAliasOpKind); }
+    bool aliasWalletChecking() const { return aliasBusy_; }
     int delegationDays() const { return delegationDays_; }
     static int minDelegationDays() { return static_cast<int>(bazarish::kMinDelegationDays); }
     static int maxDelegationDays() { return static_cast<int>(bazarish::kMaxDelegationDays); }

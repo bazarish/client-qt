@@ -10822,6 +10822,72 @@
       "es": "El enlace indica otras direcciones para el servidor de la cuenta:\n%1",
       "zh": "该链接为账户的服务器给出了其他地址：\n%1",
       "ar": "يذكر الرابط عناوين أخرى لخادم الحساب:\n%1"
+    },
+    "Taking an address": {
+      "ru": "Выбор адреса",
+      "es": "Eligiendo una dirección",
+      "zh": "选择地址",
+      "ar": "اختيار عنوان"
+    },
+    "Building tunnels": {
+      "ru": "Построение туннелей",
+      "es": "Construyendo túneles",
+      "zh": "建立隧道",
+      "ar": "بناء الأنفاق"
+    },
+    "Opening a connection": {
+      "ru": "Подключение",
+      "es": "Abriendo la conexión",
+      "zh": "建立连接",
+      "ar": "فتح الاتصال"
+    },
+    "Sending the request": {
+      "ru": "Отправка запроса",
+      "es": "Enviando la solicitud",
+      "zh": "发送请求",
+      "ar": "إرسال الطلب"
+    },
+    "Waiting for the answer": {
+      "ru": "Ожидание ответа",
+      "es": "Esperando la respuesta",
+      "zh": "等待回复",
+      "ar": "انتظار الرد"
+    },
+    "sending the request...": {
+      "ru": "отправка запроса...",
+      "es": "enviando la solicitud...",
+      "zh": "正在发送请求...",
+      "ar": "إرسال الطلب..."
+    },
+    "Sending to the site...": {
+      "ru": "Отправка на сайт...",
+      "es": "Enviando al sitio...",
+      "zh": "正在发送到网站...",
+      "ar": "جارٍ الإرسال إلى الموقع..."
+    },
+    "In the queue": {
+      "ru": "В очереди",
+      "es": "En cola",
+      "zh": "排队中",
+      "ar": "في قائمة الانتظار"
+    },
+    "Credited to the wallet: %1 USD": {
+      "ru": "Зачислено в кошелёк: %1 USD",
+      "es": "Abonado al monedero: %1 USD",
+      "zh": "已存入钱包：%1 USD",
+      "ar": "المضاف إلى المحفظة: ⁦%1⁩ دولار"
+    },
+    "Paid until %1": {
+      "ru": "Оплачено до %1",
+      "es": "Pagado hasta %1",
+      "zh": "已付至 %1",
+      "ar": "مدفوع حتى %1"
+    },
+    "An alias is paid for at most %1 years ahead": {
+      "ru": "Алиас оплачивается не более чем на %1 года вперёд",
+      "es": "Un alias se paga como máximo %1 años por adelantado",
+      "zh": "别名最多可提前支付 %1 年",
+      "ar": "يُدفع الاسم المستعار مقدمًا لمدة %1 سنوات على الأكثر"
     }
   }
 }

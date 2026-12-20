@@ -30,6 +30,7 @@
 #include <bazarish/Devices.hpp>
 #include <bazarish/Errors.hpp>
 #include <bazarish/RegistryChannel.hpp>
+#include <bazarish/RegistryRules.hpp>
 #include <bazarish/RegistryWallet.hpp>
 #include <bazarish/I2p.hpp>
 #include <bazarish/I2pAddress.hpp>
@@ -167,6 +168,23 @@ QVariantMap downloadRow(const bazarish::client::TorrentItem& item, const QString
     };
 }
 
+QString registryStageText(const bazarish::client::FetchStage stage)
+{
+    switch (stage) {
+    case bazarish::client::FetchStage::eTakingDest:
+        return SessionWorker::tr("Taking an address");
+    case bazarish::client::FetchStage::eBuildingDest:
+        return SessionWorker::tr("Building tunnels");
+    case bazarish::client::FetchStage::eReaching:
+        return SessionWorker::tr("Opening a connection");
+    case bazarish::client::FetchStage::eSending:
+        return SessionWorker::tr("Sending the request");
+    case bazarish::client::FetchStage::eWaiting:
+        return SessionWorker::tr("Waiting for the answer");
+    }
+    throw std::logic_error("no words for this registry stage");
+}
+
 QString noteForFetchStage(const bazarish::client::FetchStage stage)
 {
     switch (stage) {
@@ -176,6 +194,8 @@ QString noteForFetchStage(const bazarish::client::FetchStage stage)
         return encodeSystemNote(QT_TR_NOOP("preparing an address..."));
     case bazarish::client::FetchStage::eReaching:
         return encodeSystemNote(QT_TR_NOOP("connecting over I2P..."));
+    case bazarish::client::FetchStage::eSending:
+        return encodeSystemNote(QT_TR_NOOP("sending the request..."));
     case bazarish::client::FetchStage::eWaiting:
         return encodeSystemNote(QT_TR_NOOP("waiting for an answer..."));
     }
@@ -345,8 +365,16 @@ QVariantList aliasHoldingRows(const std::vector<bazarish::client::Session::Alias
         row[QStringLiteral("word")] = QString::fromStdString(holding.word);
         row[QStringLiteral("resolving")] = holding.bound;
         row[QStringLiteral("live")] = holding.bound && holding.live;
-        row[QStringLiteral("term")] = SessionWorker::tr("until %1").arg(
-            QDateTime::fromSecsSinceEpoch(holding.notAfter).date().toString(QStringLiteral("yyyy-MM-dd")));
+        const QString until
+            = QDateTime::fromSecsSinceEpoch(holding.notAfter).date().toString(QStringLiteral("yyyy-MM-dd"));
+        row[QStringLiteral("term")] = SessionWorker::tr("until %1").arg(until);
+        row[QStringLiteral("paidUntil")] = SessionWorker::tr("Paid until %1").arg(until);
+        const bool renewable = bazarish::registry::prepaidWithin(
+            static_cast<std::uint64_t>(holding.notAfter) + kAliasRenewYears * bazarish::registry::kYearSeconds,
+            static_cast<std::uint64_t>(QDateTime::currentSecsSinceEpoch()));
+        row[QStringLiteral("renewRefusal")] = renewable ? QString()
+            : SessionWorker::tr("An alias is paid for at most %1 years ahead")
+                  .arg(bazarish::registry::kMaxPrepaidYears);
         rows << row;
     }
     return rows;
@@ -1898,6 +1926,7 @@ void SessionWorker::drainMailbox()
         resumePendingAdds();
     }
     drainResolvedAdds();
+    emitContacts();
     for (const IncomingMessage& m : messages) {
         if (m.contentType == "avatar") {
             emit avatarReady(QString::fromStdString(m.fromFingerprint),
@@ -1937,7 +1966,6 @@ void SessionWorker::drainMailbox()
         }
         emit messageReceived(m);
     }
-    emitContacts();
     emitOwnStatus();
     emitStories();
     emitDeviceState();
@@ -3122,6 +3150,11 @@ void SessionWorker::runOp(const QString& id, const QString& kind, const QString&
     const QString& status, const std::function<QString()>& work, const FarSide side)
 {
     WorkerOp op(*this, id, kind, title, status);
+    if (side == FarSide::eRegistry) {
+        bazarish::client::tellFetchStages([this, id](const bazarish::client::FetchStage stage) {
+            emit opStage(id, registryStageText(stage));
+        });
+    }
     try {
         op.succeed(work());
     } catch (const std::exception& error) {
@@ -3130,6 +3163,7 @@ void SessionWorker::runOp(const QString& id, const QString& kind, const QString&
         op.fail(reason);
         emit actionFailed(reason);
     }
+    bazarish::client::tellFetchStages(nullptr);
 }
 
 QString SessionWorker::loggedFailureText(const std::exception& error)
@@ -3175,6 +3209,7 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
         const auto checks = aliasDepositChecks_.find(plain.id);
         row[QStringLiteral("checks")] = checks != aliasDepositChecks_.end() ? checks->second : 0;
         row[QStringLiteral("credited")] = usdText(deposit.creditedMicroUsd);
+        row[QStringLiteral("taken")] = usdText(deposit.redeemedMicroUsd);
         row[QStringLiteral("takeable")] = static_cast<qint64>(deposit.takeableUsd);
         row[QStringLiteral("feeUsd")] = static_cast<qint64>(deposit.cellFeeDueUsd);
         row[QStringLiteral("leftoverMicroUsd")]

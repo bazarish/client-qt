@@ -784,6 +784,16 @@ bool OperationListModel::running(const QString& id) const
     return at >= 0 && ops_[at].state == eOpRunning;
 }
 
+QString OperationListModel::runningDetail(const QString& kind) const
+{
+    for (const OperationRow& o : ops_) {
+        if (o.state == eOpRunning && o.kind == kind) {
+            return o.detail;
+        }
+    }
+    return {};
+}
+
 int OperationListModel::runningCount(const QString& kind) const
 {
     int n = 0;

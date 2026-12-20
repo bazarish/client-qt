@@ -240,6 +240,7 @@ signals:
     void opBegin(const QString& opId, const QString& kind, const QString& title,
         const QString& status);
     void opDone(const QString& opId, bool ok, const QString& status);
+    void opStage(const QString& opId, const QString& stage);
     void pairOfferReady(const QString& uri, const QString& code);
     void pairStage(const QString& status, double progress);
     void pairFinished(bool ok, const QString& status);

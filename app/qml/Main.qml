@@ -13,6 +13,18 @@ ApplicationWindow {
     minimumHeight: 480
     title: qsTr("Bazarish")
     color: Theme.bg
+    palette.window: Theme.bg
+    palette.windowText: Theme.text
+    palette.base: Theme.control
+    palette.alternateBase: Theme.surfaceAlt
+    palette.text: Theme.text
+    palette.placeholderText: Theme.textDim
+    palette.button: Theme.control
+    palette.buttonText: Theme.text
+    palette.highlight: Theme.green
+    palette.highlightedText: Theme.accentInk
+    palette.toolTipBase: Theme.surface
+    palette.toolTipText: Theme.text
     LayoutMirroring.enabled: Tr.rightToLeft
     LayoutMirroring.childrenInherit: true
 

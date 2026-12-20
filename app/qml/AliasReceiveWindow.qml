@@ -19,6 +19,7 @@ WindowPopup {
     readonly property bool nameOk: session !== null && typed.length > 0 && session.aliasProblem(typed).length === 0
     readonly property var held: session ? session.aliasHoldings : []
     signal topUpWanted()
+    signal received(string alias)
     hugsContent: true
     margins: Theme.spacing
 
@@ -26,14 +27,17 @@ WindowPopup {
     function holds(name) {
         return root.held.some(row => row.alias === name)
     }
+    onClosed: {
+        root.receivingCode = ""
+        receiveName.text = ""
+        acceptOffer.text = ""
+    }
     onHeldChanged: {
         if (root.taking && root.holds(root.codeFor)) {
             root.taking = false
-            root.receivingCode = ""
-            root.codeFor = ""
-            receiveName.text = ""
-            acceptOffer.text = ""
             root.close()
+            root.received(root.codeFor)
+            root.codeFor = ""
         }
     }
 
@@ -133,7 +137,6 @@ WindowPopup {
                 }
             }
             AliasBusyNote { busy: root.busy }
-            AliasSyncNote { }
         }
     }
 }

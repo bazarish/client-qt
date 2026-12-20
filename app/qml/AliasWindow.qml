@@ -19,17 +19,16 @@ WindowPopup {
     }
     readonly property bool busy: session !== null && session.aliasBusy
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
-    readonly property int kRenewYears: 1
+    readonly property var wallet: session ? session.aliasWallet : ({})
+    readonly property int renewPrice: session && root.alias.length > 0 ? session.aliasPriceUsd(root.alias) : 0
+    property string renewRefusal: ""
     property string offerCode: ""
-    property string offerFor: ""
     hugsContent: true
     margins: Theme.spacing
-    onOpened: {
-        if (root.offerFor !== root.alias) {
-            root.offerCode = ""
-            root.offerFor = ""
-            offerReceiving.text = ""
-        }
+    onClosed: {
+        root.renewRefusal = ""
+        root.offerCode = ""
+        offerReceiving.text = ""
     }
     onHoldingChanged: {
         if (root.opened && root.holding === null) {
@@ -41,9 +40,8 @@ WindowPopup {
         target: root.session
         ignoreUnknownSignals: true
         function onAliasCodeReady(kind, code) {
-            if (kind !== "receive") {
+            if (kind !== "receive" && root.opened) {
                 root.offerCode = code
-                root.offerFor = root.alias
             }
         }
     }
@@ -71,7 +69,7 @@ WindowPopup {
             spacing: 8
 
             Label {
-                text: root.holding ? root.holding.term : ""
+                text: root.holding ? root.holding.paidUntil : ""
                 color: Theme.text
                 Layout.fillWidth: true
             }
@@ -87,15 +85,35 @@ WindowPopup {
                 Toggle {
                     checked: root.holding !== null && root.holding.resolving
                     enabled: root.canAct
-                    onToggled: root.session.setAliasBinding(root.alias, checked)
+                    onToggled: {
+                        bindingNote.follow("alias-binding-" + root.alias)
+                        root.session.setAliasBinding(root.alias, checked)
+                    }
                 }
             }
+            AliasBusyNote { id: bindingNote }
             MenuButton {
                 Layout.fillWidth: true
                 text: qsTr("Renew for a year")
-                enabled: root.canAct
-                onClicked: root.session.renewAlias(root.alias)
+                enabled: root.canAct && !renewNote.opRunning && root.renewPrice > 0
+                    && root.wallet.balanceUsd !== undefined && root.wallet.balanceUsd >= root.renewPrice
+                onClicked: {
+                    root.renewRefusal = root.holding.renewRefusal
+                    if (root.renewRefusal.length === 0) {
+                        renewNote.follow("alias-renew-" + root.alias)
+                        root.session.renewAlias(root.alias)
+                    }
+                }
             }
+            Label {
+                visible: root.renewRefusal.length > 0
+                text: root.renewRefusal
+                color: Theme.danger
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            AliasBusyNote { id: renewNote }
 
             Hairline { Layout.topMargin: 8 }
             Label {
@@ -117,11 +135,16 @@ WindowPopup {
                 danger: true
                 text: qsTr("Make an offer code")
                 enabled: root.canAct && offerReceiving.displayText.trim().length > 0
-                onClicked: root.session.offerAlias(root.alias, offerReceiving.displayText)
+                onClicked: {
+                    offerNote.follow("alias-offer-" + root.alias)
+                    root.session.offerAlias(root.alias, offerReceiving.displayText)
+                }
             }
             AliasCodeBox { code: root.offerCode }
-            AliasBusyNote { busy: root.busy }
-            AliasSyncNote { }
+            AliasBusyNote {
+                id: offerNote
+                busy: root.session !== null && root.session.aliasWalletChecking
+            }
         }
     }
 }

@@ -19,7 +19,8 @@ ApplicationWindow {
         const rows = []
         for (let i = 0; i < kAliases; ++i) {
             rows.push({ alias: "name" + i, word: i % 2 === 0 ? "" : "word", term: "until 2027-12-09",
-                resolving: i % 3 === 0 })
+                paidUntil: "Paid until 2027-12-09", resolving: i % 3 === 0,
+                renewRefusal: i === 1 ? "An alias is paid for at most 2 years ahead" : "" })
         }
         return rows
     }
@@ -60,6 +61,8 @@ ApplicationWindow {
         property string returnedGift: ""
         property string removedDeposit: ""
         property string aliasDepositChoice: ""
+        property string aliasStage: ""
+        property bool aliasWalletChecking: false
         property var runningOps: []
         signal aliasCodeReady(string kind, string code)
         signal operationsChanged()
@@ -78,11 +81,15 @@ ApplicationWindow {
         function aliasProblem(name) { return "" }
         function aliasPriceUsd(name) { return 5 }
         function buyAlias(name, years) {}
-        function renewAlias(alias) {}
+        property string renewed: ""
+        function renewAlias(alias) { renewed = alias }
         function setAliasBinding(alias, on) {}
         function makeAliasReceivingCode(name) {}
         function offerAlias(alias, code) {}
-        function acceptAlias(name, code) {}
+        function acceptAlias(name, code) {
+            aliasHoldings = [{ alias: name, word: "", term: "until 2027-12-09", paidUntil: "Paid until 2027-12-09",
+                resolving: false, renewRefusal: "" }].concat(aliasHoldings)
+        }
         function giveAliasTokens(usd) {
             givenUsd = usd
             const now = Math.floor(Date.now() / kMsPerSecond)
@@ -103,4 +110,5 @@ ApplicationWindow {
         }
     }
     AliasesPage { objectName: "aliases"; session: session }
+    Component.onCompleted: App.session = session
 }

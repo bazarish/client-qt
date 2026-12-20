@@ -209,6 +209,13 @@ try {
     CHECK(madeAtTop > 0 && madeAtTop < kMostRowsMade);
     CHECK(rowShows(aliasList, QStringLiteral("alias"), QStringLiteral("name0")));
     checkRowsInset(aliasList, inset);
+    {
+        QQuickItem* const search = itemWith(contentOf(page), "placeholderText", QStringLiteral("Search"));
+        const QRectF field = search->mapRectToItem(aliasList, QRectF(0, 0, search->width(), search->height()));
+        QQuickItem* const firstRow = rowsOf(aliasList).first();
+        const QRectF row = firstRow->mapRectToItem(aliasList, QRectF(0, 0, firstRow->width(), firstRow->height()));
+        CHECK(row.top() - field.bottom() >= aliasList->property("spacing").toReal() - kPixelSlack);
+    }
     shoot(window, QStringLiteral("1-aliases-top"));
 
     toEnd(aliasList);
@@ -229,6 +236,14 @@ try {
     QTest::qWait(kSettleMs);
     CHECK(showsText(contentOf(wallet), QStringLiteral("Send exactly 0.028851702 XMR to get 10 USD")));
     CHECK(showsText(contentOf(wallet), QStringLiteral("Deposits: 300")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("90 USD")));
+    CHECK(session->setProperty("aliasWalletChecking", true));
+    QTest::qWait(kSettleMs);
+    CHECK(!showsText(contentOf(wallet), QStringLiteral("90 USD")));
+    shoot(window, QStringLiteral("4b-wallet-checking"));
+    CHECK(session->setProperty("aliasWalletChecking", false));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(wallet), QStringLiteral("90 USD")));
     CHECK(showsText(contentOf(wallet), QStringLiteral("At most 10 deposits")));
     CHECK(session->property("checked").toStringList().isEmpty());
     const QString trocadorText = QStringLiteral("Pay with another cryptocurrency via <a href=\"trocador\">Trocador</a>");
@@ -316,6 +331,7 @@ try {
     QVariantMap paid = paidRows.at(0).toMap();
     paid.remove(QStringLiteral("quoteUntil"));
     paid[QStringLiteral("credited")] = QStringLiteral("20.00");
+    paid[QStringLiteral("taken")] = QStringLiteral("10.00");
     paid[QStringLiteral("takeable")] = 10;
     paid[QStringLiteral("feeUsd")] = 10;
     paidRows[0] = paid;
@@ -328,6 +344,7 @@ try {
     CHECK(showsText(contentOf(wallet), QStringLiteral("Waiting for the registry's XMR/USD rate")));
     CHECK(!showsText(contentOf(wallet), QStringLiteral("No fixed rate yet")));
     CHECK(showsText(contentOf(wallet), QStringLiteral("Less a one-time 10 USD for the wallet storage")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Credited to the wallet: 10.00 USD")));
     QQuickItem* const takeButton = itemWith(contentOf(wallet), "text", QStringLiteral("Take 10 USD into the wallet"));
     CHECK(takeButton->isEnabled());
     CHECK(QMetaObject::invokeMethod(takeButton, "clicked"));
@@ -342,6 +359,11 @@ try {
     QTest::qWait(kSettleMs);
     CHECK(showsText(contentOf(wallet), QStringLiteral("No fixed rate yet")));
     CHECK(showsText(contentOf(wallet), QStringLiteral("Creating the wallet storage and taking the deposit")));
+    CHECK(session->setProperty("aliasStage", QStringLiteral("Building tunnels")));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Building tunnels")));
+    shoot(window, QStringLiteral("5f-deposit-stage"));
+    CHECK(session->setProperty("aliasStage", QString()));
     CHECK(QMetaObject::invokeMethod(session, "setRunningOps", Q_ARG(QVariant, QStringList())));
     QTest::qWait(kSettleMs);
     CHECK(!showsText(contentOf(wallet), QStringLiteral("Creating the wallet storage and taking the deposit")));
@@ -396,6 +418,113 @@ try {
 
     CHECK(QMetaObject::invokeMethod(wallet, "close"));
     QTest::qWait(kSettleMs);
+
+    {
+        QObject* const one = popupOf(page, "AliasWindow");
+        CHECK(one->setProperty("alias", QStringLiteral("name1")));
+        CHECK(QMetaObject::invokeMethod(one, "open"));
+        QTest::qWait(kSettleMs);
+        CHECK(showsText(contentOf(one), QStringLiteral("Paid until 2027-12-09")));
+        QQuickItem* const renew = itemWith(contentOf(one), "text", QStringLiteral("Renew for a year"));
+        CHECK(renew->isEnabled());
+        CHECK(QMetaObject::invokeMethod(renew, "clicked"));
+        QTest::qWait(kSettleMs);
+        CHECK(showsText(contentOf(one), QStringLiteral("An alias is paid for at most 2 years ahead")));
+        CHECK(session->property("renewed").toString().isEmpty());
+        shoot(window, QStringLiteral("11-renew-too-far"));
+        CHECK(QMetaObject::invokeMethod(one, "close"));
+        QTest::qWait(kSettleMs);
+
+        CHECK(one->setProperty("alias", QStringLiteral("name0")));
+        CHECK(QMetaObject::invokeMethod(one, "open"));
+        QTest::qWait(kSettleMs);
+        CHECK(!showsText(contentOf(one), QStringLiteral("An alias is paid for at most 2 years ahead")));
+        CHECK(QMetaObject::invokeMethod(renew, "clicked"));
+        QTest::qWait(kSettleMs);
+        CHECK(session->property("renewed").toString() == QStringLiteral("name0"));
+        CHECK(!renew->isEnabled());
+        QQuickItem* const queued = itemWith(contentOf(one), "text", QStringLiteral("In the queue"));
+        const QRectF renewRect = renew->mapRectToScene(QRectF(0, 0, renew->width(), renew->height()));
+        const QRectF noteRect = queued->mapRectToScene(QRectF(0, 0, queued->width(), queued->height()));
+        QQuickItem* const offer = itemWith(contentOf(one), "text", QStringLiteral("Make an offer code"));
+        const QRectF offerRect = offer->mapRectToScene(QRectF(0, 0, offer->width(), offer->height()));
+        CHECK(noteRect.top() >= renewRect.bottom() && noteRect.bottom() <= offerRect.top());
+        shoot(window, QStringLiteral("11a-renew-queued"));
+        CHECK(QMetaObject::invokeMethod(session, "setRunningOps", Q_ARG(QVariant, QStringList{QStringLiteral("alias-renew-name0")})));
+        CHECK(QMetaObject::invokeMethod(session, "setRunningOps", Q_ARG(QVariant, QStringList())));
+        QTest::qWait(kSettleMs);
+        CHECK(renew->isEnabled());
+
+        const QVariantMap richWallet = session->property("aliasWallet").toMap();
+        QVariantMap poorWallet = richWallet;
+        poorWallet[QStringLiteral("balanceUsd")] = 1;
+        CHECK(session->setProperty("aliasWallet", poorWallet));
+        QTest::qWait(kSettleMs);
+        CHECK(!renew->isEnabled());
+        CHECK(session->setProperty("aliasWallet", richWallet));
+        QObject* const offerField = itemWith(contentOf(one), "label", QStringLiteral("Receiving code"));
+        CHECK(offerField->setProperty("text", QStringLiteral("typed")));
+        CHECK(QMetaObject::invokeMethod(one, "close"));
+        QTest::qWait(kSettleMs);
+        CHECK(QMetaObject::invokeMethod(one, "open"));
+        QTest::qWait(kSettleMs);
+        CHECK(offerField->property("text").toString().isEmpty());
+        CHECK(QMetaObject::invokeMethod(one, "close"));
+        QTest::qWait(kSettleMs);
+    }
+
+    {
+        QObject* const receive = popupOf(page, "AliasReceiveWindow");
+        CHECK(QMetaObject::invokeMethod(receive, "open"));
+        QTest::qWait(kSettleMs);
+        QObject* const nameField = itemWith(contentOf(receive), "label", QStringLiteral("Alias to receive"));
+        QObject* const offerField = itemWith(contentOf(receive), "label", QStringLiteral("Offer code"));
+        CHECK(nameField->setProperty("text", QStringLiteral("stale")));
+        CHECK(QMetaObject::invokeMethod(receive, "close"));
+        QTest::qWait(kSettleMs);
+        CHECK(QMetaObject::invokeMethod(receive, "open"));
+        QTest::qWait(kSettleMs);
+        CHECK(nameField->property("text").toString().isEmpty());
+        CHECK(nameField->setProperty("text", QStringLiteral("gift")));
+        CHECK(offerField->setProperty("text", QStringLiteral("offer")));
+        QTest::qWait(kSettleMs);
+        CHECK(QMetaObject::invokeMethod(itemWith(contentOf(receive), "text", QStringLiteral("Take the alias")), "clicked"));
+        QTest::qWait(kSettleMs);
+        CHECK(!receive->property("opened").toBool());
+        CHECK(page->property("fresh").toString() == QStringLiteral("gift"));
+        CHECK(rowShows(aliasList, QStringLiteral("alias"), QStringLiteral("gift")));
+        shoot(window, QStringLiteral("12-received-fresh"));
+    }
+
+    {
+        QObject* const buy = popupOf(page, "AliasBuyWindow");
+        CHECK(QMetaObject::invokeMethod(buy, "open"));
+        QTest::qWait(kSettleMs);
+        CHECK(itemWith(contentOf(buy), "label", QStringLiteral("Alias, with a word after a dash if wanted"))
+                  ->setProperty("text", QStringLiteral("fresh")));
+        QTest::qWait(kSettleMs);
+        QQuickItem* const buyButton = itemWith(contentOf(buy), "text", QStringLiteral("Buy for one year"));
+        CHECK(buyButton->isEnabled());
+        CHECK(QMetaObject::invokeMethod(buyButton, "clicked"));
+        QTest::qWait(kSettleMs);
+        CHECK(!buyButton->isEnabled());
+        CHECK(showsText(contentOf(buy), QStringLiteral("In the queue")));
+        shoot(window, QStringLiteral("10-buy-queued"));
+        CHECK(QMetaObject::invokeMethod(session, "setRunningOps", Q_ARG(QVariant, QStringList{QStringLiteral("alias-buy-fresh")})));
+        QTest::qWait(kSettleMs);
+        CHECK(showsText(contentOf(buy), QStringLiteral("Waiting for the registry")));
+        CHECK(session->setProperty("aliasStage", QStringLiteral("Sending the request")));
+        QTest::qWait(kSettleMs);
+        CHECK(showsText(contentOf(buy), QStringLiteral("Sending the request")));
+        shoot(window, QStringLiteral("10a-buy-stage"));
+        CHECK(session->setProperty("aliasStage", QString()));
+        CHECK(QMetaObject::invokeMethod(session, "setRunningOps", Q_ARG(QVariant, QStringList())));
+        QTest::qWait(kSettleMs);
+        CHECK(!showsText(contentOf(buy), QStringLiteral("Waiting for the registry")));
+        CHECK(buyButton->isEnabled());
+        CHECK(QMetaObject::invokeMethod(buy, "close"));
+        QTest::qWait(kSettleMs);
+    }
 
     CHECK(session->setProperty("aliasWallet",
         QVariantMap{{QStringLiteral("balanceUsd"), 0}, {QStringLiteral("ready"), false},

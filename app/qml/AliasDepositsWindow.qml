@@ -47,9 +47,6 @@ WindowPopup {
     function choose(deposit) {
         if (deposit.id !== root.currentId) {
             root.session.chooseAliasDeposit(deposit.id)
-            if (!deposit.known) {
-                root.askState(deposit)
-            }
         }
         root.close()
     }
@@ -197,6 +194,13 @@ WindowPopup {
                         Label {
                             visible: depositRow.modelData.known
                             text: visible ? qsTr("Received: %1 USD").arg(depositRow.modelData.credited) : ""
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            visible: depositRow.modelData.known && parseFloat(depositRow.modelData.taken) > 0
+                            text: visible ? qsTr("Credited to the wallet: %1 USD").arg(depositRow.modelData.taken) : ""
                             color: Theme.textDim
                             font.pixelSize: Theme.fontSmall
                             Layout.fillWidth: true

@@ -73,15 +73,18 @@ WindowPopup {
                 Layout.fillWidth: true
                 primary: true
                 text: qsTr("Buy for one year")
-                enabled: root.canAct && root.price > 0 && root.wallet.balanceUsd !== undefined
+                enabled: root.canAct && !buyNote.opRunning && root.price > 0 && root.wallet.balanceUsd !== undefined
                     && root.wallet.balanceUsd >= root.price
                 onClicked: {
                     root.buying = root.typed.toLowerCase()
+                    buyNote.follow("alias-buy-" + buyName.displayText.trim())
                     root.session.buyAlias(buyName.displayText, root.kBuyYears)
                 }
             }
-            AliasBusyNote { busy: root.busy }
-            AliasSyncNote { }
+            AliasBusyNote {
+                id: buyNote
+                busy: root.busy
+            }
         }
     }
 }

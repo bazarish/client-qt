@@ -433,6 +433,7 @@ if(Qt6_FOUND)
             app/qml/AliasCodeBox.qml
             app/qml/AliasSyncNote.qml
             app/qml/AliasBusyNote.qml
+            app/qml/AliasWalletBalance.qml
             app/qml/AliasDepositState.qml
             app/qml/SignWithKeySheet.qml
             app/qml/ContactInfo.qml
