@@ -261,6 +261,38 @@ try {
         }
         expect(takeWarnings() == 0, "an album draws without a warning");
     }
+    for (const QString& type : {QStringLiteral("image"), QStringLiteral("video")}) {
+        QVector<StoredMessage> single = rowsFrom(kFirstChat, kShortRows);
+        single.last().type = type;
+        single.last().text = QStringLiteral("the caption");
+        single.last().attName = type == QStringLiteral("image") ? QStringLiteral("one.jpg") : QStringLiteral("clip.mp4");
+        single.last().attSize = kClipBytes;
+        rows.setMessages(single, {ViewLanding::eEnd, 0});
+        QTest::qWait(kSettleMs);
+        qreal mediaTop = -1;
+        qreal textTop = -1;
+        std::function<void(QQuickItem*)> walk = [&](QQuickItem* const item) {
+            const bool shown = item->isVisible() && item->height() > 0;
+            const bool media = item->objectName() == QStringLiteral("videoCard")
+                || item->property("reason").toString() == QStringLiteral("Broken picture");
+            if (shown && media && mediaTop < 0) {
+                mediaTop = item->mapToScene({}).y();
+            }
+            if (shown && textTop < 0 && item->property("text").toString().contains(QStringLiteral("the caption"))) {
+                textTop = item->mapToScene({}).y();
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                walk(child);
+            }
+        };
+        walk(list->property("contentItem").value<QQuickItem*>());
+        expect(mediaTop >= 0 && textTop > mediaTop, "a single picture or video draws above its text");
+        const QString singleShots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+        if (!singleShots.isEmpty()) {
+            expect(view.grabWindow().save(singleShots + QStringLiteral("/6-single-") + type + QStringLiteral(".png")),
+                "the single media bubble is shot");
+        }
+    }
 
     {
         QVector<StoredMessage> pinned = rowsFrom(kFirstChat, kShortRows);
