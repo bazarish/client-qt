@@ -130,24 +130,27 @@ Item {
                 window.showToast(qsTr("The account already uses this server"))
                 return
             }
-            root.session.connectServer(facades, info.serverFp, reseeds)
+            serverMoveDialog.sameServer = true
+            serverMoveDialog.addresses = facades
+            serverMoveDialog.reseeds = root.session.configuredReseeds
+            serverMoveDialog.ask(info.serverFp)
             return
         }
         if (!root.session.primaryDevice) {
             window.showToast(qsTr("Only the primary device changes the account's server"))
             return
         }
-        serverMoveDialog.facades = facades
+        serverMoveDialog.sameServer = false
+        serverMoveDialog.addresses = facades
         serverMoveDialog.reseeds = reseeds
         serverMoveDialog.ask(info.serverFp)
     }
 
     ServerMoveDialog {
         id: serverMoveDialog
-        property var facades: []
         property var reseeds: []
         parent: Overlay.overlay
-        onConfirmed: root.session.connectServer(facades, fingerprint, reseeds)
+        onConfirmed: root.session.connectServer(addresses, fingerprint, reseeds)
     }
 
     Component {

@@ -10810,6 +10810,18 @@
       "es": "El contenido no está cifrado, el seeder puede leerlo",
       "zh": "内容未加密，做种者可以读取",
       "ar": "المحتوى غير مشفّر ويستطيع الباذر قراءته"
+    },
+    "Change the server's addresses?": {
+      "ru": "Сменить адреса сервера?",
+      "es": "¿Cambiar las direcciones del servidor?",
+      "zh": "更改服务器地址？",
+      "ar": "أتريد تغيير عناوين الخادم؟"
+    },
+    "The link names other addresses for the account's server:\n%1": {
+      "ru": "В ссылке указаны другие адреса сервера аккаунта:\n%1",
+      "es": "El enlace indica otras direcciones para el servidor de la cuenta:\n%1",
+      "zh": "该链接为账户的服务器给出了其他地址：\n%1",
+      "ar": "يذكر الرابط عناوين أخرى لخادم الحساب:\n%1"
     }
   }
 }
