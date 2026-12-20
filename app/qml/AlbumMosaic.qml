@@ -5,17 +5,16 @@ import Bazarish
 
 ColumnLayout {
     id: root
-    property var session: null
-    property var pictures: []
+    property var items: []
     property real room: 0
-    signal pictureRequested(var item)
+    property Component tile
 
     readonly property int kWideRow: 3
     readonly property int kGap: 2
     readonly property real kSingleAspect: 0.75
 
     readonly property var rows: {
-        const n = root.pictures.length
+        const n = root.items.length
         if (n <= 2) {
             return n === 0 ? [] : [n]
         }
@@ -55,32 +54,14 @@ ColumnLayout {
             spacing: root.kGap
             Repeater {
                 model: band.count
-                delegate: Rectangle {
+                delegate: Loader {
                     id: tile
                     required property int index
-                    readonly property var item: root.pictures[band.first + tile.index]
+                    readonly property var entry: root.items[band.first + tile.index]
                     Layout.preferredWidth: band.side
-                    Layout.preferredHeight: root.pictures.length === 1
+                    Layout.preferredHeight: root.items.length === 1
                         ? Math.round(band.side * root.kSingleAspect) : band.side
-                    radius: Theme.radiusSmall
-                    color: Theme.deep
-                    clip: true
-                    Image {
-                        anchors.fill: parent
-                        visible: tile.item.hasPicture && status === Image.Ready
-                        source: tile.item.hasPicture
-                            ? "image://picture/" + tile.item.e2eId + "?v=" + tile.item.pictureVersion : ""
-                        asynchronous: true
-                        fillMode: Image.PreserveAspectCrop
-                        sourceSize.width: band.side * 2
-                        onStatusChanged: {
-                            if (status === Image.Error && root.session) {
-                                root.session.refillPicture(tile.item.e2eId)
-                            }
-                        }
-                    }
-                    TapHandler { onTapped: root.pictureRequested(tile.item) }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    sourceComponent: root.tile
                 }
             }
         }

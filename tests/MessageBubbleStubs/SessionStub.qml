@@ -4,7 +4,7 @@ import QtQuick
 QtObject {
     property string accountId: "account"
     property var downloadIds: []
-    function playableKind(name) { return "" }
+    function playableKind(name) { return name.endsWith(".mp4") ? "video" : "" }
     function fileKeyed(id) { return false }
     function fileInStore(id, outgoing, device, localPath) { return false }
     property string picture: ""

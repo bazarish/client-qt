@@ -44,6 +44,7 @@ constexpr qint64 kThirdChat = 201;
 constexpr qint64 kLandingRow = 5;
 constexpr int kLongEvery = 3;
 constexpr int kLongWords = 30;
+constexpr qint64 kClipBytes = 4200000;
 
 const QStringList kRealFiles = {QStringLiteral("ConversationView.qml"),
     QStringLiteral("MessageBubble.qml"), QStringLiteral("AttachmentRow.qml"), QStringLiteral("SeedRate.qml"),
@@ -217,23 +218,47 @@ try {
         file.type = QStringLiteral("file");
         file.attName = QStringLiteral("notes.txt");
         file.attSize = 12;
-        album << second << file;
+        StoredMessage clip = file;
+        clip.id += 1;
+        clip.orderKey += 1;
+        clip.e2eId = QStringLiteral("e2e-clip");
+        clip.attName = QStringLiteral("trip.mp4");
+        clip.attSize = kClipBytes;
+        album << second << file << clip;
         rows.setMessages(album, {ViewLanding::eEnd, 0});
         QTest::qWait(kSettleMs);
-        bool fileShown = false;
+        QMap<QString, qreal> topOf;
         std::function<void(QQuickItem*)> walk = [&](QQuickItem* const item) {
             const QVariant entry = item->property("entry");
-            if (entry.isValid()
-                && entry.toMap().value(QStringLiteral("attName")).toString() == file.attName
-                && item->isVisible() && item->height() > 0) {
-                fileShown = true;
+            const QString name = entry.toMap().value(QStringLiteral("attName")).toString();
+            const bool shown = item->isVisible() && item->height() > 0;
+            if (shown && entry.isValid() && !name.isEmpty() && !topOf.contains(name)) {
+                topOf.insert(name, item->mapToScene({}).y());
+            }
+            if (shown && item->objectName() == QStringLiteral("videoCard")) {
+                topOf.insert(QStringLiteral("card"), item->mapToScene({}).y());
+            }
+            if (shown && item->property("text").toString().contains(QStringLiteral("the post"))
+                && !topOf.contains(QStringLiteral("text"))) {
+                topOf.insert(QStringLiteral("text"), item->mapToScene({}).y());
             }
             for (QQuickItem* const child : item->childItems()) {
                 walk(child);
             }
         };
         walk(list->property("contentItem").value<QQuickItem*>());
-        expect(fileShown, "an album draws its file below the pictures");
+        const QStringList order{QStringLiteral("one.jpg"), QStringLiteral("card"), QStringLiteral("text"),
+            file.attName};
+        bool ordered = true;
+        for (qsizetype at = 0; at < order.size(); ++at) {
+            ordered = ordered && topOf.contains(order[at])
+                && (at == 0 || topOf.value(order[at - 1]) < topOf.value(order[at]));
+        }
+        expect(ordered, "an album draws pictures, then video cards, then its text, then its files");
+        const QString albumShots = qEnvironmentVariable("BAZARISH_SHOT_DIR");
+        if (!albumShots.isEmpty()) {
+            expect(view.grabWindow().save(albumShots + QStringLiteral("/6-album-bubble.png")), "the album bubble is shot");
+        }
         expect(takeWarnings() == 0, "an album draws without a warning");
     }
 

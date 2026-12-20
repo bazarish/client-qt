@@ -347,7 +347,7 @@ QVariantList ConversationModel::albumItems(const qint64 leader) const
             {QStringLiteral("attSize"), m.attSize}, {QStringLiteral("attMime"), m.attMime},
             {QStringLiteral("hasPicture"), m.hasPicture},
             {QStringLiteral("carried"), carries(m)},
-            {QStringLiteral("savedPath"), m.savedPath},
+            {QStringLiteral("savedPath"), m.savedPath}, {QStringLiteral("localPath"), m.outgoing ? m.attSrcPath : m.savedPath},
             {QStringLiteral("pictureVersion"), pictureVersions_.value(m.e2eId)},
             {QStringLiteral("uploadProgress"), live.uploadProgress},
             {QStringLiteral("downloading"), live.downloading},

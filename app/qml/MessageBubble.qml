@@ -100,6 +100,10 @@ Item {
     readonly property bool isAlbum: delegate.albumItems.length > 1
     readonly property var albumPictures: delegate.albumItems.filter((item) => item.type === "image")
     readonly property var albumFiles: delegate.albumItems.filter((item) => item.type === "file")
+    readonly property var albumVideos: delegate.albumFiles.filter((item) => delegate.session !== null
+        && delegate.session.playableKind(item.attName) === "video")
+    readonly property var albumOthers: delegate.albumFiles.filter((item) => delegate.albumVideos.indexOf(item) < 0)
+    readonly property int kAlbumGap: 6
     readonly property bool isSeed: model.type === "seed"
     readonly property var ownEntry: ({ msgId: model.msgId, e2eId: model.e2eId, type: model.type,
         seeder: model.seeder,
@@ -109,10 +113,10 @@ Item {
         downloading: model.downloading, downloadReceived: model.downloadReceived,
         downloadTotal: model.downloadTotal, downloadError: model.downloadError,
         transferStage: model.transferStage, seedState: model.seedState })
-    function saveStoredAs() {
-        mediaSaveDialog.currentFile = delegate.session.defaultSaveUrl(model.attName)
-        mediaSaveDialog.e2eId = model.e2eId
-        mediaSaveDialog.size = model.attSize
+    function saveStoredAs(entry) {
+        mediaSaveDialog.currentFile = delegate.session.defaultSaveUrl(entry.attName)
+        mediaSaveDialog.e2eId = entry.e2eId
+        mediaSaveDialog.size = entry.attSize
         mediaSaveDialog.open()
     }
     function saveAttachment(entry) {
@@ -527,8 +531,8 @@ Item {
     }
     function onTappablePart(scene) {
         const parts = [replyQuote, preview, voiceTrack, resendLink, videoBlock, playerBlock]
-        if (albumBlock.item !== null) {
-            parts.push(albumBlock.item.mosaic)
+        if (albumMedia.item !== null) {
+            parts.push(albumMedia.item.pictures, albumMedia.item.videos)
         }
         for (let i = 0; i < reactionChips.count; ++i) {
             parts.push(reactionChips.itemAt(i))
@@ -859,6 +863,169 @@ Item {
                 }
             }
 
+            Loader {
+                id: videoBlock
+                active: delegate.isMedia || delegate.fileVideo
+                visible: active
+                sourceComponent: VideoCard {
+                    session: delegate.session
+                    e2eId: model.e2eId
+                    name: model.attName
+                    size: model.attSize
+                    stored: delegate.isMedia || delegate.fileStored
+                    path: model.localPath || ""
+                    peer: delegate.session ? delegate.session.activePeer : ""
+                    outgoing: model.outgoing
+                    fetching: model.downloading === true || (model.transferStage || "").length > 0
+                    sending: model.outgoing && !model.downloading && (model.transferStage || "").length > 0
+                    progress: model.uploadProgress
+                    stage: model.outgoing ? (model.transferStage || "") : ""
+                    poster: delegate.posterUrl
+                    room: delegate.contentRoom
+                    onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
+                    onSaveAsRequested: delegate.saveStoredAs(delegate.ownEntry)
+                    onRefused: window.showToast(qsTr("The video format does not suit streaming"))
+                }
+            }
+
+            ColumnLayout {
+                visible: delegate.isMedia
+                spacing: 0
+                Label {
+                    text: model.attName
+                    color: Theme.text
+                    font.weight: Font.Medium
+                    elide: Text.ElideMiddle
+                    Layout.maximumWidth: delegate.contentRoom
+                }
+                Label {
+                    text: App.humanBytes(model.attSize)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+            }
+
+            ColumnLayout {
+                visible: delegate.isPicture && !delegate.isAlbum
+                Layout.fillWidth: true
+                spacing: 2
+
+                Rectangle {
+                    visible: model.hasPicture && preview.status !== Image.Ready
+                        && preview.status !== Image.Error
+                    Layout.preferredWidth: Math.min(preview.maxEdge, delegate.contentRoom)
+                    Layout.preferredHeight: Math.round(Layout.preferredWidth * 0.6)
+                    radius: Theme.radiusSmall
+                    color: Theme.deep
+                    border.color: Theme.border
+                }
+
+                Image {
+                    id: preview
+                    visible: model.hasPicture && status === Image.Ready
+                    source: delegate.pictureUrl
+                    asynchronous: true
+                    onStatusChanged: {
+                        if (status === Image.Error) {
+                            delegate.session.refillPicture(model.e2eId)
+                        }
+                    }
+                    fillMode: Image.PreserveAspectFit
+                    readonly property int maxEdge: 320
+                    readonly property real fit: implicitWidth > 0 && implicitHeight > 0
+                        ? Math.min(1, maxEdge / implicitWidth, maxEdge / implicitHeight,
+                            delegate.contentRoom / implicitWidth)
+                        : 0
+                    Layout.preferredWidth: implicitWidth * fit
+                    Layout.preferredHeight: implicitHeight * fit
+                    sourceSize.width: maxEdge * 2
+                    TapHandler {
+                        onTapped: delegate.imageRequested(delegate.pictureUrl,
+                            model.e2eId, model.attName)
+                    }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                }
+
+                CopyableError {
+                    visible: delegate.pictureBroken || preview.status === Image.Error
+                    reason: qsTr("Broken picture")
+                    session: delegate.session
+                }
+
+            }
+
+            Loader {
+                id: albumMedia
+                active: delegate.isAlbum && (delegate.albumPictures.length > 0 || delegate.albumVideos.length > 0)
+                visible: active
+                Layout.fillWidth: true
+                sourceComponent: ColumnLayout {
+                    property alias pictures: pictureMosaic
+                    property alias videos: videoMosaic
+                    spacing: delegate.kAlbumGap
+                    AlbumMosaic {
+                        id: pictureMosaic
+                        visible: delegate.albumPictures.length > 0
+                        Layout.fillWidth: true
+                        items: delegate.albumPictures
+                        room: delegate.contentRoom
+                        tile: Rectangle {
+                            readonly property var entry: parent.entry
+                            radius: Theme.radiusSmall
+                            color: Theme.deep
+                            clip: true
+                            Image {
+                                anchors.fill: parent
+                                visible: parent.entry.hasPicture && status === Image.Ready
+                                source: parent.entry.hasPicture
+                                    ? "image://picture/" + parent.entry.e2eId + "?v=" + parent.entry.pictureVersion : ""
+                                asynchronous: true
+                                fillMode: Image.PreserveAspectCrop
+                                sourceSize.width: parent.width * 2
+                                onStatusChanged: {
+                                    if (status === Image.Error && delegate.session) {
+                                        delegate.session.refillPicture(parent.entry.e2eId)
+                                    }
+                                }
+                            }
+                            TapHandler {
+                                onTapped: delegate.imageRequested("image://picture/" + parent.entry.e2eId
+                                    + "?v=" + parent.entry.pictureVersion, parent.entry.e2eId, parent.entry.attName)
+                            }
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        }
+                    }
+                    AlbumMosaic {
+                        id: videoMosaic
+                        visible: delegate.albumVideos.length > 0
+                        Layout.fillWidth: true
+                        items: delegate.albumVideos
+                        room: delegate.contentRoom
+                        tile: VideoCard {
+                            readonly property var entry: parent.entry
+                            session: delegate.session
+                            e2eId: entry.e2eId
+                            name: entry.attName
+                            size: entry.attSize
+                            stored: delegate.session !== null
+                                && delegate.session.fileInStore(entry.e2eId, entry.outgoing, entry.device, entry.localPath)
+                            path: entry.localPath || ""
+                            peer: delegate.session ? delegate.session.activePeer : ""
+                            outgoing: entry.outgoing
+                            fetching: entry.downloading === true || (entry.transferStage || "").length > 0
+                            sending: entry.outgoing && !entry.downloading && (entry.transferStage || "").length > 0
+                            progress: entry.uploadProgress
+                            stage: entry.outgoing ? (entry.transferStage || "") : ""
+                            poster: delegate.session ? delegate.session.posterUrl(entry.e2eId) : ""
+                            room: parent.width
+                            onSaveRequested: delegate.saveAttachment(entry)
+                            onSaveAsRequested: delegate.saveStoredAs(entry)
+                            onRefused: window.showToast(qsTr("The video format does not suit streaming"))
+                        }
+                    }
+                }
+            }
+
             Repeater {
                 model: delegate.linkPlates
                 Rectangle {
@@ -1004,48 +1171,6 @@ Item {
             }
 
             Loader {
-                id: videoBlock
-                active: delegate.isMedia || delegate.fileVideo
-                visible: active
-                sourceComponent: VideoCard {
-                    session: delegate.session
-                    e2eId: model.e2eId
-                    name: model.attName
-                    size: model.attSize
-                    stored: delegate.isMedia || delegate.fileStored
-                    path: model.localPath || ""
-                    peer: delegate.session ? delegate.session.activePeer : ""
-                    outgoing: model.outgoing
-                    fetching: model.downloading === true || (model.transferStage || "").length > 0
-                    sending: model.outgoing && !model.downloading && (model.transferStage || "").length > 0
-                    progress: model.uploadProgress
-                    stage: model.outgoing ? (model.transferStage || "") : ""
-                    poster: delegate.posterUrl
-                    room: delegate.contentRoom
-                    onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
-                    onSaveAsRequested: delegate.saveStoredAs()
-                    onRefused: window.showToast(qsTr("The video format does not suit streaming"))
-                }
-            }
-
-            ColumnLayout {
-                visible: delegate.isMedia
-                spacing: 0
-                Label {
-                    text: model.attName
-                    color: Theme.text
-                    font.weight: Font.Medium
-                    elide: Text.ElideMiddle
-                    Layout.maximumWidth: delegate.contentRoom
-                }
-                Label {
-                    text: App.humanBytes(model.attSize)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                }
-            }
-
-            Loader {
                 id: playerBlock
                 active: delegate.filePlayed && !delegate.fileVideo
                 visible: active
@@ -1068,80 +1193,19 @@ Item {
                     played: delegate.filePlayed
                     headed: delegate.shareHeaded
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
-                    onSaveAsRequested: delegate.saveStoredAs()
+                    onSaveAsRequested: delegate.saveStoredAs(delegate.ownEntry)
                 }
-            }
-
-            ColumnLayout {
-                visible: delegate.isPicture && !delegate.isAlbum
-                Layout.fillWidth: true
-                spacing: 2
-
-                Rectangle {
-                    visible: model.hasPicture && preview.status !== Image.Ready
-                        && preview.status !== Image.Error
-                    Layout.preferredWidth: Math.min(preview.maxEdge, delegate.contentRoom)
-                    Layout.preferredHeight: Math.round(Layout.preferredWidth * 0.6)
-                    radius: Theme.radiusSmall
-                    color: Theme.deep
-                    border.color: Theme.border
-                }
-
-                Image {
-                    id: preview
-                    visible: model.hasPicture && status === Image.Ready
-                    source: delegate.pictureUrl
-                    asynchronous: true
-                    onStatusChanged: {
-                        if (status === Image.Error) {
-                            delegate.session.refillPicture(model.e2eId)
-                        }
-                    }
-                    fillMode: Image.PreserveAspectFit
-                    readonly property int maxEdge: 320
-                    readonly property real fit: implicitWidth > 0 && implicitHeight > 0
-                        ? Math.min(1, maxEdge / implicitWidth, maxEdge / implicitHeight,
-                            delegate.contentRoom / implicitWidth)
-                        : 0
-                    Layout.preferredWidth: implicitWidth * fit
-                    Layout.preferredHeight: implicitHeight * fit
-                    sourceSize.width: maxEdge * 2
-                    TapHandler {
-                        onTapped: delegate.imageRequested(delegate.pictureUrl,
-                            model.e2eId, model.attName)
-                    }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                }
-
-                CopyableError {
-                    visible: delegate.pictureBroken || preview.status === Image.Error
-                    reason: qsTr("Broken picture")
-                    session: delegate.session
-                }
-
             }
 
             Loader {
                 id: albumBlock
-                active: delegate.isAlbum
+                active: delegate.isAlbum && delegate.albumOthers.length > 0
                 visible: active
                 Layout.fillWidth: true
                 sourceComponent: ColumnLayout {
                     id: albumColumn
-                    property alias mosaic: mosaic
-                    readonly property var files: delegate.albumFiles
-                    spacing: 6
-                    AlbumMosaic {
-                        id: mosaic
-                        visible: delegate.albumPictures.length > 0
-                        Layout.fillWidth: true
-                        session: delegate.session
-                        pictures: delegate.albumPictures
-                        room: delegate.contentRoom
-                        onPictureRequested: (item) => delegate.imageRequested(
-                            "image://picture/" + item.e2eId + "?v=" + item.pictureVersion,
-                            item.e2eId, item.attName)
-                    }
+                    readonly property var files: delegate.albumOthers
+                    spacing: delegate.kAlbumGap
                     Repeater {
                         model: albumColumn.files
                         AttachmentRow {
@@ -1500,7 +1564,7 @@ Item {
                         iconName: "save"
                         visible: whole
                         height: visible ? implicitHeight : 0
-                        onTriggered: delegate.saveStoredAs()
+                        onTriggered: delegate.saveStoredAs(delegate.ownEntry)
                     }
                     ContextMenuItem {
                         text: qsTr("Save as")
