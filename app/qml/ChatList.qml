@@ -544,9 +544,8 @@ Item {
                     onTapped: root.settingsRequested()
                 }
                 BarButton {
-                    square: true
                     iconName: "gear"
-                    Accessible.name: qsTr("Settings")
+                    label: qsTr("Settings")
                     onTapped: root.appSettingsRequested()
                 }
             }
@@ -577,12 +576,10 @@ Item {
         id: barButton
         property string iconName: ""
         property string label: ""
-        property bool square: false
         signal tapped()
         Accessible.role: Accessible.Button
         Accessible.name: label
-        Layout.fillWidth: !square
-        Layout.preferredWidth: square ? height : -1
+        Layout.fillWidth: true
         Layout.fillHeight: true
         Rectangle {
             anchors.fill: parent
@@ -600,7 +597,6 @@ Item {
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
-                    visible: barButton.label.length > 0
                     text: barButton.label
                     color: hover.hovered ? Theme.text : Theme.textDim
                     font.pixelSize: Theme.fontSmall
