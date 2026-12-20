@@ -115,8 +115,10 @@ Three consequences worth stating:
   client trusts. Nothing is lost by it: every RouterInfo inside carries its own
   signature and is verified on load, so what a hostile archive can do is choose
   which real routers you meet first - the same power the addresses in the
-  descriptor already have. What stands between the archive and the network is
-  TLS, which is why the address must be https.
+  descriptor already have. The host's certificate is not checked either: i2pd
+  fetches a reseed with TLS verification off. https keeps the archive from a
+  passive observer, but one on the path can answer in the host's place
+  (`docs-main/ThreatModel.md`, A network observer).
 - **With no reseed address, or when none of them answered, the engine uses its
   own built-in hosts.** That is the only case in which the bootstrap reaches
   outside the network the user chose. i2pd reseeds only as its network database

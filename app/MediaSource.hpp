@@ -37,6 +37,8 @@ protected:
 
 private:
     qint64 have() const;
+    qint64 fetch(qint64 at, char* data, qint64 maxSize);
+    bool headKnown();
 
     const std::shared_ptr<const client::FileVault> vault_;
     const std::filesystem::path file_;
@@ -47,6 +49,7 @@ private:
     std::filesystem::path opened_;
     std::ifstream in_;
     std::atomic<bool> abandoned_{false};
+    bool headChecked_ = false;
 };
 
 }  // namespace bazarish::app

@@ -3,6 +3,8 @@
 #include "VideoConverter.hpp"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
 
@@ -91,6 +93,16 @@ try {
 
     const QTemporaryDir dir;
     CHECK(dir.isValid());
+    CHECK(QFile::copy(source, dir.filePath(QStringLiteral("part.mkv"))));
+    CHECK(QDir::setCurrent(dir.path()));
+    const QString listed = dir.filePath(QStringLiteral("listed.mp4"));
+    {
+        QFile list(listed);
+        CHECK(list.open(QIODevice::WriteOnly));
+        const QByteArray text = "ffconcat version 1.0\nfile 'part.mkv'\n";
+        CHECK(list.write(text) == text.size());
+    }
+    CHECK_THROWS(bazarish::app::probeVideo(listed));
     const QString cutPath = dir.filePath(QStringLiteral("cut.mp4"));
     std::vector<double> told;
     CHECK(bazarish::app::convertVideo(source, cutPath, {milliseconds(0), kCut}, [&](const double fraction) {

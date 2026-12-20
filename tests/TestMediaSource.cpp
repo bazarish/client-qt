@@ -28,6 +28,17 @@ constexpr qint64 kUnalignedAt = 517;
 // A read past what has come must end at once, not wait for the fetch.
 constexpr qint64 kAnswerMs = 1000;
 constexpr std::chrono::milliseconds kAbandonAfter{200};
+const std::string kHead("ID3\x04\0\0\0\0\0\0\0\0", bazarish::client::kMediaHeadBytes);
+
+std::string opening(const qint64 bytes, const char fill)
+{
+    return kHead + std::string(bytes - static_cast<qint64>(kHead.size()), fill);
+}
+
+QByteArray openingRead(const char fill)
+{
+    return QByteArray::fromStdString(opening(kRead, fill));
+}
 
 }  // namespace
 
@@ -45,24 +56,25 @@ try {
     part += bazarish::i2p::kTorrentPartSuffix;
     {
         std::ofstream out(part, std::ios::binary);
-        out << std::string(kHave, 'a');
+        out << opening(kHave, 'a');
     }
     bazarish::client::noteStoredMediaHave(*vault, note, kHave);
 
     bazarish::app::MediaSource coming(file, vault, note, kFileBytes);
     CHECK(coming.size() == kFileBytes);
-    CHECK(coming.read(kRead) == QByteArray(kRead, 'a'));
+    CHECK(coming.read(kRead) == openingRead('a'));
     CHECK(coming.seek(kFarAhead));
     CHECK(coming.read(kRead).isEmpty());
 
     const std::filesystem::path stored = vault->fileFor("stored");
     const bazarish::SecretBytes key(bazarish::Bytes(kKeyBytes, kKeyByte));
-    bazarish::Bytes sealedBytes(kHave, 'c');
+    const std::string sealedText = opening(kHave, 'c');
+    bazarish::Bytes sealedBytes(sealedText.begin(), sealedText.end());
     bazarish::client::TorrentCipher(key).apply(0, sealedBytes);
     CHECK(vault->write(stored, 0, sealedBytes));
     bazarish::client::noteStoredMediaHave(*vault, stored, kHave);
     bazarish::app::MediaSource sealed(vault, stored, key, kFileBytes);
-    CHECK(sealed.read(kRead) == QByteArray(kRead, 'c'));
+    CHECK(sealed.read(kRead) == openingRead('c'));
     CHECK(sealed.seek(kUnalignedAt));
     CHECK(sealed.read(kRead) == QByteArray(kRead, 'c'));
     CHECK(sealed.seek(kFarAhead));
@@ -88,7 +100,17 @@ try {
 
     std::filesystem::rename(part, file);
     bazarish::app::MediaSource whole(file, vault, std::filesystem::path(), kHave);
-    CHECK(whole.read(kHave) == QByteArray(kHave, 'a'));
+    CHECK(whole.read(kHave) == QByteArray::fromStdString(opening(kHave, 'a')));
+
+    const std::filesystem::path playlist = root / "clip.mp4";
+    {
+        std::ofstream out(playlist, std::ios::binary);
+        out << "#EXTM3U\n#EXT-X-VERSION:3\n";
+    }
+    bazarish::app::MediaSource listed(playlist, vault, std::filesystem::path(), kHave);
+    CHECK(listed.read(kRead).isEmpty());
+    CHECK(listed.seek(kUnalignedAt));
+    CHECK(listed.read(kRead).isEmpty());
     std::printf("TestMediaSource passed\n");
     return 0;
 } catch (...) {

@@ -4,7 +4,9 @@
 #include <MediaStore.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
+#include <string_view>
 #include <stdexcept>
 #include <system_error>
 #include <thread>
@@ -84,9 +86,37 @@ void MediaSource::abandon()
     abandoned_ = true;
 }
 
+bool MediaSource::headKnown()
+{
+    std::array<char, client::kMediaHeadBytes> head{};
+    qint64 got = 0;
+    while (got < static_cast<qint64>(head.size())) {
+        const qint64 read = fetch(got, head.data() + got, static_cast<qint64>(head.size()) - got);
+        if (read <= 0) {
+            return false;
+        }
+        got += read;
+    }
+    return client::knownMediaHead(std::string_view(head.data(), head.size()));
+}
+
 qint64 MediaSource::readData(char* data, const qint64 maxSize)
 {
-    const qint64 at = pos();
+    if (abandoned_) {
+        return -1;
+    }
+    if (!headChecked_) {
+        if (!headKnown()) {
+            abandoned_ = true;
+            return -1;
+        }
+        headChecked_ = true;
+    }
+    return fetch(pos(), data, maxSize);
+}
+
+qint64 MediaSource::fetch(const qint64 at, char* data, const qint64 maxSize)
+{
     if (abandoned_) {
         return -1;
     }

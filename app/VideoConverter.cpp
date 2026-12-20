@@ -37,6 +37,8 @@ constexpr char kVideoEncoder[] = "libx264";
 constexpr std::array<std::pair<const char*, const char*>, 1> kVideoOptions{{{"preset", "veryfast"}}};
 #endif
 constexpr char kAudioEncoder[] = "aac";
+// FFmpeg demuxer names; a playlist, a concat list or an image sequence never opens.
+constexpr char kInputFormats[] = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,flv,ogg,asf,mpeg";
 constexpr int kMaxShortSide = 720;
 constexpr int kMaxChannels = 2;
 constexpr std::int64_t kAudioBitRate = 128000;
@@ -160,6 +162,7 @@ public:
         AVFormatContext* context = made(avformat_alloc_context(), "input");
         context->pb = io_.get();
         context->flags |= AVFMT_FLAG_CUSTOM_IO;
+        context->format_whitelist = made(av_strdup(kInputFormats), "input formats");
         check(avformat_open_input(&context, nullptr, nullptr, nullptr), "the video cannot be opened");
         format_.reset(context);
         check(avformat_find_stream_info(format_.get(), nullptr), "the video cannot be read");
