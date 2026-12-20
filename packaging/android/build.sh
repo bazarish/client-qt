@@ -7,17 +7,27 @@ set -eu -o pipefail
 readonly kJobs=${BAZARISH_JOBS:-4}
 readonly kSdk=${ANDROID_SDK_ROOT:?the Android SDK, as ANDROID_SDK_ROOT}
 readonly kNdk=${ANDROID_NDK_ROOT:?the NDK, as ANDROID_NDK_ROOT}
-readonly kQt=${QT_ANDROID_ROOT:?Qt for Android arm64-v8a, as QT_ANDROID_ROOT}
+readonly kQt=${QT_ANDROID_ROOT:?Qt for Android of the ABI built, as QT_ANDROID_ROOT}
 readonly kQtHost=${QT_HOST_ROOT:?the desktop Qt of the same version, as QT_HOST_ROOT}
 readonly kBuildTools=${ANDROID_BUILD_TOOLS:?the build-tools version, as ANDROID_BUILD_TOOLS}
-readonly kOut=${1:?usage: build.sh <output dir>}
+readonly kUsage="usage: build.sh <arm64-v8a|x86_64> <output dir>"
+readonly kAbi=${1:?$kUsage}
+readonly kOut=$(realpath -m "${2:?$kUsage}")
+case $kAbi in
+    arm64-v8a) readonly kName=arm64 ;;
+    x86_64) readonly kName=x64 ;;
+    *)
+        echo "$kUsage" >&2
+        exit 1
+        ;;
+esac
 readonly kSource=$(cd "$(dirname "$0")/../.." && pwd)
 readonly kPrefix=$kOut/prefix
 readonly kBuild=$kOut/build
-readonly kApk=$kOut/Bazarish-android-arm64.apk
+readonly kApk=$kOut/Bazarish-android-$kName.apk
 readonly kAlignment=4
 
-"$kSource/packaging/android/deps.sh" "$kPrefix" "$kOut/work"
+BAZARISH_JOBS=$kJobs "$kSource/packaging/android/deps.sh" "$kAbi" "$kPrefix" "$kOut/work"
 
 "$kQt/bin/qt-cmake" -S "$kSource" -B "$kBuild" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DQT_HOST_PATH="$kQtHost" -DANDROID_SDK_ROOT="$kSdk" -DANDROID_NDK_ROOT="$kNdk" \

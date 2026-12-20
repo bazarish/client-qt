@@ -55,12 +55,12 @@ the MSYS2 CLANG64 or CLANGARM64 packages and the host's Qt tools of the same ver
 all fetched into the work dir and kept there for the next build. It needs python3 with
 aqtinstall, cmake, ninja, zip and zstd, and nasm for an x86_64 target.
 
-`packaging/android/build.sh <output dir>` builds the Android package for arm64-v8a
-(Android 12 and newer) as `Bazarish-android-arm64.apk`, zipaligned and unsigned: the
-release signs it with its own key. It takes the toolchain from the environment:
-`ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` (NDK r27c), `ANDROID_BUILD_TOOLS`,
-`QT_ANDROID_ROOT` and `QT_HOST_ROOT` (Qt 6.8.3 for Android and for the desktop) and
-`JAVA_HOME` (a JDK 17).
+`packaging/android/build.sh <arm64-v8a|x86_64> <output dir>` builds the Android package
+(Android 12 and newer) as `Bazarish-android-arm64.apk` or `Bazarish-android-x64.apk`,
+zipaligned and unsigned: the release signs it with its own key. It takes the toolchain from
+the environment: `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` (NDK r27c), `ANDROID_BUILD_TOOLS`,
+`QT_ANDROID_ROOT` (Qt 6.8.3 for Android of that ABI), `QT_HOST_ROOT` (the same Qt for the
+desktop) and `JAVA_HOME` (a JDK 17).
 
 ## Is AI allowed?
 

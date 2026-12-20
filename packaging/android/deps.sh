@@ -3,10 +3,8 @@
 # Each stage is skipped once its mark exists in the prefix.
 set -eu -o pipefail
 
-readonly kJobs=4
+readonly kJobs=${BAZARISH_JOBS:-4}
 readonly kApi=28
-readonly kAbi=arm64-v8a
-readonly kTriple=aarch64-linux-android
 readonly kOpenSsl=3.5.7
 readonly kBoost=1.87.0
 # i2pd's torrents read JSON and URLs with Boost; the step mark names them so a change rebuilds it.
@@ -19,8 +17,24 @@ readonly kBrotli=1.1.0
 readonly kFfmpeg=7.1
 
 readonly kNdk=${ANDROID_NDK_ROOT:?the NDK, as ANDROID_NDK_ROOT}
-readonly kPrefix=${1:?usage: deps.sh <prefix> <work dir>}
-readonly kWork=${2:?usage: deps.sh <prefix> <work dir>}
+readonly kUsage="usage: deps.sh <arm64-v8a|x86_64> <prefix> <work dir>"
+readonly kAbi=${1:?$kUsage}
+readonly kPrefix=${2:?$kUsage}
+readonly kWork=${3:?$kUsage}
+case $kAbi in
+    arm64-v8a)
+        readonly kTriple=aarch64-linux-android kOpenSslTarget=android-arm64
+        readonly kBoostArch=(architecture=arm abi=aapcs)
+        ;;
+    x86_64)
+        readonly kTriple=x86_64-linux-android kOpenSslTarget=android-x86_64
+        readonly kBoostArch=(architecture=x86 abi=sysv)
+        ;;
+    *)
+        echo "$kUsage" >&2
+        exit 1
+        ;;
+esac
 readonly kToolchain=$kNdk/toolchains/llvm/prebuilt/linux-x86_64
 readonly kCc=$kToolchain/bin/$kTriple$kApi-clang
 readonly kCxx=$kToolchain/bin/$kTriple$kApi-clang++
@@ -61,7 +75,7 @@ if step openssl; then
         "openssl-$kOpenSsl.tar.gz"
     unpack "openssl-$kOpenSsl.tar.gz" "openssl-$kOpenSsl"
     # no-autoload-config: the config path would be this build machine's, not the phone's.
-    PATH="$kToolchain/bin:$PATH" ./Configure android-arm64 -D__ANDROID_API__=$kApi \
+    PATH="$kToolchain/bin:$PATH" ./Configure "$kOpenSslTarget" -D__ANDROID_API__=$kApi \
         no-shared no-docs no-tests no-autoload-config \
         --prefix="$kPrefix" --openssldir="$kPrefix/ssl" --libdir=lib
     PATH="$kToolchain/bin:$PATH" make -j"$kJobs" build_libs
@@ -79,7 +93,7 @@ if step "boost-${kBoostLibraries//,/-}"; then
 using clang : android : $kCxx : <archiver>$kAr <ranlib>$kToolchain/bin/llvm-ranlib ;
 EOF
     ./b2 -j"$kJobs" --user-config=android-config.jam toolset=clang-android target-os=android \
-        architecture=arm address-model=64 binary-format=elf abi=aapcs \
+        "${kBoostArch[@]}" address-model=64 binary-format=elf \
         link=static threading=multi variant=release cxxflags=-fPIC \
         $(printf -- '--with-%s ' ${kBoostLibraries//,/ }) \
         --prefix="$kPrefix" install
