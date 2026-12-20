@@ -14,7 +14,13 @@ MenuItem {
 
     implicitWidth: label.implicitWidth + 28
         + (root.iconName.length > 0 ? root.iconSize + root.kIconGap : 0)
-    implicitHeight: label.implicitHeight + 14
+    readonly property int kRowPadding: 14
+    readonly property int rowHeight: label.implicitHeight + kRowPadding
+    // On a touch screen a row's height of air parts two entries, so a finger does not take the neighbour.
+    readonly property int gap: App.mobile ? rowHeight : 0
+    implicitHeight: rowHeight + gap
+    topInset: gap / 2
+    bottomInset: gap / 2
 
     contentItem: Item {
         implicitHeight: label.implicitHeight
