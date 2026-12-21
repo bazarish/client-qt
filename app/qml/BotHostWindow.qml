@@ -301,7 +301,8 @@ WindowPopup {
                         font.pixelSize: Theme.fontSmall
                     }
                     IconButton {
-                        visible: modelData !== root.you
+                        opacity: modelData !== root.you ? 1 : 0
+                        enabled: modelData !== root.you
                         iconName: "trash"
                         Accessible.name: qsTr("Remove")
                         onClicked: root.removeAdmin(modelData)

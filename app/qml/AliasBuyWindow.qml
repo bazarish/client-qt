@@ -25,6 +25,9 @@ WindowPopup {
         if (root.buying.length === 0) {
             buyName.text = ""
         }
+        if (!App.mobile) {
+            buyName.inputField.forceActiveFocus()
+        }
     }
     onHeldChanged: {
         const bought = root.held.some(row => row.alias + (row.word.length > 0 ? "-" + row.word : "") === root.buying)

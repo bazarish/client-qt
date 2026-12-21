@@ -184,7 +184,8 @@ ScrollColumn {
                 font.pixelSize: Theme.fontSmall
             }
             IconButton {
-                visible: adminRow.fingerprint !== root.you
+                opacity: adminRow.fingerprint !== root.you ? 1 : 0
+                enabled: adminRow.fingerprint !== root.you
                 iconName: "trash"
                 Accessible.name: qsTr("Remove")
                 onClicked: admins.remove(adminRow.index)
