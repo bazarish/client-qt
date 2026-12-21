@@ -8,6 +8,7 @@ Popup {
     property int preferredWidth: Theme.windowWidth
     // The window this one replaced; back reopens it.
     property var returnTo: null
+    property var returnToWhenClosed: null
     property bool backStaysInside: false
     property bool returning: false
     // Not activeFocus: a closing dialog hands the focus back while its keyboard is still up.
@@ -44,12 +45,14 @@ Popup {
         root.close()
         if (back) {
             back.returning = true
+            back.returnTo = back.returnToWhenClosed
             back.open()
         }
     }
 
     closePolicy: root.returnTo ? Popup.CloseOnPressOutside : Popup.CloseOnEscape | Popup.CloseOnPressOutside
     onClosed: {
+        root.returnToWhenClosed = root.returnTo
         root.returnTo = null
         root.returning = false
     }
