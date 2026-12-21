@@ -40,7 +40,7 @@ WindowPopup {
     AliasReceiveWindow {
         id: receiveWindow
         session: root.session
-        onTopUpWanted: walletWindow.open()
+        onTopUpWanted: walletWindow.openFrom(receiveWindow)
         onReceived: alias => {
             root.query = ""
             root.fresh = alias

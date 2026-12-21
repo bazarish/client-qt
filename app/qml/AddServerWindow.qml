@@ -43,6 +43,12 @@ WindowPopup {
     signal connected(string host, string name, string kind)
 
     function openLink(link, from) {
+        if (root.opened) {
+            if (!client.busy && root.joinedHost.length === 0) {
+                linkField.text = link
+            }
+            return
+        }
         root.prefill = link
         root.openFrom(from)
     }
@@ -136,6 +142,7 @@ WindowPopup {
                         label: qsTr("Link the server printed")
                         enabled: !client.busy
                         inputField.onAccepted: root.join()
+                        inputField.onTextChanged: root.errorText = ""
                     }
                     QrScanButton {
                         Layout.alignment: Qt.AlignBottom

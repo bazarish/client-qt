@@ -45,6 +45,14 @@ ScrollColumn {
             root.storageText = App.humanBytes(data.fileBytes)
         }, root.failed)
     }
+    function askExportPassword() {
+        askText.allowEmpty = true
+        askText.secret = true
+        askText.ask(qsTr("Back up this account"), qsTr("Password for the backup"), "", qsTr("Continue"), function(password) {
+            root.exportPassword = password
+            exportDialog.open()
+        })
+    }
     function act(body, done) {
         root.client.call("POST", root.base, body, function(data) {
             if (done) {
@@ -211,159 +219,196 @@ ScrollColumn {
             }
         }
 
-        BotSectionTitle { text: qsTr("Keys") }
-        BotHint {
-            text: qsTr("A new address replaces this account's destination key. Invite links already handed out stop working. Contacts receive the new card.")
-        }
-        BotHint {
-            visible: root.keyText.length > 0
-            text: root.keyText
-            color: Theme.text
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                danger: true
-                text: qsTr("New address")
-                onClicked: confirm.ask(qsTr("New address"), qsTr("The old address stops answering"),
-                    qsTr("Continue"), true, function() {
-                        root.keyText = qsTr("Creating a new address...")
-                        root.act({action: "new-address"}, function() {
-                            root.keyText = qsTr("Created. It is published once its tunnels are built.")
-                        })
-                    })
-            }
-        }
-        ColumnLayout {
-            visible: root.account !== null && (root.account.pendingRouting.length > 0 || root.account.pendingRegistry)
-            Layout.fillWidth: true
-            spacing: 4
-            BotHint {
-                text: qsTr("The new card has not reached all contacts")
-                color: Theme.warn
-            }
-            BotHint {
-                visible: root.account !== null && root.account.pendingRegistry
-                text: qsTr("The alias registry has not accepted the new address yet. It is retried every ten seconds.")
-            }
-            Repeater {
-                model: root.account ? root.account.pendingRouting : []
-                delegate: RowLayout {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    Label {
-                        Layout.fillWidth: true
-                        text: modelData
-                        color: Theme.textDim
-                        font.pixelSize: Theme.fontSmall
-                        elide: Text.ElideMiddle
-                    }
-                    MenuButton {
-                        text: qsTr("Retry")
-                        onClicked: root.act({action: "retry-routing", peer: modelData}, function() {
-                            root.said(qsTr("Sent. The list clears on delivery."))
-                        })
-                    }
-                }
-            }
-        }
-
-        BotSectionTitle { text: qsTr("Database") }
-        BotHint { text: root.storageText }
-        RowLayout {
-            Layout.fillWidth: true
-            Label {
-                Layout.fillWidth: true
-                text: qsTr("Keep the history")
-                color: Theme.text
-                wrapMode: Text.Wrap
-            }
-            Toggle {
-                id: keepsHistory
-                onToggled: {
-                    const keeps = keepsHistory.checked
-                    if (keeps) {
-                        root.act({action: "history", keeps: true})
-                        return
-                    }
-                    keepsHistory.checked = true
-                    confirm.ask(qsTr("Stop keeping the history?"), qsTr("Stored history is deleted"), qsTr("Delete"), true,
-                        function() {
-                            keepsHistory.checked = false
-                            root.act({action: "history", keeps: false})
-                        })
-                }
-            }
-        }
-        BotHint {
-            visible: !keepsHistory.checked
-            text: root.isGroup ? qsTr("The group will keep only a buffer of the latest posts, without keeping history for good")
-                : qsTr("The bot will not keep chats")
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                text: qsTr("Compact")
-                onClicked: {
-                    root.said(qsTr("Compacting..."))
-                    root.client.call("POST", root.base + "/storage/compact", undefined, function(data) {
-                        root.storageText = App.humanBytes(data.fileBytes)
-                        root.said(qsTr("Compacted"))
-                    }, root.failed)
-                }
-            }
-        }
-
-        BotSectionTitle { text: qsTr("Back up this account") }
-        BotHint {
-            visible: root.isGroup
-            text: qsTr("Members, posts and group settings are not in the backup")
-            color: Theme.warn
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                text: qsTr("Export")
-                onClicked: {
-                    askText.allowEmpty = true
-                    askText.secret = true
-                    askText.ask(qsTr("Back up this account"), qsTr("Password for the backup"), "", qsTr("Continue"),
-                        function(password) {
-                            root.exportPassword = password
-                            exportDialog.open()
-                        })
-                }
-            }
-        }
-
-        BotSectionTitle { text: qsTr("Switch off") }
-        BotHint { text: qsTr("The account stops answering, and its I2P address goes down") }
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                text: qsTr("Switch off")
-                onClicked: root.act({action: "disable"})
-            }
-        }
-    }
-
-    BotSectionTitle { text: qsTr("Remove this account") }
-    BotHint {
-        text: qsTr("Closes the account and deletes its file, mailbox, conversations and tokens. To keep the account, export it first.")
-    }
-    RowLayout {
-        Layout.fillWidth: true
-        Item { Layout.fillWidth: true }
         MenuButton {
-            danger: true
-            text: qsTr("Delete")
-            onClicked: confirm.ask(qsTr("Delete the account?"), "", qsTr("Delete"), true, function() {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.spacing
+            iconName: "key"
+            text: qsTr("Keys")
+            onClicked: keysWindow.open()
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            iconName: "disk"
+            text: qsTr("Database")
+            onClicked: {
+                databaseWindow.note = ""
+                databaseWindow.open()
+            }
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            iconName: "save"
+            text: qsTr("Back up this account")
+            onClicked: {
+                if (root.isGroup) {
+                    confirm.ask(qsTr("Back up this account"), qsTr("Members, posts and group settings are not in the backup"),
+                        qsTr("Continue"), false, root.askExportPassword)
+                } else {
+                    root.askExportPassword()
+                }
+            }
+        }
+        MenuButton {
+            Layout.fillWidth: true
+            iconName: "stop"
+            text: qsTr("Switch off")
+            onClicked: confirm.ask(qsTr("Switch off"), qsTr("The account stops answering, and its I2P address goes down"),
+                qsTr("Switch off"), false, function() { root.act({action: "disable"}) })
+        }
+    }
+
+    MenuButton {
+        Layout.fillWidth: true
+        danger: true
+        iconName: "trash"
+        text: qsTr("Delete")
+        onClicked: confirm.ask(qsTr("Delete the account?"),
+            qsTr("Closes the account and deletes its file, mailbox, conversations and tokens. To keep the account, export it first."),
+            qsTr("Delete"), true, function() {
                 root.client.call("DELETE", root.base, undefined, root.removed, root.failed)
             })
+    }
+
+    KeyboardDialog {
+        id: keysWindow
+        header: WindowHeader {
+            title: qsTr("Keys")
+            onCloseClicked: keysWindow.close()
+        }
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 8
+            CopyableError {
+                visible: root.errorText.length > 0
+                Layout.fillWidth: true
+                session: root.session
+                reason: root.errorText
+            }
+            BotHint {
+                text: qsTr("A new address replaces this account's destination key. Invite links already handed out stop working. Contacts receive the new card.")
+            }
+            BotHint {
+                visible: root.keyText.length > 0
+                text: root.keyText
+                color: Theme.text
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                MenuButton {
+                    danger: true
+                    text: qsTr("New address")
+                    onClicked: confirm.ask(qsTr("New address"), qsTr("The old address stops answering"),
+                        qsTr("Continue"), true, function() {
+                            root.keyText = qsTr("Creating a new address...")
+                            root.act({action: "new-address"}, function() {
+                                root.keyText = qsTr("Created. It is published once its tunnels are built.")
+                            })
+                        })
+                }
+            }
+            ColumnLayout {
+                visible: root.account !== null && (root.account.pendingRouting.length > 0 || root.account.pendingRegistry)
+                Layout.fillWidth: true
+                spacing: 4
+                BotHint {
+                    text: qsTr("The new card has not reached all contacts")
+                    color: Theme.warn
+                }
+                BotHint {
+                    visible: root.account !== null && root.account.pendingRegistry
+                    text: qsTr("The alias registry has not accepted the new address yet. It is retried every ten seconds.")
+                }
+                Repeater {
+                    model: root.account ? root.account.pendingRouting : []
+                    delegate: RowLayout {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        Label {
+                            Layout.fillWidth: true
+                            text: modelData
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                            elide: Text.ElideMiddle
+                        }
+                        MenuButton {
+                            text: qsTr("Retry")
+                            onClicked: root.act({action: "retry-routing", peer: modelData}, function() {
+                                root.keyText = qsTr("Sent. The list clears on delivery.")
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    KeyboardDialog {
+        id: databaseWindow
+        property string note: ""
+        header: WindowHeader {
+            title: qsTr("Database")
+            onCloseClicked: databaseWindow.close()
+        }
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 8
+            CopyableError {
+                visible: root.errorText.length > 0
+                Layout.fillWidth: true
+                session: root.session
+                reason: root.errorText
+            }
+            BotHint { text: root.storageText }
+            BotHint {
+                visible: databaseWindow.note.length > 0
+                text: databaseWindow.note
+                color: Theme.success
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("Keep the history")
+                    color: Theme.text
+                    wrapMode: Text.Wrap
+                }
+                Toggle {
+                    id: keepsHistory
+                    onToggled: {
+                        const keeps = keepsHistory.checked
+                        if (keeps) {
+                            root.act({action: "history", keeps: true})
+                            return
+                        }
+                        keepsHistory.checked = true
+                        confirm.ask(qsTr("Stop keeping the history?"), qsTr("Stored history is deleted"), qsTr("Delete"), true,
+                            function() {
+                                keepsHistory.checked = false
+                                root.act({action: "history", keeps: false})
+                            })
+                    }
+                }
+            }
+            BotHint {
+                visible: !keepsHistory.checked
+                text: root.isGroup ? qsTr("The group will keep only a buffer of the latest posts, without keeping history for good")
+                    : qsTr("The bot will not keep chats")
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                MenuButton {
+                    text: qsTr("Compact")
+                    onClicked: {
+                        databaseWindow.note = qsTr("Compacting...")
+                        root.client.call("POST", root.base + "/storage/compact", undefined, function(data) {
+                            root.storageText = App.humanBytes(data.fileBytes)
+                            databaseWindow.note = qsTr("Compacted")
+                        }, root.failed)
+                    }
+                }
+            }
         }
     }
 }

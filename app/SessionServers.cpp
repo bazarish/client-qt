@@ -24,6 +24,7 @@ namespace {
 
 constexpr qint64 kUploadPieceBytes = 1024 * 1024;
 constexpr int kHttpOk = 200;
+constexpr int kHttpFirstNonSuccess = 300;
 constexpr char kJsonType[] = "application/json";
 constexpr char kOctetType[] = "application/octet-stream";
 
@@ -168,10 +169,11 @@ void SessionController::answerServer(
     const ServerCall done = serverCalls_.take(call);
     QVariant data;
     QString said = problem;
+    const bool succeeded = status >= kHttpOk && status < kHttpFirstNonSuccess;
     if (isJson(contentType)) {
         const QJsonDocument parsed = QJsonDocument::fromJson(body);
         data = parsed.toVariant();
-        if (status != kHttpOk && said.isEmpty()) {
+        if (!succeeded && said.isEmpty()) {
             said = parsed.object().value(QStringLiteral("error")).toString();
         }
     } else if (status == kHttpOk && !done.saveTo.isEmpty()) {
@@ -186,7 +188,7 @@ void SessionController::answerServer(
     } else if (status == kHttpOk && isPicture(contentType)) {
         data = QStringLiteral("data:%1;base64,%2").arg(contentType, QString::fromLatin1(body.toBase64()));
     }
-    if (said.isEmpty() && status != kHttpOk) {
+    if (said.isEmpty() && !succeeded) {
         said = tr("The server answered %1").arg(status);
     }
     emit serverAnswer(call, status, data, said);

@@ -129,26 +129,43 @@ ScrollColumn {
         }
     }
 
-    BotSectionTitle { text: qsTr("Add a contact") }
-    FormField {
-        id: target
-        Layout.fillWidth: true
-        label: qsTr("Invite link or %1alias").arg(App.aliasSigil + "⁠")
-    }
-    FormField {
-        id: intro
-        Layout.fillWidth: true
-        label: qsTr("Introduction")
-        validator: Utf8Limit { maxBytes: App.maxGreetingBytes }
-    }
     RowLayout {
         Layout.fillWidth: true
         Item { Layout.fillWidth: true }
         MenuButton {
-            primary: true
-            text: qsTr("Send request")
-            enabled: target.displayText.trim().length > 0
-            onClicked: root.add()
+            iconName: "plus"
+            text: qsTr("Add a contact")
+            onClicked: adder.open()
+        }
+    }
+
+    KeyboardDialog {
+        id: adder
+        header: WindowHeader {
+            title: qsTr("Add a contact")
+            showClose: false
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("Send request")
+            acceptEnabled: target.displayText.trim().length > 0
+            onAccepted: adder.accept()
+            onRejected: adder.reject()
+        }
+        onAccepted: root.add()
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 8
+            FormField {
+                id: target
+                Layout.fillWidth: true
+                label: qsTr("Invite link or %1alias").arg(App.aliasSigil + "⁠")
+            }
+            FormField {
+                id: intro
+                Layout.fillWidth: true
+                label: qsTr("Introduction")
+                validator: Utf8Limit { maxBytes: App.maxGreetingBytes }
+            }
         }
     }
 }

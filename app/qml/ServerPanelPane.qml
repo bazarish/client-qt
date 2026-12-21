@@ -97,9 +97,67 @@ ScrollColumn {
         }, function(problem) { footer.errorText = problem })
     }
 
+    function editService(at) {
+        const entry = at < 0 ? {name: "", kind: "facade", url: "", pin: ""} : services.get(at)
+        serviceEditor.at = at
+        serviceName.text = entry.name
+        serviceKind.currentIndex = Math.max(0, root.serviceKinds.indexOf(entry.kind))
+        serviceUrl.text = entry.url
+        servicePin.text = entry.pin
+        serviceEditor.open()
+    }
+    function keepService() {
+        const entry = {name: serviceName.text.trim(), kind: root.serviceKinds[serviceKind.currentIndex],
+            url: serviceUrl.text.trim(), pin: servicePin.text.trim()}
+        if (serviceEditor.at < 0) {
+            services.append(entry)
+        } else {
+            services.set(serviceEditor.at, entry)
+        }
+    }
+
     Component.onCompleted: root.load()
 
     BotConfirm { id: confirm }
+    KeyboardDialog {
+        id: serviceEditor
+        property int at: -1
+        header: WindowHeader {
+            title: serviceEditor.at < 0 ? qsTr("Add service") : serviceName.text
+            showClose: false
+        }
+        footer: DialogButtons {
+            acceptText: qsTr("Save")
+            onAccepted: serviceEditor.accept()
+            onRejected: serviceEditor.reject()
+        }
+        onAccepted: root.keepService()
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 8
+            FormField {
+                id: serviceName
+                Layout.fillWidth: true
+                label: qsTr("Name")
+            }
+            Dropdown {
+                id: serviceKind
+                Layout.fillWidth: true
+                model: root.serviceKinds
+            }
+            FormField {
+                id: serviceUrl
+                Layout.fillWidth: true
+                label: qsTr("Address")
+                placeholder: "https://127.0.0.1:8428"
+            }
+            FormField {
+                id: servicePin
+                Layout.fillWidth: true
+                label: qsTr("TLS pin")
+            }
+        }
+    }
     ShareLinkSheet {
         id: inviteSheet
         title: qsTr("Invite an administrator")
@@ -174,53 +232,44 @@ ScrollColumn {
     ListModel { id: services }
     Repeater {
         model: services
-        delegate: ColumnLayout {
+        delegate: RowLayout {
             id: serviceRow
             required property int index
             required property string name
             required property string kind
-            required property string url
-            required property string pin
             Layout.fillWidth: true
             spacing: 4
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                FormField {
+                spacing: 0
+                Label {
                     Layout.fillWidth: true
-                    label: qsTr("Name")
                     text: serviceRow.name
-                    inputField.onTextEdited: services.setProperty(serviceRow.index, "name", text)
+                    color: Theme.text
+                    elide: Text.ElideRight
                 }
-                Dropdown {
-                    Layout.alignment: Qt.AlignBottom
-                    model: root.serviceKinds
-                    currentIndex: Math.max(0, root.serviceKinds.indexOf(serviceRow.kind))
-                    onActivated: function(at) { services.setProperty(serviceRow.index, "kind", root.serviceKinds[at]) }
-                }
-                IconButton {
-                    Layout.alignment: Qt.AlignBottom
-                    iconName: "trash"
-                    Accessible.name: qsTr("Remove")
-                    onClicked: confirm.ask(qsTr("Remove %1 from the panel?").arg(serviceRow.name),
-                        qsTr("It is dropped when the list is saved"), qsTr("Remove"), true,
-                        function() { services.remove(serviceRow.index) })
+                Label {
+                    visible: serviceRow.kind !== serviceRow.name
+                    Layout.fillWidth: true
+                    text: serviceRow.kind
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    elide: Text.ElideRight
                 }
             }
-            FormField {
-                Layout.fillWidth: true
-                label: qsTr("Address")
-                placeholder: "https://127.0.0.1:8428"
-                text: serviceRow.url
-                inputField.onTextEdited: services.setProperty(serviceRow.index, "url", text)
+            IconButton {
+                iconName: "gear"
+                Accessible.name: qsTr("Edit")
+                onClicked: root.editService(serviceRow.index)
             }
-            FormField {
-                Layout.fillWidth: true
-                label: qsTr("TLS pin")
-                text: serviceRow.pin
-                inputField.onTextEdited: services.setProperty(serviceRow.index, "pin", text)
+            IconButton {
+                iconName: "trash"
+                tint: Theme.danger
+                Accessible.name: qsTr("Remove")
+                onClicked: confirm.ask(qsTr("Remove %1 from the panel?").arg(serviceRow.name),
+                    qsTr("It is dropped when the list is saved"), qsTr("Remove"), true,
+                    function() { services.remove(serviceRow.index) })
             }
-            Hairline { Layout.topMargin: 4 }
         }
     }
     RowLayout {
@@ -229,7 +278,7 @@ ScrollColumn {
         MenuButton {
             iconName: "plus"
             text: qsTr("Add service")
-            onClicked: services.append({name: "", kind: "facade", url: "", pin: ""})
+            onClicked: root.editService(-1)
         }
     }
     BotHint { text: qsTr("Clients try facades in the listed order") }

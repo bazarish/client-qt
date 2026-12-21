@@ -54,6 +54,9 @@ WindowPopup {
         return kind === "group" ? qsTr("Group") : kind === "seeder" ? qsTr("Seeder") : qsTr("Bot")
     }
     function leaveSection() {
+        if (pane.item && pane.item.leaveItem && pane.item.leaveItem()) {
+            return
+        }
         root.section = ""
         root.refresh()
     }

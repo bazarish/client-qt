@@ -41,38 +41,59 @@ ColumnLayout {
         }, function(problem) { root.errorText = problem })
     }
 
-    Component.onCompleted: root.load()
-
-    BotSectionTitle { text: qsTr("I2P router") }
-    CopyableError {
-        visible: root.errorText.length > 0
+    MenuButton {
         Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
+        Layout.topMargin: Theme.spacing
+        iconName: "satellite"
+        text: qsTr("I2P router")
+        onClicked: facts.open()
     }
-    ColumnLayout {
-        visible: root.router !== null
-        Layout.fillWidth: true
-        spacing: 8
-        BotFact { label: qsTr("Version"); value: root.router ? root.router.version : "" }
-        BotFact { label: qsTr("Uptime"); value: root.router ? root.uptimeText(root.router.uptimeSeconds) : "" }
-        BotFact {
-            label: qsTr("Network")
-            value: root.router ? root.networkText(root.router) : ""
+
+    KeyboardDialog {
+        id: facts
+        height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
+        onAboutToShow: {
+            root.errorText = ""
+            root.load()
         }
-        BotFact {
-            label: qsTr("Tunnels in / out / transit")
-            value: root.router ? root.router.tunnels.inbound + " / " + root.router.tunnels.outbound + " / "
-                + root.router.tunnels.transit : ""
+        header: WindowHeader {
+            title: qsTr("I2P router")
+            onCloseClicked: facts.close()
         }
-        BotFact {
-            label: qsTr("Traffic received / sent")
-            value: root.router ? App.humanBytes(root.router.traffic.receivedBytes) + " / "
-                + App.humanBytes(root.router.traffic.sentBytes) : ""
-        }
-        BotFact {
-            label: qsTr("Routers known")
-            value: root.router ? String(root.router.netDb.routers) : ""
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 8
+            CopyableError {
+                visible: root.errorText.length > 0
+                Layout.fillWidth: true
+                session: root.session
+                reason: root.errorText
+            }
+            ColumnLayout {
+                visible: root.router !== null
+                Layout.fillWidth: true
+                spacing: 8
+                BotFact { label: qsTr("Version"); value: root.router ? root.router.version : "" }
+                BotFact { label: qsTr("Uptime"); value: root.router ? root.uptimeText(root.router.uptimeSeconds) : "" }
+                BotFact {
+                    label: qsTr("Network")
+                    value: root.router ? root.networkText(root.router) : ""
+                }
+                BotFact {
+                    label: qsTr("Tunnels in / out / transit")
+                    value: root.router ? root.router.tunnels.inbound + " / " + root.router.tunnels.outbound + " / "
+                        + root.router.tunnels.transit : ""
+                }
+                BotFact {
+                    label: qsTr("Traffic received / sent")
+                    value: root.router ? App.humanBytes(root.router.traffic.receivedBytes) + " / "
+                        + App.humanBytes(root.router.traffic.sentBytes) : ""
+                }
+                BotFact {
+                    label: qsTr("Routers known")
+                    value: root.router ? String(root.router.netDb.routers) : ""
+                }
+            }
         }
     }
 }

@@ -49,6 +49,13 @@ ScrollColumn {
     inset: Theme.contentInset
     spacing: 8
 
+    function leaveItem() {
+        if (tabs.currentIndex < 0) {
+            return false
+        }
+        tabs.currentIndex = -1
+        return true
+    }
     function failed(problem) {
         root.errorText = problem
     }
@@ -198,15 +205,23 @@ ScrollColumn {
         text: root.busy ? qsTr("Asking the alias registry...") : root.doneText
     }
 
-    TabBar {
+    Item {
         id: tabs
-        Layout.fillWidth: true
-        background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.border }
-        ModeTab { text: qsTr("My aliases") }
-        ModeTab { text: qsTr("Buy an alias") }
-        ModeTab { text: qsTr("Receive an alias") }
-        ModeTab { text: qsTr("Deposits") }
-        ModeTab { text: qsTr("Send from the wallet") }
+        property int currentIndex: -1
+        visible: false
+    }
+    Repeater {
+        model: [qsTr("My aliases"), qsTr("Buy an alias"), qsTr("Receive an alias"), qsTr("Deposits"),
+            qsTr("Send from the wallet")]
+        delegate: MenuButton {
+            required property int index
+            required property string modelData
+            visible: tabs.currentIndex < 0
+            Layout.fillWidth: true
+            Layout.topMargin: index === 0 ? Theme.spacing : 0
+            text: modelData
+            onClicked: tabs.currentIndex = index
+        }
     }
 
     ColumnLayout {

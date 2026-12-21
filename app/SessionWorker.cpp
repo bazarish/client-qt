@@ -24,11 +24,13 @@
 #include "Session.hpp"
 #include "PostIfHeld.hpp"
 
+#include <bazarish/Bytes.hpp>
 #include <bazarish/Clock.hpp>
 #include <bazarish/Crypto.hpp>
 #include <bazarish/Descriptor.hpp>
 #include <bazarish/Devices.hpp>
 #include <bazarish/Errors.hpp>
+#include <bazarish/RegistryCbor.hpp>
 #include <bazarish/RegistryChannel.hpp>
 #include <bazarish/RegistryRules.hpp>
 #include <bazarish/RegistryWallet.hpp>
@@ -87,6 +89,16 @@ namespace {
 constexpr std::size_t kContactRequestIdBytes = 8;
 constexpr int kDownloadsEveryMs = 2000;
 constexpr char kMagnetScheme[] = "magnet:";
+
+bool codeIsWhole(const QString& code)
+{
+    try {
+        (void)bazarish::registry::parseCanonicalCbor(bazarish::fromBase64Url(code.trimmed().toStdString()));
+        return true;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
 
 QString downloadPhase(const bazarish::client::TorrentItem& item)
 {
@@ -3877,6 +3889,10 @@ void SessionWorker::offerAlias(const QString& alias, const QString& receivingCod
     if (!session_) {
         return;
     }
+    if (!codeIsWhole(receivingCode)) {
+        emit actionFailed(tr("The code is damaged or incomplete"));
+        return;
+    }
     runOp(QStringLiteral("alias-offer-") + alias, kAliasOpKind, tr("Giving %1 away").arg(alias),
         tr("Asking the alias registry..."), [this, &alias, &receivingCode]() {
             emit aliasCode(QStringLiteral("offer"),
@@ -3905,6 +3921,10 @@ void SessionWorker::giveAliasTokens(const int usd)
 void SessionWorker::takeAliasTokens(const QString& code)
 {
     if (!session_) {
+        return;
+    }
+    if (!codeIsWhole(code)) {
+        emit actionFailed(tr("The code is damaged or incomplete"));
         return;
     }
     runOp(QStringLiteral("alias-take-tokens"), kAliasOpKind, tr("Receiving into the wallet"),
@@ -3963,6 +3983,10 @@ void SessionWorker::returnAliasGift(const QString& id, const int usd)
 void SessionWorker::acceptAlias(const QString& nameWithWord, const QString& offerCode)
 {
     if (!session_) {
+        return;
+    }
+    if (!codeIsWhole(offerCode)) {
+        emit actionFailed(tr("The code is damaged or incomplete"));
         return;
     }
     runOp(QStringLiteral("alias-accept-") + nameWithWord, kAliasOpKind,

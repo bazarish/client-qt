@@ -39,6 +39,9 @@ ColumnLayout {
         Layout.fillHeight: true
         inset: Theme.contentInset
         spacing: 8
+        ReachingRow {
+            visible: root.gateways === null && root.errorText.length === 0
+        }
         CopyableError {
             visible: root.errorText.length > 0
             Layout.fillWidth: true

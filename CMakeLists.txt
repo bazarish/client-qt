@@ -529,6 +529,7 @@ if(Qt6_FOUND)
             app/qml/components/CallGlow.qml
             app/qml/components/CallButton.qml
             app/qml/components/CopyableError.qml
+            app/qml/components/ReachingRow.qml
     )
     message(STATUS "Qt6 Quick found: building bazarish")
 else()

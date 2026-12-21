@@ -72,6 +72,10 @@ ScrollColumn {
 
     onClientChanged: if (root.client) { root.refresh() }
 
+    ReachingRow {
+        visible: root.state === null && root.errorText.length === 0
+    }
+
     Timer {
         interval: root.kClockMs
         repeat: true
@@ -110,7 +114,7 @@ ScrollColumn {
     }
 
     BotSectionTitle {
-        visible: root.state !== null
+        visible: root.state !== null && (root.cardLive || root.stateText().length > 0)
         text: qsTr("Card in the catalog")
     }
     BotHint {

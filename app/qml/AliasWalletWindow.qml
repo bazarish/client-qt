@@ -184,6 +184,8 @@ WindowPopup {
 
         WindowHeader {
             title: qsTr("Wallet")
+            showBack: root.returnTo !== null
+            onBackClicked: root.goBack()
             onCloseClicked: root.close()
         }
 
@@ -307,6 +309,11 @@ WindowPopup {
                         Hint {
                             visible: head.deposit !== null && head.deposit.known && parseFloat(head.deposit.taken) > 0
                             text: visible ? qsTr("Credited to the wallet: %1 USD").arg(head.deposit.taken) : ""
+                        }
+                        Hint {
+                            visible: head.deposit !== null && head.deposit.known && parseFloat(head.deposit.taken) > 0
+                                && head.deposit.feeUsd > 0
+                            text: visible ? qsTr("Including a one-time %1 USD for the wallet storage").arg(head.deposit.feeUsd) : ""
                         }
                         RowLayout {
                             visible: head.deposit !== null && !head.deposit.known && head.deposit.failure === undefined

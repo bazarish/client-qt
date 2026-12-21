@@ -11,7 +11,6 @@ ColumnLayout {
     property var initialFacades: []
     property string initialFingerprint: ""
     property var initialReseeds: []
-    property bool detailed: false
     property string shownFingerprint: ""
     property var shownReseeds: []
     signal submitted()
@@ -32,7 +31,6 @@ ColumnLayout {
     function reset() {
         fillFrom(initialFacades, initialFingerprint, initialReseeds)
         linkField.text = ""
-        form.detailed = false
         flashRevert.stop()
         form.linkBorderColor = Theme.controlEdge
     }
@@ -146,7 +144,7 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 4
-        visible: !form.detailed && form.shownFingerprint.length > 0
+        visible: form.shownFingerprint.length > 0
 
         Label {
             text: qsTr("Server fingerprint")
@@ -179,7 +177,6 @@ ColumnLayout {
     }
 
     Label {
-        visible: !form.detailed
         text: qsTr("More details")
         color: Theme.accent
         font.pixelSize: Theme.fontSmall
@@ -190,96 +187,112 @@ ColumnLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: form.detailed = true
+            onClicked: details.open()
         }
         wrapMode: Text.Wrap
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
     }
 
-    ColumnLayout {
-        Layout.fillWidth: true
-        spacing: 14
-        visible: form.detailed
-
-        Label {
-            text: qsTr("Facade addresses, tried in order:")
-            color: Theme.textDim
-            font.pixelSize: Theme.fontSmall
-            wrapMode: Text.Wrap
-            Layout.fillWidth: true
+    KeyboardDialog {
+        id: details
+        property var before: null
+        height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
+        header: WindowHeader {
+            title: qsTr("More details")
+            showClose: false
         }
-        Repeater {
-            model: facadeModel
-            RowLayout {
+        footer: DialogButtons {
+            acceptText: qsTr("Save")
+            onAccepted: details.accept()
+            onRejected: details.reject()
+        }
+        onAboutToShow: details.before = {facades: form.facadeList(), fingerprint: fpField.text, reseeds: form.reseedList()}
+        onAccepted: form.fillFrom(form.facadeList(), fpField.text.trim(), form.reseedList())
+        onRejected: form.fillFrom(details.before.facades, details.before.fingerprint, details.before.reseeds)
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 14
+
+            Label {
+                text: qsTr("Facade addresses, tried in order:")
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
                 Layout.fillWidth: true
-                spacing: 6
-                TextField {
+            }
+            Repeater {
+                model: facadeModel
+                RowLayout {
                     Layout.fillWidth: true
-                    text: model.url
-                    placeholderText: qsTr("<dest>.b32.i2p")
-                    color: Theme.text
-                    placeholderTextColor: Theme.textDim
-                    selectByMouse: true
-                    onTextChanged: facadeModel.setProperty(index, "url", text)
-                }
-                IconButton {
-                    Accessible.name: qsTr("Remove")
-                    iconName: "close"
-                    visible: facadeModel.count > 1
-                    onClicked: facadeModel.remove(index)
+                    spacing: 6
+                    TextField {
+                        Layout.fillWidth: true
+                        text: model.url
+                        placeholderText: qsTr("<dest>.b32.i2p")
+                        color: Theme.text
+                        placeholderTextColor: Theme.textDim
+                        selectByMouse: true
+                        onTextChanged: facadeModel.setProperty(index, "url", text)
+                    }
+                    IconButton {
+                        Accessible.name: qsTr("Remove")
+                        iconName: "close"
+                        visible: facadeModel.count > 1
+                        onClicked: facadeModel.remove(index)
+                    }
                 }
             }
-        }
-        MenuButton {
-            Layout.fillWidth: true
-            iconName: "plus"
-            text: qsTr("Add a facade")
-            onClicked: facadeModel.append({ url: "" })
-        }
-
-        Label {
-            text: qsTr("Reseeds — fetched over the regular network to start the built-in I2P router:")
-            color: Theme.textDim
-            font.pixelSize: Theme.fontSmall
-            wrapMode: Text.Wrap
-            Layout.fillWidth: true
-        }
-        Repeater {
-            model: reseedModel
-            RowLayout {
+            MenuButton {
                 Layout.fillWidth: true
-                spacing: 6
-                TextField {
+                iconName: "plus"
+                text: qsTr("Add a facade")
+                onClicked: facadeModel.append({ url: "" })
+            }
+
+            Label {
+                text: qsTr("Reseeds — fetched over the regular network to start the built-in I2P router:")
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Repeater {
+                model: reseedModel
+                RowLayout {
                     Layout.fillWidth: true
-                    text: model.url
-                    placeholderText: "https://host/"
-                    color: Theme.text
-                    placeholderTextColor: Theme.textDim
-                    selectByMouse: true
-                    onTextChanged: reseedModel.setProperty(index, "url", text)
-                }
-                IconButton {
-                    Accessible.name: qsTr("Remove")
-                    iconName: "close"
-                    visible: reseedModel.count > 1
-                    onClicked: reseedModel.remove(index)
+                    spacing: 6
+                    TextField {
+                        Layout.fillWidth: true
+                        text: model.url
+                        placeholderText: "https://host/"
+                        color: Theme.text
+                        placeholderTextColor: Theme.textDim
+                        selectByMouse: true
+                        onTextChanged: reseedModel.setProperty(index, "url", text)
+                    }
+                    IconButton {
+                        Accessible.name: qsTr("Remove")
+                        iconName: "close"
+                        visible: reseedModel.count > 1
+                        onClicked: reseedModel.remove(index)
+                    }
                 }
             }
-        }
-        MenuButton {
-            Layout.fillWidth: true
-            iconName: "plus"
-            text: qsTr("Add a reseed")
-            onClicked: reseedModel.append({ url: "" })
-        }
+            MenuButton {
+                Layout.fillWidth: true
+                iconName: "plus"
+                text: qsTr("Add a reseed")
+                onClicked: reseedModel.append({ url: "" })
+            }
 
-        FormField { id: fpField; label: qsTr("Server fingerprint") }
+            FormField { id: fpField; label: qsTr("Server fingerprint") }
+        }
     }
 
     Button {
         id: actionButton
-        visible: form.detailed || form.shownFingerprint.length > 0
+        visible: form.shownFingerprint.length > 0
         focusPolicy: Theme.pressFocus
         Layout.fillWidth: true
         text: (form.session && form.session.connecting) ? qsTr("Connecting...")

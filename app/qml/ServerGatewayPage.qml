@@ -56,17 +56,35 @@ ScrollColumn {
     }
 
     BotSectionTitle { text: root.name }
-    BotHint { text: qsTr("The server sets up the web server and the certificate") }
-    FrontForm {
-        id: front
+    MenuButton {
         Layout.fillWidth: true
-        session: root.session
-        client: root.client
-        query: root.query
-        active: true
-        onFrontChanged: {
-            if (front.front !== null && front.front.applied !== null && !front.pending) {
-                root.load()
+        iconName: "link"
+        text: qsTr("Public address")
+        onClicked: frontWindow.open()
+    }
+    KeyboardDialog {
+        id: frontWindow
+        height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
+        header: WindowHeader {
+            title: qsTr("Public address")
+            onCloseClicked: frontWindow.close()
+        }
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 8
+            BotHint { text: qsTr("The server sets up the web server and the certificate") }
+            FrontForm {
+                id: front
+                Layout.fillWidth: true
+                session: root.session
+                client: root.client
+                query: root.query
+                active: true
+                onFrontChanged: {
+                    if (front.front !== null && front.front.applied !== null && !front.pending) {
+                        root.load()
+                    }
+                }
             }
         }
     }
