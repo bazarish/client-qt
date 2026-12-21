@@ -288,7 +288,10 @@ WindowPopup {
                 }
             }
 
-            Hairline { Layout.topMargin: 4 }
+            Hairline {
+                visible: root.panel !== null
+                Layout.topMargin: 4
+            }
 
             Repeater {
                 model: root.panel !== null ? root.sections : []
