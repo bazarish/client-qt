@@ -271,6 +271,7 @@ ScrollColumn {
 
     KeyboardDialog {
         id: keysWindow
+        padding: 0
         header: WindowHeader {
             title: qsTr("Keys")
             onCloseClicked: keysWindow.close()
@@ -345,6 +346,7 @@ ScrollColumn {
 
     KeyboardDialog {
         id: databaseWindow
+        padding: 0
         property string note: ""
         header: WindowHeader {
             title: qsTr("Database")

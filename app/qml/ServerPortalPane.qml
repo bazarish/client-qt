@@ -73,7 +73,7 @@ ScrollColumn {
             body.portalListen = listen.value()
         }
         root.client.call("PUT", "/api/settings", body, function() {
-            footer.savedText = qsTr("Saved. The socket changes after a restart")
+            footer.savedText = qsTr("Saved")
             root.load()
         }, function(problem) { footer.errorText = problem })
     }
@@ -88,6 +88,7 @@ ScrollColumn {
     }
     KeyboardDialog {
         id: frontWindow
+        padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {
             title: qsTr("Public address")

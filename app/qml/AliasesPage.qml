@@ -36,7 +36,11 @@ WindowPopup {
     onClosed: root.session.setAliasesShown(false)
 
     AliasWalletWindow { id: walletWindow; session: root.session }
-    AliasBuyWindow { id: buyWindow; session: root.session }
+    AliasBuyWindow {
+        id: buyWindow
+        session: root.session
+        onTopUpWanted: walletWindow.openFrom(buyWindow)
+    }
     AliasReceiveWindow {
         id: receiveWindow
         session: root.session

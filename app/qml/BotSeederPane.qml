@@ -141,7 +141,6 @@ ScrollColumn {
             }
             IconButton {
                 iconName: "trash"
-                tint: Theme.danger
                 Accessible.name: qsTr("Remove")
                 onClicked: confirm.ask(qsTr("Remove %1?").arg(root.nameOf(userRow.modelData)),
                     qsTr("The seeder stops keeping this user's files"), qsTr("Remove"), true, function() {
@@ -156,6 +155,7 @@ ScrollColumn {
 
     KeyboardDialog {
         id: defaults
+        padding: 0
         header: WindowHeader {
             title: qsTr("New users")
             showClose: false

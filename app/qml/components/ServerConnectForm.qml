@@ -196,6 +196,7 @@ ColumnLayout {
 
     KeyboardDialog {
         id: details
+        padding: 0
         property var before: null
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {

@@ -37,6 +37,7 @@ ColumnLayout {
 
     KeyboardDialog {
         id: facts
+        padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         onAboutToShow: {
             root.errorText = ""

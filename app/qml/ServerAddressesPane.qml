@@ -41,7 +41,7 @@ ScrollColumn {
         root.client.call("PUT", "/api/settings", {
             reseeds: list, listen: listen.value(), messaging: messaging.value(), logLevel: root.logLevels[level.currentIndex]
         }, function() {
-            footer.savedText = qsTr("Saved. Sockets change after a restart")
+            footer.savedText = qsTr("Saved")
         }, function(problem) { footer.errorText = problem })
     }
 

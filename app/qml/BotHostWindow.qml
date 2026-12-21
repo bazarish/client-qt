@@ -303,7 +303,6 @@ WindowPopup {
                     IconButton {
                         visible: modelData !== root.you
                         iconName: "trash"
-                        tint: Theme.danger
                         Accessible.name: qsTr("Remove")
                         onClicked: root.removeAdmin(modelData)
                     }

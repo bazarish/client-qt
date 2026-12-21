@@ -182,7 +182,6 @@ WindowPopup {
                             IconButton {
                                 visible: depositRow.empty
                                 iconName: "trash"
-                                tint: Theme.textDim
                                 enabled: root.canAct
                                 Accessible.name: qsTr("Delete")
                                 onClicked: {

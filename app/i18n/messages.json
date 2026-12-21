@@ -10451,18 +10451,6 @@
       "zh": "已保存。日志设置立即生效，其余在重启后生效",
       "ar": "تم الحفظ. يُطبق السجل الآن والباقي بعد إعادة التشغيل"
     },
-    "Saved. Sockets change after a restart": {
-      "ru": "Сохранено. Сокеты сменятся после перезапуска",
-      "es": "Guardado. Los sockets cambian tras reiniciar",
-      "zh": "已保存。套接字在重启后更改",
-      "ar": "تم الحفظ. تتغير المقابس بعد إعادة التشغيل"
-    },
-    "Saved. The socket changes after a restart": {
-      "ru": "Сохранено. Сокет сменится после перезапуска",
-      "es": "Guardado. El socket cambia tras reiniciar",
-      "zh": "已保存。套接字在重启后更改",
-      "ar": "تم الحفظ. يتغير المقبس بعد إعادة التشغيل"
-    },
     "Sign-in needs a name, an address and a role": {
       "ru": "Для входа нужны имя, адрес и роль",
       "es": "El inicio de sesión necesita un nombre, una dirección y un rol",
@@ -10852,6 +10840,12 @@
       "es": "Un alias se paga como máximo %1 años por adelantado",
       "zh": "别名最多可提前支付 %1 年",
       "ar": "يُدفع الاسم المستعار مقدمًا لمدة %1 سنوات على الأكثر"
+    },
+    "Kind": {
+      "ru": "Тип",
+      "es": "Tipo",
+      "zh": "类型",
+      "ar": "النوع"
     }
   }
 }

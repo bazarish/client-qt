@@ -64,6 +64,7 @@ ScrollColumn {
     }
     KeyboardDialog {
         id: frontWindow
+        padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {
             title: qsTr("Public address")

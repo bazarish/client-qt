@@ -10,6 +10,7 @@ WindowPopup {
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property bool busy: session !== null && session.aliasBusy
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
+    readonly property bool noWallet: wallet.ready === false
     readonly property int kBuyYears: 1
     readonly property string typed: buyName.displayText.trim()
     readonly property string problem: session && typed.length > 0 ? session.aliasProblem(typed) : ""
@@ -17,6 +18,7 @@ WindowPopup {
         ? session.aliasPriceUsd(typed) : 0
     readonly property var held: session ? session.aliasHoldings : []
     property string buying: ""
+    signal topUpWanted()
     hugsContent: true
     margins: Theme.spacing
     onOpened: {
@@ -70,7 +72,27 @@ WindowPopup {
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true
             }
+            Label {
+                visible: root.noWallet
+                text: qsTr("The wallet starts with its first deposit")
+                color: Theme.warn
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
             MenuButton {
+                visible: root.noWallet
+                Layout.fillWidth: true
+                primary: true
+                iconName: "plus"
+                text: qsTr("Top up")
+                onClicked: {
+                    root.close()
+                    root.topUpWanted()
+                }
+            }
+            MenuButton {
+                visible: !root.noWallet
                 Layout.fillWidth: true
                 primary: true
                 text: qsTr("Buy for one year")

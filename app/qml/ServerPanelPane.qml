@@ -92,7 +92,7 @@ ScrollColumn {
                 return qsTr("Saved, but the gateways were not linked: %1").arg(failed)
             }))
             footer.errorText = problems.join("\n")
-            footer.savedText = problems.length > 0 ? "" : qsTr("Saved. The socket changes after a restart")
+            footer.savedText = problems.length > 0 ? "" : qsTr("Saved")
             root.changed()
         }, function(problem) { footer.errorText = problem })
     }
@@ -121,6 +121,7 @@ ScrollColumn {
     BotConfirm { id: confirm }
     KeyboardDialog {
         id: serviceEditor
+        padding: 0
         property int at: -1
         header: WindowHeader {
             title: serviceEditor.at < 0 ? qsTr("Add service") : serviceName.text
@@ -140,6 +141,7 @@ ScrollColumn {
                 Layout.fillWidth: true
                 label: qsTr("Name")
             }
+            Label { text: qsTr("Kind"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
             Dropdown {
                 id: serviceKind
                 Layout.fillWidth: true
@@ -264,7 +266,6 @@ ScrollColumn {
             }
             IconButton {
                 iconName: "trash"
-                tint: Theme.danger
                 Accessible.name: qsTr("Remove")
                 onClicked: confirm.ask(qsTr("Remove %1 from the panel?").arg(serviceRow.name),
                     qsTr("It is dropped when the list is saved"), qsTr("Remove"), true,

@@ -141,6 +141,7 @@ ScrollColumn {
 
     KeyboardDialog {
         id: adder
+        padding: 0
         header: WindowHeader {
             title: qsTr("Add a contact")
             showClose: false

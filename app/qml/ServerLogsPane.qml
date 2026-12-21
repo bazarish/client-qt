@@ -21,7 +21,7 @@ ColumnLayout {
         const out = []
         if (root.panel) {
             root.panel.services.forEach(function(service) {
-                out.push({query: "service=" + encodeURIComponent(service.name), label: service.name + " - " + service.kind})
+                out.push({query: "service=" + encodeURIComponent(service.name), label: service.name === service.kind ? service.name : service.name + " - " + service.kind})
             })
         }
         return out
