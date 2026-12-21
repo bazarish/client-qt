@@ -125,6 +125,12 @@
       "zh": "服务器拒绝了连接",
       "ar": "رفض الخادم الاتصال"
     },
+    "The address leads to a server with another fingerprint": {
+      "ru": "Адрес ведёт к серверу с другим отпечатком",
+      "es": "La dirección lleva a un servidor con otra huella",
+      "zh": "该地址指向另一个指纹的服务器",
+      "ar": "يقود العنوان إلى خادم ببصمة أخرى"
+    },
     "The server answered incorrectly": {
       "ru": "Сервер ответил некорректно",
       "es": "El servidor respondió de forma incorrecta",
@@ -4169,12 +4175,6 @@
       "zh": "图片",
       "ar": "صورة"
     },
-    "leave empty for none": {
-      "ru": "оставьте пустым, если не нужен",
-      "es": "déjalo vacío si no quieres ninguna",
-      "zh": "不需要则留空",
-      "ar": "اتركه فارغًا إن لم تكن بحاجة إليه"
-    },
     "locked": {
       "ru": "закрыт",
       "es": "cerrada",
@@ -5590,12 +5590,6 @@
       "es": "Desconocido",
       "zh": "未知",
       "ar": "غير معروف"
-    },
-    "John Doe": {
-      "ru": "John Doe",
-      "es": "John Doe",
-      "zh": "John Doe",
-      "ar": "John Doe"
     },
     "System notifications": {
       "ru": "Системные уведомления",
@@ -9964,12 +9958,6 @@
       "es": "La clave podrá registrarse de nuevo",
       "zh": "该密钥可以重新注册",
       "ar": "يمكن للمفتاح التسجيل مجددًا"
-    },
-    "The name of this site": {
-      "ru": "Название этого сайта",
-      "es": "El nombre de este sitio",
-      "zh": "此网站的名称",
-      "ar": "اسم هذا الموقع"
     },
     "The panel already has a %1": {
       "ru": "В панели уже есть %1",

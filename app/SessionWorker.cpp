@@ -1658,7 +1658,6 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         bazarish::log::warn("connecting failed: {}", e.what());
         const QString reason = failureText(e, FarSide::eServer);
         emit connectionChanged(false, reason);
-        emit actionFailed(reason);
         return;
     }
     lookupGiveUpAt_.reset();

@@ -28,6 +28,7 @@ enum Value {
     ServerRefused = static_cast<int>(client::LinkFailure::eServerRefused),
     ServerMalformed = static_cast<int>(client::LinkFailure::eServerMalformed),
     AddressNotFound = static_cast<int>(client::LinkFailure::eAddressNotFound),
+    ServerMismatch = static_cast<int>(client::LinkFailure::eServerMismatch),
     Rebuilding = kLinkRebuilding,
     ReachingServer = kLinkReachingServer,
 };

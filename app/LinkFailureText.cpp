@@ -130,6 +130,8 @@ QString linkFailureText(const int failure, const FarSide side)
         return answeredIncorrectly(side);
     case client::LinkFailure::eAddressNotFound:
         return notFound(side);
+    case client::LinkFailure::eServerMismatch:
+        return QObject::tr("The address leads to a server with another fingerprint");
     }
     throw std::logic_error("no words for this link failure");
 }

@@ -100,7 +100,6 @@ ScrollColumn {
         id: consumerName
         Layout.fillWidth: true
         label: qsTr("Name")
-        placeholder: qsTr("The name of this site")
         maximumLength: root.kNameMax
     }
     BotHint { text: qsTr("Shown in the app before signing in to the portal") }

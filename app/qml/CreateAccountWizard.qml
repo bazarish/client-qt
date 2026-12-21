@@ -69,10 +69,9 @@ Item {
         FormField {
             id: nameField
             label: qsTr("Account name")
-            placeholder: qsTr("John Doe")
             validator: Utf8Limit { maxBytes: App.maxAccountNameBytes }
         }
-        FormField { id: passField; label: qsTr("Passphrase (optional, protects the database)"); echoMode: TextInput.Password; placeholder: qsTr("leave empty for none") }
+        FormField { id: passField; label: qsTr("Passphrase (optional, protects the database)"); echoMode: TextInput.Password }
         FormField { id: confirmField; label: qsTr("Confirm passphrase"); echoMode: TextInput.Password }
 
         Label {
