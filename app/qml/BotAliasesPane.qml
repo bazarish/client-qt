@@ -204,9 +204,13 @@ ScrollColumn {
         visible: root.aliasState.renewalShort === true
         text: qsTr("The wallet does not cover the next renewal")
     }
+    ReachingRow {
+        visible: root.busy
+        text: qsTr("Asking the alias registry...")
+    }
     BotHint {
-        visible: root.busy || root.doneText.length > 0
-        text: root.busy ? qsTr("Asking the alias registry...") : root.doneText
+        visible: !root.busy && root.doneText.length > 0
+        text: root.doneText
     }
 
     Item {

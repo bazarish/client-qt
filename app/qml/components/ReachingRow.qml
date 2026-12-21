@@ -5,6 +5,8 @@ import QtQuick.Layouts
 import Bazarish
 
 RowLayout {
+    id: row
+    property string text: qsTr("Reaching the server...")
     Layout.fillWidth: true
     spacing: 8
     BeamSpinner {
@@ -16,7 +18,7 @@ RowLayout {
     }
     Label {
         Layout.fillWidth: true
-        text: qsTr("Reaching the server...")
+        text: row.text
         color: Theme.textDim
         wrapMode: Text.Wrap
     }
