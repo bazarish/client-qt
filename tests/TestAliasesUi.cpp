@@ -397,11 +397,11 @@ try {
     CHECK(session->property("shownGift").toString() == QStringLiteral("gift0"));
     CHECK(send->property("opened").toBool());
     CHECK(showsText(contentOf(send), QStringLiteral("7 USD left the wallet")));
-    CHECK(QMetaObject::invokeMethod(send, "close"));
-    QTest::qWait(kSettleMs);
     CHECK(QMetaObject::invokeMethod(
-        itemWith(contentOf(wallet), "text", QStringLiteral("Return to the wallet")), "clicked"));
+        itemWith(contentOf(send), "text", QStringLiteral("Return to the wallet")), "clicked"));
+    QTest::qWait(kSettleMs);
     CHECK(session->property("returnedGift").toString() == QStringLiteral("gift0"));
+    CHECK(!send->property("opened").toBool());
 
     QObject* const take = popupOf(wallet, "AliasTakeWindow");
     CHECK(QMetaObject::invokeMethod(take, "open"));
