@@ -67,6 +67,14 @@ ColumnLayout {
         return approval + ", " + served + ", " + qsTr("%1 MiB").arg(Math.round(user.quotaBytes / root.kBytesPerMiB))
     }
 
+    function leaveItem() {
+        if (root.selected === null) {
+            return false
+        }
+        root.selected = null
+        return true
+    }
+
     Component.onCompleted: root.reload()
 
     Timer {
@@ -165,7 +173,6 @@ ColumnLayout {
             session: root.session
             client: root.client
             user: root.selected
-            onBack: root.selected = null
             onDone: function(note) {
                 root.selected = null
                 root.noteText = note

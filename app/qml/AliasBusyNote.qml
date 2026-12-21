@@ -46,6 +46,7 @@ RowLayout {
         text: root.stage.length > 0 ? root.stage : root.text
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
+        wrapMode: Text.Wrap
         Layout.fillWidth: true
     }
 }

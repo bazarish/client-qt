@@ -9,8 +9,8 @@ Item {
     property var session: null
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property bool waiting: wallet.balanceUsd === undefined || (session !== null && session.aliasWalletChecking)
-    implicitWidth: balance.implicitWidth
-    implicitHeight: balance.implicitHeight
+    implicitWidth: root.waiting ? note.implicitWidth : balance.implicitWidth
+    implicitHeight: root.waiting ? note.implicitHeight : balance.implicitHeight
     Label {
         id: balance
         visible: !root.waiting
@@ -18,13 +18,10 @@ Item {
         color: Theme.text
         font.pixelSize: Theme.fontLarge
     }
-    BeamSpinner {
-        visible: root.waiting
+    AliasBusyNote {
+        id: note
+        busy: root.waiting
+        width: parent.width
         anchors.verticalCenter: parent.verticalCenter
-        width: Theme.iconInline
-        height: Theme.iconInline
-        beam: 2
-        color: Theme.textDim
-        running: root.waiting
     }
 }

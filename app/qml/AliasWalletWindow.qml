@@ -371,7 +371,7 @@ WindowPopup {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                RowLayout {
+                ColumnLayout {
                     visible: root.current !== null
                     Layout.fillWidth: true
                     spacing: 8

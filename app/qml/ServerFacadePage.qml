@@ -15,7 +15,6 @@ ScrollColumn {
     readonly property var logLevels: ["error", "warn", "info", "debug"]
     readonly property var i2pLogLevels: ["none", "error", "warn", "info", "debug"]
     readonly property var privacies: ["minimal", "middle", "max"]
-    signal back()
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
@@ -80,11 +79,6 @@ ScrollColumn {
 
     BotConfirm { id: confirm }
 
-    MenuButton {
-        iconName: "back"
-        text: qsTr("All facades")
-        onClicked: root.back()
-    }
     BotSectionTitle { text: root.name }
     BotFact {
         label: qsTr("I2P address")

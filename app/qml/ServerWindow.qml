@@ -64,6 +64,9 @@ WindowPopup {
         }
     }
     function leaveSection() {
+        if (pane.item && pane.item.leaveItem && pane.item.leaveItem()) {
+            return
+        }
         root.section = ""
         root.refresh()
     }
@@ -270,7 +273,7 @@ WindowPopup {
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: modelData.name + " - " + modelData.kind
+                            text: modelData.name === modelData.kind ? modelData.name : modelData.name + " - " + modelData.kind
                             color: Theme.text
                             elide: Text.ElideRight
                         }

@@ -20,7 +20,6 @@ ScrollColumn {
         {key: "watchPool", label: qsTr("Watching")},
         {key: "torrentPool", label: qsTr("Torrents")}
     ]
-    signal back()
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
@@ -56,11 +55,6 @@ ScrollColumn {
         link: root.settings && root.settings.link ? root.settings.link : ""
     }
 
-    MenuButton {
-        iconName: "back"
-        text: qsTr("All gateways")
-        onClicked: root.back()
-    }
     BotSectionTitle { text: root.name }
     BotHint { text: qsTr("The server sets up the web server and the certificate") }
     FrontForm {

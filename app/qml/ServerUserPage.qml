@@ -19,7 +19,6 @@ ScrollColumn {
     readonly property bool delegated: Boolean(root.user.transientExpires)
         && root.user.transientExpires * root.kMsPerSecond > Date.now()
     readonly property bool held: Boolean(root.user.heldUntil) && root.user.heldUntil * root.kMsPerSecond > Date.now()
-    signal back()
     signal done(string note)
     inset: Theme.contentInset
     spacing: 8
@@ -52,11 +51,6 @@ ScrollColumn {
 
     BotConfirm { id: confirm }
 
-    MenuButton {
-        iconName: "back"
-        text: qsTr("All users")
-        onClicked: root.back()
-    }
     BotFact { label: qsTr("Fingerprint"); value: root.user.user; copyable: true }
     BotFact {
         label: qsTr("Approval")

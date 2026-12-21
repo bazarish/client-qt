@@ -27,7 +27,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: root.value
             color: Theme.text
-            wrapMode: Text.WrapAnywhere
+            wrapMode: Text.Wrap
         }
         IconButton {
             visible: root.copyable

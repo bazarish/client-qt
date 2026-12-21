@@ -22,6 +22,15 @@ ColumnLayout {
         }, function(problem) { root.errorText = problem })
     }
 
+    function leaveItem() {
+        if (root.selected.length === 0) {
+            return false
+        }
+        root.selected = ""
+        root.load()
+        return true
+    }
+
     Component.onCompleted: root.load()
 
     ScrollColumn {
@@ -69,10 +78,6 @@ ColumnLayout {
             session: root.session
             client: root.client
             name: root.selected
-            onBack: {
-                root.selected = ""
-                root.load()
-            }
             onOpenLogs: function(query) { root.openLogs(query) }
         }
     }

@@ -10187,24 +10187,6 @@
       "zh": "添加服务",
       "ar": "إضافة خدمة"
     },
-    "All facades": {
-      "ru": "Все фасады",
-      "es": "Todas las fachadas",
-      "zh": "所有门面",
-      "ar": "كل الواجهات"
-    },
-    "All gateways": {
-      "ru": "Все шлюзы",
-      "es": "Todas las pasarelas",
-      "zh": "所有网关",
-      "ar": "كل البوابات"
-    },
-    "All users": {
-      "ru": "Все пользователи",
-      "es": "Todos los usuarios",
-      "zh": "所有用户",
-      "ar": "كل المستخدمين"
-    },
     "Allocated by quota": {
       "ru": "Выделено квотами",
       "es": "Asignado por cuotas",

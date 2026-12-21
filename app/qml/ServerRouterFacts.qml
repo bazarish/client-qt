@@ -26,11 +26,14 @@ ColumnLayout {
         }
         return qsTr("%1 min").arg(Math.floor(seconds / root.kSecondsPerMinute))
     }
-    function networkText(state) {
-        if (!state) {
-            return ""
+    function networkText(router) {
+        const lines = []
+        for (const family of [["IPv4", router.v4], ["IPv6", router.v6]]) {
+            if (family[1]) {
+                lines.push(family[0] + ": " + family[1].status + (family[1].error ? ", " + family[1].error : ""))
+            }
         }
-        return state.status + (state.error ? ", " + state.error : "")
+        return lines.join("\n")
     }
     function load() {
         root.client.call("GET", "/api/service-router?" + root.query, undefined, function(data) {
@@ -55,7 +58,7 @@ ColumnLayout {
         BotFact { label: qsTr("Uptime"); value: root.router ? root.uptimeText(root.router.uptimeSeconds) : "" }
         BotFact {
             label: qsTr("Network")
-            value: root.router ? "IPv4: " + root.networkText(root.router.v4) + "\nIPv6: " + root.networkText(root.router.v6) : ""
+            value: root.router ? root.networkText(root.router) : ""
         }
         BotFact {
             label: qsTr("Tunnels in / out / transit")

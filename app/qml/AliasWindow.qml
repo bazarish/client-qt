@@ -18,6 +18,7 @@ WindowPopup {
         return null
     }
     readonly property bool busy: session !== null && session.aliasBusy
+    readonly property bool checking: session !== null && session.aliasWalletChecking
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property int renewPrice: session && root.alias.length > 0 ? session.aliasPriceUsd(root.alias) : 0
@@ -73,6 +74,7 @@ WindowPopup {
                 color: Theme.text
                 Layout.fillWidth: true
             }
+            AliasBusyNote { busy: root.checking && root.offerCode.length === 0 }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
@@ -86,6 +88,7 @@ WindowPopup {
                     checked: root.holding !== null && root.holding.resolving
                     enabled: root.canAct
                     onToggled: {
+                        root.renewRefusal = ""
                         bindingNote.follow("alias-binding-" + root.alias)
                         root.session.setAliasBinding(root.alias, checked)
                     }
@@ -136,6 +139,7 @@ WindowPopup {
                 text: qsTr("Make an offer code")
                 enabled: root.canAct && offerReceiving.displayText.trim().length > 0
                 onClicked: {
+                    root.renewRefusal = ""
                     offerNote.follow("alias-offer-" + root.alias)
                     root.session.offerAlias(root.alias, offerReceiving.displayText)
                 }
@@ -143,7 +147,7 @@ WindowPopup {
             AliasCodeBox { code: root.offerCode }
             AliasBusyNote {
                 id: offerNote
-                busy: root.session !== null && root.session.aliasWalletChecking
+                busy: root.checking && root.offerCode.length > 0
             }
         }
     }

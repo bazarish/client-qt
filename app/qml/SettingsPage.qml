@@ -457,6 +457,7 @@ WindowPopup {
                     }
                     }
                     MenuButton {
+                        id: askContacts
                         visible: root.session !== null && root.session.ownDevices.some(
                             (device) => !device.current && !device.revoked)
                         Layout.fillWidth: true
@@ -464,6 +465,28 @@ WindowPopup {
                         iconName: "devices"
                         text: qsTr("Ask my other devices for contacts")
                         onClicked: root.session.askForContacts()
+                    }
+                    MenuButton {
+                        Layout.fillWidth: true
+                        Layout.topMargin: askContacts.visible ? 0 : root.kDevicesActionGap
+                        iconName: "devices"
+                        text: qsTr("Connect a new device online")
+                        enabled: root.session !== null && root.session.primaryDevice
+                        onClicked: pairRole.open()
+                    }
+                }
+                Hairline { }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.margins: Theme.contentInset
+                    spacing: 8
+                    MenuButton {
+                        Layout.fillWidth: true
+                        iconName: "server"
+                        text: qsTr("My servers")
+                        enabled: root.session !== null
+                        onClicked: { root.close(); root.showOwnServers() }
                     }
                 }
                 Hairline { }
@@ -484,6 +507,7 @@ WindowPopup {
                                 Layout.fillWidth: true
                             }
                             Label {
+                                visible: root.session !== null && !root.session.acceptCalls
                                 text: qsTr("Off, a caller is refused automatically")
                                 color: Theme.textDim; font.pixelSize: Theme.fontSmall
                                 wrapMode: Text.Wrap; Layout.fillWidth: true
@@ -555,23 +579,9 @@ WindowPopup {
                     }
                     MenuButton {
                         Layout.fillWidth: true
-                        iconName: "devices"
-                        text: qsTr("Connect a new device online")
-                        enabled: root.session !== null && root.session.primaryDevice
-                        onClicked: pairRole.open()
-                    }
-                    MenuButton {
-                        Layout.fillWidth: true
                         iconName: "disk"
                         text: qsTr("Disk usage")
                         onClicked: { root.close(); root.showStorage() }
-                    }
-                    MenuButton {
-                        Layout.fillWidth: true
-                        iconName: "server"
-                        text: qsTr("My servers")
-                        enabled: root.session !== null
-                        onClicked: { root.close(); root.showOwnServers() }
                     }
                 }
                 Hairline { }
