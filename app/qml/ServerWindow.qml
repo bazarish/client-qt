@@ -338,6 +338,10 @@ WindowPopup {
                 target: pane.item
                 ignoreUnknownSignals: true
                 function onChanged() { root.refresh() }
+                function onConnectAsked(link) {
+                    root.close()
+                    App.openLink(link)
+                }
                 function onOpenLogs(query) {
                     root.logsQuery = query
                     root.section = "logs"

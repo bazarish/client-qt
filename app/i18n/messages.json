@@ -1097,6 +1097,12 @@
       "zh": "在线连接新设备",
       "ar": "توصيل جهاز جديد عبر الشبكة"
     },
+    "Connect this account": {
+      "ru": "Подключить этот аккаунт",
+      "es": "Conectar esta cuenta",
+      "zh": "连接此账户",
+      "ar": "توصيل هذا الحساب"
+    },
     "Connect this device": {
       "ru": "Подключение устройства",
       "es": "Conectar este dispositivo",

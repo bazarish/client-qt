@@ -13,6 +13,7 @@ ScrollColumn {
     readonly property var logLevels: ["error", "warn", "info", "debug"]
     signal changed()
     signal openLogs(string query)
+    signal connectAsked(string link)
     inset: Theme.contentInset
     spacing: 8
 
@@ -53,6 +54,16 @@ ScrollColumn {
         copyable: root.settings !== null && Boolean(root.settings.descriptor)
     }
     BotHint { text: qsTr("Used to connect clients") }
+    RowLayout {
+        visible: root.session !== null && !root.session.connected
+            && root.settings !== null && Boolean(root.settings.descriptor)
+        Layout.fillWidth: true
+        Item { Layout.fillWidth: true }
+        MenuButton {
+            text: qsTr("Connect this account")
+            onClicked: root.connectAsked(root.settings.descriptor)
+        }
+    }
     Repeater {
         model: root.settings ? root.settings.facades || [] : []
         delegate: BotFact {
