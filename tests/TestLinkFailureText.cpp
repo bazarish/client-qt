@@ -11,6 +11,7 @@
 
 #include <bazarish/Errors.hpp>
 #include <bazarish/I2p.hpp>
+#include <bazarish/RegistryReader.hpp>
 #include <bazarish/RegistryWallet.hpp>
 
 #include <stdexcept>
@@ -174,6 +175,8 @@ void aRegistryRefusalSaysWhy()
     CHECK(failureText(taken, FarSide::eRegistry) == QStringLiteral("This alias is taken"));
     const bazarish::registry::RegistryRefused other("REFUSED", "no one holds this name", nullptr);
     CHECK(failureText(other, FarSide::eRegistry) == QStringLiteral("The alias registry refused the request"));
+    const bazarish::registry::RegistryStale rolledBack("the registry answered with a head older than one already seen");
+    CHECK(failureText(rolledBack, FarSide::eRegistry) == QStringLiteral("The alias registry answered incorrectly"));
 }
 
 }  // namespace
