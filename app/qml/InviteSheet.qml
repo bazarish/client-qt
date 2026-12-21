@@ -20,9 +20,20 @@ WindowPopup {
     readonly property int kLinkLines: 4
     hugsContent: true
     margins: Theme.spacing
+    function checkAliases() {
+        if (root.hasAliases && root.session.connected && root.session.primaryDevice) {
+            root.session.refreshAliasWallet()
+        }
+    }
     onOpened: {
         publishing = ""
         showQr = false
+        root.checkAliases()
+    }
+    Connections {
+        target: root.session
+        enabled: root.opened
+        function onConnectedChanged() { root.checkAliases() }
     }
 
     contentItem: ColumnLayout {
