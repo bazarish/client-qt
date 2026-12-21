@@ -337,7 +337,7 @@ void CoreHost::unlockUi(const QString& pin)
 
 void CoreHost::unlockUiByOwner()
 {
-    if (!uiLock_.locked()) {
+    if (!uiLock_.locked() || !AppSettings::instance().uiLockFingerprint()) {
         return;
     }
     uiLock_.unlockByOwner();
