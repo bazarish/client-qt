@@ -1568,6 +1568,7 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         connectRetry_->stop();
     }
     const std::string progressAccount = session_->fingerprint();
+    const ServerEndpoint former = session_->endpoint();
     bool refacaded = false;
     try {
         emit connectProgress(5, tr("Preparing"));
@@ -1604,7 +1605,6 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         stopApprovalWaiter();
         stopErrands();
         const bool wasConnected = session_->isConnected();
-        const ServerEndpoint former = session_->endpoint();
         if (wasConnected && session_->isPrimary() && former.serverFingerprint != endpoint.serverFingerprint) {
             session_->leaveServer();
         }
@@ -1653,6 +1653,11 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
             }
         }
         lookupGiveUpAt_.reset();
+        if (cause.has_value() && cause->link == bazarish::client::LinkFailure::eServerMismatch) {
+            session_->connectServer(
+                former.serverFingerprint == serverFp.toStdString() ? ServerEndpoint{} : former);
+            emitFacadeInfo();
+        }
         startReceiving();
         bazarish::client::setConnectProgressSink(progressAccount, {});
         bazarish::log::warn("connecting failed: {}", e.what());
