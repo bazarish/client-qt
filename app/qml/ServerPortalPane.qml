@@ -58,7 +58,7 @@ ScrollColumn {
             footer.errorText = qsTr("Sign-in needs a name, an address and a role")
             return
         }
-        if (!listen.valid) {
+        if (!listen.empty && !listen.valid) {
             footer.errorText = qsTr("The portal needs a port from 1 to 65535")
             return
         }
@@ -68,9 +68,11 @@ ScrollColumn {
         })
         const reseeds = rows.filter(function(entry) { return entry.reseed })
             .map(function(entry) { return entry.url }).concat(others)
-        root.client.call("PUT", "/api/settings", {
-            loginConsumer: signer, portalLinks: addresses, reseeds: reseeds, portalListen: listen.value()
-        }, function() {
+        const body = {loginConsumer: signer, portalLinks: addresses, reseeds: reseeds}
+        if (!listen.empty) {
+            body.portalListen = listen.value()
+        }
+        root.client.call("PUT", "/api/settings", body, function() {
             footer.savedText = qsTr("Saved. The socket changes after a restart")
             root.load()
         }, function(problem) { footer.errorText = problem })
