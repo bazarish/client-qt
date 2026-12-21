@@ -15,6 +15,7 @@ WindowPopup {
         return chosen !== undefined ? chosen : (root.deposits.length > 0 ? root.deposits[0] : null)
     }
     readonly property int maxDeposits: wallet.maxDeposits !== undefined ? wallet.maxDeposits : 0
+    readonly property bool depositsKnown: wallet.maxDeposits !== undefined
     readonly property bool depositsFull: deposits.length >= maxDeposits
     readonly property var gifts: wallet.gifts ? wallet.gifts : []
     readonly property bool busy: session !== null && session.aliasBusy
@@ -207,6 +208,7 @@ WindowPopup {
                 spacing: 8
 
                 AliasWalletBalance {
+                    id: balanceRow
                     session: root.session
                     Layout.fillWidth: true
                 }
@@ -214,7 +216,7 @@ WindowPopup {
                     text: qsTr("The wallet is paid in Monero through a deposit address")
                 }
                 Hint {
-                    visible: head.deposit === null
+                    visible: root.depositsKnown && head.deposit === null
                     text: qsTr("No deposits yet")
                 }
                 MenuButton {
@@ -271,7 +273,7 @@ WindowPopup {
                             text: qsTr("No fixed rate yet")
                         }
                         AliasBusyNote {
-                            busy: head.deposit !== null && head.deposit.known && !head.quoted
+                            busy: !balanceRow.waiting && head.deposit !== null && head.deposit.known && !head.quoted
                                 && (root.quoting === head.deposit.id || root.askedQuote[head.deposit.id] === undefined)
                             text: qsTr("Waiting for the registry's XMR/USD rate")
                         }
@@ -372,7 +374,9 @@ WindowPopup {
                         }
                     }
                 }
-                AliasBusyNote { busy: root.busy && root.quoting.length === 0 && root.redeeming.length === 0 }
+                AliasBusyNote {
+                    busy: root.busy && !balanceRow.waiting && root.quoting.length === 0 && root.redeeming.length === 0
+                }
             }
 
             ColumnLayout {
@@ -397,7 +401,7 @@ WindowPopup {
                     }
                 }
                 Label {
-                    visible: root.depositsFull
+                    visible: root.depositsKnown && root.depositsFull
                     text: qsTr("At most %1 deposits").arg(root.maxDeposits)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
