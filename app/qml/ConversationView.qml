@@ -786,6 +786,36 @@ Item {
                     onAliasRequested: function(alias) { root.addByNameRequested(alias) }
                 }
 
+                header: Item {
+                    readonly property bool shown: root.session !== null && !root.session.hasMoreOlder
+                        && peerLine.kind === "seeder" && root.session.contactsRevision >= 0
+                        && root.session.canWriteTo(peerLine.peer)
+                    visible: shown
+                    width: messages.width
+                    height: shown ? seederPlaque.height + 2 * Theme.spacing : 0
+                    Rectangle {
+                        id: seederPlaque
+                        anchors.centerIn: parent
+                        width: Math.min(parent.width - 4 * Theme.spacing, seederLabel.implicitWidth + 18)
+                        height: seederLabel.implicitHeight + 8
+                        radius: 10
+                        color: Theme.surface
+                        border.color: Theme.border
+                        Label {
+                            id: seederLabel
+                            anchors.fill: parent
+                            anchors.leftMargin: 9
+                            anchors.rightMargin: 9
+                            verticalAlignment: Text.AlignVCenter
+                            horizontalAlignment: Text.AlignHCenter
+                            text: qsTr("Messages with a lock in this chat are encrypted: the seeder receives and serves such files without access to their content")
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                }
+
                 section.property: "day"
                 section.criteria: ViewSection.FullString
                 section.delegate: Item {

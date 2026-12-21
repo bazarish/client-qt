@@ -6689,12 +6689,6 @@
       "zh": "自动发送",
       "ar": "إرسال تلقائي"
     },
-    "The content is encrypted, the seeder cannot read it": {
-      "ru": "Содержимое зашифрованное, сидер не может его прочитать",
-      "es": "El contenido está cifrado, el seeder no puede leerlo",
-      "zh": "内容已加密，做种者无法读取",
-      "ar": "المحتوى مشفّر ولا يستطيع الباذر قراءته"
-    },
     "The seeder accepts your files": {
       "ru": "Сидер принимает ваши файлы",
       "es": "El seeder acepta tus archivos",
@@ -10774,6 +10768,12 @@
       "es": "El seeder deja de guardar los archivos de este usuario",
       "zh": "做种者将不再保存此用户的文件",
       "ar": "يتوقف الباذر عن حفظ ملفات هذا المستخدم"
+    },
+    "Messages with a lock in this chat are encrypted: the seeder receives and serves such files without access to their content": {
+      "ru": "Сообщения с замочком в этом чате зашифрованы - сидер получает и раздаёт такие файлы без доступа к содержимому",
+      "es": "Los mensajes con candado en este chat están cifrados: el seeder recibe y comparte estos archivos sin acceso a su contenido",
+      "zh": "此聊天中带锁的消息已加密：做种者接收并分发这些文件，但无法访问其内容",
+      "ar": "الرسائل التي تحمل قفلًا في هذه المحادثة مشفّرة: يستقبل الباذر هذه الملفات ويوزّعها دون الوصول إلى محتواها"
     },
     "The content is not encrypted, the seeder can read it": {
       "ru": "Содержимое не зашифровано, сидер может его прочитать",

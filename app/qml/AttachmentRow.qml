@@ -220,10 +220,9 @@ ColumnLayout {
     readonly property var seeder: root.seed && root.entry.seeder ? root.entry.seeder : ({})
     readonly property string seederPhase: root.seeder.state || ""
     Label {
-        visible: root.seed && root.seeder.encrypted !== undefined
+        visible: root.seed && root.seeder.encrypted === false
         Layout.fillWidth: true
-        text: root.seeder.encrypted === true ? qsTr("The content is encrypted, the seeder cannot read it")
-            : qsTr("The content is not encrypted, the seeder can read it")
+        text: qsTr("The content is not encrypted, the seeder can read it")
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
         font.italic: true
