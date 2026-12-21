@@ -7686,7 +7686,7 @@
       "ar": "جارٍ الاستلام في المحفظة"
     },
     "The balance is handed over through a code. Whoever uses the code first receives it.": {
-      "ru": "Баланс передаётся через код. Её получит тот, кто использует код первым.",
+      "ru": "Баланс передаётся через код. Его получит тот, кто первым использует код.",
       "es": "El saldo se transfiere mediante un código. Lo recibe quien use el código primero.",
       "zh": "余额通过码转交。最先使用此码的人将收到它。",
       "ar": "يُنقل الرصيد عبر رمز. يستلمه أول من يستخدم الرمز."
@@ -7696,12 +7696,6 @@
       "es": "El código está dañado o incompleto",
       "zh": "代码已损坏或不完整",
       "ar": "الرمز تالف أو غير مكتمل"
-    },
-    "The code is shown only once": {
-      "ru": "Код показывается только один раз",
-      "es": "El código se muestra una sola vez",
-      "zh": "此码只显示一次",
-      "ar": "يظهر الرمز مرة واحدة فقط"
     },
     "%1 USD, valid until %2": {
       "ru": "%1 USD, действует до %2",
@@ -10312,12 +10306,6 @@
       "es": "Estará inaccesible unos segundos",
       "zh": "它将在几秒钟内无法访问",
       "ar": "سيتعذر الوصول إليها لبضع ثوانٍ"
-    },
-    "It will not register here again": {
-      "ru": "Он больше не сможет здесь зарегистрироваться",
-      "es": "No podrá volver a registrarse aquí",
-      "zh": "它将无法再在此注册",
-      "ar": "لن يتمكن من التسجيل هنا مجددًا"
     },
     "Lets devices reach I2P where it is blocked": {
       "ru": "Даёт устройствам доступ к I2P там, где она заблокирована",

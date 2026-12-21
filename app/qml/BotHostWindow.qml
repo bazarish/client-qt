@@ -293,13 +293,12 @@ WindowPopup {
                 delegate: RowLayout {
                     required property string modelData
                     Layout.fillWidth: true
-                    spacing: 4
-                    Label {
+                    spacing: 8
+                    MiddleElided {
                         Layout.fillWidth: true
-                        text: modelData === root.you ? qsTr("%1 (this account)").arg(modelData) : modelData
+                        full: modelData === root.you ? qsTr("%1 (this account)").arg(modelData) : modelData
                         color: Theme.text
                         font.pixelSize: Theme.fontSmall
-                        wrapMode: Text.WrapAnywhere
                     }
                     IconButton {
                         visible: modelData !== root.you
@@ -315,6 +314,7 @@ WindowPopup {
                 Layout.fillWidth: true
                 Item { Layout.fillWidth: true }
                 MenuButton {
+                    iconName: "link"
                     text: qsTr("Invite an admin")
                     onClicked: root.inviteAdmin()
                 }

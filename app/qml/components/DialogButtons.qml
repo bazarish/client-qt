@@ -18,21 +18,27 @@ Item {
     property bool danger: false
     property bool positive: false
     property bool acceptEnabled: true
+    readonly property int kSideInset: 14
+    readonly property int kGap: 8
+    readonly property real rowWidth: Math.max(root.kMinButtonWidth, acceptButton.implicitWidth)
+        + (root.showReject ? root.kGap + Math.max(root.kMinButtonWidth, rejectButton.implicitWidth) : 0)
+        + (root.showCancel && !root.cancelOnOwnLine ? root.kGap + Math.max(root.kMinButtonWidth, cancelButton.implicitWidth) : 0)
+    readonly property bool stacked: root.rejectBelow || (root.width > 0 && root.rowWidth > root.width - 2 * root.kSideInset)
     signal accepted()
     signal rejected()
     signal cancelled()
 
-    implicitHeight: column.implicitHeight + 28
-    implicitWidth: column.implicitWidth + 28
+    implicitHeight: column.implicitHeight + 2 * root.kSideInset
+    implicitWidth: column.implicitWidth + 2 * root.kSideInset
 
     ColumnLayout {
         id: column
         anchors.right: parent.right
-        anchors.left: root.cancelOnOwnLine || root.rejectBelow ? parent.left : undefined
+        anchors.left: root.cancelOnOwnLine || root.stacked ? parent.left : undefined
         anchors.verticalCenter: parent.verticalCenter
-        anchors.rightMargin: 14
-        anchors.leftMargin: 14
-        spacing: 8
+        anchors.rightMargin: root.kSideInset
+        anchors.leftMargin: root.kSideInset
+        spacing: root.kGap
 
         MenuButton {
             visible: root.showCancel && root.cancelOnOwnLine
@@ -43,10 +49,11 @@ Item {
         }
 
         RowLayout {
-            Layout.alignment: root.cancelOnOwnLine || root.rejectBelow ? Qt.AlignLeft : Qt.AlignRight
-            Layout.fillWidth: root.cancelOnOwnLine || root.rejectBelow
-            spacing: 8
+            Layout.alignment: root.cancelOnOwnLine || root.stacked ? Qt.AlignLeft : Qt.AlignRight
+            Layout.fillWidth: root.cancelOnOwnLine || root.stacked
+            spacing: root.kGap
             MenuButton {
+                id: cancelButton
                 visible: root.showCancel && !root.cancelOnOwnLine
                 Layout.preferredWidth: Math.max(root.kMinButtonWidth, implicitWidth)
                 text: root.cancelText
@@ -54,14 +61,16 @@ Item {
                 onClicked: root.cancelled()
             }
             MenuButton {
-                visible: root.showReject && !root.rejectBelow
+                id: rejectButton
+                visible: root.showReject && !root.stacked
                 Layout.fillWidth: root.cancelOnOwnLine
                 Layout.preferredWidth: Math.max(root.kMinButtonWidth, implicitWidth)
                 text: root.rejectText
                 onClicked: root.rejected()
             }
             MenuButton {
-                Layout.fillWidth: root.cancelOnOwnLine || root.rejectBelow
+                id: acceptButton
+                Layout.fillWidth: root.cancelOnOwnLine || root.stacked
                 Layout.preferredWidth: Math.max(root.kMinButtonWidth, implicitWidth)
                 text: root.acceptText
                 danger: root.danger
@@ -72,7 +81,7 @@ Item {
         }
 
         MenuButton {
-            visible: root.showReject && root.rejectBelow
+            visible: root.showReject && root.stacked
             Layout.fillWidth: true
             text: root.rejectText
             onClicked: root.rejected()

@@ -132,6 +132,7 @@ WindowPopup {
                 id: offerReceiving
                 Layout.fillWidth: true
                 label: qsTr("Receiving code")
+                onDisplayTextChanged: root.offerCode = ""
             }
             MenuButton {
                 Layout.fillWidth: true

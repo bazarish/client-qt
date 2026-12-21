@@ -8,6 +8,7 @@ ColumnLayout {
     property string label: ""
     property string value: ""
     property bool copyable: false
+    property bool elided: false
     readonly property int kCopiedMs: 1500
     property bool copied: false
     Layout.fillWidth: true
@@ -24,10 +25,17 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 4
         Label {
+            visible: !root.elided
             Layout.fillWidth: true
             text: root.value
             color: Theme.text
             wrapMode: Text.Wrap
+        }
+        MiddleElided {
+            visible: root.elided
+            Layout.fillWidth: true
+            full: root.value
+            color: Theme.text
         }
         IconButton {
             visible: root.copyable

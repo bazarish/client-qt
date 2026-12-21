@@ -24,7 +24,7 @@ ScrollColumn {
     spacing: 8
 
     function dateOf(seconds) {
-        return new Date(seconds * root.kMsPerSecond).toLocaleString(Qt.locale(), Locale.ShortFormat)
+        return new Date(seconds * root.kMsPerSecond).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat)
     }
     function act(path, body, note) {
         root.errorText = ""
@@ -32,8 +32,8 @@ ScrollColumn {
             root.errorText = problem
         })
     }
-    function saveQuota() {
-        const megabytes = parseInt(quota.text || "0")
+    function saveQuota(text) {
+        const megabytes = parseInt(text || "0")
         if (megabytes < root.kMinQuotaMiB || megabytes > root.kMaxQuotaMiB) {
             root.errorText = qsTr("A quota is a whole number of MiB")
             return
@@ -48,8 +48,6 @@ ScrollColumn {
             root.account = data
         }, function(problem) { root.account = {problem: problem} })
     }
-
-    BotConfirm { id: confirm }
 
     BotFact { label: qsTr("Fingerprint"); value: root.user.user; copyable: true }
     BotFact {
@@ -100,136 +98,149 @@ ScrollColumn {
         reason: root.errorText
     }
 
-    ColumnLayout {
-        visible: root.user.banned
-        Layout.fillWidth: true
-        spacing: 8
-        BotHint { text: qsTr("The key may register again") }
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                text: qsTr("Lift the ban")
-                enabled: !root.client.busy
-                onClicked: root.act("/api/unban", {user: root.user.user}, qsTr("Ban lifted"))
+    Dialog {
+        id: actionDialog
+        property string heading: ""
+        property string text: ""
+        property string fieldLabel: ""
+        property string acceptText: ""
+        property bool danger: false
+        property bool needsText: false
+        property var action: null
+
+        function ask(heading, text, fieldLabel, fieldText, acceptText, danger, action) {
+            actionDialog.heading = heading
+            actionDialog.text = text
+            actionDialog.fieldLabel = fieldLabel
+            actionDialog.needsText = false
+            actionField.text = fieldText
+            actionDialog.acceptText = acceptText
+            actionDialog.danger = danger
+            actionDialog.action = action
+            actionDialog.open()
+        }
+
+        anchors.centerIn: Overlay.overlay
+        modal: true
+        focus: true
+        width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
+        leftPadding: 0
+        rightPadding: 0
+        background: DialogFrame { destructive: actionDialog.danger }
+        header: WindowHeader {
+            title: actionDialog.heading
+            showClose: false
+        }
+        footer: DialogButtons {
+            acceptText: actionDialog.acceptText
+            danger: actionDialog.danger
+            acceptEnabled: !actionDialog.needsText || actionField.text.trim().length > 0
+            onAccepted: actionDialog.accept()
+            onRejected: actionDialog.reject()
+        }
+        onAccepted: actionDialog.action(actionField.text.trim())
+        contentItem: ColumnLayout {
+            spacing: 8
+            Label {
+                visible: actionDialog.text.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.headerInset
+                Layout.rightMargin: Theme.headerInset
+                wrapMode: Text.Wrap
+                color: Theme.text
+                text: actionDialog.text
+            }
+            FormField {
+                id: actionField
+                visible: actionDialog.fieldLabel.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.headerInset
+                Layout.rightMargin: Theme.headerInset
+                label: actionDialog.fieldLabel
             }
         }
     }
 
     ColumnLayout {
-        visible: !root.user.banned
         Layout.fillWidth: true
+        Layout.topMargin: 8
         spacing: 8
 
-        BotSectionTitle { text: qsTr("Storage quota") }
-        RowLayout {
+        MenuButton {
+            visible: root.user.banned
             Layout.fillWidth: true
-            spacing: 8
-            FormField {
-                id: quota
-                Layout.fillWidth: true
-                label: qsTr("MiB")
-                text: String(Math.max(root.kMinQuotaMiB, Math.round(root.user.quotaBytes / root.kBytesPerMiB)))
-                inputField.validator: IntValidator { bottom: root.kMinQuotaMiB; top: root.kMaxQuotaMiB }
-            }
-            MenuButton {
-                Layout.alignment: Qt.AlignBottom
-                text: qsTr("Save")
-                enabled: !root.client.busy
-                onClicked: root.saveQuota()
-            }
-        }
-
-        BotSectionTitle {
-            visible: root.user.approval === "pending"
-            text: root.onHold ? qsTr("Back into service") : qsTr("Approval")
+            text: qsTr("Lift the ban")
+            enabled: !root.client.busy
+            onClicked: actionDialog.ask(qsTr("Lift the ban"), qsTr("The key may register again"), "", "",
+                qsTr("Lift the ban"), false, function() {
+                    root.act("/api/unban", {user: root.user.user}, qsTr("Ban lifted"))
+                })
         }
         BotHint {
-            visible: root.user.approval === "pending"
-            text: root.onHold ? qsTr("The app publishes the address again within a minute")
-                : qsTr("The account is served from now on")
-        }
-        RowLayout {
-            visible: root.user.approval === "pending"
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                primary: true
-                text: root.onHold ? qsTr("Return to service") : qsTr("Approve")
-                enabled: !root.client.busy
-                onClicked: root.act("/api/approve", {user: root.user.user},
-                    root.onHold ? qsTr("Back in service") : qsTr("Approved"))
-            }
-        }
-        BotHint {
-            visible: root.user.approval === "none"
+            visible: !root.user.banned && root.user.approval === "none"
             text: qsTr("Registered on the portal but not opened in the app yet. Nothing to approve.")
         }
-
-        BotSectionTitle {
-            visible: root.user.approval === "approved" || root.onHold
+        MenuButton {
+            visible: !root.user.banned && root.user.approval === "pending"
+            Layout.fillWidth: true
+            primary: true
+            text: root.onHold ? qsTr("Return to service") : qsTr("Approve")
+            enabled: !root.client.busy
+            onClicked: actionDialog.ask(root.onHold ? qsTr("Back into service") : qsTr("Approval"),
+                root.onHold ? qsTr("The app publishes the address again within a minute")
+                    : qsTr("The account is served from now on"), "", "",
+                root.onHold ? qsTr("Return to service") : qsTr("Approve"), false, function() {
+                    root.act("/api/approve", {user: root.user.user},
+                        root.onHold ? qsTr("Back in service") : qsTr("Approved"))
+                })
+        }
+        MenuButton {
+            visible: !root.user.banned
+            Layout.fillWidth: true
+            text: qsTr("Storage quota")
+            enabled: !root.client.busy
+            onClicked: actionDialog.ask(qsTr("Storage quota"), "", qsTr("MiB"),
+                String(Math.max(root.kMinQuotaMiB, Math.round(root.user.quotaBytes / root.kBytesPerMiB))),
+                qsTr("Save"), false, root.saveQuota)
+        }
+        MenuButton {
+            visible: !root.user.banned && (root.user.approval === "approved" || root.onHold)
+            Layout.fillWidth: true
             text: root.onHold ? qsTr("Message to the owner") : qsTr("Take out of service")
-        }
-        BotHint {
-            visible: root.user.approval === "approved" || root.onHold
-            text: root.onHold ? qsTr("Changes the message the owner sees. The account stays stopped.")
-                : qsTr("Revokes the address. The account waits for approval again, and its owner sees this message.")
-        }
-        FormField {
-            id: holdNote
-            visible: root.user.approval === "approved" || root.onHold
-            Layout.fillWidth: true
-            label: qsTr("Message")
-            text: root.onHold ? root.user.holdMessage : qsTr("Service for this account has been stopped")
-        }
-        RowLayout {
-            visible: root.user.approval === "approved" || root.onHold
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                text: root.onHold ? qsTr("Update message") : qsTr("Undelegate")
-                enabled: !root.client.busy && holdNote.text.trim().length > 0
-                onClicked: root.act("/api/undelegate", {user: root.user.user, message: holdNote.text.trim()},
-                    root.onHold ? qsTr("Message updated") : qsTr("Undelegated, the account is on hold"))
-            }
-        }
-
-        BotSectionTitle { text: qsTr("Delete") }
-        BotHint { text: qsTr("Deletes the account. The key can register again.") }
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                danger: true
-                text: qsTr("Delete account")
-                enabled: !root.client.busy
-                onClicked: confirm.ask(qsTr("Delete this account?"), qsTr("The key may register again"),
-                    qsTr("Delete"), true, function() {
-                        root.act("/api/delete", {user: root.user.user}, qsTr("Account deleted"))
+            enabled: !root.client.busy
+            onClicked: {
+                actionDialog.ask(root.onHold ? qsTr("Message to the owner") : qsTr("Take out of service"),
+                    root.onHold ? qsTr("Changes the message the owner sees. The account stays stopped.")
+                        : qsTr("Revokes the address. The account waits for approval again, and its owner sees this message."),
+                    qsTr("Message"), root.onHold ? root.user.holdMessage : qsTr("Service for this account has been stopped"),
+                    root.onHold ? qsTr("Update message") : qsTr("Undelegate"), false, function(message) {
+                        root.act("/api/undelegate", {user: root.user.user, message: message},
+                            root.onHold ? qsTr("Message updated") : qsTr("Undelegated, the account is on hold"))
                     })
+                actionDialog.needsText = true
             }
         }
-
-        BotSectionTitle { text: qsTr("Ban") }
-        BotHint { text: qsTr("Deletes the account. The key cannot register again.") }
-        FormField {
-            id: banReason
+        MenuButton {
+            visible: !root.user.banned
             Layout.fillWidth: true
-            label: qsTr("Reason shown to the key")
-            placeholder: qsTr("Banned")
+            danger: true
+            text: qsTr("Delete account")
+            enabled: !root.client.busy
+            onClicked: actionDialog.ask(qsTr("Delete this account?"), qsTr("Deletes the account. The key can register again."),
+                "", "", qsTr("Delete"), true, function() {
+                    root.act("/api/delete", {user: root.user.user}, qsTr("Account deleted"))
+                })
         }
-        RowLayout {
+        MenuButton {
+            visible: !root.user.banned
             Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            MenuButton {
-                danger: true
-                text: qsTr("Ban key")
-                enabled: !root.client.busy
-                onClicked: confirm.ask(qsTr("Ban this key?"), qsTr("It will not register here again"), qsTr("Ban"), true,
-                    function() {
-                        root.act("/api/ban", {user: root.user.user, reason: banReason.text.trim()}, qsTr("Key banned"))
-                    })
-            }
+            danger: true
+            text: qsTr("Ban key")
+            enabled: !root.client.busy
+            onClicked: actionDialog.ask(qsTr("Ban this key?"), qsTr("Deletes the account. The key cannot register again."),
+                qsTr("Reason shown to the key"), "", qsTr("Ban"), true, function(reason) {
+                    root.act("/api/ban", {user: root.user.user, reason: reason}, qsTr("Key banned"))
+                })
         }
     }
 }

@@ -15,11 +15,13 @@ WindowPopup {
     property string code: ""
     property int sentUsd: 0
     property bool asked: false
+    property string giftId: ""
     hugsContent: true
     margins: Theme.spacing
 
     function showGift(id, usd) {
         root.open()
+        root.giftId = id
         root.sentUsd = usd
         root.asked = true
         root.session.showAliasGift(id)
@@ -27,6 +29,7 @@ WindowPopup {
 
     onAboutToShow: {
         root.code = ""
+        root.giftId = ""
         root.asked = false
         sendUsd.text = ""
     }
@@ -111,13 +114,6 @@ WindowPopup {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
-                Label {
-                    text: qsTr("The code is shown only once")
-                    color: Theme.warn
-                    font.pixelSize: Theme.fontSmall
-                    wrapMode: Text.Wrap
-                    Layout.fillWidth: true
-                }
                 AliasCodeBox { code: root.code }
                 MenuButton {
                     Layout.fillWidth: true
@@ -126,6 +122,17 @@ WindowPopup {
                     onClicked: {
                         codeQr.link = root.code
                         codeQr.open()
+                    }
+                }
+                MenuButton {
+                    visible: root.giftId.length > 0
+                    Layout.fillWidth: true
+                    iconName: "down"
+                    text: qsTr("Return to the wallet")
+                    enabled: root.canAct
+                    onClicked: {
+                        root.session.returnAliasGift(root.giftId, root.sentUsd)
+                        root.close()
                     }
                 }
             }

@@ -23,6 +23,7 @@ ScrollColumn {
     property string receivingCode: ""
     property string tokensCode: ""
     property string tokensNote: ""
+    property string tokensGift: ""
     readonly property int kPollMs: 1000
     readonly property int kIdlePollMs: 5000
     readonly property int kDepositCheckMs: 30000
@@ -522,11 +523,13 @@ ScrollColumn {
                     Layout.fillWidth: true
                 }
                 MenuButton {
+                    visible: depositRow.modelData.id !== (root.current ? root.current.id : "")
                     text: qsTr("Select")
                     onClicked: root.chosenDeposit = depositRow.modelData.id
                 }
-                MenuButton {
-                    text: qsTr("Delete")
+                IconButton {
+                    iconName: "trash"
+                    Accessible.name: qsTr("Delete")
                     enabled: !root.busy
                     onClicked: confirm.ask(qsTr("Delete the deposit?"),
                         qsTr("Payments to this address will no longer show in the wallet."), qsTr("Delete"), true,
@@ -567,6 +570,7 @@ ScrollColumn {
             onClicked: root.act({action: "tokens.give", usd: parseInt(sendSum.text)}, function(done) {
                 sendSum.text = ""
                 root.tokensNote = qsTr("%1 USD left the wallet").arg(done.usd)
+                root.tokensGift = ""
                 root.tokensCode = done.code
             })
         }
@@ -580,6 +584,16 @@ ScrollColumn {
             Layout.fillWidth: true
             text: qsTr("QR code")
             onClicked: root.showQr(qsTr("Transfer code"), root.tokensCode)
+        }
+        MenuButton {
+            visible: root.tokensCode.length > 0 && root.tokensGift.length > 0
+            Layout.fillWidth: true
+            text: qsTr("Return to the wallet")
+            enabled: !root.busy
+            onClicked: root.act({action: "gift.return", subject: root.tokensGift}, function() {
+                root.tokensCode = ""
+                root.tokensGift = ""
+            })
         }
 
         BotSectionTitle { text: qsTr("Receive into the wallet") }
@@ -613,23 +627,15 @@ ScrollColumn {
                     color: Theme.text
                     wrapMode: Text.Wrap
                 }
-                ButtonRow {
+                MenuButton {
                     Layout.fillWidth: true
-                    MenuButton {
-                        Layout.fillWidth: true
-                        text: qsTr("Show the code")
-                        enabled: !root.busy
-                        onClicked: root.act({action: "gift.code", subject: giftRow.modelData.id}, function(done) {
-                            root.tokensNote = qsTr("The code works once")
-                            root.tokensCode = done.code
-                        })
-                    }
-                    MenuButton {
-                        Layout.fillWidth: true
-                        text: qsTr("Return to the wallet")
-                        enabled: !root.busy
-                        onClicked: root.act({action: "gift.return", subject: giftRow.modelData.id})
-                    }
+                    text: qsTr("Show the code")
+                    enabled: !root.busy
+                    onClicked: root.act({action: "gift.code", subject: giftRow.modelData.id}, function(done) {
+                        root.tokensNote = qsTr("The code works once")
+                        root.tokensGift = giftRow.modelData.id
+                        root.tokensCode = done.code
+                    })
                 }
             }
         }

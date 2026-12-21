@@ -202,6 +202,7 @@ WindowPopup {
                     BotFact {
                         value: root.account ? root.account.invite : ""
                         copyable: true
+                        elided: true
                     }
                     RowLayout {
                         Layout.fillWidth: true

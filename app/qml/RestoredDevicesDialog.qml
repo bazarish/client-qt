@@ -87,7 +87,7 @@ Dialog {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     text: qsTr("Added %1").arg(new Date(deviceRow.modelData.issuedAt * 1000)
-                        .toLocaleDateString(Qt.locale(), Locale.ShortFormat))
+                        .toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat))
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                 }

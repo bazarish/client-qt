@@ -457,22 +457,11 @@ WindowPopup {
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
-                            RowLayout {
+                            MenuButton {
                                 Layout.fillWidth: true
-                                spacing: 8
-                                MenuButton {
-                                    Layout.fillWidth: true
-                                    iconName: "qr"
-                                    text: qsTr("Show the code")
-                                    onClicked: sendWindow.showGift(giftCard.modelData.id, giftCard.modelData.usd)
-                                }
-                                MenuButton {
-                                    Layout.fillWidth: true
-                                    iconName: "down"
-                                    text: qsTr("Return to the wallet")
-                                    enabled: root.canAct
-                                    onClicked: root.session.returnAliasGift(giftCard.modelData.id, giftCard.modelData.usd)
-                                }
+                                iconName: "qr"
+                                text: qsTr("Show the code")
+                                onClicked: sendWindow.showGift(giftCard.modelData.id, giftCard.modelData.usd)
                             }
                         }
                     }
