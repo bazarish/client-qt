@@ -87,7 +87,7 @@ WindowPopup {
         if (!service.up) {
             return (service.error || qsTr("no answer")) + (service.status ? " (HTTP " + service.status + ")" : "")
         }
-        const lines = [qsTr("version %1, up %2").arg(service.version || "-").arg(service.uptime),
+        const lines = [qsTr("version %1, up %2").arg(service.version || "-").arg(App.humanUptime(service.uptimeSeconds)),
             qsTr("memory %1, peak %2").arg(App.humanBytes(service.ramBytes)).arg(App.humanBytes(service.ramPeakBytes))]
         if (service.kind === "facade") {
             lines.push(qsTr("requests %1/min, %2/h, %3/day").arg(service.requestsLastMinute)

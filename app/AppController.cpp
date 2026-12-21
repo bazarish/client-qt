@@ -53,6 +53,7 @@ namespace {
 const QString kIntruderPhotoKey = QStringLiteral("app-lock-intruder");
 constexpr int kSecondsPerMinute = 60;
 constexpr int kMinutesPerHour = 60;
+constexpr int kHoursPerDay = 24;
 constexpr std::size_t kLoggedKindChars = 16;
 
 const QString kAppScope = QStringLiteral("app");
@@ -724,6 +725,19 @@ bool AppController::isAppLink(const QString& link) const
 QString AppController::humanBytes(const qint64 bytes)
 {
     return app::humanBytes(bytes);
+}
+
+QString AppController::humanUptime(const qint64 seconds)
+{
+    const qint64 minutes = seconds / kSecondsPerMinute;
+    const qint64 hours = minutes / kMinutesPerHour;
+    if (hours >= kHoursPerDay) {
+        return tr("%1 d %2 h").arg(hours / kHoursPerDay).arg(hours % kHoursPerDay);
+    }
+    if (hours > 0) {
+        return tr("%1 h %2 min").arg(hours).arg(minutes % kMinutesPerHour);
+    }
+    return tr("%1 min").arg(minutes);
 }
 
 void AppController::openLink(const QString& link)

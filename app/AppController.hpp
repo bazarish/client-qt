@@ -134,6 +134,7 @@ public:
     Q_INVOKABLE QVariantList licenses() const;
 
     Q_INVOKABLE static QString humanBytes(qint64 bytes);
+    Q_INVOKABLE static QString humanUptime(qint64 seconds);
     Q_INVOKABLE void openLink(const QString& link);
     Q_INVOKABLE bool isAppLink(const QString& link) const;
 

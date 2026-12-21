@@ -10,22 +10,8 @@ ColumnLayout {
     property string query: ""
     property var router: null
     property string errorText: ""
-    readonly property int kSecondsPerMinute: 60
-    readonly property int kSecondsPerHour: 3600
-    readonly property int kSecondsPerDay: 86400
     spacing: 8
 
-    function uptimeText(seconds) {
-        if (seconds >= root.kSecondsPerDay) {
-            return qsTr("%1 d %2 h").arg(Math.floor(seconds / root.kSecondsPerDay))
-                .arg(Math.floor((seconds % root.kSecondsPerDay) / root.kSecondsPerHour))
-        }
-        if (seconds >= root.kSecondsPerHour) {
-            return qsTr("%1 h %2 min").arg(Math.floor(seconds / root.kSecondsPerHour))
-                .arg(Math.floor((seconds % root.kSecondsPerHour) / root.kSecondsPerMinute))
-        }
-        return qsTr("%1 min").arg(Math.floor(seconds / root.kSecondsPerMinute))
-    }
     function networkText(router) {
         const lines = []
         for (const family of [["IPv4", router.v4], ["IPv6", router.v6]]) {
@@ -74,7 +60,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8
                 BotFact { label: qsTr("Version"); value: root.router ? root.router.version : "" }
-                BotFact { label: qsTr("Uptime"); value: root.router ? root.uptimeText(root.router.uptimeSeconds) : "" }
+                BotFact { label: qsTr("Uptime"); value: root.router ? App.humanUptime(root.router.uptimeSeconds) : "" }
                 BotFact {
                     label: qsTr("Network")
                     value: root.router ? root.networkText(root.router) : ""

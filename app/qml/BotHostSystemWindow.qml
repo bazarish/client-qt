@@ -14,9 +14,6 @@ WindowPopup {
     property string errorText: ""
     property string savedText: ""
     property string backupText: ""
-    readonly property int kSecondsPerMinute: 60
-    readonly property int kSecondsPerHour: 3600
-    readonly property int kSecondsPerDay: 86400
     readonly property int kPercent: 100
     readonly property var transports: [
         {key: "embedded", label: qsTr("Built-in router")},
@@ -43,12 +40,6 @@ WindowPopup {
             }))
             transit.checked = data.transit
         }, root.failed)
-    }
-    function uptime(seconds) {
-        const days = Math.floor(seconds / root.kSecondsPerDay)
-        const hours = Math.floor(seconds % root.kSecondsPerDay / root.kSecondsPerHour)
-        const minutes = Math.floor(seconds % root.kSecondsPerHour / root.kSecondsPerMinute)
-        return days > 0 ? qsTr("%1 d %2 h").arg(days).arg(hours) : qsTr("%1 h %2 min").arg(hours).arg(minutes)
     }
     function connections(links) {
         const kinds = Object.keys(links)
@@ -162,146 +153,155 @@ WindowPopup {
                 reason: root.errorText
             }
 
-            BotSectionTitle {
-                Layout.topMargin: 0
-                text: root.system && root.system.transport === "sam"
-                    ? qsTr("External router over SAM") : qsTr("Built-in router")
-            }
-            BotHint {
-                visible: root.system !== null
-                text: !root.system ? "" : !root.system.router.running ? qsTr("Router stopped")
-                    : root.system.router.online ? qsTr("Online in I2P") : qsTr("No link to I2P")
-            }
-            BotFact {
-                visible: root.system !== null
-                label: qsTr("Destinations ready / all")
-                value: root.system ? root.system.router.readyDestinations + " / " + root.system.router.destinations : ""
+            ReachingRow {
+                visible: (root.system === null || root.settings === null) && root.errorText.length === 0
             }
             ColumnLayout {
-                visible: root.system !== null && root.system.router.counted
+                visible: root.system !== null && root.settings !== null
                 Layout.fillWidth: true
                 spacing: 8
-                BotFact {
-                    label: qsTr("Tunnels in / out")
-                    value: root.system ? root.system.router.inboundTunnels + " / "
-                        + root.system.router.outboundTunnels : ""
+
+                BotSectionTitle {
+                    Layout.topMargin: 0
+                    text: root.system && root.system.transport === "sam"
+                        ? qsTr("External router over SAM") : qsTr("Built-in router")
+                }
+                BotHint {
+                    visible: root.system !== null
+                    text: !root.system ? "" : !root.system.router.running ? qsTr("Router stopped")
+                        : root.system.router.online ? qsTr("Online in I2P") : qsTr("No link to I2P")
                 }
                 BotFact {
-                    label: qsTr("Transit tunnels")
-                    value: root.system ? String(root.system.router.transitTunnels) : ""
+                    visible: root.system !== null
+                    label: qsTr("Destinations ready / all")
+                    value: root.system ? root.system.router.readyDestinations + " / " + root.system.router.destinations : ""
+                }
+                ColumnLayout {
+                    visible: root.system !== null && root.system.router.counted
+                    Layout.fillWidth: true
+                    spacing: 8
+                    BotFact {
+                        label: qsTr("Tunnels in / out")
+                        value: root.system ? root.system.router.inboundTunnels + " / "
+                            + root.system.router.outboundTunnels : ""
+                    }
+                    BotFact {
+                        label: qsTr("Transit tunnels")
+                        value: root.system ? String(root.system.router.transitTunnels) : ""
+                    }
+                    BotFact {
+                        label: qsTr("Known routers / floodfills")
+                        value: root.system ? root.system.router.knownRouters + " / " + root.system.router.floodfills : ""
+                    }
+                    BotFact {
+                        label: qsTr("Connections")
+                        value: root.system && root.system.router.connections
+                            ? root.connections(root.system.router.connections) : ""
+                    }
+                }
+                RowLayout {
+                    visible: root.settings !== null && root.settings.transport !== "sam"
+                    Layout.fillWidth: true
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Transit tunnels")
+                        color: Theme.text
+                        wrapMode: Text.Wrap
+                    }
+                    Toggle {
+                        id: transit
+                        onToggled: root.saveTransit(transit.checked)
+                    }
+                }
+
+                BotSectionTitle { text: qsTr("Service") }
+                BotFact {
+                    label: qsTr("Version")
+                    value: root.system ? root.system.version : ""
                 }
                 BotFact {
-                    label: qsTr("Known routers / floodfills")
-                    value: root.system ? root.system.router.knownRouters + " / " + root.system.router.floodfills : ""
+                    label: qsTr("Uptime")
+                    value: root.system ? App.humanUptime(root.system.uptimeSeconds) : ""
                 }
-                BotFact {
-                    label: qsTr("Connections")
-                    value: root.system && root.system.router.connections
-                        ? root.connections(root.system.router.connections) : ""
+
+                BotSectionTitle { text: qsTr("Transport") }
+                BotHint { text: qsTr("All accounts on this server use one router") }
+                Dropdown {
+                    id: transport
+                    Layout.fillWidth: true
+                    model: root.transports.map(function(entry) { return entry.label })
                 }
-            }
-            RowLayout {
-                visible: root.settings !== null && root.settings.transport !== "sam"
-                Layout.fillWidth: true
+                FormField {
+                    id: samHost
+                    visible: transport.currentIndex === 1
+                    Layout.fillWidth: true
+                    label: qsTr("SAM host")
+                }
+                FormField {
+                    id: samPort
+                    visible: transport.currentIndex === 1
+                    Layout.fillWidth: true
+                    label: qsTr("SAM port")
+                    inputField.inputMethodHints: Qt.ImhDigitsOnly
+                }
                 Label {
                     Layout.fillWidth: true
-                    text: qsTr("Transit tunnels")
+                    text: qsTr("Tunnel length")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+                Dropdown {
+                    id: privacy
+                    Layout.fillWidth: true
+                    model: root.privacies.map(function(entry) { return entry.label })
+                }
+                BotHint {
+                    visible: root.savedText.length > 0
+                    text: root.savedText
+                    color: Theme.success
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Item { Layout.fillWidth: true }
+                    MenuButton {
+                        primary: true
+                        text: qsTr("Save")
+                        enabled: root.settings !== null
+                        onClicked: root.saveTransport()
+                    }
+                }
+
+                BotSectionTitle { text: qsTr("Restart") }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Item { Layout.fillWidth: true }
+                    MenuButton {
+                        danger: true
+                        text: qsTr("Restart")
+                        onClicked: root.restart()
+                    }
+                }
+
+                BotSectionTitle { text: qsTr("Backup") }
+                BotHint { text: qsTr("An archive of all service data") }
+                BotHint {
+                    visible: root.backupText.length > 0
+                    text: root.backupText
                     color: Theme.text
-                    wrapMode: Text.Wrap
                 }
-                Toggle {
-                    id: transit
-                    onToggled: root.saveTransit(transit.checked)
-                }
-            }
-
-            BotSectionTitle { text: qsTr("Service") }
-            BotFact {
-                label: qsTr("Version")
-                value: root.system ? root.system.version : ""
-            }
-            BotFact {
-                label: qsTr("Uptime")
-                value: root.system ? root.uptime(root.system.uptimeSeconds) : ""
-            }
-
-            BotSectionTitle { text: qsTr("Transport") }
-            BotHint { text: qsTr("All accounts on this server use one router") }
-            Dropdown {
-                id: transport
-                Layout.fillWidth: true
-                model: root.transports.map(function(entry) { return entry.label })
-            }
-            FormField {
-                id: samHost
-                visible: transport.currentIndex === 1
-                Layout.fillWidth: true
-                label: qsTr("SAM host")
-            }
-            FormField {
-                id: samPort
-                visible: transport.currentIndex === 1
-                Layout.fillWidth: true
-                label: qsTr("SAM port")
-                inputField.inputMethodHints: Qt.ImhDigitsOnly
-            }
-            Label {
-                Layout.fillWidth: true
-                text: qsTr("Tunnel length")
-                color: Theme.textDim
-                font.pixelSize: Theme.fontSmall
-            }
-            Dropdown {
-                id: privacy
-                Layout.fillWidth: true
-                model: root.privacies.map(function(entry) { return entry.label })
-            }
-            BotHint {
-                visible: root.savedText.length > 0
-                text: root.savedText
-                color: Theme.success
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Item { Layout.fillWidth: true }
-                MenuButton {
-                    primary: true
-                    text: qsTr("Save")
-                    enabled: root.settings !== null
-                    onClicked: root.saveTransport()
-                }
-            }
-
-            BotSectionTitle { text: qsTr("Restart") }
-            RowLayout {
-                Layout.fillWidth: true
-                Item { Layout.fillWidth: true }
-                MenuButton {
-                    danger: true
-                    text: qsTr("Restart")
-                    onClicked: root.restart()
-                }
-            }
-
-            BotSectionTitle { text: qsTr("Backup") }
-            BotHint { text: qsTr("An archive of all service data") }
-            BotHint {
-                visible: root.backupText.length > 0
-                text: root.backupText
-                color: Theme.text
-            }
-            ButtonRow {
-                Layout.fillWidth: true
-                MenuButton {
-                    text: qsTr("Export")
-                    enabled: !client.busy
-                    onClicked: backupDialog.open()
-                }
-                MenuButton {
-                    danger: true
-                    text: qsTr("Import")
-                    enabled: !client.busy
-                    onClicked: restoreDialog.open()
+                ButtonRow {
+                    Layout.fillWidth: true
+                    MenuButton {
+                        text: qsTr("Export")
+                        enabled: !client.busy
+                        onClicked: backupDialog.open()
+                    }
+                    MenuButton {
+                        danger: true
+                        text: qsTr("Import")
+                        enabled: !client.busy
+                        onClicked: restoreDialog.open()
+                    }
                 }
             }
         }
