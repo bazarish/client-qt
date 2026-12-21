@@ -7403,6 +7403,12 @@
       "zh": "正在将充值存入钱包",
       "ar": "جارٍ إضافة الإيداع إلى المحفظة"
     },
+    "The offer code is for another alias or account": {
+      "ru": "Код передачи выписан на другой алиас или аккаунт",
+      "es": "El código de transferencia es para otro alias u otra cuenta",
+      "zh": "此转让码属于另一个别名或账户",
+      "ar": "رمز النقل مخصّص لاسم مستعار أو حساب آخر"
+    },
     "The wallet does not cover the next renewal": {
       "ru": "В кошельке не хватает на следующее продление",
       "es": "El monedero no cubre la próxima renovación",

@@ -196,6 +196,9 @@ std::optional<QString> registryRefusalText(const registry::RegistryRefused& refu
     if (code == "KEY") {
         return QObject::tr("The alias registry takes no payment right now");
     }
+    if (code == "FOREIGN_OFFER") {
+        return QObject::tr("The offer code is for another alias or account");
+    }
     if (code == "RULES") {
         return QObject::tr("The alias registry needs a newer version of the app");
     }
