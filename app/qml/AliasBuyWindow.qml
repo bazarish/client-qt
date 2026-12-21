@@ -64,7 +64,8 @@ WindowPopup {
                     : (root.price > 0 ? qsTr("%1 USD a year").arg(root.price) : "")
             }
             Label {
-                text: root.wallet.balanceUsd !== undefined ? qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd) : "..."
+                visible: root.wallet.balanceUsd !== undefined
+                text: visible ? qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd) : ""
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true

@@ -6,7 +6,6 @@ import Bazarish
 
 WindowPopup {
     id: root
-    bottomMargin: typing ? App.keyboardInset : 0
     signal showRouterStatus()
     signal showOwnServers()
 

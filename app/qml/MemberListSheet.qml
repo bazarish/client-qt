@@ -6,7 +6,6 @@ import Bazarish
 
 WindowPopup {
     id: root
-    bottomMargin: typing ? App.keyboardInset : 0
     property var session: null
     property bool searching: false
     signal mentionRequested(string name)

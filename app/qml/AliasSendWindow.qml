@@ -63,7 +63,8 @@ WindowPopup {
             spacing: 8
 
             Label {
-                text: root.wallet.balanceUsd !== undefined ? qsTr("%1 USD").arg(root.wallet.balanceUsd) : "..."
+                visible: root.wallet.balanceUsd !== undefined
+                text: visible ? qsTr("%1 USD").arg(root.wallet.balanceUsd) : ""
                 color: Theme.text
                 font.pixelSize: Theme.fontLarge
                 Layout.fillWidth: true

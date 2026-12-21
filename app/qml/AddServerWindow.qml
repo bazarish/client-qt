@@ -39,7 +39,6 @@ WindowPopup {
     })
     hugsContent: true
     margins: Theme.spacing
-    bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
     signal connected(string host, string name, string kind)
 
     function openLink(link, from) {

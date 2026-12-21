@@ -190,9 +190,13 @@ ScrollColumn {
         reason: root.errorText
     }
 
+    ReachingRow {
+        visible: root.wallet.balanceUsd === undefined && root.errorText.length === 0
+    }
     Label {
         Layout.fillWidth: true
-        text: root.wallet.balanceUsd !== undefined ? qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd) : "..."
+        visible: root.wallet.balanceUsd !== undefined
+        text: visible ? qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd) : ""
         color: Theme.text
         font.pixelSize: Theme.fontLarge
     }

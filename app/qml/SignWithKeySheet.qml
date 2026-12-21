@@ -7,7 +7,6 @@ import Bazarish
 WindowPopup {
     id: root
     hugsContent: true
-    bottomMargin: typing ? App.keyboardInset : 0
     property var session: null
     property var consumer: ({ "ok": false, "problem": "" })
     property bool copyPending: false

@@ -7,7 +7,6 @@ import Bazarish
 
 WindowPopup {
     id: root
-    bottomMargin: typing ? App.keyboardInset : 0
     property var session: null
     signal showInvite()
     signal showSignWithKey()

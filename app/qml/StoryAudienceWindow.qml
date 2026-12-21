@@ -6,7 +6,6 @@ import Bazarish
 
 WindowPopup {
     id: root
-    bottomMargin: typing ? App.keyboardInset : 0
     property string title: ""
     property var contacts: []
     property var picked: ({})

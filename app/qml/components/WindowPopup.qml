@@ -55,6 +55,7 @@ Popup {
     }
 
     parent: Overlay.overlay
+    bottomMargin: Math.max(0, root.margins) + (root.typing ? App.keyboardInset : 0)
     readonly property real room: parent ? parent.height - root.bottomMargin : 0
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: Math.max(0, Math.round((root.room - height) / 2))

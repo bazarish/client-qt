@@ -12,7 +12,6 @@ WindowPopup {
     hugsContent: !root.showingBots && !root.showingSearch
 
     margins: Theme.spacing
-    bottomMargin: Theme.spacing + (typing ? App.keyboardInset : 0)
     property string errorText: ""
     property string prefillTarget: ""
     readonly property string kGreeting: qsTr("Hi, add me?")
