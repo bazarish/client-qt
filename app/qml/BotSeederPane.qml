@@ -125,7 +125,7 @@ ScrollColumn {
                         + App.humanBytes(userRow.modelData.used) + "/" + App.humanBytes(userRow.modelData.quota)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
-                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
                 }
             }
             MenuButton {
