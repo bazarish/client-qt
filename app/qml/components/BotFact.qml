@@ -7,6 +7,7 @@ ColumnLayout {
     id: root
     property string label: ""
     property string value: ""
+    property string shown: value
     property bool copyable: false
     property bool elided: false
     readonly property int kCopiedMs: 1500
@@ -27,7 +28,7 @@ ColumnLayout {
         Label {
             visible: !root.elided
             Layout.fillWidth: true
-            text: root.value
+            text: root.shown
             color: Theme.text
             wrapMode: Text.Wrap
         }

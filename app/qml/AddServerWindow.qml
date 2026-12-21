@@ -14,7 +14,7 @@ WindowPopup {
     readonly property var parsed: root.session ? root.session.readServerLink(linkField.displayText) : ({})
     readonly property bool linkReady: root.parsed.host !== undefined
     readonly property int kUnauthorized: 401
-    readonly property string kSetup: "curl -fsSL https://bazarish.org/setup.sh | sudo sh -s "
+    readonly property var kSetupParts: ["curl -fsSL", "https://bazarish.org/setup.sh", "| sudo sh -s"]
     readonly property var scenarios: [
         {
             title: qsTr("Full server"),
@@ -214,7 +214,8 @@ WindowPopup {
                 BotHint { text: root.scenarios[scenarioTabs.currentIndex].hint }
                 BotFact {
                     label: qsTr("Command")
-                    value: root.kSetup + root.scenarios[scenarioTabs.currentIndex].packages
+                    value: root.kSetupParts.concat([root.scenarios[scenarioTabs.currentIndex].packages]).join(" ")
+                    shown: root.kSetupParts.concat(root.scenarios[scenarioTabs.currentIndex].packages.split(" ")).join("\n")
                     copyable: true
                 }
                 BotHint {
