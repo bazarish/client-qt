@@ -9516,7 +9516,7 @@
       "ar": "الحسابات: ⁦%1⁩ من ⁦%2⁩"
     },
     "Add to reseeds": {
-      "ru": "Добавить в reseed",
+      "ru": "Добавить в ресиды",
       "es": "Añadir a los reseeds",
       "zh": "加入 reseed 列表",
       "ar": "أضف إلى عناوين reseed"
@@ -9798,7 +9798,7 @@
       "ar": "العنوان العام"
     },
     "Public portal addresses. Each also serves the reseed.": {
-      "ru": "Публичные адреса портала. На каждом также доступен reseed.",
+      "ru": "Публичные адреса портала. На каждом также доступен ресид.",
       "es": "Direcciones públicas del portal. Cada una sirve también el reseed.",
       "zh": "门户的公网地址。每个地址也提供 reseed。",
       "ar": "العناوين العامة للبوابة الإلكترونية. يقدّم كل منها الـ reseed أيضًا."
