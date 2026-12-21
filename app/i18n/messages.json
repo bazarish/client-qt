@@ -9480,7 +9480,7 @@
       "ar": "الحصة عدد صحيح من الميغابايت"
     },
     "A reseed cannot be a .b32.i2p address: %1": {
-      "ru": "Reseed не может быть адресом .b32.i2p: %1",
+      "ru": "Ресид не может быть адресом .b32.i2p: %1",
       "es": "Un reseed no puede ser una dirección .b32.i2p: %1",
       "zh": "reseed 不能是 .b32.i2p 地址：%1",
       "ar": "لا يمكن أن يكون الـ reseed عنوان ‎.b32.i2p‎: ⁦%1⁩"
@@ -10518,7 +10518,7 @@
       "ar": "يُعد الخادم خادم الويب والشهادة بنفسه"
     },
     "The server sets up the web server and the certificate. The address also serves the reseed.": {
-      "ru": "Сервер сам настроит веб-сервер и сертификат. По этому адресу работает и ресид.",
+      "ru": "Сервер сам настроит веб-сервер и сертификат. Этот адрес также обслуживает ресид.",
       "es": "El servidor configura el servidor web y el certificado. La dirección también sirve el reseed.",
       "zh": "服务器会自行配置 Web 服务器和证书。该地址也提供 reseed。",
       "ar": "يُعد الخادم خادم الويب والشهادة بنفسه. يخدم العنوان الـ reseed أيضًا."
