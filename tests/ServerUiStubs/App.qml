@@ -17,4 +17,5 @@ QtObject {
     function isAppLink(link) { return false }
     function openLink(link) {}
     function humanBytes(bytes) { return bytes + " B" }
+    function humanUptime(seconds) { return seconds + " s" }
 }
