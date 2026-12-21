@@ -40,6 +40,8 @@
 #include <bazarish/Log.hpp>
 #pragma pop_macro("emit")
 
+#include <openssl/crypto.h>
+
 #include <QColor>
 #include <QDir>
 #include <QFile>
@@ -63,12 +65,14 @@
 #include <QWindow>
 #include <QUrl>
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <memory>
+#include <string_view>
 #include <utility>
 
 #ifdef _WIN32
@@ -108,6 +112,8 @@ constexpr int kSplashFadeMs = 200;
 namespace {
 // Lines per wheel notch: Qt's default of three scrolls too slowly on a desktop.
 constexpr int kWheelScrollLines = 8;
+constexpr std::string_view kSchemeSeparator = "://";
+constexpr int kArgumentsWithLink = 2;
 
 // An input method holds the word being typed out of the field until it is committed.
 class PressCommitsWord : public QObject {
@@ -235,6 +241,9 @@ void useTheDesktopsDialogs()
 
 int main(int argc, char** argv)
 {
+    if (OPENSSL_init_crypto(OPENSSL_INIT_NO_LOAD_CONFIG, nullptr) != 1) {
+        return EXIT_FAILURE;
+    }
 #ifdef Q_OS_ANDROID
     bazarish::app::AndroidShade::routeStderrToLogcat();
     // The service and the activity are started with these by the manifest.
@@ -288,7 +297,17 @@ int main(int argc, char** argv)
     // A static musl binary cannot dlopen a graphics driver; left to choose, Qt draws nothing.
     qputenv("QT_QUICK_BACKEND", "software");
 #endif
-    QApplication app(argc, argv);
+    const std::string_view linkScheme = std::string_view(bazarish::kUriScheme);
+    const bool linkGiven = std::any_of(argv + 1, argv + argc, [linkScheme](const char* const argument) {
+        const std::string_view text(argument);
+        return text.starts_with(linkScheme) && text.substr(linkScheme.size()).starts_with(kSchemeSeparator);
+    });
+    if (linkGiven && argc != kArgumentsWithLink) {
+        bazarish::log::error("a link comes alone on the command line");
+        return EXIT_FAILURE;
+    }
+    int qtArgc = linkGiven ? 1 : argc;
+    QApplication app(qtArgc, argv);
     LinkCatcher links;
     app.installEventFilter(&links);
     PressCommitsWord words;
@@ -316,14 +335,18 @@ int main(int argc, char** argv)
     }
     QGuiApplication::setWindowIcon(appIcon);
     QGuiApplication::setDesktopFileName("bazarish");
-#ifndef Q_OS_ANDROID
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     try {
         bazarish::app::ensureDesktopEntry();
-#ifdef Q_OS_WIN
-        bazarish::app::ensureUrlScheme();
-#endif
     } catch (const std::exception& error) {
         bazarish::log::warn("desktop entry not installed: {}", error.what());
+    }
+#endif
+#ifdef Q_OS_WIN
+    try {
+        bazarish::app::ensureUrlScheme();
+    } catch (const std::exception& error) {
+        bazarish::log::warn("link scheme not registered: {}", error.what());
     }
 #endif
 
