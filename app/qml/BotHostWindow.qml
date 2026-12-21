@@ -296,7 +296,7 @@ WindowPopup {
                     spacing: 4
                     Label {
                         Layout.fillWidth: true
-                        text: modelData === root.you ? qsTr("%1 (you)").arg(modelData) : modelData
+                        text: modelData === root.you ? qsTr("%1 (this account)").arg(modelData) : modelData
                         color: Theme.text
                         font.pixelSize: Theme.fontSmall
                         wrapMode: Text.WrapAnywhere
