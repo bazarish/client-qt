@@ -66,12 +66,12 @@ WindowPopup {
             delegate: ItemDelegate {
                 width: ListView.view.width
                 height: 68
-                leftInset: Theme.rowInset
-                rightInset: Theme.rowInset
+                leftInset: Theme.spacing
+                rightInset: Theme.spacing
                 topInset: Theme.rowInset / 2
                 bottomInset: Theme.rowInset / 2
-                leftPadding: Theme.rowInset + Theme.spacing
-                rightPadding: Theme.rowInset + Theme.spacing
+                leftPadding: Theme.spacing * 2
+                rightPadding: Theme.spacing * 2
                 onClicked: ListView.view.activate(model.accountId, model.encrypted && !model.open)
                 background: Rectangle {
                     color: "transparent"
