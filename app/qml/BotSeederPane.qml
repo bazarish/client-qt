@@ -109,7 +109,7 @@ ScrollColumn {
             id: userRow
             required property var modelData
             Layout.fillWidth: true
-            spacing: 4
+            spacing: 8
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
@@ -121,11 +121,17 @@ ScrollColumn {
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: root.serviceText(userRow.modelData.service) + " · "
-                        + App.humanBytes(userRow.modelData.used) + "/" + App.humanBytes(userRow.modelData.quota)
+                    text: root.serviceText(userRow.modelData.service)
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                     wrapMode: Text.Wrap
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: App.humanBytes(userRow.modelData.used) + "/" + App.humanBytes(userRow.modelData.quota)
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    elide: Text.ElideRight
                 }
             }
             MenuButton {

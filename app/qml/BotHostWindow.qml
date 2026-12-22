@@ -168,7 +168,7 @@ WindowPopup {
             iconName: "trash"
             danger: true
             onTriggered: confirm.ask(qsTr("Remove the server from the list?"),
-                qsTr("The server keeps running, and this account stays its admin"), qsTr("Remove"), true,
+                qsTr("The server keeps running, and this account's rights on it do not change"), qsTr("Remove"), true,
                 function() {
                     root.session.forgetServer(root.host)
                     root.goBack()

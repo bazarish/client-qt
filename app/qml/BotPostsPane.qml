@@ -35,10 +35,11 @@ ScrollColumn {
         }, root.failed)
     }
     function remove(post) {
-        confirm.ask(qsTr("Delete this post for every member?"), "", qsTr("Delete"), true, function() {
-            root.client.call("DELETE", root.base + "/group/posts/" + encodeURIComponent(post.id), undefined,
-                root.refresh, root.failed)
-        })
+        confirm.ask(qsTr("Delete the post?"), qsTr("The post is deleted for every member"), qsTr("Delete"),
+            true, function() {
+                root.client.call("DELETE", root.base + "/group/posts/" + encodeURIComponent(post.id), undefined,
+                    root.refresh, root.failed)
+            })
     }
     function bodyOf(post) {
         return post.type === "image" ? qsTr("Picture") : post.type === "audio" ? qsTr("Voice message") : post.text

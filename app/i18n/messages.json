@@ -8027,12 +8027,6 @@
       "zh": "要删除此账户吗？",
       "ar": "حذف الحساب؟"
     },
-    "Delete this post for every member?": {
-      "ru": "Удалить этот пост у всех участников?",
-      "es": "¿Eliminar esta publicación para todos los miembros?",
-      "zh": "为所有成员删除这条帖子？",
-      "ar": "حذف هذا المنشور لدى جميع الأعضاء؟"
-    },
     "Destinations ready / all": {
       "ru": "Назначений готово / всего",
       "es": "Destinos listos / total",
@@ -8783,12 +8777,6 @@
       "zh": "所有账户会暂时离线",
       "ar": "ستنقطع جميع الحسابات عن الشبكة لبعض الوقت"
     },
-    "Example request": {
-      "ru": "Пример запроса",
-      "es": "Ejemplo de solicitud",
-      "zh": "请求示例",
-      "ar": "مثال على طلب"
-    },
     "File limit": {
       "ru": "Лимит файлов",
       "es": "Límite de archivos",
@@ -9017,11 +9005,11 @@
       "zh": "旧地址将不再响应",
       "ar": "سيتوقف العنوان القديم عن الاستجابة"
     },
-    "The server keeps running, and this account stays its admin": {
-      "ru": "Сервер продолжит работать, а этот аккаунт останется его администратором",
-      "es": "El servidor sigue funcionando y esta cuenta sigue siendo su administradora",
-      "zh": "服务器继续运行，此账户仍是其管理员",
-      "ar": "يستمر الخادم في العمل ويبقى هذا الحساب مشرفًا عليه"
+    "The server keeps running, and this account's rights on it do not change": {
+      "ru": "Сервер продолжит работать, права этого аккаунта на нём не изменятся",
+      "es": "El servidor sigue funcionando y los permisos de esta cuenta en él no cambian",
+      "zh": "服务器继续运行，此账户在其上的权限不变",
+      "ar": "يستمر الخادم في العمل ولا تتغير صلاحيات هذا الحساب عليه"
     },
     "Token": {
       "ru": "Токен",
@@ -9100,12 +9088,6 @@
       "es": "Añadir una dirección I2P",
       "zh": "添加 I2P 地址",
       "ar": "إضافة عنوان I2P"
-    },
-    "Over I2P, through the HTTP proxy of an I2P router:": {
-      "ru": "По I2P через HTTP-прокси роутера I2P:",
-      "es": "Por I2P, a través del proxy HTTP de un router I2P:",
-      "zh": "通过 I2P，经由 I2P 路由器的 HTTP 代理：",
-      "ar": "عبر I2P، من خلال وكيل HTTP لموجّه I2P:"
     },
     "Queued": {
       "ru": "В очереди",
@@ -10846,6 +10828,18 @@
       "es": "Tipo",
       "zh": "类型",
       "ar": "النوع"
+    },
+    "Delete the post?": {
+      "ru": "Удалить пост?",
+      "es": "¿Eliminar la publicación?",
+      "zh": "删除这条帖子？",
+      "ar": "حذف المنشور؟"
+    },
+    "The post is deleted for every member": {
+      "ru": "Пост удаляется у всех участников",
+      "es": "La publicación se elimina para todos los miembros",
+      "zh": "这条帖子将为所有成员删除",
+      "ar": "يُحذف المنشور لدى جميع الأعضاء"
     }
   }
 }

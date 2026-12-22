@@ -16,11 +16,8 @@ ScrollColumn {
     property string errorText: ""
     readonly property var tokens: root.account ? root.account.tokens : []
     readonly property int kMsPerSecond: 1000
-    // i2pd serves its HTTP proxy here by default.
-    readonly property string kI2pHttpProxy: "http://127.0.0.1:4444"
+    readonly property string kDocsUrl: "https://bazarish.org/bot-api.html"
     readonly property string apiAddress: root.account && root.account.apiAddress ? root.account.apiAddress : ""
-    readonly property string examplePath: root.account && root.account.kind === "group" ? "/v1/group"
-        : "/v1/events?since=0\\&wait=60"
     signal changed()
 
     inset: Theme.contentInset
@@ -175,23 +172,12 @@ ScrollColumn {
         }
     }
 
-    BotSectionTitle { text: qsTr("Example request") }
-    BotFact {
-        visible: root.listen.length > 0
-        value: "curl -s http://" + root.listen + root.examplePath + " \\\n  -H \"Authorization: Bearer $TOKEN\""
-        copyable: true
-    }
     BotHint {
-        visible: root.apiAddress.length > 0
-        text: qsTr("Over I2P, through the HTTP proxy of an I2P router:")
+        Layout.topMargin: 8
+        text: qsTr("More in the documentation: %1").arg(App.linksHtml(root.kDocsUrl))
+        textFormat: Text.StyledText
+        linkColor: Theme.accent
+        onLinkActivated: function(link) { docsWarning.ask(link) }
     }
-    BotFact {
-        visible: root.apiAddress.length > 0
-        value: "curl -s -x " + root.kI2pHttpProxy + " http://" + root.apiAddress + root.examplePath
-            + " \\\n  -H \"Authorization: Bearer $TOKEN\""
-        copyable: true
-    }
-    BotHint {
-        text: qsTr("More in the documentation: %1").arg("https://bazarish.org/bot-api.html")
-    }
+    LinkWarningDialog { id: docsWarning }
 }
