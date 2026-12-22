@@ -10858,6 +10858,66 @@
       "es": "Almacén del monedero creado",
       "zh": "钱包存储已创建",
       "ar": "أُنشئ مخزن المحفظة"
+    },
+    "Manifesto": {
+      "ru": "Манифест",
+      "es": "Manifiesto",
+      "zh": "宣言",
+      "ar": "البيان"
+    },
+    "Freedom of communication is the foundation of a free society. Bazarish is built as a messenger in which this freedom is ensured by the design of the network, not by promises in the terms of service. The project opposes censorship and bans imposed under the pretext of protection.": {
+      "ru": "Свобода общения - основа свободного общества. Bazarish создан как мессенджер, в котором эта свобода обеспечена устройством сети, а не обещаниями в правилах сервиса. Проект выступает против цензуры и запретов под предлогом защиты.",
+      "es": "La libertad de comunicación es la base de una sociedad libre. Bazarish está creado como un mensajero en el que esa libertad la garantiza el diseño de la red, y no las promesas de las condiciones del servicio. El proyecto se opone a la censura y a las prohibiciones que se imponen con el pretexto de la protección.",
+      "zh": "通讯自由是自由社会的基础。在 Bazarish 这款通讯工具中，这种自由由网络本身的设计来保障，而不是依靠服务条款中的承诺。本项目反对以“保护”为名的审查和封禁。",
+      "ar": "حرية التواصل أساس المجتمع الحر. صُمّم Bazarish ليكون تطبيق مراسلة تضمن فيه بنيةُ الشبكة هذه الحرية، لا الوعودُ الواردة في شروط الخدمة. ويقف المشروع ضد الرقابة والحظر اللذين يُفرضان بذريعة الحماية."
+    },
+    "Hidden networks are often called the darknet and seen as a place for criminals. But a hidden network only transmits data in a particular way, whose purpose is to conceal the identities of the people communicating. This says nothing about a person's intentions. Wanting to keep your privacy online is as natural as wanting to close a door. If anonymity is treated as a crime, everyone becomes a suspect.": {
+      "ru": "Скрытые сети часто называют даркнетом и считают местом для преступников. Но скрытая сеть лишь передаёт данные особым образом, цель которого в сокрытии личностей собеседников. О намерениях человека это ничего не говорит. Желание сохранить свою приватность в сети так же естественно, как желание закрыть дверь. Если считать анонимность преступлением, каждый становится подозреваемым.",
+      "es": "A las redes ocultas se las suele llamar darknet y se las considera un lugar para delincuentes. Pero una red oculta solo transmite los datos de una manera especial, cuyo objetivo es ocultar la identidad de los interlocutores. Eso no dice nada de las intenciones de una persona. El deseo de preservar la propia privacidad en la red es tan natural como el deseo de cerrar la puerta. Si se considera el anonimato un delito, todo el mundo se convierte en sospechoso.",
+      "zh": "隐藏网络常被称为暗网，并被视为罪犯的聚集地。但隐藏网络只是以一种特殊的方式传输数据，其目的在于隐藏通讯双方的身份。这并不能说明一个人有什么意图。希望在网络上保护自己的隐私，就像希望关上门一样自然。如果把匿名视为犯罪，那么每个人都会成为嫌疑人。",
+      "ar": "كثيرًا ما تُسمّى الشبكات الخفية «الدارك نت»، ويُنظر إليها على أنها مكان للمجرمين. لكن الشبكة الخفية لا تفعل سوى نقل البيانات بطريقة خاصة غايتها إخفاء هوية المتحاورين. وهذا لا يدل على شيء من نوايا الإنسان. فالرغبة في الحفاظ على خصوصيتك على الإنترنت طبيعية كالرغبة في إغلاق الباب. وإذا عُدّ إخفاء الهوية جريمة، صار كل شخص مشتبهًا به."
+    },
+    "On the ordinary internet, a connection leaves a trace: the IP addresses of both sides, the time and the amount of data. On their own, these are trifles. Together they show who a person talks to, how their day goes, what interests them and what they think. End-to-end encryption does not hide this trace. Network-level anonymity does. That is why it is as much a part of online hygiene as a password on your device.": {
+      "ru": "В обычном интернете соединение оставляет след: IP-адреса сторон, время и объём данных. По отдельности это мелочи. Вместе они показывают, с кем человек общается, как проходит его день, чем он интересуется и что думает. Сквозное шифрование не скрывает этот след. Его скрывает анонимность на уровне сети. Поэтому она - такая же часть онлайн-гигиены, как пароль на устройстве.",
+      "es": "En el internet común, una conexión deja un rastro: las direcciones IP de ambas partes, la hora y el volumen de datos. Por separado, son detalles sin importancia. Juntos muestran con quién se comunica una persona, cómo transcurre su día, qué le interesa y qué piensa. El cifrado de extremo a extremo no oculta ese rastro. Lo oculta el anonimato a nivel de red. Por eso forma parte de la higiene digital, igual que la contraseña del dispositivo.",
+      "zh": "在普通互联网上，连接会留下痕迹：双方的 IP 地址、时间和数据量。单独来看，这些都是小事。但合在一起，它们能显示一个人与谁交流、一天怎样度过、对什么感兴趣、在想什么。端到端加密无法隐藏这些痕迹，而网络层面的匿名可以。因此，它和设备密码一样，是网络卫生的一部分。",
+      "ar": "في الإنترنت العادي يترك الاتصال أثرًا: عناوين IP للطرفين، والوقت، وحجم البيانات. كل واحد منها على حدة أمر تافه. لكنها مجتمعةً تكشف مع من يتواصل الإنسان، وكيف يمضي يومه، وما الذي يهمه، وبماذا يفكر. التشفير من طرف إلى طرف لا يخفي هذا الأثر، أما إخفاء الهوية على مستوى الشبكة فيخفيه. لذلك فهو جزء من النظافة الرقمية، مثل كلمة المرور على الجهاز."
+    },
+    "Mass surveillance used to be limited by the fact that people could not sort through all the collected data by hand. Artificial intelligence does it quickly and cheaply. It finds connections between people and predicts their behavior. Censorship is also becoming ever more automated and effective. Uncontrolled surveillance no longer looks like an exaggeration. Protection from it must come from the basic design of the network, not from trust in the developer.": {
+      "ru": "Раньше массовый надзор ограничивало то, что люди не могли вручную разобрать все собранные данные. Искусственный интеллект делает это быстро и дёшево. Он находит связи между людьми и предсказывает их поведение. Цензура также становится всё более автоматизированной и эффективной. Бесконтрольный надзор больше не выглядит как преувеличение. Защищать от него должно базовое устройство сети, а не доверие разработчику.",
+      "es": "Antes, la vigilancia masiva tenía un límite: las personas no podían analizar a mano todos los datos recopilados. La inteligencia artificial lo hace rápido y barato. Encuentra vínculos entre las personas y predice su comportamiento. La censura también se vuelve cada vez más automatizada y eficaz. La vigilancia sin control ya no parece una exageración. La protección frente a ella debe venir del diseño básico de la red, no de la confianza en el desarrollador.",
+      "zh": "过去，大规模监控受限于人力：人们无法手工处理收集到的全部数据。人工智能却能快速而廉价地完成这项工作。它能发现人与人之间的联系，并预测人们的行为。审查也正变得越来越自动化、越来越高效。不受约束的监控已不再是危言耸听。抵御它的应当是网络的基础设计，而不是对开发者的信任。",
+      "ar": "في الماضي كان ما يحدّ من المراقبة الجماعية أن البشر لا يستطيعون فرز كل البيانات المجمَّعة يدويًا. أما الذكاء الاصطناعي فيفعل ذلك بسرعة وبتكلفة زهيدة. فهو يكشف الروابط بين الناس ويتنبأ بسلوكهم. وتصبح الرقابة كذلك أكثر أتمتةً وفعالية. ولم تعد المراقبة التي لا تخضع لأي ضوابط تبدو مبالغة. ويجب أن تأتي الحماية منها من التصميم الأساسي للشبكة، لا من الثقة بالمطوِّر."
+    },
+    "Bazarish has no weak points through which users can be controlled. An account is a key on the device, with no phone number or email. Messages are protected by end-to-end encryption. Servers cannot build a global social graph. Aliases (the only paid feature) rule out censorship at the level of the consensus protocol and are paid for anonymously in Monero. This is deliberate - a tool that can be controlled will sooner or later be used against its users.": {
+      "ru": "В Bazarish нет слабых мест, через которые можно контролировать пользователей. Аккаунт - это ключ на устройстве, без номера телефона и почты. Переписка защищена сквозным шифрованием. Серверы не могут построить глобальный социальный граф. Алиасы (единственная платная функция) исключают цензуру на уровне протокола консенсуса и оплачиваются анонимным образом в Monero. Это сделано намеренно - инструмент, который можно контролировать, рано или поздно будет использован против пользователей.",
+      "es": "En Bazarish no hay puntos débiles a través de los cuales se pueda controlar a los usuarios. Una cuenta es una clave en el dispositivo, sin número de teléfono ni correo electrónico. La correspondencia está protegida con cifrado de extremo a extremo. Los servidores no pueden construir un grafo social global. Los alias (la única función de pago) excluyen la censura a nivel del protocolo de consenso y se pagan de forma anónima en Monero. Está hecho a propósito - una herramienta que se puede controlar tarde o temprano se usará contra los usuarios.",
+      "zh": "Bazarish 中没有可以用来控制用户的薄弱环节。账户就是设备上的一把密钥，无需手机号或邮箱。通信内容受端到端加密保护。服务器无法构建全局社交图谱。别名（唯一的付费功能）在共识协议层面杜绝审查，并以匿名方式用 Monero 支付。这是有意为之--可以被控制的工具，迟早会被用来对付它的用户。",
+      "ar": "لا توجد في Bazarish نقاط ضعف يمكن من خلالها التحكم في المستخدمين. الحساب مفتاح على الجهاز، من دون رقم هاتف أو بريد إلكتروني. والمراسلات محمية بالتشفير من طرف إلى طرف. ولا تستطيع الخوادم بناء مخطط اجتماعي شامل. أما الأسماء المستعارة (الميزة المدفوعة الوحيدة) فتمنع الرقابة على مستوى بروتوكول الإجماع، ويُدفع ثمنها بشكل مجهول الهوية بعملة Monero. وهذا مقصود - فالأداة التي يمكن التحكم فيها ستُستخدم عاجلًا أم آجلًا ضد مستخدميها."
+    },
+    "The platform does not decide who talks to whom. Using Bazarish is a personal decision for everyone. Complying with the laws of one's own country is the user's responsibility.": {
+      "ru": "Платформа не решает, кому с кем общаться. Использование Bazarish - личное решение каждого. Соблюдение законов своей страны - ответственность пользователя.",
+      "es": "La plataforma no decide quién se comunica con quién. Usar Bazarish es una decisión personal de cada uno. Cumplir las leyes del propio país es responsabilidad del usuario.",
+      "zh": "平台不决定谁与谁交流。是否使用 Bazarish 是每个人的个人决定。遵守本国法律是用户自己的责任。",
+      "ar": "لا تقرر المنصة من يتواصل مع من. واستخدام Bazarish قرار شخصي لكل فرد. ويتحمّل المستخدم مسؤولية الالتزام بقوانين بلده."
+    },
+    "Version of 22 December 2026": {
+      "ru": "Версия от 22 декабря 2026",
+      "es": "Versión del 22 de diciembre de 2026",
+      "zh": "2026年12月22日版",
+      "ar": "نسخة بتاريخ 22 ديسمبر 2026"
+    },
+    "Exit": {
+      "ru": "Выход",
+      "es": "Salir",
+      "zh": "退出",
+      "ar": "خروج"
+    },
+    "I agree": {
+      "ru": "Согласен",
+      "es": "De acuerdo",
+      "zh": "同意",
+      "ar": "أوافق"
     }
   }
 }
