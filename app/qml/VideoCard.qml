@@ -129,6 +129,9 @@ Rectangle {
         if (root.stored) {
             root.asked = true
             root.session.fetchMedia(root.e2eId, root.peer)
+        } else if (root.stream.path.length > 0) {
+            root.asked = true
+            root.session.resumeDownload(root.e2eId)
         } else {
             root.saveRequested()
         }

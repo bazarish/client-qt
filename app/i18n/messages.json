@@ -10918,6 +10918,12 @@
       "es": "De acuerdo",
       "zh": "同意",
       "ar": "أوافق"
+    },
+    "No one is seeding this file now": {
+      "ru": "Файл сейчас никто не раздаёт",
+      "es": "Nadie comparte este archivo ahora",
+      "zh": "目前无人做种此文件",
+      "ar": "لا أحد يشارك هذا الملف الآن"
     }
   }
 }

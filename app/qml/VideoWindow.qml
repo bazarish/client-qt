@@ -23,8 +23,10 @@ Popup {
     readonly property int kBeam: 4
     property var stream: ({path: "", have: 0, whole: false})
     property bool attached: false
+    property bool asked: false
+    readonly property bool coming: root.stream.whole || root.fetching || root.asked
     readonly property real buffered: root.stream.whole ? 1 : root.size > 0 ? root.stream.have / root.size : 0
-    readonly property bool waiting: root.opened && (!root.attached
+    readonly property bool waiting: root.opened && root.coming && (!root.attached
         || player.mediaStatus === MediaPlayer.LoadingMedia || player.mediaStatus === MediaPlayer.StalledMedia
         || player.mediaStatus === MediaPlayer.BufferingMedia)
     readonly property bool onDisk: root.session !== null && root.path.length > 0 && root.session.fileExists(root.path)
@@ -57,12 +59,16 @@ Popup {
             && root.stream.have >= Math.min(root.size, root.kStartBytes))
     }
     function fetch() {
-        if (root.outgoing || root.fetching || root.stream.whole || root.stream.have > 0) {
+        if (root.outgoing || root.coming) {
             return
         }
         if (root.stored) {
+            root.asked = true
             root.session.fetchMedia(root.e2eId, root.peer)
-        } else if (root.stream.path.length === 0) {
+        } else if (root.stream.path.length > 0) {
+            root.asked = true
+            root.session.resumeDownload(root.e2eId)
+        } else {
             root.saveRequested()
         }
     }
@@ -79,6 +85,7 @@ Popup {
         }
     }
 
+    onFetchingChanged: root.asked = false
     onOpened: {
         root.refresh()
         root.fetch()
@@ -163,7 +170,10 @@ Popup {
                         : App.humanBytes(root.stream.have) + " / " + App.humanBytes(root.size)
                     loading: root.waiting
                     stoppable: root.downloading
-                    onPlayRequested: root.tryPlay()
+                    onPlayRequested: {
+                        root.fetch()
+                        root.tryPlay()
+                    }
                     onStopRequested: root.session.cancelTransfer(root.e2eId)
                 }
                 IconButton {

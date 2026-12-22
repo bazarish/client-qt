@@ -165,6 +165,8 @@ QString localFailureText(const client::LocalFailure failure)
         return QObject::tr("The file changed, send it again");
     case client::LocalFailure::eNoSeeder:
         return QObject::tr("A video story needs a seeder");
+    case client::LocalFailure::eNoPeers:
+        return QObject::tr("No one is seeding this file now");
     case client::LocalFailure::eTorrentListed:
         return QObject::tr("This torrent is already in Downloads");
     case client::LocalFailure::eFolderEmpty:

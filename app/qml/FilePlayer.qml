@@ -48,6 +48,9 @@ ColumnLayout {
         if (root.stored) {
             root.asked = true
             root.session.fetchMedia(root.entry.e2eId, root.entry.peer || "")
+        } else if (root.stream.path.length > 0) {
+            root.asked = true
+            root.session.resumeDownload(root.entry.e2eId)
         } else {
             root.saveRequested()
         }
@@ -57,6 +60,9 @@ ColumnLayout {
         if (root.idle) {
             root.fetch()
             return
+        }
+        if (!root.entry.outgoing && !root.stream.whole && !root.fetching && !root.asked) {
+            root.fetch()
         }
         if (root.ready()) {
             root.play()
@@ -77,7 +83,13 @@ ColumnLayout {
     }
 
     Component.onCompleted: root.refresh()
-    onFetchingChanged: root.refresh()
+    onFetchingChanged: {
+        root.asked = false
+        root.refresh()
+        if (!root.fetching && !root.stream.whole) {
+            root.waiting = false
+        }
+    }
 
     Timer {
         interval: root.kPollMs
