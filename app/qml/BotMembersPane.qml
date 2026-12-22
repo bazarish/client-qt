@@ -49,17 +49,18 @@ ScrollColumn {
         }
         return member.state === key
     }
+    function show(data) {
+        const listed = data.filter(function(member) { return member.state !== "left" })
+        listed.sort(function(a, b) { return (b.admin - a.admin) || a.name.localeCompare(b.name) })
+        root.members = listed
+    }
     function refresh() {
-        root.client.call("GET", root.base + "/group/members", undefined, function(data) {
-            const listed = data.filter(function(member) { return member.state !== "left" })
-            listed.sort(function(a, b) { return (b.admin - a.admin) || a.name.localeCompare(b.name) })
-            root.members = listed
-        }, root.failed)
+        root.client.call("GET", root.base + "/group/members", undefined, root.show, root.failed)
     }
     function act(member, action) {
         root.errorText = ""
         root.client.call("POST", root.base + "/group/members", {fingerprint: member.fingerprint, action: action},
-            root.refresh, root.failed)
+            root.show, root.failed)
     }
     function stateText(member) {
         const parts = []
