@@ -89,9 +89,9 @@ also holds the key of every encrypted torrent this account sent. For a plain fil
 fetched to play, the store notes how much of it is in and where it is saved, until it
 is whole.
 
-Every byte and name in the store goes through AES-256-CTR keyed by
-`HMAC-SHA256(deliverySecret, "bz-filestorage")`, the secret from the account's meta,
-with the counter at the offset over 16, so a file is read and written at any offset
+With `key = HMAC-SHA256(deliverySecret, "bz-filestorage")`, the secret from the
+account's meta, every byte in the store goes through AES-256-CTR keyed by
+`HMAC(key, "cipher")`, with the counter at the offset over 16, so a file is read and written at any offset
 while it comes. A file's stream starts at `HMAC(key, "iv" || its name)`, and a file is
 named `HMAC(key, "name" || message id)`, the first 16 bytes in hex. A note is written
 whole each time behind a fresh 16-byte nonce that joins the name in its stream. The
