@@ -35,7 +35,7 @@ ScrollColumn {
         }, root.failed)
     }
     function remove(post) {
-        confirm.ask(qsTr("Delete the post?"), qsTr("The post is deleted for every member"), qsTr("Delete"),
+        confirm.ask(qsTr("Delete the post?"), qsTr("The post is removed for every member"), qsTr("Delete"),
             true, function() {
                 root.client.call("DELETE", root.base + "/group/posts/" + encodeURIComponent(post.id), undefined,
                     root.refresh, root.failed)
@@ -102,11 +102,9 @@ ScrollColumn {
 
     Repeater {
         model: root.posts
-        delegate: ColumnLayout {
+        delegate: ListBlock {
             id: postItem
             required property var modelData
-            Layout.fillWidth: true
-            Layout.topMargin: 4
             spacing: 2
             Label {
                 Layout.fillWidth: true
@@ -132,8 +130,10 @@ ScrollColumn {
                 color: Theme.textDim
             }
             RowLayout {
+                visible: !postItem.modelData.deleted || reactions.text.length > 0
                 Layout.fillWidth: true
                 Label {
+                    id: reactions
                     Layout.fillWidth: true
                     text: root.reactionsOf(postItem.modelData)
                 }

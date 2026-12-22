@@ -27,7 +27,7 @@ WindowPopup {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.margins: Theme.contentInset
-            spacing: 6
+            spacing: 8
             Label {
                 visible: root.hosts.length === 0
                 Layout.fillWidth: true
@@ -37,11 +37,10 @@ WindowPopup {
             }
             Repeater {
                 model: root.hosts
-                delegate: MenuButton {
+                delegate: OpenBlock {
                     required property var modelData
-                    Layout.fillWidth: true
-                    iconName: "server"
-                    text: modelData.name + " - " + root.kindNames[modelData.kind]
+                    text: modelData.name
+                    detail: root.kindNames[modelData.kind]
                     onClicked: root.chosen(modelData)
                 }
             }

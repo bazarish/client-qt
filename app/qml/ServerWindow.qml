@@ -258,9 +258,8 @@ WindowPopup {
 
             Repeater {
                 model: root.services || []
-                delegate: ColumnLayout {
+                delegate: ListBlock {
                     required property var modelData
-                    Layout.fillWidth: true
                     spacing: 2
                     RowLayout {
                         Layout.fillWidth: true

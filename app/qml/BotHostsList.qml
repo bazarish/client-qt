@@ -29,7 +29,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         inset: Theme.contentInset
-        spacing: 4
+        spacing: 8
 
         Label {
             visible: root.hosts.length === 0

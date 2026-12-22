@@ -164,10 +164,14 @@ ColumnLayout {
         Layout.fillHeight: true
         clip: true
         model: root.chats
+        leftMargin: Theme.contentInset
+        rightMargin: Theme.contentInset
+        topMargin: Theme.contentInset
+        bottomMargin: Theme.contentInset
+        spacing: 8
         ScrollBar.vertical: ScrollBar { }
         header: BotHint {
-            width: ListView.view.width
-            padding: Theme.contentInset
+            width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
             visible: root.chats.length === 0
             height: visible ? implicitHeight : 0
             text: qsTr("No conversations yet")
@@ -175,14 +179,10 @@ ColumnLayout {
         delegate: ItemDelegate {
             id: chatRow
             required property var modelData
-            width: ListView.view.width
-            padding: 10
-            leftPadding: Theme.contentInset
-            rightPadding: Theme.contentInset
+            width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
+            padding: 12
             focusPolicy: Theme.pressFocus
-            background: Rectangle {
-                color: chatRow.down ? Theme.pressed : (chatRow.hovered ? Theme.rowHover : "transparent")
-            }
+            background: BlockFrame { pressed: chatRow.down; hovered: chatRow.hovered }
             contentItem: ColumnLayout {
                 spacing: 2
                 Label {

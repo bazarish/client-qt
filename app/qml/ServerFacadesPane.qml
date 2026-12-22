@@ -63,11 +63,11 @@ ColumnLayout {
         }
         Repeater {
             model: root.facades ? root.facades.facades : []
-            delegate: MenuButton {
+            delegate: OpenBlock {
                 required property var modelData
-                Layout.fillWidth: true
-                text: modelData.name + " - " + (modelData.error ? qsTr("down")
-                    : modelData.inDescriptor ? qsTr("up") : qsTr("not in the descriptor"))
+                text: modelData.name
+                detail: modelData.error ? qsTr("down")
+                    : modelData.inDescriptor ? qsTr("up") : qsTr("not in the descriptor")
                 onClicked: root.selected = modelData.name
             }
         }

@@ -105,54 +105,56 @@ ScrollColumn {
     }
     Repeater {
         model: root.users
-        delegate: RowLayout {
+        delegate: ListBlock {
             id: userRow
             required property var modelData
-            Layout.fillWidth: true
-            spacing: 8
-            ColumnLayout {
+            RowLayout {
                 Layout.fillWidth: true
-                spacing: 0
-                Label {
+                spacing: 8
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: root.nameOf(userRow.modelData)
-                    color: Theme.text
-                    elide: Text.ElideRight
+                    spacing: 0
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.nameOf(userRow.modelData)
+                        color: Theme.text
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.serviceText(userRow.modelData.service)
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: App.humanBytes(userRow.modelData.used) + "/" + App.humanBytes(userRow.modelData.quota)
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                        elide: Text.ElideRight
+                    }
                 }
-                Label {
-                    Layout.fillWidth: true
-                    text: root.serviceText(userRow.modelData.service)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                    wrapMode: Text.Wrap
+                MenuButton {
+                    primary: userRow.modelData.service !== "active"
+                    text: userRow.modelData.service === "active" ? qsTr("Suspend") : qsTr("Serve")
+                    onClicked: root.act({fingerprint: userRow.modelData.fingerprint,
+                        service: userRow.modelData.service === "active" ? "suspended" : "active"})
                 }
-                Label {
-                    Layout.fillWidth: true
-                    text: App.humanBytes(userRow.modelData.used) + "/" + App.humanBytes(userRow.modelData.quota)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                    elide: Text.ElideRight
+                IconButton {
+                    iconName: "gear"
+                    Accessible.name: qsTr("Limits")
+                    onClicked: root.openLimits(userRow.modelData)
                 }
-            }
-            MenuButton {
-                primary: userRow.modelData.service !== "active"
-                text: userRow.modelData.service === "active" ? qsTr("Suspend") : qsTr("Serve")
-                onClicked: root.act({fingerprint: userRow.modelData.fingerprint,
-                    service: userRow.modelData.service === "active" ? "suspended" : "active"})
-            }
-            IconButton {
-                iconName: "gear"
-                Accessible.name: qsTr("Limits")
-                onClicked: root.openLimits(userRow.modelData)
-            }
-            IconButton {
-                iconName: "trash"
-                Accessible.name: qsTr("Remove")
-                onClicked: confirm.ask(qsTr("Remove %1?").arg(root.nameOf(userRow.modelData)),
-                    qsTr("The seeder stops keeping this user's files"), qsTr("Remove"), true, function() {
-                        root.client.call("DELETE", root.base + "/seeder/users/"
-                            + encodeURIComponent(userRow.modelData.fingerprint), undefined, root.refresh, root.failed)
-                    })
+                IconButton {
+                    iconName: "trash"
+                    Accessible.name: qsTr("Remove")
+                    onClicked: confirm.ask(qsTr("Remove %1?").arg(root.nameOf(userRow.modelData)),
+                        qsTr("The seeder stops keeping this user's files"), qsTr("Remove"), true, function() {
+                            root.client.call("DELETE", root.base + "/seeder/users/"
+                                + encodeURIComponent(userRow.modelData.fingerprint), undefined, root.refresh, root.failed)
+                        })
+                }
             }
         }
     }

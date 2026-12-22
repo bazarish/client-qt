@@ -244,10 +244,9 @@ ScrollColumn {
         }
         Repeater {
             model: root.aliasState.aliases
-            delegate: ColumnLayout {
+            delegate: ListBlock {
                 id: aliasRow
                 required property var modelData
-                Layout.fillWidth: true
                 spacing: 4
                 Label {
                     Layout.fillWidth: true
@@ -512,28 +511,30 @@ ScrollColumn {
         }
         Repeater {
             model: root.deposits.length > 1 ? root.deposits : []
-            delegate: RowLayout {
+            delegate: ListBlock {
                 id: depositRow
                 required property var modelData
-                Layout.fillWidth: true
-                spacing: 8
-                MiddleElided {
-                    full: depositRow.modelData.address
-                    color: depositRow.modelData.id === (root.current ? root.current.id : "") ? Theme.text : Theme.textDim
+                RowLayout {
                     Layout.fillWidth: true
-                }
-                MenuButton {
-                    visible: depositRow.modelData.id !== (root.current ? root.current.id : "")
-                    text: qsTr("Select")
-                    onClicked: root.chosenDeposit = depositRow.modelData.id
-                }
-                IconButton {
-                    iconName: "trash"
-                    Accessible.name: qsTr("Delete")
-                    enabled: !root.busy
-                    onClicked: confirm.ask(qsTr("Delete the deposit?"),
-                        qsTr("Payments to this address will no longer show in the wallet."), qsTr("Delete"), true,
-                        function() { root.act({action: "deposit.remove", subject: depositRow.modelData.id}) })
+                    spacing: 8
+                    MiddleElided {
+                        full: depositRow.modelData.address
+                        color: depositRow.modelData.id === (root.current ? root.current.id : "") ? Theme.text : Theme.textDim
+                        Layout.fillWidth: true
+                    }
+                    MenuButton {
+                        visible: depositRow.modelData.id !== (root.current ? root.current.id : "")
+                        text: qsTr("Select")
+                        onClicked: root.chosenDeposit = depositRow.modelData.id
+                    }
+                    IconButton {
+                        iconName: "trash"
+                        Accessible.name: qsTr("Delete")
+                        enabled: !root.busy
+                        onClicked: confirm.ask(qsTr("Delete the deposit?"),
+                            qsTr("Payments to this address will no longer show in the wallet."), qsTr("Delete"), true,
+                            function() { root.act({action: "deposit.remove", subject: depositRow.modelData.id}) })
+                    }
                 }
             }
         }
@@ -616,10 +617,9 @@ ScrollColumn {
         }
         Repeater {
             model: root.wallet.gifts
-            delegate: ColumnLayout {
+            delegate: ListBlock {
                 id: giftRow
                 required property var modelData
-                Layout.fillWidth: true
                 spacing: 4
                 Label {
                     Layout.fillWidth: true

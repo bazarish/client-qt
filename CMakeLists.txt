@@ -504,6 +504,9 @@ if(Qt6_FOUND)
             app/qml/components/Dropdown.qml
             app/qml/components/UnreadBadge.qml
             app/qml/components/ButtonRow.qml
+            app/qml/components/ListBlock.qml
+            app/qml/components/BlockFrame.qml
+            app/qml/components/OpenBlock.qml
             app/qml/components/ScrollColumn.qml
             app/qml/components/ScrollBoost.qml
             app/qml/components/DialogButtons.qml

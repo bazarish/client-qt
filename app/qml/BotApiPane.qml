@@ -92,7 +92,7 @@ ScrollColumn {
     }
     BotHint {
         visible: root.apiAddress.length === 0
-        text: qsTr("The API can also answer on an I2P address of this account, through the router of this host")
+        text: qsTr("For non-local use, the API can answer on an I2P address")
     }
     RowLayout {
         Layout.fillWidth: true
@@ -143,38 +143,40 @@ ScrollColumn {
     }
     Repeater {
         model: root.tokens
-        delegate: RowLayout {
+        delegate: ListBlock {
             required property var modelData
-            Layout.fillWidth: true
-            spacing: 8
-            ColumnLayout {
+            RowLayout {
                 Layout.fillWidth: true
-                spacing: 0
-                Label {
+                spacing: 8
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: modelData.name
-                    color: Theme.text
-                    elide: Text.ElideRight
+                    spacing: 0
+                    Label {
+                        Layout.fillWidth: true
+                        text: modelData.name
+                        color: Theme.text
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("issued %1").arg(new Date(modelData.createdAt * root.kMsPerSecond)
+                            .toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat))
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                    }
                 }
-                Label {
-                    Layout.fillWidth: true
-                    text: qsTr("issued %1").arg(new Date(modelData.createdAt * root.kMsPerSecond)
-                        .toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat))
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
+                MenuButton {
+                    danger: true
+                    text: qsTr("Revoke")
+                    onClicked: root.revoke(modelData.name)
                 }
-            }
-            MenuButton {
-                danger: true
-                text: qsTr("Revoke")
-                onClicked: root.revoke(modelData.name)
             }
         }
     }
 
     BotHint {
         Layout.topMargin: 8
-        text: qsTr("More in the documentation: %1").arg(App.linksHtml(root.kDocsUrl))
+        text: qsTr("The API is described in the documentation: %1").arg(App.linksHtml(root.kDocsUrl))
         textFormat: Text.StyledText
         linkColor: Theme.accent
         onLinkActivated: function(link) { docsWarning.ask(link) }

@@ -170,25 +170,27 @@ ScrollColumn {
     ListModel { id: admins }
     Repeater {
         model: admins
-        delegate: RowLayout {
+        delegate: ListBlock {
             id: adminRow
             required property int index
             required property string fingerprint
-            Layout.fillWidth: true
-            spacing: 8
-            MiddleElided {
+            RowLayout {
                 Layout.fillWidth: true
-                full: adminRow.fingerprint === root.you ? qsTr("%1 (this account)").arg(adminRow.fingerprint)
-                    : adminRow.fingerprint
-                color: Theme.text
-                font.pixelSize: Theme.fontSmall
-            }
-            IconButton {
-                opacity: adminRow.fingerprint !== root.you ? 1 : 0
-                enabled: adminRow.fingerprint !== root.you
-                iconName: "trash"
-                Accessible.name: qsTr("Remove")
-                onClicked: admins.remove(adminRow.index)
+                spacing: 8
+                MiddleElided {
+                    Layout.fillWidth: true
+                    full: adminRow.fingerprint === root.you ? qsTr("%1 (this account)").arg(adminRow.fingerprint)
+                        : adminRow.fingerprint
+                    color: Theme.text
+                    font.pixelSize: Theme.fontSmall
+                }
+                IconButton {
+                    opacity: adminRow.fingerprint !== root.you ? 1 : 0
+                    enabled: adminRow.fingerprint !== root.you
+                    iconName: "trash"
+                    Accessible.name: qsTr("Remove")
+                    onClicked: admins.remove(adminRow.index)
+                }
             }
         }
     }
@@ -235,42 +237,44 @@ ScrollColumn {
     ListModel { id: services }
     Repeater {
         model: services
-        delegate: RowLayout {
+        delegate: ListBlock {
             id: serviceRow
             required property int index
             required property string name
             required property string kind
-            Layout.fillWidth: true
-            spacing: 4
-            ColumnLayout {
+            RowLayout {
                 Layout.fillWidth: true
-                spacing: 0
-                Label {
+                spacing: 4
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: serviceRow.name
-                    color: Theme.text
-                    elide: Text.ElideRight
+                    spacing: 0
+                    Label {
+                        Layout.fillWidth: true
+                        text: serviceRow.name
+                        color: Theme.text
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        visible: serviceRow.kind !== serviceRow.name
+                        Layout.fillWidth: true
+                        text: serviceRow.kind
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                        elide: Text.ElideRight
+                    }
                 }
-                Label {
-                    visible: serviceRow.kind !== serviceRow.name
-                    Layout.fillWidth: true
-                    text: serviceRow.kind
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                    elide: Text.ElideRight
+                IconButton {
+                    iconName: "gear"
+                    Accessible.name: qsTr("Edit")
+                    onClicked: root.editService(serviceRow.index)
                 }
-            }
-            IconButton {
-                iconName: "gear"
-                Accessible.name: qsTr("Edit")
-                onClicked: root.editService(serviceRow.index)
-            }
-            IconButton {
-                iconName: "trash"
-                Accessible.name: qsTr("Remove")
-                onClicked: confirm.ask(qsTr("Remove %1 from the panel?").arg(serviceRow.name),
-                    qsTr("It is dropped when the list is saved"), qsTr("Remove"), true,
-                    function() { services.remove(serviceRow.index) })
+                IconButton {
+                    iconName: "trash"
+                    Accessible.name: qsTr("Remove")
+                    onClicked: confirm.ask(qsTr("Remove %1 from the panel?").arg(serviceRow.name),
+                        qsTr("It is dropped when the list is saved"), qsTr("Remove"), true,
+                        function() { services.remove(serviceRow.index) })
+                }
             }
         }
     }

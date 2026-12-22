@@ -41,7 +41,7 @@ Dialog {
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
-            Layout.topMargin: 4
+            Layout.topMargin: 16
             horizontalAlignment: Text.AlignHCenter
             text: root.repeating ? qsTr("Repeat the password")
                 : (root.differed ? qsTr("The passwords differ") : qsTr("From 1 to 6 digits"))

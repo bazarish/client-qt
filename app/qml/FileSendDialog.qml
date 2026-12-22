@@ -58,7 +58,7 @@ Dialog {
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
-            Layout.topMargin: 4
+            Layout.topMargin: 16
             spacing: 4
             Repeater {
                 model: root.fileUrls.slice(0, root.kNamesShown)

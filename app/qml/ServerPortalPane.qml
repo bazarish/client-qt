@@ -127,12 +127,11 @@ ScrollColumn {
     ListModel { id: links }
     Repeater {
         model: links
-        delegate: ColumnLayout {
+        delegate: ListBlock {
             id: linkRow
             required property int index
             required property string url
             required property bool reseed
-            Layout.fillWidth: true
             spacing: 4
             RowLayout {
                 Layout.fillWidth: true

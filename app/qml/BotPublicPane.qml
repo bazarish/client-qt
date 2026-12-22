@@ -187,21 +187,24 @@ ScrollColumn {
     }
     Repeater {
         model: root.state ? root.state.aliases : []
-        delegate: RowLayout {
+        delegate: ListBlock {
             id: aliasRow
             required property var modelData
-            Layout.fillWidth: true
-            Label {
+            RowLayout {
                 Layout.fillWidth: true
-                text: App.aliasSigil + aliasRow.modelData.alias
-                color: Theme.text
-                elide: Text.ElideRight
-            }
-            Toggle {
-                id: aliasShown
-                checked: aliasRow.modelData.shown
-                Accessible.name: App.aliasSigil + aliasRow.modelData.alias
-                onToggled: root.post({alias: aliasRow.modelData.alias, shown: aliasShown.checked})
+                spacing: 8
+                Label {
+                    Layout.fillWidth: true
+                    text: App.aliasSigil + aliasRow.modelData.alias
+                    color: Theme.text
+                    elide: Text.ElideRight
+                }
+                Toggle {
+                    id: aliasShown
+                    checked: aliasRow.modelData.shown
+                    Accessible.name: App.aliasSigil + aliasRow.modelData.alias
+                    onToggled: root.post({alias: aliasRow.modelData.alias, shown: aliasShown.checked})
+                }
             }
         }
     }

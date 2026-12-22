@@ -57,10 +57,10 @@ ColumnLayout {
         }
         Repeater {
             model: root.gateways || []
-            delegate: MenuButton {
+            delegate: OpenBlock {
                 required property var modelData
-                Layout.fillWidth: true
-                text: modelData.name + " - " + (modelData.up ? qsTr("up") : qsTr("down"))
+                text: modelData.name
+                detail: modelData.up ? qsTr("up") : qsTr("down")
                 onClicked: root.selected = modelData.name
             }
         }

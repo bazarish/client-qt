@@ -36,7 +36,7 @@ Dialog {
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
-            Layout.topMargin: 4
+            Layout.topMargin: 16
             text: App.intruderPhoto.length > 0
                 ? qsTr("Wrong PIN entries: %1, the last one %2. The photo was taken %3.")
                     .arg(App.intruderCount).arg(root.moment(App.intruderLastMs))

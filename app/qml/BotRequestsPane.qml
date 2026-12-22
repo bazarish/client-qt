@@ -49,11 +49,9 @@ ScrollColumn {
 
     Repeater {
         model: root.requests
-        delegate: ColumnLayout {
+        delegate: ListBlock {
             id: requestRow
             required property var modelData
-            Layout.fillWidth: true
-            spacing: 2
             Label {
                 Layout.fillWidth: true
                 text: requestRow.modelData.name
@@ -66,6 +64,7 @@ ScrollColumn {
                     + new Date(requestRow.modelData.at).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat)
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
+                elide: Text.ElideRight
             }
             Label {
                 visible: text.length > 0
@@ -74,14 +73,18 @@ ScrollColumn {
                 color: Theme.text
                 wrapMode: Text.Wrap
             }
-            ButtonRow {
+            RowLayout {
                 Layout.fillWidth: true
+                Layout.topMargin: 8
+                spacing: 8
                 MenuButton {
+                    Layout.fillWidth: true
                     primary: true
                     text: qsTr("Allow")
                     onClicked: root.answer(requestRow.modelData, true)
                 }
                 MenuButton {
+                    Layout.fillWidth: true
                     text: qsTr("Decline")
                     onClicked: root.answer(requestRow.modelData, false)
                 }

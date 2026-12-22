@@ -179,12 +179,9 @@ WindowPopup {
     component AccountRow: ItemDelegate {
         id: row
         property var account: ({})
-        padding: 10
+        padding: 12
         focusPolicy: Theme.pressFocus
-        background: Rectangle {
-            radius: Theme.radius
-            color: row.down ? Theme.pressed : (row.hovered ? Theme.rowHover : "transparent")
-        }
+        background: BlockFrame { pressed: row.down; hovered: row.hovered }
         contentItem: RowLayout {
             spacing: 10
             Rectangle {
@@ -290,22 +287,24 @@ WindowPopup {
             }
             Repeater {
                 model: root.reached ? root.admins : []
-                delegate: RowLayout {
+                delegate: ListBlock {
                     required property string modelData
-                    Layout.fillWidth: true
-                    spacing: 8
-                    MiddleElided {
+                    RowLayout {
                         Layout.fillWidth: true
-                        full: modelData === root.you ? qsTr("%1 (this account)").arg(modelData) : modelData
-                        color: Theme.text
-                        font.pixelSize: Theme.fontSmall
-                    }
-                    IconButton {
-                        opacity: modelData !== root.you ? 1 : 0
-                        enabled: modelData !== root.you
-                        iconName: "trash"
-                        Accessible.name: qsTr("Remove")
-                        onClicked: root.removeAdmin(modelData)
+                        spacing: 8
+                        MiddleElided {
+                            Layout.fillWidth: true
+                            full: modelData === root.you ? qsTr("%1 (this account)").arg(modelData) : modelData
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSmall
+                        }
+                        IconButton {
+                            opacity: modelData !== root.you ? 1 : 0
+                            enabled: modelData !== root.you
+                            iconName: "trash"
+                            Accessible.name: qsTr("Remove")
+                            onClicked: root.removeAdmin(modelData)
+                        }
                     }
                 }
             }
@@ -327,7 +326,7 @@ WindowPopup {
                     required property var modelData
                     readonly property var listed: root.ofKind(modelData.kind)
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: 8
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.topMargin: 8

@@ -12,7 +12,6 @@ ScrollColumn {
     property var account: null
     property var groupState: null
     property string errorText: ""
-    property string savedText: ""
     readonly property int kSecondsPerHour: 3600
     readonly property int kSecondsPerDay: 86400
     readonly property int kWeekDays: 7
@@ -53,7 +52,6 @@ ScrollColumn {
     }
     function save() {
         root.errorText = ""
-        root.savedText = ""
         root.client.call("POST", root.base + "/group", {
             kind: kind.currentIndex === 1 ? "channel" : "group",
             joinMode: joining.currentIndex === 1 ? "approval" : "open",
@@ -61,7 +59,7 @@ ScrollColumn {
             contactRequests: contacts.checked,
             language: root.languages[language.currentIndex].code,
             timer: root.timers[timer.currentIndex].seconds
-        }, function() { root.savedText = qsTr("Saved") }, root.failed)
+        }, function() { window.showToast(qsTr("Saved")) }, root.failed)
     }
 
     onClientChanged: if (root.client) { root.refresh() }
@@ -139,11 +137,6 @@ ScrollColumn {
         model: root.languages.map(function(entry) { return entry.name })
     }
 
-    BotHint {
-        visible: root.savedText.length > 0
-        text: root.savedText
-        color: Theme.success
-    }
     RowLayout {
         Layout.fillWidth: true
         Item { Layout.fillWidth: true }

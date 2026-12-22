@@ -124,81 +124,85 @@ ScrollColumn {
 
     Repeater {
         model: root.shown
-        delegate: RowLayout {
+        delegate: ListBlock {
             id: memberRow
             required property var modelData
-            Layout.fillWidth: true
-            spacing: 8
-            ColumnLayout {
+            RowLayout {
                 Layout.fillWidth: true
-                spacing: 0
-                Label {
+                spacing: 8
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: memberRow.modelData.name.length > 0 ? memberRow.modelData.name : qsTr("no name yet")
-                    color: Theme.text
-                    elide: Text.ElideRight
+                    spacing: 0
+                    Label {
+                        Layout.fillWidth: true
+                        text: memberRow.modelData.name.length > 0 ? memberRow.modelData.name : qsTr("no name yet")
+                        color: Theme.text
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: memberRow.modelData.fingerprint.slice(0, root.kShortFingerprint) + "..."
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: root.stateText(memberRow.modelData)
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.Wrap
+                    }
                 }
-                Label {
-                    Layout.fillWidth: true
-                    text: memberRow.modelData.fingerprint.slice(0, root.kShortFingerprint) + "..."
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
+                IconButton {
+                    id: memberMore
+                    iconName: "more"
+                    Accessible.name: qsTr("Actions")
+                    onClicked: memberMenu.popup(memberMore, 0, memberMore.height)
                 }
-                Label {
-                    Layout.fillWidth: true
-                    visible: text.length > 0
-                    text: root.stateText(memberRow.modelData)
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                    wrapMode: Text.Wrap
-                }
-            }
-            IconButton {
-                id: memberMore
-                iconName: "more"
-                Accessible.name: qsTr("Actions")
-                onClicked: memberMenu.popup(memberMore, 0, memberMore.height)
-            }
-            ContextMenu {
-                id: memberMenu
-                ContextMenuItem {
-                    text: qsTr("Copy the fingerprint")
-                    onTriggered: App.copyText(memberRow.modelData.fingerprint)
-                }
-                ContextMenuItem {
-                    visible: memberRow.modelData.state === "member"
-                    height: visible ? implicitHeight : 0
-                    text: memberRow.modelData.admin ? qsTr("Remove administrator") : qsTr("Make administrator")
-                    onTriggered: root.act(memberRow.modelData, memberRow.modelData.admin ? "unadmin" : "admin")
-                }
-                ContextMenuItem {
-                    visible: memberRow.modelData.state === "member"
-                    height: visible ? implicitHeight : 0
-                    text: memberRow.modelData.contactable ? qsTr("Refuse contact requests") : qsTr("Accept contact requests")
-                    onTriggered: root.act(memberRow.modelData,
-                        memberRow.modelData.contactable ? "uncontactable" : "contactable")
-                }
-                ContextMenuItem {
-                    visible: memberRow.modelData.state === "member" && !memberRow.modelData.admin
-                    height: visible ? implicitHeight : 0
-                    danger: true
-                    text: qsTr("Exclude")
-                    onTriggered: root.act(memberRow.modelData, "exclude")
-                }
-                ContextMenuItem {
-                    visible: memberRow.modelData.state === "banned"
-                    height: visible ? implicitHeight : 0
-                    text: qsTr("Unblock")
-                    onTriggered: root.act(memberRow.modelData, "unblock")
-                }
-                ContextMenuItem {
-                    visible: memberRow.modelData.state !== "member" && memberRow.modelData.state !== "banned"
-                    height: visible ? implicitHeight : 0
-                    danger: true
-                    text: qsTr("Block")
-                    onTriggered: confirm.ask(qsTr("Block %1?").arg(memberRow.modelData.name),
-                        qsTr("Returning will not be possible"), qsTr("Block"), true,
-                        function() { root.act(memberRow.modelData, "block") })
+                ContextMenu {
+                    id: memberMenu
+                    ContextMenuItem {
+                        text: qsTr("Copy the fingerprint")
+                        onTriggered: App.copyText(memberRow.modelData.fingerprint)
+                    }
+                    ContextMenuItem {
+                        visible: memberRow.modelData.state === "member"
+                        height: visible ? implicitHeight : 0
+                        text: memberRow.modelData.admin ? qsTr("Remove administrator") : qsTr("Make administrator")
+                        onTriggered: root.act(memberRow.modelData, memberRow.modelData.admin ? "unadmin" : "admin")
+                    }
+                    ContextMenuItem {
+                        visible: memberRow.modelData.state === "member"
+                        height: visible ? implicitHeight : 0
+                        text: memberRow.modelData.contactable ? qsTr("Refuse contact requests") : qsTr("Accept contact requests")
+                        onTriggered: root.act(memberRow.modelData,
+                            memberRow.modelData.contactable ? "uncontactable" : "contactable")
+                    }
+                    ContextMenuItem {
+                        visible: memberRow.modelData.state === "member" && !memberRow.modelData.admin
+                        height: visible ? implicitHeight : 0
+                        danger: true
+                        text: qsTr("Exclude")
+                        onTriggered: confirm.ask(qsTr("Exclude %1?").arg(memberRow.modelData.name),
+                            qsTr("They can join again"), qsTr("Exclude"), true,
+                            function() { root.act(memberRow.modelData, "exclude") })
+                    }
+                    ContextMenuItem {
+                        visible: memberRow.modelData.state === "banned"
+                        height: visible ? implicitHeight : 0
+                        text: qsTr("Unblock")
+                        onTriggered: root.act(memberRow.modelData, "unblock")
+                    }
+                    ContextMenuItem {
+                        visible: memberRow.modelData.state !== "member" && memberRow.modelData.state !== "banned"
+                        height: visible ? implicitHeight : 0
+                        danger: true
+                        text: qsTr("Block")
+                        onTriggered: confirm.ask(qsTr("Block %1?").arg(memberRow.modelData.name),
+                            qsTr("Returning will not be possible"), qsTr("Block"), true,
+                            function() { root.act(memberRow.modelData, "block") })
+                    }
                 }
             }
         }

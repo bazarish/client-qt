@@ -126,12 +126,9 @@ ColumnLayout {
                 id: userRow
                 required property var modelData
                 Layout.fillWidth: true
-                padding: 8
+                padding: 12
                 focusPolicy: Theme.pressFocus
-                background: Rectangle {
-                    radius: Theme.radius
-                    color: userRow.down ? Theme.pressed : (userRow.hovered ? Theme.rowHover : "transparent")
-                }
+                background: BlockFrame { pressed: userRow.down; hovered: userRow.hovered }
                 contentItem: ColumnLayout {
                     spacing: 2
                     MiddleElided {

@@ -86,13 +86,10 @@ ScrollColumn {
             id: row
             required property var modelData
             Layout.fillWidth: true
-            padding: 10
+            padding: 12
             enabled: !modelData.accepting
             focusPolicy: Theme.pressFocus
-            background: Rectangle {
-                radius: Theme.radius
-                color: row.down ? Theme.pressed : (row.hovered ? Theme.rowHover : "transparent")
-            }
+            background: BlockFrame { pressed: row.down; hovered: row.hovered }
             contentItem: RowLayout {
                 spacing: 8
                 ColumnLayout {

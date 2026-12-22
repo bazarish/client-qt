@@ -8813,11 +8813,11 @@
       "zh": "内存：当前 / 峰值 / 总计",
       "ar": "الذاكرة: الآن / الذروة / الإجمالي"
     },
-    "More in the documentation: %1": {
-      "ru": "Подробнее в документации: %1",
-      "es": "Más en la documentación: %1",
-      "zh": "更多内容见文档：%1",
-      "ar": "المزيد في التوثيق: ⁦%1⁩"
+    "The API is described in the documentation: %1": {
+      "ru": "API описан в документации: %1",
+      "es": "La API se describe en la documentación: %1",
+      "zh": "API 说明见文档：%1",
+      "ar": "واجهة API موصوفة في الوثائق: ⁦%1⁩"
     },
     "New bot": {
       "ru": "Новый бот",
@@ -9077,11 +9077,11 @@
       "zh": "该地址将永久停止响应。继续吗？",
       "ar": "سيتوقف العنوان عن الاستجابة نهائيًا. هل تريد المتابعة؟"
     },
-    "The API can also answer on an I2P address of this account, through the router of this host": {
-      "ru": "API может отвечать и на I2P-адресе этого аккаунта, через роутер этого сервера",
-      "es": "La API también puede responder en una dirección I2P de esta cuenta, a través del router de este servidor",
-      "zh": "API 也可以在此账户的 I2P 地址上响应，经由此服务器的路由器",
-      "ar": "يمكن لواجهة API أن تستجيب أيضًا على عنوان I2P لهذا الحساب، عبر موجّه هذا الخادم"
+    "For non-local use, the API can answer on an I2P address": {
+      "ru": "Для нелокальной работы API может отвечать на I2P-адресе",
+      "es": "Para el uso no local, la API puede responder en una dirección I2P",
+      "zh": "如需非本地使用，API 可以在 I2P 地址上响应",
+      "ar": "للاستخدام غير المحلي، يمكن لواجهة API أن تستجيب على عنوان I2P"
     },
     "Add an I2P address": {
       "ru": "Добавить адрес I2P",
@@ -10834,12 +10834,6 @@
       "es": "¿Eliminar la publicación?",
       "zh": "删除这条帖子？",
       "ar": "حذف المنشور؟"
-    },
-    "The post is deleted for every member": {
-      "ru": "Пост удаляется у всех участников",
-      "es": "La publicación se elimina para todos los miembros",
-      "zh": "这条帖子将为所有成员删除",
-      "ar": "يُحذف المنشور لدى جميع الأعضاء"
     }
   }
 }

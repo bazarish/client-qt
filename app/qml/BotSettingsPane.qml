@@ -14,7 +14,6 @@ ScrollColumn {
     property string avatar: ""
     property string storageText: ""
     property string errorText: ""
-    property string savedText: ""
     property string keyText: ""
     property string exportPassword: ""
     property bool pickingAvatar: false
@@ -33,7 +32,7 @@ ScrollColumn {
     }
     function said(text) {
         root.errorText = ""
-        root.savedText = text
+        window.showToast(text)
     }
     function loadAvatar() {
         root.client.call("GET", root.base + "/avatar", undefined, function(data) {
@@ -125,11 +124,6 @@ ScrollColumn {
         Layout.fillWidth: true
         session: root.session
         reason: root.errorText
-    }
-    BotHint {
-        visible: root.savedText.length > 0 && root.errorText.length === 0
-        text: root.savedText
-        color: Theme.success
     }
 
     ColumnLayout {
@@ -322,21 +316,24 @@ ScrollColumn {
                 }
                 Repeater {
                     model: root.account ? root.account.pendingRouting : []
-                    delegate: RowLayout {
+                    delegate: ListBlock {
                         required property string modelData
-                        Layout.fillWidth: true
-                        Label {
+                        RowLayout {
                             Layout.fillWidth: true
-                            text: modelData
-                            color: Theme.textDim
-                            font.pixelSize: Theme.fontSmall
-                            elide: Text.ElideMiddle
-                        }
-                        MenuButton {
-                            text: qsTr("Retry")
-                            onClicked: root.act({action: "retry-routing", peer: modelData}, function() {
-                                root.keyText = qsTr("Sent. The list clears on delivery.")
-                            })
+                            spacing: 8
+                            Label {
+                                Layout.fillWidth: true
+                                text: modelData
+                                color: Theme.textDim
+                                font.pixelSize: Theme.fontSmall
+                                elide: Text.ElideMiddle
+                            }
+                            MenuButton {
+                                text: qsTr("Retry")
+                                onClicked: root.act({action: "retry-routing", peer: modelData}, function() {
+                                    root.keyText = qsTr("Sent. The list clears on delivery.")
+                                })
+                            }
                         }
                     }
                 }

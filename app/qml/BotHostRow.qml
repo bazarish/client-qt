@@ -54,12 +54,9 @@ ItemDelegate {
         onTriggered: root.refresh()
     }
 
-    padding: 10
+    padding: 12
     focusPolicy: Theme.pressFocus
-    background: Rectangle {
-        radius: Theme.radius
-        color: root.down ? Theme.pressed : (root.hovered ? Theme.rowHover : "transparent")
-    }
+    background: BlockFrame { pressed: root.down; hovered: root.hovered }
 
     contentItem: RowLayout {
         spacing: 12
