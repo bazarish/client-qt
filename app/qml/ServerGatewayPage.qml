@@ -125,6 +125,7 @@ ScrollColumn {
                 Layout.fillWidth: true
                 label: modelData.label
                 text: root.settings ? String(root.settings[modelData.key]) : ""
+                inputField.inputMethodHints: Qt.ImhDigitsOnly
                 inputField.validator: IntValidator { bottom: 0; top: root.settings ? root.settings.poolMax : 0 }
             }
         }

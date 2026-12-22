@@ -276,6 +276,7 @@ WindowPopup {
                     id: frontPort
                     Layout.preferredWidth: 120
                     label: qsTr("Port")
+                    inputField.inputMethodHints: Qt.ImhDigitsOnly
                     inputField.validator: IntValidator { bottom: 1; top: 65535 }
                 }
                 Label { text: qsTr("Certificate"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
@@ -427,6 +428,7 @@ WindowPopup {
                             Layout.fillWidth: true
                             label: modelData.label
                             text: root.settings ? String(root.settings[modelData.key]) : ""
+                            inputField.inputMethodHints: Qt.ImhDigitsOnly
                             inputField.validator: IntValidator {
                                 bottom: 0
                                 top: root.settings ? root.settings.poolMax : 0

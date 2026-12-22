@@ -177,6 +177,7 @@ ColumnLayout {
             id: frontPort
             Layout.preferredWidth: root.kPortWidth
             label: qsTr("Port")
+            inputField.inputMethodHints: Qt.ImhDigitsOnly
             inputField.validator: IntValidator { bottom: root.kMinPort; top: root.kMaxPort }
         }
         Label { text: qsTr("Certificate"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }

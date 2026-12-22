@@ -426,6 +426,7 @@ WindowPopup {
                                     Layout.preferredWidth: 90
                                     placeholder: qsTr("Port")
                                     text: I2p.proxyPort > 0 ? String(I2p.proxyPort) : ""
+                                    inputField.inputMethodHints: Qt.ImhDigitsOnly
                                     inputField.validator: IntValidator { bottom: 1; top: 65535 }
                                 }
                             }
@@ -489,6 +490,7 @@ WindowPopup {
                                     Layout.preferredWidth: 90
                                     placeholder: qsTr("Port")
                                     text: String(I2p.samPort)
+                                    inputField.inputMethodHints: Qt.ImhDigitsOnly
                                     inputField.validator: IntValidator { bottom: 1; top: 65535 }
                                 }
                             }

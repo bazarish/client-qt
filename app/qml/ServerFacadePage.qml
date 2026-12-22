@@ -107,6 +107,7 @@ ScrollColumn {
         id: tunnels
         Layout.fillWidth: true
         label: root.settings ? qsTr("Tunnels, up to %1").arg(root.settings.i2pTunnelQuantityMax) : qsTr("Tunnels")
+        inputField.inputMethodHints: Qt.ImhDigitsOnly
         inputField.validator: IntValidator { bottom: 1; top: root.settings ? root.settings.i2pTunnelQuantityMax : 1 }
     }
     BotSectionTitle { text: qsTr("Sockets") }

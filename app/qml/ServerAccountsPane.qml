@@ -58,6 +58,7 @@ ScrollColumn {
         id: quota
         Layout.fillWidth: true
         label: qsTr("Storage, MiB")
+        inputField.inputMethodHints: Qt.ImhDigitsOnly
         inputField.validator: IntValidator { bottom: root.kMinQuotaMiB; top: root.kMaxQuotaMiB }
     }
     BotHint { text: qsTr("Mailbox size for new accounts") }
@@ -65,6 +66,7 @@ ScrollColumn {
         id: idle
         Layout.fillWidth: true
         label: qsTr("Delete when idle for, days")
+        inputField.inputMethodHints: Qt.ImhDigitsOnly
         inputField.validator: IntValidator { bottom: 0 }
     }
     BotHint { text: qsTr("Accounts inactive this long are deleted. 0 keeps them forever.") }

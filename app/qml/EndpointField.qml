@@ -37,6 +37,7 @@ RowLayout {
         Layout.fillWidth: false
         Layout.alignment: Qt.AlignBottom
         label: qsTr("Port")
+        inputField.inputMethodHints: Qt.ImhDigitsOnly
         inputField.validator: IntValidator { bottom: root.kMinPort; top: root.kMaxPort }
     }
 }
