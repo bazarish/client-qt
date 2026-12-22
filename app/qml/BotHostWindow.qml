@@ -238,7 +238,7 @@ WindowPopup {
             spacing: 8
 
             RowLayout {
-                visible: client.busy && !root.reached
+                visible: client.busy && !root.reached && root.errorText.length === 0
                 Layout.fillWidth: true
                 spacing: 8
                 BeamSpinner {

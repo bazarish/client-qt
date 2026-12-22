@@ -255,7 +255,7 @@ ScrollColumn {
             delegate: ListBlock {
                 id: aliasRow
                 required property var modelData
-                spacing: 4
+                spacing: 8
                 Label {
                     Layout.fillWidth: true
                     text: App.aliasSigil + root.fullName(aliasRow.modelData)
@@ -445,7 +445,8 @@ ScrollColumn {
                 MenuButton {
                     Layout.fillWidth: true
                     text: qsTr("QR code")
-                    onClicked: root.showQr(qsTr("Deposit address"), root.moneroUri(depositPane.deposit.address, ""))
+                    onClicked: root.showQr(qsTr("Deposit address"),
+                        root.moneroUri(depositPane.deposit.address, depositPane.xmr))
                 }
             }
             BotHint {
@@ -481,13 +482,6 @@ ScrollColumn {
             }
             ButtonRow {
                 Layout.fillWidth: true
-                MenuButton {
-                    Layout.fillWidth: true
-                    visible: depositPane.xmr.length > 0
-                    text: qsTr("QR code")
-                    onClicked: root.showQr(qsTr("Deposit address"),
-                        root.moneroUri(depositPane.deposit.address, depositPane.xmr))
-                }
                 MenuButton {
                     Layout.fillWidth: true
                     text: qsTr("Pay with another cryptocurrency via %1").arg(root.kTrocadorName)
@@ -628,7 +622,7 @@ ScrollColumn {
             delegate: ListBlock {
                 id: giftRow
                 required property var modelData
-                spacing: 4
+                spacing: 8
                 Label {
                     Layout.fillWidth: true
                     text: qsTr("%1 USD, valid until %2").arg(giftRow.modelData.usd).arg(root.dateText(giftRow.modelData.until))
