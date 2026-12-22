@@ -1291,7 +1291,7 @@ bool SessionController::storyIsVideo(const QString& fileUrl) const
     return mimeOf(dialogTarget(fileUrl)).startsWith(QStringLiteral("video/"));
 }
 
-QString SessionController::storyFileName(const QString& fileUrl) const
+QString SessionController::fileNameOf(const QString& fileUrl) const
 {
     return factsOf(dialogTarget(fileUrl)).name;
 }
@@ -2461,6 +2461,11 @@ void SessionController::showAliasGift(const QString& id)
 void SessionController::returnAliasGift(const QString& id, const int usd)
 {
     emit commands_.requestReturnAliasGift(id, usd);
+}
+
+void SessionController::makeAliasStorage()
+{
+    emit commands_.requestMakeAliasStorage();
 }
 
 void SessionController::retryRoutingTo(const QString& peer)

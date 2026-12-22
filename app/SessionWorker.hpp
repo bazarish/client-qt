@@ -186,6 +186,7 @@ public slots:
     void showAliasGift(const QString& id);
     void removeAliasDeposit(const QString& id);
     void returnAliasGift(const QString& id, int usd);
+    void makeAliasStorage();
     void retryRoutingTo(const QString& peer);
     void setAcceptCalls(bool accept);
     void setSendReceipts(bool on);

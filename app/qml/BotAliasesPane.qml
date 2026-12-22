@@ -112,6 +112,8 @@ ScrollColumn {
         case "renew": return qsTr("Renewed")
         case "accept": return qsTr("Taken")
         case "tokens.take": return qsTr("%1 USD received").arg(usd)
+            + (done.storageUsd !== undefined ? ". " + qsTr("%1 USD paid for the wallet storage").arg(done.storageUsd) : "")
+        case "cell.make": return qsTr("Wallet storage created")
         case "gift.return": return usd === 0 ? qsTr("The code was already used") : qsTr("%1 USD returned").arg(usd)
         }
         return ""
@@ -212,6 +214,12 @@ ScrollColumn {
     BotHint {
         visible: !root.busy && root.doneText.length > 0
         text: root.doneText
+    }
+
+    AliasStorageOffer {
+        wallet: root.wallet
+        canAct: !root.busy
+        onAsked: root.act({action: "cell.make"})
     }
 
     Item {
@@ -367,10 +375,6 @@ ScrollColumn {
             && root.session.aliasProblem(typed).length === 0
 
         BotHint { text: qsTr("Give the receiving code to the holder, take the alias with the offer code they return") }
-        BotHint {
-            visible: !root.wallet.ready
-            text: qsTr("An alias is received into the wallet, it opens with the first deposit")
-        }
         FormField {
             id: receiveName
             Layout.fillWidth: true
@@ -603,6 +607,10 @@ ScrollColumn {
             Layout.fillWidth: true
             label: qsTr("Transfer code")
             inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+        }
+        BotHint {
+            visible: root.wallet.ready === false && root.wallet.storageFeeUsd !== undefined
+            text: visible ? qsTr("A transfer above %1 USD pays %1 USD once for the wallet storage, which syncs the wallet between devices").arg(root.wallet.storageFeeUsd) : ""
         }
         MenuButton {
             Layout.fillWidth: true

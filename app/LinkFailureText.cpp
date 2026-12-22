@@ -190,9 +190,6 @@ std::optional<QString> registryRefusalText(const registry::RegistryRefused& refu
     if (code == "FUNDS") {
         return QObject::tr("The wallet does not hold enough");
     }
-    if (code == "NO_CELL") {
-        return QObject::tr("The wallet starts with its first deposit");
-    }
     if (code == "KEY") {
         return QObject::tr("The alias registry takes no payment right now");
     }

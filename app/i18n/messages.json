@@ -7445,12 +7445,6 @@
       "zh": "钱包余额不足",
       "ar": "لا تحتوي المحفظة على ما يكفي"
     },
-    "The wallet starts with its first deposit": {
-      "ru": "Кошелёк появляется с первым депозитом",
-      "es": "El monedero empieza con su primer depósito",
-      "zh": "钱包在首次充值后开通",
-      "ar": "تبدأ المحفظة مع أول إيداع"
-    },
     "The alias registry takes no payment right now": {
       "ru": "Реестр алиасов сейчас не принимает оплату",
       "es": "El registro de alias no acepta pagos ahora",
@@ -7606,12 +7600,6 @@
       "es": "Esperando al registro",
       "zh": "正在等待注册表",
       "ar": "بانتظار السجل"
-    },
-    "An alias is received into the wallet, it opens with the first deposit": {
-      "ru": "Алиас принимается в кошелёк, он открывается с первым депозитом",
-      "es": "El alias se recibe en el monedero, que se abre con el primer depósito",
-      "zh": "别名会收入钱包，钱包随首次充值开通",
-      "ar": "يُستلم الاسم المستعار في المحفظة، وهي تُفتح مع أول إيداع"
     },
     "Transfer code": {
       "ru": "Код перевода",
@@ -10834,6 +10822,42 @@
       "es": "¿Eliminar la publicación?",
       "zh": "删除这条帖子？",
       "ar": "حذف المنشور؟"
+    },
+    "The wallet storage syncs the wallet between devices. Without it the wallet is kept only here.": {
+      "ru": "Хранилище синхронизирует кошелёк между устройствами. Без него кошелёк хранится только здесь.",
+      "es": "El almacén sincroniza el monedero entre dispositivos. Sin él, el monedero se guarda solo aquí.",
+      "zh": "存储用于在设备之间同步钱包。没有存储时，钱包仅保存在此处。",
+      "ar": "يزامن المخزن المحفظة بين الأجهزة. وبدونه تُحفظ المحفظة هنا فقط."
+    },
+    "Create the wallet storage for %1 USD": {
+      "ru": "Создать хранилище кошелька за %1 USD",
+      "es": "Crear el almacén del monedero por %1 USD",
+      "zh": "以 %1 USD 创建钱包存储",
+      "ar": "إنشاء مخزن المحفظة مقابل %1 USD"
+    },
+    "A transfer above %1 USD pays %1 USD once for the wallet storage, which syncs the wallet between devices": {
+      "ru": "Из перевода больше %1 USD один раз расходуется %1 USD на создание хранилища, которое синхронизирует кошелёк между устройствами",
+      "es": "De una transferencia superior a %1 USD se gastan una sola vez %1 USD en crear el almacén que sincroniza el monedero entre dispositivos",
+      "zh": "转账超过 %1 USD 时，将一次性支出 %1 USD 用于创建在设备之间同步钱包的存储",
+      "ar": "من تحويل يزيد على %1 USD يُنفق %1 USD مرة واحدة لإنشاء المخزن الذي يزامن المحفظة بين الأجهزة"
+    },
+    "%1 USD paid for the wallet storage": {
+      "ru": "%1 USD израсходовано на создание хранилища кошелька",
+      "es": "%1 USD gastados en crear el almacén del monedero",
+      "zh": "%1 USD 已用于创建钱包存储",
+      "ar": "أُنفق %1 USD على إنشاء مخزن المحفظة"
+    },
+    "Creating the wallet storage": {
+      "ru": "Создание хранилища кошелька",
+      "es": "Creando el almacén del monedero",
+      "zh": "正在创建钱包存储",
+      "ar": "جارٍ إنشاء مخزن المحفظة"
+    },
+    "Wallet storage created": {
+      "ru": "Хранилище кошелька создано",
+      "es": "Almacén del monedero creado",
+      "zh": "钱包存储已创建",
+      "ar": "أُنشئ مخزن المحفظة"
     }
   }
 }

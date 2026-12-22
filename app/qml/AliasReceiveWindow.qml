@@ -7,18 +7,15 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
-    readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property bool busy: session !== null && session.aliasBusy
-    readonly property bool noWallet: wallet.ready === false
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice
-        && !busy && !noWallet
+        && !busy
     property string receivingCode: ""
     property string codeFor: ""
     readonly property string typed: receiveName.displayText.trim()
     readonly property string typedName: typed.toLowerCase().replace(/^!/, "").split("-")[0]
     readonly property bool nameOk: session !== null && typed.length > 0 && session.aliasProblem(typed).length === 0
     readonly property var held: session ? session.aliasHoldings : []
-    signal topUpWanted()
     signal received(string alias)
     hugsContent: true
     margins: Theme.spacing
@@ -73,29 +70,6 @@ WindowPopup {
                 Layout.fillWidth: true
             }
             ColumnLayout {
-                visible: root.noWallet
-                Layout.fillWidth: true
-                spacing: 8
-                Label {
-                    text: qsTr("An alias is received into the wallet, it opens with the first deposit")
-                    color: Theme.warn
-                    font.pixelSize: Theme.fontSmall
-                    wrapMode: Text.Wrap
-                    Layout.fillWidth: true
-                }
-                MenuButton {
-                    Layout.fillWidth: true
-                    primary: true
-                    iconName: "plus"
-                    text: qsTr("Top up")
-                    onClicked: {
-                        root.close()
-                        root.topUpWanted()
-                    }
-                }
-            }
-            ColumnLayout {
-                visible: !root.noWallet
                 Layout.fillWidth: true
                 spacing: 8
                 FormField {

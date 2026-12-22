@@ -3205,6 +3205,7 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
     aliasBalanceUsd_ = balance;
     wallet[QStringLiteral("balanceUsd")] = static_cast<qint64>(balance);
     wallet[QStringLiteral("ready")] = work.aliasWalletReady();
+    wallet[QStringLiteral("storageFeeUsd")] = static_cast<qint64>(bazarish::registry::kCellFeeUsd);
     std::vector<bazarish::client::Session::AliasDeposit> listed = work.aliasDeposits();
     std::reverse(listed.begin(), listed.end());
     if (withNewest && !listed.empty()) {
@@ -3934,10 +3935,28 @@ void SessionWorker::takeAliasTokens(const QString& code)
     }
     runOp(QStringLiteral("alias-take-tokens"), kAliasOpKind, tr("Receiving into the wallet"),
         tr("Asking the alias registry..."), [this, &code]() {
-            const std::uint64_t taken = session_->aliasWork().aliasTakeTokens(code.trimmed().toStdString());
+            const bazarish::client::Session::AliasTaken taken
+                = session_->aliasWork().aliasTakeTokens(code.trimmed().toStdString());
             emitAliasWallet(false);
-            emit aliasCode(QStringLiteral("taken"), QString::number(taken));
-            return tr("%1 USD received").arg(static_cast<qint64>(taken));
+            if (taken.cellFeeUsd != 0) {
+                emit aliasCode(QStringLiteral("storage"), QString::number(taken.cellFeeUsd));
+            }
+            emit aliasCode(QStringLiteral("taken"), QString::number(taken.usd));
+            return tr("%1 USD received").arg(static_cast<qint64>(taken.usd));
+        },
+        FarSide::eRegistry);
+}
+
+void SessionWorker::makeAliasStorage()
+{
+    if (!session_) {
+        return;
+    }
+    runOp(QStringLiteral("alias-storage"), kAliasOpKind, tr("Creating the wallet storage"),
+        tr("Asking the alias registry..."), [this]() {
+            (void)session_->aliasWork().aliasMakeCell();
+            emitAliasWallet(false);
+            return tr("Wallet storage created");
         },
         FarSide::eRegistry);
 }

@@ -212,6 +212,11 @@ WindowPopup {
                     session: root.session
                     Layout.fillWidth: true
                 }
+                AliasStorageOffer {
+                    wallet: root.wallet
+                    canAct: root.canAct
+                    onAsked: root.session.makeAliasStorage()
+                }
                 Hint {
                     text: qsTr("The wallet is paid in Monero through a deposit address")
                 }

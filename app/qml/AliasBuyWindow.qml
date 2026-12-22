@@ -10,7 +10,7 @@ WindowPopup {
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property bool busy: session !== null && session.aliasBusy
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
-    readonly property bool noWallet: wallet.ready === false
+    readonly property bool empty: wallet.balanceUsd === 0
     readonly property int kBuyYears: 1
     readonly property string typed: buyName.displayText.trim()
     readonly property string problem: session && typed.length > 0 ? session.aliasProblem(typed) : ""
@@ -75,16 +75,8 @@ WindowPopup {
                 font.pixelSize: Theme.fontSmall
                 Layout.fillWidth: true
             }
-            Label {
-                visible: root.noWallet
-                text: qsTr("The wallet starts with its first deposit")
-                color: Theme.warn
-                font.pixelSize: Theme.fontSmall
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
             MenuButton {
-                visible: root.noWallet
+                visible: root.empty
                 Layout.fillWidth: true
                 primary: true
                 iconName: "plus"
@@ -95,7 +87,7 @@ WindowPopup {
                 }
             }
             MenuButton {
-                visible: !root.noWallet
+                visible: !root.empty
                 Layout.fillWidth: true
                 primary: true
                 text: qsTr("Buy for one year")

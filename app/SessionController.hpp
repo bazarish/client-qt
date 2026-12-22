@@ -482,7 +482,7 @@ public:
     Q_INVOKABLE QString storyPictureUrl(const QString& id);
     Q_INVOKABLE QVariantList storyContacts() const;
     Q_INVOKABLE bool storyIsVideo(const QString& fileUrl) const;
-    Q_INVOKABLE QString storyFileName(const QString& fileUrl) const;
+    Q_INVOKABLE QString fileNameOf(const QString& fileUrl) const;
     Q_INVOKABLE bool statusFits(const QString& status) const;
     Q_INVOKABLE QString contactStatus(const QString& peer) const;
     Q_INVOKABLE QVariantMap seederState(const QString& peer) const;
@@ -609,6 +609,7 @@ public:
     Q_INVOKABLE void showAliasGift(const QString& id);
     Q_INVOKABLE void removeAliasDeposit(const QString& id);
     Q_INVOKABLE void returnAliasGift(const QString& id, int usd);
+    Q_INVOKABLE void makeAliasStorage();
     Q_INVOKABLE void retryRoutingTo(const QString& peer);
     Q_INVOKABLE void cancelTransfer(const QString& e2eId);
     Q_INVOKABLE void seedAgain(const QString& e2eId);

@@ -16,12 +16,6 @@ Dialog {
     readonly property bool carried: !root.folder && root.session !== null
         && root.fileUrls.every(url => root.session.carriedInMessage("" + url))
 
-    function nameOf(url) {
-        const s = decodeURIComponent("" + url)
-        const i = s.lastIndexOf("/")
-        return i >= 0 ? s.substring(i + 1) : s
-    }
-
     anchors.centerIn: Overlay.overlay
     modal: true
     focus: true
@@ -65,7 +59,7 @@ Dialog {
                 MiddleElided {
                     required property var modelData
                     Layout.fillWidth: true
-                    full: root.nameOf(modelData)
+                    full: root.session.fileNameOf("" + modelData)
                     color: Theme.text
                 }
             }
