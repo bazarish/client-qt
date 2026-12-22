@@ -11,6 +11,7 @@ ScrollColumn {
     property string base: ""
     property var account: null
     property string issued: ""
+    property string issuedName: ""
     property string listen: ""
     property string errorText: ""
     readonly property var tokens: root.account ? root.account.tokens : []
@@ -34,14 +35,20 @@ ScrollColumn {
         root.errorText = ""
         root.client.call("POST", root.base + "/tokens", {name: name}, function(token) {
             root.issued = token.token
+            root.issuedName = name
             tokenName.text = ""
             root.changed()
         }, root.failed)
     }
     function revoke(name) {
         confirm.ask(qsTr("Revoke the token?"), name, qsTr("Revoke"), true, function() {
-            root.client.call("DELETE", root.base + "/tokens/" + encodeURIComponent(name), undefined, root.changed,
-                root.failed)
+            root.client.call("DELETE", root.base + "/tokens/" + encodeURIComponent(name), undefined, function() {
+                if (name === root.issuedName) {
+                    root.issued = ""
+                    root.issuedName = ""
+                }
+                root.changed()
+            }, root.failed)
         })
     }
 
