@@ -605,8 +605,12 @@ void ConversationModel::setDownloadProgressForId(qint64 id, qint64 received, qin
 
 void ConversationModel::setTransferStageForId(const qint64 id, const QString& stage)
 {
-    live_[id].transferStage = stage;
-    notifyRow(rowForId(id), {TransferStageRole});
+    LiveMessageState& state = live_[id];
+    state.transferStage = stage;
+    if (!stage.isEmpty()) {
+        state.downloadError.clear();
+    }
+    notifyRow(rowForId(id), {TransferStageRole, DownloadErrorRole});
 }
 
 void ConversationModel::setSeedStateForId(const qint64 id, const QString& state)
