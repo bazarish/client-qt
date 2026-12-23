@@ -14,22 +14,23 @@ WindowPopup {
     readonly property var parsed: root.session ? root.session.readServerLink(linkField.displayText) : ({})
     readonly property bool linkReady: root.parsed.host !== undefined
     readonly property int kUnauthorized: 401
-    readonly property var kSetupParts: ["curl -fsSL", "https://bazarish.org/setup.sh", "| sudo sh -s"]
+    readonly property var commandParts: ["curl -fsSL", "https://bazarish.org/" + root.scenarios[scenarioTabs.currentIndex].script,
+        "| sudo bash"]
     readonly property var scenarios: [
         {
             title: qsTr("Full server"),
             hint: qsTr("Accounts, mail, the portal with the reseed and a gateway for devices"),
-            packages: "bazarish-server-core bazarish-server-service bazarish-facade bazarish-gateway bazarish-admin-panel"
+            script: "install-full-server.sh"
         },
         {
             title: qsTr("Gateway only"),
             hint: qsTr("Lets devices reach I2P where it is blocked"),
-            packages: "bazarish-gateway"
+            script: "install-gateway.sh"
         },
         {
             title: qsTr("Bots"),
             hint: qsTr("Bots, groups and seeders"),
-            packages: "bazarish-bot"
+            script: "install-bot.sh"
         }
     ]
     readonly property var joins: ({
@@ -214,8 +215,8 @@ WindowPopup {
                 BotHint { text: root.scenarios[scenarioTabs.currentIndex].hint }
                 BotFact {
                     label: qsTr("Command")
-                    value: root.kSetupParts.concat([root.scenarios[scenarioTabs.currentIndex].packages]).join(" ")
-                    shown: root.kSetupParts.concat(root.scenarios[scenarioTabs.currentIndex].packages.split(" ")).join("\n")
+                    value: root.commandParts.join(" ")
+                    shown: root.commandParts.join("\n")
                     copyable: true
                 }
                 BotHint {

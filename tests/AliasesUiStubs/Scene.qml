@@ -28,7 +28,7 @@ ApplicationWindow {
         const rows = []
         for (let i = 0; i < kDeposits; ++i) {
             rows.push({ id: "dep" + i, address: "8" + "A".repeat(80) + i, known: i === 0, credited: "0.00",
-                takeable: 0, feeUsd: 0, leftoverMicroUsd: 0 })
+                takeable: 0, feeUsd: 0, storageUsd: 0, leftoverMicroUsd: 0 })
         }
         rows[0].rate = 346600000
         rows[0].rateText = "346.60"
@@ -77,6 +77,10 @@ ApplicationWindow {
         function quoteAliasDeposit(id) {}
         function openAliasDeposit() {}
         function redeemAliasDeposit(id) {}
+        function makeAliasStorage() {
+            aliasWallet = Object.assign({}, aliasWallet, { balanceUsd: 0, ready: true })
+            aliasCodeReady("storage-made", "")
+        }
         function aliasDepositXmr(rate, leftover, fee, usd) { return "0.028851702" }
         function aliasProblem(name) { return "" }
         function aliasPriceUsd(name) { return 5 }

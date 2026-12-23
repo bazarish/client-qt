@@ -204,6 +204,14 @@ WindowPopup {
                             font.pixelSize: Theme.fontSmall
                             Layout.fillWidth: true
                         }
+                        Label {
+                            visible: depositRow.modelData.known && depositRow.modelData.storageUsd > 0
+                            text: visible ? qsTr("%1 USD paid for the wallet storage").arg(depositRow.modelData.storageUsd) : ""
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
                         AliasDepositState {
                             deposit: depositRow.modelData
                             pending: false

@@ -39,6 +39,7 @@ WindowPopup {
     property bool quoteSeen: false
     property string redeeming: ""
     property bool redeemSeen: false
+    property bool storageMade: false
     readonly property bool canTake: session !== null && session.connected && session.primaryDevice
         && root.redeeming.length === 0
 
@@ -64,6 +65,11 @@ WindowPopup {
     Connections {
         target: root.session
         function onOperationsChanged() { root.trackOps() }
+        function onAliasCodeReady(kind, code) {
+            if (kind === "storage-made") {
+                root.storageMade = true
+            }
+        }
     }
     hugsContent: true
     margins: Theme.spacing
@@ -120,6 +126,7 @@ WindowPopup {
     onAboutToShow: {
         root.askedQuote = ({})
         root.askedState = ""
+        root.storageMade = false
     }
     onOpened: {
         root.tick()
@@ -216,6 +223,14 @@ WindowPopup {
                     wallet: root.wallet
                     canAct: root.canAct
                     onAsked: root.session.makeAliasStorage()
+                }
+                Label {
+                    visible: root.storageMade
+                    text: qsTr("Wallet storage created")
+                    color: Theme.success
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
                 Hint {
                     text: qsTr("The wallet is paid in Monero through a deposit address")
@@ -318,9 +333,8 @@ WindowPopup {
                             text: visible ? qsTr("Credited to the wallet: %1 USD").arg(head.deposit.taken) : ""
                         }
                         Hint {
-                            visible: head.deposit !== null && head.deposit.known && parseFloat(head.deposit.taken) > 0
-                                && head.deposit.feeUsd > 0
-                            text: visible ? qsTr("Including a one-time %1 USD for the wallet storage").arg(head.deposit.feeUsd) : ""
+                            visible: head.deposit !== null && head.deposit.known && head.deposit.storageUsd > 0
+                            text: visible ? qsTr("%1 USD paid for the wallet storage").arg(head.deposit.storageUsd) : ""
                         }
                         RowLayout {
                             visible: head.deposit !== null && !head.deposit.known && head.deposit.failure === undefined

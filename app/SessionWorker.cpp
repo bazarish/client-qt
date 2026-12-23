@@ -3227,7 +3227,10 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
         const auto checks = aliasDepositChecks_.find(plain.id);
         row[QStringLiteral("checks")] = checks != aliasDepositChecks_.end() ? checks->second : 0;
         row[QStringLiteral("credited")] = usdText(deposit.creditedMicroUsd);
-        row[QStringLiteral("taken")] = usdText(deposit.redeemedMicroUsd);
+        const std::uint64_t storageUsd = deposit.cellMade ? bazarish::registry::kCellFeeUsd : 0;
+        row[QStringLiteral("taken")]
+            = usdText(deposit.redeemedMicroUsd - storageUsd * bazarish::registry::kMicroUsdPerUsd);
+        row[QStringLiteral("storageUsd")] = static_cast<qint64>(storageUsd);
         row[QStringLiteral("takeable")] = static_cast<qint64>(deposit.takeableUsd);
         row[QStringLiteral("feeUsd")] = static_cast<qint64>(deposit.cellFeeDueUsd);
         row[QStringLiteral("leftoverMicroUsd")]
@@ -3956,6 +3959,7 @@ void SessionWorker::makeAliasStorage()
         tr("Asking the alias registry..."), [this]() {
             (void)session_->aliasWork().aliasMakeCell();
             emitAliasWallet(false);
+            emit aliasCode(QStringLiteral("storage-made"), QString());
             return tr("Wallet storage created");
         },
         FarSide::eRegistry);

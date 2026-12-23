@@ -11,7 +11,7 @@ ColumnLayout {
     readonly property int kCopiedMs: 1500
     visible: code.length > 0
     Layout.fillWidth: true
-    spacing: 4
+    spacing: 8
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: codeText.implicitHeight + 2 * Theme.contentInset

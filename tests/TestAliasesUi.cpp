@@ -368,6 +368,33 @@ try {
     QTest::qWait(kSettleMs);
     CHECK(!showsText(contentOf(wallet), QStringLiteral("Creating the wallet storage and taking the deposit")));
     CHECK(takeButton->isVisible());
+    CHECK(!showsText(contentOf(wallet), QStringLiteral("10 USD paid for the wallet storage")));
+    paid[QStringLiteral("takeable")] = 0;
+    paid[QStringLiteral("feeUsd")] = 0;
+    paid[QStringLiteral("storageUsd")] = 10;
+    paidRows[0] = paid;
+    paidWallet[QStringLiteral("deposits")] = paidRows;
+    CHECK(session->setProperty("aliasWallet", paidWallet));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Credited to the wallet: 10.00 USD")));
+    CHECK(showsText(contentOf(wallet), QStringLiteral("10 USD paid for the wallet storage")));
+    shoot(window, QStringLiteral("5g-deposit-taken"));
+
+    QVariantMap bareWallet = unpaidWallet;
+    bareWallet[QStringLiteral("ready")] = false;
+    bareWallet[QStringLiteral("balanceUsd")] = 10;
+    bareWallet[QStringLiteral("storageFeeUsd")] = 10;
+    CHECK(session->setProperty("aliasWallet", bareWallet));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("5h-storage-offer"));
+    QQuickItem* const makeStorage
+        = itemWith(contentOf(wallet), "text", QStringLiteral("Create the wallet storage for 10 USD"));
+    CHECK(!showsText(contentOf(wallet), QStringLiteral("Wallet storage created")));
+    CHECK(QMetaObject::invokeMethod(makeStorage, "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(!makeStorage->isVisible());
+    CHECK(showsText(contentOf(wallet), QStringLiteral("Wallet storage created")));
+    shoot(window, QStringLiteral("5i-storage-created"));
     CHECK(session->setProperty("aliasWallet", unpaidWallet));
     QTest::qWait(kSettleMs);
 
