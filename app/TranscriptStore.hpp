@@ -92,6 +92,8 @@ struct GroupState {
     bool write = false;
     bool admin = false;
     qint64 at = 0;
+    qint64 historyTotal = 0;
+    qint64 historyDone = 0;
 };
 
 inline constexpr int kKeepRecentMessages = 100;

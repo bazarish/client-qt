@@ -125,6 +125,8 @@ class SessionController : public QObject {
     Q_PROPERTY(bool activeIsChannel READ activeIsChannel NOTIFY activeGroupChanged)
     Q_PROPERTY(qint64 activeGroupMembers READ activeGroupMembers NOTIFY activeGroupChanged)
     Q_PROPERTY(bool activeGroupWrite READ activeGroupWrite NOTIFY activeGroupChanged)
+    Q_PROPERTY(qint64 activeHistoryTotal READ activeHistoryTotal NOTIFY activeGroupChanged)
+    Q_PROPERTY(qint64 activeHistoryDone READ activeHistoryDone NOTIFY activeGroupChanged)
     Q_PROPERTY(bool activeGroupAdmin READ activeGroupAdmin NOTIFY activeGroupChanged)
     // In byte order; the member list window sorts them for the language.
     Q_PROPERTY(QStringList activeMembers READ activeMembers NOTIFY activeMembersChanged)
@@ -303,6 +305,8 @@ public:
     }
     qint64 activeGroupMembers() const { return activeGroup_ ? activeGroup_->members : 0; }
     bool activeGroupWrite() const { return !activeGroup_ || activeGroup_->write; }
+    qint64 activeHistoryTotal() const { return activeGroup_ ? activeGroup_->historyTotal : 0; }
+    qint64 activeHistoryDone() const { return activeGroup_ ? activeGroup_->historyDone : 0; }
     bool activeGroupAdmin() const { return activeGroup_ && activeGroup_->admin; }
     QStringList activeMembers() const { return activeMembers_; }
     QStringList activeContactable() const { return activeContactable_; }
@@ -832,6 +836,9 @@ private:
     QString typingTo_;
     QHash<QString, QString> drafts_;
     std::optional<GroupState> activeGroup_;
+    // Rows of the open chat whose place is above its last one, shown together.
+    QVector<StoredMessage> lateRows_;
+    QTimer lateRowsTimer_;
     QStringList activeMembers_;
     QStringList activeContactable_;
     QString activeOwnName_;
@@ -875,8 +882,6 @@ private:
     void sendAttachments(const QString& peer, const QVector<PendingAttachment>& items, QString replyTo, QString caption);
     QByteArray mediaBytes(const QString& e2eId, qint64 size) const;
     void setAvatarBusy(bool busy);
-    qint64 oldestLoadedId_ = 0;
-    qint64 newestLoadedId_ = 0;
     bool hasMoreOlder_ = false;
     bool hasMoreNewer_ = false;
     QString scrollPeer_;
@@ -896,6 +901,7 @@ private:
     void onPeerForgotten(const QString& peer);
     void onDeliveredThrough(const QString& peer, qint64 uptoId);
     void loadLatestWindow();
+    void showLateRows();
     void showWindow(const QVector<StoredMessage>& window, ViewLanding landing);
     void showInActiveView(const StoredMessage& m, bool isOwn);
     ContactBook book_;

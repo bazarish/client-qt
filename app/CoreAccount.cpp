@@ -1033,11 +1033,15 @@ void CoreAccount::markRead(
 void CoreAccount::markChatRead(const QString& peer)
 {
     const QVector<StoredMessage> latest = store_.latestMessages(peer, kReadScanRows);
-    for (auto it = latest.crbegin(); it != latest.crend(); ++it) {
-        if (!it->outgoing && !it->e2eId.isEmpty() && it->type != QLatin1String("system")) {
-            markRead(peer, it->id, it->e2eId, it->ts);
-            break;
+    const StoredMessage* newest = nullptr;
+    for (const StoredMessage& row : latest) {
+        if (!row.outgoing && !row.e2eId.isEmpty() && row.type != QLatin1String("system")
+            && (newest == nullptr || row.id > newest->id)) {
+            newest = &row;
         }
+    }
+    if (newest != nullptr) {
+        markRead(peer, newest->id, newest->e2eId, newest->ts);
     }
     emit chatAllRead(peer);
 }

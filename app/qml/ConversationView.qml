@@ -1074,10 +1074,57 @@ Item {
         }
     }
 
+    ColumnLayout {
+        id: historyStrip
+        readonly property int total: root.session ? root.session.activeHistoryTotal : 0
+        readonly property int done: root.session ? root.session.activeHistoryDone : 0
+        readonly property bool loading: done < total
+        // Empty until the contact's card comes and says what the contact is.
+        readonly property bool unanswered: root.session !== null && !root.savedChat
+            && (peerLine.kind === "chat" || peerLine.kind === "") && peerLine.peer.length > 0
+            && !root.session.activeIsGroup && root.session.contactsRevision >= 0
+            && !root.session.canWriteTo(peerLine.peer)
+        readonly property bool waiting: unanswered && peerLine.kind === "chat"
+        visible: !root.lookingUp && (loading || waiting)
+        Layout.fillWidth: true
+        Layout.leftMargin: 16
+        Layout.rightMargin: 16
+        Layout.topMargin: 10
+        Layout.bottomMargin: 14
+        spacing: 8
+        Label {
+            text: historyStrip.loading
+                ? qsTr("Loading history: %1 of %2").arg(historyStrip.done).arg(historyStrip.total)
+                : qsTr("Waiting for the group to answer")
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+        }
+        Rectangle {
+            visible: historyStrip.loading
+            Layout.fillWidth: true
+            height: 4
+            radius: 2
+            color: Theme.deep
+            Rectangle {
+                x: root.LayoutMirroring.enabled ? parent.width - width : 0
+                width: historyStrip.total > 0 ? parent.width * historyStrip.done / historyStrip.total : 0
+                height: parent.height
+                radius: 2
+                color: Theme.greenFill
+                Behavior on width { NumberAnimation { duration: 120 } }
+            }
+        }
+    }
+
     Composer {
         id: composer
         session: root.session
-        visible: !root.session || (root.session.activeGroupWrite && !root.lookingUp)
+        visible: !root.session
+            || (root.session.activeGroupWrite && !root.lookingUp && !historyStrip.loading
+                && !historyStrip.unanswered)
     }
     }
 

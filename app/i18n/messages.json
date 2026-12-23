@@ -4439,6 +4439,18 @@
       "zh": "订阅者：%1",
       "ar": "المشتركون: ⁦%1⁩"
     },
+    "Loading history: %1 of %2": {
+      "ru": "Загрузка истории: %1 из %2",
+      "es": "Cargando el historial: %1 de %2",
+      "zh": "正在加载历史记录：%1 / %2",
+      "ar": "تحميل السجل: ⁦%1⁩ من ⁦%2⁩"
+    },
+    "Waiting for the group to answer": {
+      "ru": "Ожидание ответа группы",
+      "es": "Esperando la respuesta del grupo",
+      "zh": "正在等待群组响应",
+      "ar": "في انتظار رد المجموعة"
+    },
     "The post is removed for every member": {
       "ru": "Пост исчезнет у всех участников",
       "es": "La publicación desaparece para todos los miembros",

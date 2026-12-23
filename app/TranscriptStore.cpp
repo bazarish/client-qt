@@ -414,7 +414,8 @@ std::optional<GroupState> TranscriptReader::groupState(const QString& peer) cons
     if (!state) {
         return std::nullopt;
     }
-    return GroupState{qt(state->kind), state->members, state->write, state->admin, state->at};
+    return GroupState{qt(state->kind), state->members, state->write, state->admin, state->at,
+        state->historyTotal, state->historyDone};
 }
 
 QStringList TranscriptReader::groupMembers(const QString& peer) const
@@ -631,7 +632,8 @@ bool TranscriptStore::setReaction(
 
 bool TranscriptStore::setGroupState(const QString& peer, const GroupState& state)
 {
-    return store().setGroupState(utf8(peer), {utf8(state.kind), state.members, state.write, state.admin, state.at});
+    return store().setGroupState(utf8(peer), {utf8(state.kind), state.members, state.write, state.admin, state.at,
+        state.historyTotal, state.historyDone});
 }
 
 bool TranscriptStore::dropGroupState(const QString& peer)

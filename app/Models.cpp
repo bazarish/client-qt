@@ -567,17 +567,44 @@ void ConversationModel::markDeliveredThrough(qint64 uptoId)
 bool ConversationModel::newestIncomingThrough(
     int row, qint64& outId, QString& outProtocol, qint64& outSentAt) const
 {
+    // Read state goes by arrival, and a post that came late stands above ones that came before it.
+    const StoredMessage* newest = nullptr;
     const int start = std::min(row, static_cast<int>(messages_.size()) - 1);
     for (int i = start; i >= 0; --i) {
         const StoredMessage& m = messages_[i];
-        if (!m.outgoing && !m.e2eId.isEmpty() && m.type != "system") {
-            outId = m.id;
-            outProtocol = m.e2eId;
-            outSentAt = m.ts;
-            return true;
+        if (!m.outgoing && !m.e2eId.isEmpty() && m.type != "system" && (newest == nullptr || m.id > newest->id)) {
+            newest = &m;
         }
     }
-    return false;
+    if (newest == nullptr) {
+        return false;
+    }
+    outId = newest->id;
+    outProtocol = newest->e2eId;
+    outSentAt = newest->ts;
+    return true;
+}
+
+bool ConversationModel::standsBeforeFirst(const StoredMessage& message) const
+{
+    return !messages_.isEmpty()
+        && std::pair(message.orderKey, message.id) < std::pair(messages_.first().orderKey, messages_.first().id);
+}
+
+bool ConversationModel::standsBeforeLast(const StoredMessage& message) const
+{
+    return !messages_.isEmpty() && rowForId(message.id) < 0
+        && std::pair(message.orderKey, message.id) < std::pair(messages_.last().orderKey, messages_.last().id);
+}
+
+qint64 ConversationModel::firstId() const
+{
+    return messages_.isEmpty() ? 0 : messages_.first().id;
+}
+
+qint64 ConversationModel::lastId() const
+{
+    return messages_.isEmpty() ? 0 : messages_.last().id;
 }
 
 void ConversationModel::setErrorForId(qint64 id, const QString& error)

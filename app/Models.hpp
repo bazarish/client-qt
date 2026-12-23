@@ -129,6 +129,11 @@ public:
     Q_INVOKABLE QVariantMap lastOwnText() const;
     void markDeliveredThrough(qint64 uptoId);
     bool newestIncomingThrough(int row, qint64& outId, QString& outProtocol, qint64& outSentAt) const;
+    bool standsBeforeFirst(const StoredMessage& message) const;
+    bool standsBeforeLast(const StoredMessage& message) const;
+    // The oldest and the newest row shown, 0 with none.
+    qint64 firstId() const;
+    qint64 lastId() const;
     void setErrorForId(qint64 id, const QString& error);
     void setUploadProgressForId(qint64 id, double fraction);
     void setDownloadProgressForId(qint64 id, qint64 received, qint64 total);

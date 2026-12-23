@@ -24,6 +24,8 @@ QtObject {
     property int contactsRevision: 0
     property var activeBotMenu: []
     property bool activeGroupWrite: true
+    property int activeHistoryTotal: 0
+    property int activeHistoryDone: 0
     property bool activeAliasLookup: false
     property var conversation: null
     property var activePins: []

@@ -103,6 +103,7 @@ bool forwardable(const StoredMessage& message)
 
 
 constexpr int kPageSize = 25;
+constexpr int kLateRowsMs = 120;
 constexpr qint64 kTypedEveryMs = 1000;
 
 constexpr int kAvatarSide = 256;
@@ -143,17 +144,9 @@ QByteArray compressAvatarJpeg(const QImage& img)
     return bytes;
 }
 
-// A page is chosen by id and shown by order key, so its bounds are its lowest and highest id.
-qint64 lowestId(const QVector<StoredMessage>& rows)
+bool holds(const QVector<StoredMessage>& rows, const qint64 id)
 {
-    return std::min_element(rows.begin(), rows.end(),
-        [](const StoredMessage& a, const StoredMessage& b) { return a.id < b.id; })->id;
-}
-
-qint64 highestId(const QVector<StoredMessage>& rows)
-{
-    return std::max_element(rows.begin(), rows.end(),
-        [](const StoredMessage& a, const StoredMessage& b) { return a.id < b.id; })->id;
+    return std::any_of(rows.begin(), rows.end(), [id](const StoredMessage& row) { return row.id == id; });
 }
 
 }  // namespace
@@ -303,6 +296,8 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
             refreshActivePins();
         }
     });
+    lateRowsTimer_.setSingleShot(true);
+    connect(&lateRowsTimer_, &QTimer::timeout, this, &SessionController::showLateRows);
     connect(&events_, &AccountEvents::groupChanged, this, [this](const QString& peer) {
         if (peer == activePeer_) {
             refreshActiveGroup();
@@ -738,10 +733,8 @@ void SessionController::loadLatestWindow()
 
 void SessionController::showWindow(const QVector<StoredMessage>& window, const ViewLanding landing)
 {
-    oldestLoadedId_ = window.isEmpty() ? 0 : lowestId(window);
-    newestLoadedId_ = window.isEmpty() ? 0 : highestId(window);
-    hasMoreOlder_ = !window.isEmpty() && store_.hasMessagesBefore(activePeer_, oldestLoadedId_);
-    hasMoreNewer_ = !window.isEmpty() && store_.hasMessagesAfter(activePeer_, newestLoadedId_);
+    hasMoreOlder_ = !window.isEmpty() && store_.hasMessagesBefore(activePeer_, window.first().id);
+    hasMoreNewer_ = !window.isEmpty() && store_.hasMessagesAfter(activePeer_, window.last().id);
     putReactionsFor(window);
     conversation_.setMessages(window, landing);
     requestPicturesFor(window);
@@ -761,9 +754,39 @@ void SessionController::showInActiveView(const StoredMessage& m, bool isOwn)
         }
         return;
     }
+    // Its place is among rows not loaded yet: the page that brings them brings it too.
+    if (hasMoreOlder_ && conversation_.standsBeforeFirst(m)) {
+        return;
+    }
+    // A ListView shows rows inserted above visible ones with stale content: at the bottom they come as a page.
+    if (conversation_.standsBeforeLast(m)) {
+        lateRows_.push_back(m);
+        if (!lateRowsTimer_.isActive()) {
+            lateRowsTimer_.start(kLateRowsMs);
+        }
+        return;
+    }
     putReactionsFor({m});
     conversation_.appendMessage(m);
-    newestLoadedId_ = std::max(newestLoadedId_, m.id);
+}
+
+void SessionController::showLateRows()
+{
+    const QVector<StoredMessage> late = std::exchange(lateRows_, {});
+    if (late.isEmpty() || late.first().peer != activePeer_) {
+        return;
+    }
+    const bool readingAbove = scrollPeer_ == activePeer_ && !scrollStick_;
+    if (!readingAbove && !hasMoreNewer_) {
+        loadLatestWindow();
+        return;
+    }
+    for (const StoredMessage& row : late) {
+        if (!(hasMoreOlder_ && conversation_.standsBeforeFirst(row))) {
+            putReactionsFor({row});
+            conversation_.appendMessage(row);
+        }
+    }
 }
 
 void SessionController::closeConversation()
@@ -786,9 +809,9 @@ void SessionController::openConversation(const QString& peer)
     const qint64 firstUnread = store_.firstUnreadId(peer);
     const QVector<StoredMessage> latest = store_.latestMessages(peer, kPageSize);
     if (firstUnread > 0 && !latest.isEmpty()) {
-        const QVector<StoredMessage> fromUnread = firstUnread >= lowestId(latest)
+        const QVector<StoredMessage> fromUnread = holds(latest, firstUnread)
             ? latest
-            : store_.newerMessages(peer, firstUnread - 1, kPageSize);
+            : store_.messagesAround(peer, firstUnread, kPageSize);
         if (!fromUnread.isEmpty()) {
             showWindow(fromUnread, {ViewLanding::eUnread, firstUnread});
             return;
@@ -827,14 +850,13 @@ int SessionController::loadOlderMessages()
         return 0;
     }
     const QVector<StoredMessage> older
-        = store_.olderMessages(activePeer_, oldestLoadedId_, kPageSize);
+        = store_.olderMessages(activePeer_, conversation_.firstId(), kPageSize);
     if (older.isEmpty()) {
         hasMoreOlder_ = false;
         emit pagingChanged();
         return 0;
     }
-    oldestLoadedId_ = lowestId(older);
-    hasMoreOlder_ = store_.hasMessagesBefore(activePeer_, oldestLoadedId_);
+    hasMoreOlder_ = store_.hasMessagesBefore(activePeer_, older.first().id);
     putReactionsFor(older);
     conversation_.prependMessages(older);
     requestPicturesFor(older);
@@ -848,14 +870,13 @@ int SessionController::loadNewerMessages()
         return 0;
     }
     const QVector<StoredMessage> newer
-        = store_.newerMessages(activePeer_, newestLoadedId_, kPageSize);
+        = store_.newerMessages(activePeer_, conversation_.lastId(), kPageSize);
     if (newer.isEmpty()) {
         hasMoreNewer_ = false;
         emit pagingChanged();
         return 0;
     }
-    newestLoadedId_ = highestId(newer);
-    hasMoreNewer_ = store_.hasMessagesAfter(activePeer_, newestLoadedId_);
+    hasMoreNewer_ = store_.hasMessagesAfter(activePeer_, newer.last().id);
     putReactionsFor(newer);
     conversation_.appendMessages(newer);
     requestPicturesFor(newer);

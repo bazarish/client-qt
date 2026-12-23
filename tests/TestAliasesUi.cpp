@@ -532,8 +532,8 @@ try {
     QObject* const receive = popupOf(page, "AliasReceiveWindow");
     CHECK(QMetaObject::invokeMethod(receive, "open"));
     QTest::qWait(kSettleMs);
-    CHECK(showsText(contentOf(receive), QStringLiteral("Top up")));
-    CHECK(!showsText(contentOf(receive), QStringLiteral("Make a receiving code")));
+    CHECK(!showsText(contentOf(receive), QStringLiteral("Top up")));
+    CHECK(showsText(contentOf(receive), QStringLiteral("Make a receiving code")));
     shoot(window, QStringLiteral("6-receive-without-wallet"));
     for (QObject* const popup : window->findChildren<QObject*>()) {
         if (popup->inherits("QQuickPopup")) {
