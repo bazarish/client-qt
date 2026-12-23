@@ -15,7 +15,7 @@ WindowPopup {
     readonly property bool linkReady: root.parsed.host !== undefined
     readonly property int kUnauthorized: 401
     readonly property var commandParts: ["curl -fsSL", "https://bazarish.org/" + root.scenarios[scenarioTabs.currentIndex].script,
-        "| sudo bash"]
+        "| sudo sh"]
     readonly property var scenarios: [
         {
             title: qsTr("Full server"),
