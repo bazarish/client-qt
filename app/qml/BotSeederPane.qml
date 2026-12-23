@@ -135,12 +135,6 @@ ScrollColumn {
                         elide: Text.ElideRight
                     }
                 }
-                MenuButton {
-                    primary: userRow.modelData.service !== "active"
-                    text: userRow.modelData.service === "active" ? qsTr("Suspend") : qsTr("Serve")
-                    onClicked: root.act({fingerprint: userRow.modelData.fingerprint,
-                        service: userRow.modelData.service === "active" ? "suspended" : "active"})
-                }
                 IconButton {
                     iconName: "gear"
                     Accessible.name: qsTr("Limits")
@@ -155,6 +149,13 @@ ScrollColumn {
                                 + encodeURIComponent(userRow.modelData.fingerprint), undefined, root.refresh, root.failed)
                         })
                 }
+            }
+            MenuButton {
+                Layout.alignment: Qt.AlignRight
+                primary: userRow.modelData.service !== "active"
+                text: userRow.modelData.service === "active" ? qsTr("Suspend") : qsTr("Serve")
+                onClicked: root.act({fingerprint: userRow.modelData.fingerprint,
+                    service: userRow.modelData.service === "active" ? "suspended" : "active"})
             }
         }
     }

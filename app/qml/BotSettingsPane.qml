@@ -321,12 +321,11 @@ ScrollColumn {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            Label {
+                            MiddleElided {
                                 Layout.fillWidth: true
-                                text: modelData
+                                full: modelData
                                 color: Theme.textDim
                                 font.pixelSize: Theme.fontSmall
-                                elide: Text.ElideMiddle
                             }
                             MenuButton {
                                 text: qsTr("Retry")

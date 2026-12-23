@@ -101,12 +101,11 @@ ScrollColumn {
                         color: Theme.text
                         elide: Text.ElideRight
                     }
-                    Label {
+                    MiddleElided {
                         Layout.fillWidth: true
-                        text: row.modelData.fingerprint
+                        full: row.modelData.fingerprint
                         color: Theme.textDim
                         font.pixelSize: Theme.fontSmall
-                        elide: Text.ElideMiddle
                     }
                 }
                 Label {
