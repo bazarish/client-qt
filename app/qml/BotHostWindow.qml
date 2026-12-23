@@ -14,6 +14,7 @@ WindowPopup {
     property var admins: []
     property string you: ""
     property var accounts: []
+    property bool accountsKnown: false
     property bool reached: false
     property string errorText: ""
     property string pendingImport: ""
@@ -48,7 +49,10 @@ WindowPopup {
         root.refreshAccounts()
     }
     function refreshAccounts() {
-        client.call("GET", "/ui/accounts", undefined, function(data) { root.accounts = data }, root.failed)
+        client.call("GET", "/ui/accounts", undefined, function(data) {
+            root.accounts = data
+            root.accountsKnown = true
+        }, root.failed)
     }
     function ofKind(kind) {
         return root.accounts.filter(function(account) { return account.kind === kind })
@@ -105,6 +109,7 @@ WindowPopup {
         root.system = null
         root.admins = []
         root.accounts = []
+        root.accountsKnown = false
         root.reached = false
         root.errorText = ""
         client.forget()
@@ -341,7 +346,7 @@ WindowPopup {
                         }
                     }
                     BotHint {
-                        visible: section.listed.length === 0
+                        visible: root.accountsKnown && section.listed.length === 0
                         text: section.modelData.none
                     }
                     Repeater {
