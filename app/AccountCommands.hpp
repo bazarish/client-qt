@@ -47,6 +47,7 @@ signals:
         const QString& contentType, const QByteArray& body);
     void saveServer(const QString& host, const QString& name, const QString& kind);
     void searchCatalog(const QString& call, const QString& query);
+    void cancelCatalogSearch();
     void forgetServer(const QString& host);
     void cancelLoginFetch(const QString& link);
     void markRead(const QString& peer, qint64 id, const QString& e2eId, qint64 sentAtMs);

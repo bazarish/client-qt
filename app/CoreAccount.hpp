@@ -27,6 +27,7 @@
 #include <memory>
 #include <functional>
 #include <optional>
+#include <stop_token>
 #include <vector>
 
 namespace bazarish::client {
@@ -123,6 +124,7 @@ private:
         const QString& contentType, const QByteArray& body);
     void saveServer(const QString& host, const QString& name, const QString& kind);
     void searchCatalog(const QString& call, const QString& query);
+    void cancelCatalogSearch();
     void forgetServer(const QString& host);
     void loadServers();
     void takeServers(const QByteArray& hosts);
@@ -282,6 +284,7 @@ private:
     int unread_ = 0;
     bool linksRebuilding_ = false;
     QThread thread_;
+    std::stop_source catalogStop_;
     QPointer<SessionWorker> worker_;
     std::shared_ptr<client::LoginSigner> loginSigner_;
     bool loginRefused_ = false;

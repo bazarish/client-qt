@@ -6,10 +6,11 @@ import Bazarish
 Label {
     id: root
     property string full: ""
+    property string pattern: "%1"
 
     function fitted(available) {
-        if (metrics.advanceWidth(full) <= available) {
-            return full
+        if (metrics.advanceWidth(root.pattern.arg(full)) <= available) {
+            return root.pattern.arg(full)
         }
         let low = 0
         let high = full.length
@@ -24,7 +25,8 @@ Label {
         return root.joined(low)
     }
     function joined(keep) {
-        return full.slice(0, Math.ceil(keep / 2)) + "..." + full.slice(full.length - Math.floor(keep / 2))
+        return root.pattern.arg(
+            full.slice(0, Math.ceil(keep / 2)) + "..." + full.slice(full.length - Math.floor(keep / 2)))
     }
 
     FontMetrics {
@@ -33,8 +35,8 @@ Label {
     }
 
     // Measured from the whole line, not the fitted text: the text follows the width, the width must not follow it.
-    Layout.preferredWidth: Math.ceil(metrics.advanceWidth(full)) + leftPadding + rightPadding
+    Layout.preferredWidth: Math.ceil(metrics.advanceWidth(root.pattern.arg(full))) + leftPadding + rightPadding
     // A hidden line is not laid out: its width follows its own text, so fitting it would loop.
-    text: visible ? fitted(width - leftPadding - rightPadding) : full
+    text: visible ? fitted(width - leftPadding - rightPadding) : root.pattern.arg(full)
     wrapMode: Text.NoWrap
 }

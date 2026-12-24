@@ -546,6 +546,7 @@ public:
     Q_INVOKABLE void sendLogin(const QString& challenge);
     Q_INVOKABLE void fetchLogin(const QString& link);
     Q_INVOKABLE QString searchCatalog(const QString& query);
+    Q_INVOKABLE void cancelCatalogSearch();
     Q_INVOKABLE QString callServer(const QString& host, const QString& method, const QString& target,
         const QJsonValue& json = QJsonValue(QJsonValue::Null));
     Q_INVOKABLE QString downloadFromBotHost(const QString& host, const QString& method, const QString& target,
@@ -659,6 +660,8 @@ public:
 signals:
     void serversChanged();
     void serverAnswer(const QString& call, int status, const QVariant& data, const QString& problem);
+    void catalogStep(const QString& call, const QString& connectingTo, const QString& waitingFor);
+    void catalogPart(const QString& call, const QVariantList& hits);
     void catalogResult(const QString& call, const QVariantList& hits, const QString& problem);
     void botHostUploadProgress(const QString& call, qint64 sent, qint64 total);
     void recentReactionsChanged();

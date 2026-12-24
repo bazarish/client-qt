@@ -58,6 +58,11 @@ QString SessionController::searchCatalog(const QString& query)
     return call;
 }
 
+void SessionController::cancelCatalogSearch()
+{
+    emit commands_.cancelCatalogSearch();
+}
+
 QString SessionController::callServer(
     const QString& host, const QString& method, const QString& target, const QJsonValue& json)
 {

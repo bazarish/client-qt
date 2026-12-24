@@ -13,8 +13,9 @@
 #include <QPointer>
 #include <QVariantMap>
 
-#include <atomic>
 #include <exception>
+#include <functional>
+#include <optional>
 #include <stdexcept>
 
 namespace bazarish::app {
@@ -38,20 +39,56 @@ QVariantMap hitMap(const client::CatalogHit& hit)
     };
 }
 
+QVariantList hitMaps(const std::vector<client::CatalogHit>& hits)
+{
+    QVariantList maps;
+    for (const client::CatalogHit& hit : hits) {
+        maps.append(hitMap(hit));
+    }
+    return maps;
+}
+
 }  // namespace
+
+void CoreAccount::cancelCatalogSearch()
+{
+    catalogStop_.request_stop();
+}
 
 void CoreAccount::searchCatalog(const QString& call, const QString& query)
 {
+    catalogStop_.request_stop();
+    catalogStop_ = std::stop_source();
     const std::vector<client::KnownNode> known
         = client::knownNodesFrom(accountDb().document(client::kCatalogNodesState));
     const QPointer<CoreAccount> account(this);
-    inBackground([account, call, query = query.toStdString(), known, label = displayName_.toStdString()]() {
+    const auto onAccount = [account](std::function<void(CoreAccount&)> act) {
+        QMetaObject::invokeMethod(
+            QCoreApplication::instance(),
+            [account, act = std::move(act)]() {
+                if (account) {
+                    act(*account);
+                }
+            },
+            Qt::QueuedConnection);
+    };
+    client::CatalogWatch watch;
+    watch.step = [onAccount, call](const catalog::AskStep step, const std::string& host) {
+        const QString address = QString::fromStdString(host);
+        const bool connecting = step == catalog::AskStep::eConnecting;
+        onAccount([call, connectingTo = connecting ? address : QString(), waitingFor = connecting ? QString() : address](
+                      CoreAccount& self) { emit self.events_.catalogStep(call, connectingTo, waitingFor); });
+    };
+    watch.found = [onAccount, call](const std::vector<client::CatalogHit>& hits) {
+        onAccount([call, maps = hitMaps(hits)](CoreAccount& self) { emit self.events_.catalogPart(call, maps); });
+    };
+    inBackground([onAccount, call, query = query.toStdString(), known, watch, stop = catalogStop_.get_token(),
+                     label = displayName_.toStdString()]() {
         std::optional<client::CatalogSearch> found;
         QString problem;
         try {
-            const std::atomic<bool> cancelled{false};
             found = client::searchCatalogOverI2p(
-                client::readySharedI2pRouter(), client::tunnelPrivacy(), label, query, known, cancelled);
+                client::readySharedI2pRouter(), client::tunnelPrivacy(), label, query, known, watch, stop);
             if (found->asked == 0) {
                 problem = tr("No catalog node is known yet");
             } else if (found->answered == 0) {
@@ -63,22 +100,11 @@ void CoreAccount::searchCatalog(const QString& call, const QString& query)
             log::info("a catalog search failed: {}", error.what());
             problem = failureText(error, FarSide::eSite);
         }
-        QVariantList hits;
-        if (found.has_value()) {
-            for (const client::CatalogHit& hit : found->hits) {
-                hits.append(hitMap(hit));
-            }
-        }
-        QMetaObject::invokeMethod(
-            QCoreApplication::instance(),
-            [account, call, hits, problem, known = found.has_value() ? found->known : known]() {
-                if (!account) {
-                    return;
-                }
-                account->accountDb().putDocument(client::kCatalogNodesState, client::knownNodesJson(known));
-                emit account->events_.catalogFound(call, hits, problem);
-            },
-            Qt::QueuedConnection);
+        const QVariantList hits = found.has_value() ? hitMaps(found->hits) : QVariantList();
+        onAccount([call, hits, problem, known = found.has_value() ? found->known : known](CoreAccount& self) {
+            self.accountDb().putDocument(client::kCatalogNodesState, client::knownNodesJson(known));
+            emit self.events_.catalogFound(call, hits, problem);
+        });
     });
 }
 

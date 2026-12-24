@@ -3293,6 +3293,12 @@
       "zh": "状态",
       "ar": "الحالة"
     },
+    "Description": {
+      "ru": "Описание",
+      "es": "Descripción",
+      "zh": "简介",
+      "ar": "الوصف"
+    },
     "Stop": {
       "ru": "Стоп",
       "es": "Parar",
@@ -6137,6 +6143,24 @@
       "zh": "语音",
       "ar": "الصوت"
     },
+    "Connecting to %1": {
+      "ru": "Подключаюсь к %1",
+      "es": "Conectando con %1",
+      "zh": "正在连接 %1",
+      "ar": "جارٍ الاتصال بـ ⁦%1⁩"
+    },
+    "Waiting for an answer from %1": {
+      "ru": "Жду ответ от %1",
+      "es": "Esperando respuesta de %1",
+      "zh": "正在等待 %1 的响应",
+      "ar": "بانتظار رد من ⁦%1⁩"
+    },
+    "Looking for catalog nodes...": {
+      "ru": "Ищу узлы каталога...",
+      "es": "Buscando nodos del catálogo...",
+      "zh": "正在查找目录节点...",
+      "ar": "جارٍ البحث عن عقد الكتالوج..."
+    },
     "Searching...": {
       "ru": "Поиск...",
       "es": "Buscando...",
@@ -8735,24 +8759,6 @@
       "zh": "机器人",
       "ar": "الروبوتات"
     },
-    "Bots %1 · Groups %2 · Seeders %3": {
-      "ru": "Боты %1 · Группы %2 · Сидеры %3",
-      "es": "Bots %1 · Grupos %2 · Seeders %3",
-      "zh": "机器人 %1 · 群组 %2 · 做种者 %3",
-      "ar": "الروبوتات ⁦%1⁩ · المجموعات ⁦%2⁩ · الباذرون ⁦%3⁩"
-    },
-    "Bots and groups": {
-      "ru": "Боты и группы",
-      "es": "Bots y grupos",
-      "zh": "机器人和群组",
-      "ar": "الروبوتات والمجموعات"
-    },
-    "Connect a server": {
-      "ru": "Подключить сервер",
-      "es": "Conectar un servidor",
-      "zh": "连接服务器",
-      "ar": "ربط خادم"
-    },
     "Continue": {
       "ru": "Продолжить",
       "es": "Continuar",
@@ -9167,6 +9173,30 @@
       "zh": "上次发布",
       "ar": "آخر نشر"
     },
+    "Will be published after %1": {
+      "ru": "Публикация после %1",
+      "es": "Se publicará después de %1",
+      "zh": "将在 %1 之后发布",
+      "ar": "سيُنشر بعد %1"
+    },
+    "Being published...": {
+      "ru": "Публикуется...",
+      "es": "Publicándose...",
+      "zh": "正在发布...",
+      "ar": "جارٍ النشر..."
+    },
+    "No catalog node answered": {
+      "ru": "Ни один узел каталога не ответил",
+      "es": "Ningún nodo del catálogo respondió",
+      "zh": "没有目录节点响应",
+      "ar": "لم تستجب أي عقدة من الكتالوج"
+    },
+    "Next attempt after %1": {
+      "ru": "Следующая попытка после %1",
+      "es": "Próximo intento después de %1",
+      "zh": "%1 之后再次尝试",
+      "ar": "المحاولة التالية بعد %1"
+    },
     "Next update after %1": {
       "ru": "Следующее обновление после %1",
       "es": "Próxima actualización después de %1",
@@ -9185,17 +9215,17 @@
       "zh": "没有别名指向此账户",
       "ar": "لا يشير أي اسم مستعار إلى هذا الحساب"
     },
-    "Proof of work: done, difficulty %1 zero bytes": {
-      "ru": "Доказательство работы: готово, сложность %1 (в нулевых байтах)",
-      "es": "Prueba de trabajo: lista, dificultad %1 bytes cero",
-      "zh": "工作量证明：已完成，难度 %1 个零字节",
-      "ar": "إثبات العمل: تم، الصعوبة %1 بايت صفري"
+    "Proof-Of-Work: %1": {
+      "ru": "Proof-Of-Work: %1",
+      "es": "Proof-Of-Work: %1",
+      "zh": "Proof-Of-Work: %1",
+      "ar": "Proof-Of-Work: %1"
     },
-    "Proof of work: mining, difficulty %1 zero bytes, since %2": {
-      "ru": "Доказательство работы: майнинг, сложность %1 (в нулевых байтах), с %2",
-      "es": "Prueba de trabajo: minando, dificultad %1 bytes cero, desde %2",
-      "zh": "工作量证明：挖矿中，难度 %1 个零字节，开始于 %2",
-      "ar": "إثبات العمل: جارٍ التعدين، الصعوبة %1 بايت صفري، منذ %2"
+    "Proof-Of-Work: %1, mining since %2": {
+      "ru": "Proof-Of-Work: %1, майнинг с %2",
+      "es": "Proof-Of-Work: %1, minando desde %2",
+      "zh": "Proof-Of-Work: %1，挖矿开始于 %2",
+      "ar": "Proof-Of-Work: %1، التعدين منذ %2"
     },
     "Publicity": {
       "ru": "Публичность",
@@ -9227,11 +9257,11 @@
       "zh": "更新",
       "ar": "تحديث"
     },
-    "Anyone can find the name, the status, the invite link and the aliases": {
-      "ru": "Имя, статус, ссылку-приглашение и алиасы может найти кто угодно",
-      "es": "Cualquiera puede encontrar el nombre, el estado, el enlace de invitación y los alias",
-      "zh": "任何人都能找到名称、状态、邀请链接和别名",
-      "ar": "يمكن لأي شخص العثور على الاسم والحالة ورابط الدعوة والأسماء المستعارة"
+    "Anyone can find the name, the description, the invite link and the aliases": {
+      "ru": "Имя, описание, ссылку-приглашение и алиасы может найти кто угодно",
+      "es": "Cualquiera puede encontrar el nombre, la descripción, el enlace de invitación y los alias",
+      "zh": "任何人都能找到名称、简介、邀请链接和别名",
+      "ar": "يمكن لأي شخص العثور على الاسم والوصف ورابط الدعوة والأسماء المستعارة"
     },
     "Servers for your other devices": {
       "ru": "Серверы для ваших устройств",

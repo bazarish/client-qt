@@ -17,6 +17,7 @@ ScrollColumn {
     readonly property int kClockMs: 30000
     readonly property var card: root.state && root.state.card ? root.state.card : null
     readonly property double refreshMs: root.card ? root.card.refreshAt * root.kMsPerSecond : 0
+    readonly property double nextTryMs: root.card ? root.card.nextTryAt * root.kMsPerSecond : 0
     readonly property bool cardLive: root.card !== null && root.card.issuedAt > 0 && !root.card.removed
         && !root.card.leaving
 
@@ -56,17 +57,24 @@ ScrollColumn {
         if (root.card.takenBy > 0) {
             return qsTr("Published on %1 catalog nodes").arg(root.card.takenBy)
         }
-        return root.state.listed ? qsTr("Not published yet") : ""
+        if (!root.state.listed) {
+            return ""
+        }
+        if (root.card.note.length > 0 || root.card.miningBytes > 0) {
+            return qsTr("Not published yet")
+        }
+        return root.nowMs < root.nextTryMs ? qsTr("Will be published after %1").arg(root.moment(root.card.nextTryAt))
+            : qsTr("Being published...")
     }
     function workText() {
         if (!root.card) {
             return ""
         }
         if (root.card.miningBytes > 0) {
-            return qsTr("Proof of work: mining, difficulty %1 zero bytes, since %2").arg(root.card.miningBytes)
+            return qsTr("Proof-Of-Work: %1, mining since %2").arg(root.card.miningBytes)
                 .arg(root.moment(root.card.miningSince))
         }
-        return root.card.powBytes > 0 ? qsTr("Proof of work: done, difficulty %1 zero bytes").arg(root.card.powBytes)
+        return root.card.powBytes > 0 ? qsTr("Proof-Of-Work: %1").arg(root.card.powBytes)
             : ""
     }
 
@@ -110,7 +118,7 @@ ScrollColumn {
     }
     BotHint {
         visible: root.state !== null
-        text: qsTr("Anyone can find the name, the status, the invite link and the aliases")
+        text: qsTr("Anyone can find the name, the description, the invite link and the aliases")
     }
 
     BotSectionTitle {
@@ -133,7 +141,7 @@ ScrollColumn {
     }
     BotFact {
         visible: root.cardLive && root.card.about.length > 0
-        label: qsTr("Status")
+        label: qsTr("Description")
         value: root.cardLive ? root.card.about : ""
     }
     BotFact {
@@ -148,7 +156,11 @@ ScrollColumn {
     }
     BotHint {
         visible: text.length > 0
-        text: root.card ? root.card.note : ""
+        text: !root.card ? "" : root.card.noNodeAnswered ? qsTr("No catalog node answered") : root.card.note
+    }
+    BotHint {
+        visible: root.card !== null && root.card.note.length > 0 && root.nowMs < root.nextTryMs
+        text: visible ? qsTr("Next attempt after %1").arg(root.moment(root.card.nextTryAt)) : ""
     }
     RowLayout {
         Layout.fillWidth: true

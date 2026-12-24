@@ -168,6 +168,8 @@ signals:
     void loginSendState(
         const QString& challenge, int phase, const QString& status, qint64 startedAtMs);
     void servers(const QVariantList& hosts);
+    void catalogStep(const QString& call, const QString& connectingTo, const QString& waitingFor);
+    void catalogPart(const QString& call, const QVariantList& hits);
     void catalogFound(const QString& call, const QVariantList& hits, const QString& problem);
     void serverAnswered(const QString& call, int status, const QString& contentType, const QByteArray& body,
         const QString& problem);

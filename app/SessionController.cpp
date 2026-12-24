@@ -270,6 +270,8 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         emit serversChanged();
     });
     connect(&events_, &AccountEvents::serverAnswered, this, &SessionController::answerServer);
+    connect(&events_, &AccountEvents::catalogStep, this, &SessionController::catalogStep);
+    connect(&events_, &AccountEvents::catalogPart, this, &SessionController::catalogPart);
     connect(&events_, &AccountEvents::catalogFound, this, &SessionController::catalogResult);
     connect(&events_, &AccountEvents::aliasDepositChoice, this, [this](const QString& id) {
         if (aliasDepositChoice_ != id) {

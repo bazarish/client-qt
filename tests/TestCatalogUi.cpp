@@ -18,6 +18,9 @@ namespace {
 
 constexpr int kSettleMs = 300;
 constexpr char kFingerprint[] = "abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrst";
+constexpr char kNode[] = "ypklcyigqh2wq5ttr5dkj3zv6xn7m4bw2a5cdefghijklmnopqrs.b32.i2p";
+constexpr int kNarrowWidth = 340;
+constexpr int kWideWidth = 480;
 constexpr char kInvite[] = "https://bazari.sh/#c?x";
 
 QList<QQuickItem*> descendants(QQuickItem* root)
@@ -136,7 +139,45 @@ try {
     CHECK(QMetaObject::invokeMethod(pane, "search"));
     CHECK(session->property("asked").toString() == QStringLiteral("tea club"));
     QTest::qWait(kSettleMs);
-    CHECK(showsText(pane, QStringLiteral("Searching...")));
+    CHECK(showsText(pane, QStringLiteral("Looking for catalog nodes...")));
+    const auto step = [session](const QString& call, const QString& connectingTo, const QString& waitingFor) {
+        CHECK(QMetaObject::invokeMethod(session, "catalogStep", Q_ARG(QString, call), Q_ARG(QString, connectingTo),
+            Q_ARG(QString, waitingFor)));
+        QTest::qWait(kSettleMs);
+    };
+    const auto statusLine = [pane](const QString& prefix) -> QQuickItem* {
+        for (QQuickItem* const item : descendants(pane)) {
+            if (item->isVisible() && item->property("text").toString().startsWith(prefix)) {
+                return item;
+            }
+        }
+        return nullptr;
+    };
+    const auto shootPane = [window](const QString& name) {
+        if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
+            CHECK(window->grabWindow().save(shots + '/' + name));
+        }
+    };
+    const QString node = QString::fromLatin1(kNode);
+    window->setWidth(kNarrowWidth);
+    step(QStringLiteral("0"), node, {});
+    CHECK(statusLine(QStringLiteral("Connecting to ")) == nullptr);
+    step(QStringLiteral("1"), node, {});
+    QQuickItem* const connecting = statusLine(QStringLiteral("Connecting to "));
+    CHECK(connecting != nullptr);
+    CHECK(connecting->property("text").toString().contains(QStringLiteral("...")));
+    CHECK(connecting->property("text").toString().endsWith(QStringLiteral(".i2p")));
+    CHECK(connecting->property("contentWidth").toReal() <= connecting->width());
+    CHECK(connecting->mapRectToItem(pane, QRectF(0, 0, connecting->width(), 1)).right() < pane->width());
+    shootPane(QStringLiteral("catalog-connecting.png"));
+    step(QStringLiteral("1"), {}, node);
+    CHECK(statusLine(QStringLiteral("Waiting for an answer from ")) != nullptr);
+    CHECK(QMetaObject::invokeMethod(session, "catalogPart", Q_ARG(QString, QStringLiteral("1")),
+        Q_ARG(QVariant, QVariant(QVariantList{hit(QStringLiteral("Early"), {}, {})}))));
+    QTest::qWait(kSettleMs);
+    CHECK(rowNamed(pane, QStringLiteral("Early")) != nullptr);
+    CHECK(statusLine(QStringLiteral("Waiting for an answer from ")) != nullptr);
+    window->setWidth(kWideWidth);
     CHECK(QMetaObject::invokeMethod(pane, "search"));
     CHECK(session->property("calls").toInt() == 1);
 
@@ -148,7 +189,7 @@ try {
              QStringLiteral("Green and black")),
             hit(QStringLiteral("Chess"), {}, {})},
         {});
-    CHECK(!showsText(pane, QStringLiteral("Searching...")));
+    CHECK(statusLine(QStringLiteral("Waiting for an answer from ")) == nullptr);
     QQuickItem* const tea = rowNamed(pane, QStringLiteral("Tea club"));
     CHECK(tea != nullptr && rowNamed(pane, QStringLiteral("Chess")) != nullptr);
     CHECK(showsText(tea, QStringLiteral("!tea")));
@@ -167,9 +208,19 @@ try {
     CHECK(showsText(pane, QStringLiteral("No catalog node answers")));
     CHECK(!showsText(pane, QStringLiteral("Nothing found")));
 
+    CHECK(QMetaObject::invokeMethod(pane, "search"));
+    CHECK(QMetaObject::invokeMethod(pane, "reset"));
+    CHECK(session->property("cancels").toInt() == 1);
+    CHECK(field->property("text").toString().isEmpty());
+    answer(session, QStringLiteral("4"), {hit(QStringLiteral("Late"), {}, {})}, {});
+    CHECK(rowNamed(pane, QStringLiteral("Late")) == nullptr);
+    CHECK(QMetaObject::invokeMethod(pane, "reset"));
+    CHECK(session->property("cancels").toInt() == 1);
+    field->setProperty("text", QStringLiteral("tea"));
+
     if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
         CHECK(QMetaObject::invokeMethod(pane, "search"));
-        answer(session, QStringLiteral("4"),
+        answer(session, QStringLiteral("5"),
             {hit(QStringLiteral("Tea club"), {QStringLiteral("tea"), QStringLiteral("greentea-leaf")},
                  QStringLiteral("Green and black tea, every evening")),
                 hit(QStringLiteral("Chess"), {}, QStringLiteral("Blitz"))},

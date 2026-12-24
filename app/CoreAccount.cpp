@@ -369,6 +369,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::fetchLogin, this, &CoreAccount::fetchLogin);
     connect(&commands_, &AccountCommands::callServer, this, &CoreAccount::callServer);
     connect(&commands_, &AccountCommands::searchCatalog, this, &CoreAccount::searchCatalog);
+    connect(&commands_, &AccountCommands::cancelCatalogSearch, this, &CoreAccount::cancelCatalogSearch);
     connect(&commands_, &AccountCommands::saveServer, this, &CoreAccount::saveServer);
     connect(&commands_, &AccountCommands::forgetServer, this, &CoreAccount::forgetServer);
     connect(&commands_, &AccountCommands::cancelLoginFetch, this, &CoreAccount::cancelLoginFetch);
@@ -742,6 +743,7 @@ CoreAccount::~CoreAccount()
 
 void CoreAccount::shutdown()
 {
+    catalogStop_.request_stop();
     if (thread_.isRunning()) {
         thread_.quit();
         thread_.wait();

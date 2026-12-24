@@ -7,15 +7,13 @@ import Bazarish
 WindowPopup {
     id: root
     property var session: null
-    property bool showingBots: false
     property bool showingSearch: false
-    hugsContent: !root.showingBots && !root.showingSearch
+    hugsContent: !root.showingSearch
 
     margins: Theme.spacing
     property string errorText: ""
     property string prefillTarget: ""
     readonly property string kGreeting: qsTr("Hi, add me?")
-    signal connectServerAsked(string link)
     readonly property int kInputLine: 38
     readonly property int kInputLimit: 120
     readonly property int kInputPadding: 18
@@ -38,7 +36,6 @@ WindowPopup {
     onAboutToShow: {
         intro.text = root.kGreeting
         if (!root.returning) {
-            root.showingBots = false
             root.showingSearch = false
         }
     }
@@ -52,6 +49,7 @@ WindowPopup {
     onClosed: {
         errorText = ""
         targetText.text = ""
+        searchPane.reset()
     }
 
     function openAlias(alias) {
@@ -109,39 +107,20 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: root.showingSearch ? qsTr("Search bots and groups")
-                : (root.showingBots ? qsTr("Bots and groups") : qsTr("New chat"))
-            showBack: root.showingBots || root.showingSearch
+            title: root.showingSearch ? qsTr("Search bots and groups") : qsTr("New chat")
+            showBack: root.showingSearch
             onBackClicked: {
-                if (root.showingSearch) {
-                    root.showingSearch = false
-                } else {
-                    root.showingBots = false
-                }
+                root.showingSearch = false
+                searchPane.reset()
             }
             onCloseClicked: root.close()
             IconButton {
-                visible: !root.showingBots
-                iconName: "robot"
-                Accessible.name: qsTr("Bots and groups")
-                onClicked: root.showingBots = true
-            }
-            IconButton {
-                visible: root.showingBots && !root.showingSearch
+                visible: !root.showingSearch
                 iconName: "search"
                 Accessible.name: qsTr("Search bots and groups")
                 onClicked: {
                     root.showingSearch = true
                     searchPane.focusField()
-                }
-            }
-            IconButton {
-                visible: root.showingBots && !root.showingSearch
-                iconName: "plus"
-                Accessible.name: qsTr("Connect a server")
-                onClicked: {
-                    root.close()
-                    root.connectServerAsked("")
                 }
             }
         }
@@ -154,7 +133,6 @@ WindowPopup {
             session: root.session
             onChosen: function(invite) {
                 root.showingSearch = false
-                root.showingBots = false
                 const known = root.session ? root.session.contactFor(invite) : ""
                 if (known.length > 0) {
                     root.close()
@@ -162,21 +140,12 @@ WindowPopup {
                     return
                 }
                 targetText.text = invite
+                Qt.callLater(searchPane.reset)
             }
         }
 
-        BotHostsList {
-            id: hostsList
-            window: root
-            visible: root.showingBots && !root.showingSearch
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            session: root.session
-            active: root.opened && root.showingBots
-        }
-
         ScrollColumn {
-            visible: !root.showingBots
+            visible: !root.showingSearch
             Layout.fillWidth: true
             Layout.fillHeight: true
             inset: Theme.contentInset

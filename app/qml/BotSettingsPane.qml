@@ -184,7 +184,7 @@ ScrollColumn {
             }
         }
 
-        BotSectionTitle { text: qsTr("Status") }
+        BotSectionTitle { text: qsTr("Description") }
         TextArea {
             id: statusField
             color: Theme.text

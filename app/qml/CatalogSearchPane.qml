@@ -11,6 +11,8 @@ ColumnLayout {
     property var hits: []
     property string problem: ""
     property bool searched: false
+    property string connectingTo: ""
+    property string waitingFor: ""
     readonly property bool busy: root.call.length > 0
     readonly property int kHeadGroups: 2
     readonly property int kGroupChars: 4
@@ -24,7 +26,21 @@ ColumnLayout {
             return
         }
         root.problem = ""
+        root.hits = []
+        root.connectingTo = ""
+        root.waitingFor = ""
         root.call = root.session.searchCatalog(query)
+    }
+
+    function reset() {
+        if (root.busy) {
+            root.session.cancelCatalogSearch()
+        }
+        root.call = ""
+        root.hits = []
+        root.problem = ""
+        root.searched = false
+        field.text = ""
     }
 
     function shortFingerprint(value) {
@@ -44,6 +60,17 @@ ColumnLayout {
 
     Connections {
         target: root.session
+        function onCatalogStep(call, connectingTo, waitingFor) {
+            if (call === root.call) {
+                root.connectingTo = connectingTo
+                root.waitingFor = waitingFor
+            }
+        }
+        function onCatalogPart(call, hits) {
+            if (call === root.call) {
+                root.hits = hits
+            }
+        }
         function onCatalogResult(call, hits, problem) {
             if (call !== root.call) {
                 return
@@ -58,6 +85,9 @@ ColumnLayout {
     TextField {
         id: field
         Layout.fillWidth: true
+        Layout.topMargin: Theme.contentInset
+        Layout.leftMargin: Theme.contentInset
+        Layout.rightMargin: Theme.contentInset
         placeholderText: qsTr("Name or description")
         color: Theme.text
         placeholderTextColor: Theme.textDim
@@ -85,11 +115,35 @@ ColumnLayout {
         }
     }
 
+    RowLayout {
+        visible: root.busy
+        Layout.fillWidth: true
+        Layout.leftMargin: Theme.contentInset
+        Layout.rightMargin: Theme.contentInset
+        spacing: 8
+        BeamSpinner {
+            Layout.preferredWidth: Theme.iconInline
+            Layout.preferredHeight: Theme.iconInline
+            beam: 2
+            color: Theme.textDim
+            running: root.busy
+        }
+        MiddleElided {
+            Layout.fillWidth: true
+            full: root.connectingTo.length > 0 ? root.connectingTo : root.waitingFor
+            pattern: root.connectingTo.length > 0 ? qsTr("Connecting to %1")
+                : root.waitingFor.length > 0 ? qsTr("Waiting for an answer from %1") : qsTr("Looking for catalog nodes...")
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+        }
+    }
+
     Label {
         Layout.fillWidth: true
-        visible: text.length > 0
-        text: root.busy ? qsTr("Searching...")
-            : root.problem.length > 0 ? root.problem
+        Layout.leftMargin: Theme.contentInset
+        Layout.rightMargin: Theme.contentInset
+        visible: !root.busy && text.length > 0
+        text: root.problem.length > 0 ? root.problem
             : (root.searched && root.hits.length === 0 ? qsTr("Nothing found") : "")
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
@@ -107,7 +161,10 @@ ColumnLayout {
             id: row
             required property var modelData
             width: ListView.view.width
-            padding: 10
+            leftPadding: Theme.contentInset
+            rightPadding: Theme.contentInset
+            topPadding: 10
+            bottomPadding: 10
             focusPolicy: Theme.pressFocus
             Accessible.name: row.modelData.name
             onClicked: root.chosen(row.modelData.invite)
@@ -129,6 +186,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: row.modelData.name
                         color: Theme.text
+                        font.bold: true
                         elide: Text.ElideRight
                     }
                 }

@@ -229,7 +229,6 @@ Item {
     NewChatSheet {
         id: newChat
         session: root.session
-        onConnectServerAsked: function(link) { ownServers.openAdd(link, newChat) }
     }
     OwnServers { id: ownServers; session: root.session }
     InviteSheet { id: inviteSheet; session: root.session; aliasesPage: aliasesPage }

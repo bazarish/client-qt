@@ -13,6 +13,10 @@ ApplicationWindow {
         objectName: "session"
         property string asked: ""
         property int calls: 0
+        property int cancels: 0
+        signal catalogStep(string call, string connectingTo, string waitingFor)
+        signal catalogPart(string call, var hits)
+        function cancelCatalogSearch() { cancels += 1 }
         signal catalogResult(string call, var hits, string problem)
         function searchCatalog(query) {
             asked = query
@@ -25,7 +29,6 @@ ApplicationWindow {
         id: pane
         objectName: "pane"
         anchors.fill: parent
-        anchors.margins: 12
         session: session
         property string picked: ""
         onChosen: function(invite) { pane.picked = invite }
