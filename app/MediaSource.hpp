@@ -28,6 +28,7 @@ public:
     bool isSequential() const override { return false; }
     qint64 size() const override { return size_; }
     qint64 bytesAvailable() const override;
+    bool atEnd() const override;
     // Any thread: a read waiting for data ends, and every later one fails.
     void abandon();
 
@@ -37,6 +38,7 @@ protected:
 
 private:
     qint64 have() const;
+    bool endsAt(qint64 at, qint64 ready) const;
     qint64 fetch(qint64 at, char* data, qint64 maxSize);
     bool headKnown();
 
@@ -50,6 +52,7 @@ private:
     std::ifstream in_;
     std::atomic<bool> abandoned_{false};
     bool headChecked_ = false;
+    qint64 readTo_ = 0;
 };
 
 }  // namespace bazarish::app

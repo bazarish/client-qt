@@ -120,6 +120,7 @@ class SessionController : public QObject {
     Q_PROPERTY(QStringList downloadIds MEMBER downloadIds_ NOTIFY downloadIdsChanged)
     Q_PROPERTY(bool uploading MEMBER uploading_ NOTIFY transferActivityChanged)
     Q_PROPERTY(bool downloading MEMBER downloading_ NOTIFY transferActivityChanged)
+    Q_PROPERTY(bool searching MEMBER searching_ NOTIFY transferActivityChanged)
     Q_PROPERTY(QUrl downloadFolder READ downloadFolder CONSTANT)
     Q_PROPERTY(bool activeAliasLookup READ activeAliasLookup NOTIFY activePeerChanged)
     Q_PROPERTY(bool activeIsChannel READ activeIsChannel NOTIFY activeGroupChanged)
@@ -854,6 +855,7 @@ private:
     QVariantList downloads_;
     bool uploading_ = false;
     bool downloading_ = false;
+    bool searching_ = false;
     QVariantList aliasHoldings_;
     QString aliasNote_;
     bool aliasBusy_ = false;

@@ -300,7 +300,7 @@ signals:
     void downloadsListed(const QVariantList& items);
     void downloadIdsListed(const QStringList& ids);
     void downloadFilesListed(const QString& id, const QVariantList& files);
-    void transferActivity(bool uploading, bool downloading);
+    void transferActivity(bool uploading, bool downloading, bool searching);
     void stopped();
     void syncReachable(
         bool ok, const QString& gatewayRefusal, bazarish::client::LinkFailure failure);
@@ -353,6 +353,7 @@ private:
     bool watchingDownloads_ = false;
     bool uploading_ = false;
     bool downloading_ = false;
+    bool searching_ = false;
     void emitDownloads();
     std::function<void()> retryConnect_;
     std::optional<std::chrono::steady_clock::time_point> lookupGiveUpAt_;

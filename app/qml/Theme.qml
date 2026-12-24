@@ -43,6 +43,7 @@ QtObject {
 
     readonly property color success:   green
     readonly property color warn:      light ? "#8f5200" : "#ffb454"
+    readonly property color searching: light ? "#c48600" : "#ffc83d"
     readonly property color danger:    light ? "#c0261f" : "#ff5b54"
     readonly property color warnFill:  light ? "#ffbf5e" : warn
     readonly property color warnInk:   light ? "#16191c" : accentInk

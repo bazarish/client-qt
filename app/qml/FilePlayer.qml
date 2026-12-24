@@ -11,7 +11,7 @@ ColumnLayout {
     property bool stored: false
     signal saveRequested()
 
-    readonly property real kStartBytes: 1048576
+    readonly property real kStartBytes: 262144
     readonly property int kPollMs: 500
     readonly property real size: root.entry.attSize || 0
     property var stream: ({path: "", have: 0, whole: false})

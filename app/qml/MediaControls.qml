@@ -32,11 +32,6 @@ RowLayout {
     Item {
         implicitWidth: root.kButton * root.shrink
         implicitHeight: root.kButton * root.shrink
-        BeamSpinner {
-            anchors.fill: parent
-            visible: root.loading
-            beam: root.kBeam * root.shrink
-        }
         IconButton {
             anchors.fill: parent
             shrink: root.shrink
@@ -52,6 +47,11 @@ RowLayout {
                     root.playRequested()
                 }
             }
+        }
+        BeamSpinner {
+            anchors.fill: parent
+            visible: root.loading
+            beam: root.kBeam * root.shrink
         }
     }
     ColumnLayout {
@@ -76,7 +76,7 @@ RowLayout {
             to: root.player !== null && root.player.duration > 0 ? root.player.duration : 1
             value: root.player !== null ? root.player.position : 0
             enabled: root.player !== null && root.player.seekable
-            onMoved: root.player.position = value
+            onMoved: root.player.position = Math.min(value, root.buffered * to)
             background: Rectangle {
                 x: track.leftPadding
                 y: track.topPadding + (track.availableHeight - height) / 2

@@ -447,11 +447,13 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         emit downloadIdsChanged();
     });
     connect(&events_, &AccountEvents::downloadFilesListed, this, &SessionController::downloadFilesListed);
-    connect(&events_, &AccountEvents::transferActivity, this, [this](const bool uploading, const bool downloading) {
-        uploading_ = uploading;
-        downloading_ = downloading;
-        emit transferActivityChanged();
-    });
+    connect(&events_, &AccountEvents::transferActivity, this,
+        [this](const bool uploading, const bool downloading, const bool searching) {
+            uploading_ = uploading;
+            downloading_ = downloading;
+            searching_ = searching;
+            emit transferActivityChanged();
+        });
     connect(&events_, &AccountEvents::connectionLogLine, this,
         &SessionController::connectionLogLine);
     connect(&events_, &AccountEvents::overviewReady, this, &SessionController::onOverviewReady);
@@ -1608,7 +1610,11 @@ bool SessionController::startTrack(const QString& peer, const QString& e2eId, co
         track_ = new QMediaPlayer(this);
         // ownership: allowed - the player is the output's Qt parent
         track_->setAudioOutput(new QAudioOutput(track_));
-        connect(track_, &QMediaPlayer::errorOccurred, this, [this]() { emit trackRefused(trackPlaying_); });
+        connect(track_, &QMediaPlayer::errorOccurred, this, [this]() {
+            const QString refused = trackPlaying_;
+            stopTrack();
+            emit trackRefused(refused);
+        });
         connect(track_, &QMediaPlayer::mediaStatusChanged, this, [this](const QMediaPlayer::MediaStatus status) {
             if (status == QMediaPlayer::EndOfMedia) {
                 playNextTrack();

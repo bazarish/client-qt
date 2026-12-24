@@ -21,6 +21,9 @@ constexpr qint64 kHave = 1024;
 constexpr qint64 kRead = 100;
 // Past what an in-order fetch is expected to bring next.
 constexpr qint64 kFarAhead = 2 * 1024 * 1024;
+// A song whose end is nearer than an in-order fetch runs ahead.
+constexpr qint64 kSongBytes = 512 * 1024;
+constexpr qint64 kTagBytes = 128;
 constexpr std::size_t kKeyBytes = 32;
 constexpr unsigned char kKeyByte = 7;
 constexpr unsigned char kSecretByte = 9;
@@ -78,6 +81,7 @@ try {
     CHECK(sealed.seek(kUnalignedAt));
     CHECK(sealed.read(kRead) == QByteArray(kRead, 'c'));
     CHECK(sealed.seek(kFarAhead));
+    CHECK(sealed.atEnd());
     QElapsedTimer asked;
     asked.start();
     CHECK(sealed.read(kRead).isEmpty());
@@ -97,6 +101,18 @@ try {
     CHECK(waited.elapsed() < kAnswerMs);
     CHECK(waiting.seek(0));
     CHECK(waiting.read(kRead).isEmpty());
+
+    bazarish::app::MediaSource tagged(file, vault, note, kSongBytes);
+    CHECK(tagged.read(kRead) == openingRead('a'));
+    CHECK(!tagged.atEnd());
+    CHECK(tagged.seek(kSongBytes - kTagBytes));
+    CHECK(tagged.atEnd());
+    QElapsedTimer looked;
+    looked.start();
+    CHECK(tagged.read(kTagBytes).isEmpty());
+    CHECK(looked.elapsed() < kAnswerMs);
+    CHECK(tagged.seek(kHave));
+    CHECK(!tagged.atEnd());
 
     std::filesystem::rename(part, file);
     bazarish::app::MediaSource whole(file, vault, std::filesystem::path(), kHave);

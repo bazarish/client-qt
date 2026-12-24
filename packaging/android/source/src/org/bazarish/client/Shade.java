@@ -262,6 +262,7 @@ public final class Shade {
     public static void notifyMessage(String account, String peer, String title, String body,
             boolean reaction, String markReadLabel, String lockScreenTitle, byte[] picture,
             String ownName) {
+        String tag = account + "/" + peer;
         String channel = reaction ? CHANNEL_REACTIONS : messagesChannel();
         Notification onLockScreen = new Notification.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_notification)
@@ -277,9 +278,11 @@ public final class Shade {
             .setStyle(new Notification.BigTextStyle().bigText(body))
             .setCategory(Notification.CATEGORY_MESSAGE)
             .setContentIntent(opening(account, peer))
+            // A group of its own: the system would fold the chats into one notice.
+            .setGroup(tag)
             .setAutoCancel(true);
         if (picture.length > 0) {
-            showSender(built, account, peer, title, body, picture, ownName);
+            showSender(built, tag, account, peer, title, body, picture, ownName);
         }
         if (!reaction) {
             built.addAction(new Notification.Action.Builder(
@@ -295,7 +298,7 @@ public final class Shade {
             chimeForReaction();
         }
         app.getSystemService(NotificationManager.class)
-            .notify(account + "/" + peer, MESSAGE_ID, shown);
+            .notify(tag, MESSAGE_ID, shown);
         if (shown.getShortcutId() != null) {
             // The posted notice keeps the shortcut cached; off the dynamic list, no launcher lists the chat.
             app.getSystemService(ShortcutManager.class)
@@ -307,20 +310,20 @@ public final class Shade {
     }
 
     // The system draws a sender's picture in place of the app's only for a conversation, which a shortcut names.
-    private static void showSender(Notification.Builder built, String account, String peer,
-            String title, String body, byte[] picture, String ownName) {
+    private static void showSender(Notification.Builder built, String tag, String account,
+            String peer, String title, String body, byte[] picture, String ownName) {
         Bitmap decoded = BitmapFactory.decodeByteArray(picture, 0, picture.length);
         if (decoded == null) {
             throw new IllegalArgumentException("the sender's picture does not decode");
         }
         Icon avatar = Icon.createWithBitmap(decoded);
+        Person sender = new Person.Builder().setKey(peer).setName(title).setIcon(avatar).build();
+        built.setStyle(unread(tag, ownName).addMessage(body, System.currentTimeMillis(), sender));
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             built.setLargeIcon(avatar);
             return;
         }
-        Person sender = new Person.Builder().setKey(peer).setName(title).setIcon(avatar).build();
-        String id = account + "/" + peer;
-        ShortcutInfo conversation = new ShortcutInfo.Builder(app, id)
+        ShortcutInfo conversation = new ShortcutInfo.Builder(app, tag)
             .setShortLabel(title)
             .setIcon(avatar)
             .setPerson(sender)
@@ -330,10 +333,24 @@ public final class Shade {
                 .putExtra(EXTRA_PEER, peer))
             .build();
         app.getSystemService(ShortcutManager.class).pushDynamicShortcut(conversation);
-        Person self = new Person.Builder().setName(ownName).build();
-        built.setShortcutId(id)
-            .setStyle(new Notification.MessagingStyle(self)
-                .addMessage(body, System.currentTimeMillis(), sender));
+        built.setShortcutId(tag);
+    }
+
+    // What the chat's notice holds already: a new message joins it instead of taking its place.
+    private static Notification.MessagingStyle unread(String tag, String ownName) {
+        for (StatusBarNotification shown
+                : app.getSystemService(NotificationManager.class).getActiveNotifications()) {
+            if (shown.getId() != MESSAGE_ID || !tag.equals(shown.getTag())) {
+                continue;
+            }
+            Notification.Style held
+                = Notification.Builder.recoverBuilder(app, shown.getNotification()).getStyle();
+            // A notice that hides its sender is a plain one.
+            if (held instanceof Notification.MessagingStyle) {
+                return (Notification.MessagingStyle) held;
+            }
+        }
+        return new Notification.MessagingStyle(new Person.Builder().setName(ownName).build());
     }
 
     // A message lights a sleeping screen for a moment, as a phone call's would.

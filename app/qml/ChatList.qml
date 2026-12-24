@@ -171,7 +171,8 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.margins: root.kActivityArrowInset
                         name: "down"
-                        shown: root.session !== null && root.session.downloading
+                        color: root.session !== null && root.session.downloading ? Theme.green : Theme.searching
+                        shown: root.session !== null && (root.session.downloading || root.session.searching)
                     }
                 }
                 IconButton {

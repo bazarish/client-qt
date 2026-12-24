@@ -19,6 +19,8 @@ constexpr std::chrono::milliseconds kWaitStep{200};
 constexpr std::chrono::minutes kGiveUpAfter{5};
 // A read this far past what is in jumps ahead of an in-order fetch, as to an index at the end: it ends there.
 constexpr qint64 kStreamAheadBytes = 1024 * 1024;
+// Tags and the last Ogg page sit this close to the end; a reader looks them up there before it plays.
+constexpr qint64 kTailBytes = 128 * 1024;
 
 std::filesystem::path partOf(const std::filesystem::path& file)
 {
@@ -81,6 +83,20 @@ qint64 MediaSource::bytesAvailable() const
     return std::max<qint64>(0, have() - pos()) + QIODevice::bytesAvailable();
 }
 
+bool MediaSource::endsAt(const qint64 at, const qint64 ready) const
+{
+    if (at >= size_ || at >= ready + kStreamAheadBytes) {
+        return true;
+    }
+    return at >= ready && at >= size_ - kTailBytes && at - readTo_ > kTailBytes;
+}
+
+// Qt's FFmpeg reader learns of an end only here: a read that gives 0 is asked again without a pause.
+bool MediaSource::atEnd() const
+{
+    return endsAt(pos(), have());
+}
+
 void MediaSource::abandon()
 {
     abandoned_ = true;
@@ -112,7 +128,12 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
         }
         headChecked_ = true;
     }
-    return fetch(pos(), data, maxSize);
+    const qint64 at = pos();
+    const qint64 got = fetch(at, data, maxSize);
+    if (got > 0) {
+        readTo_ = at + got;
+    }
+    return got;
 }
 
 qint64 MediaSource::fetch(const qint64 at, char* data, const qint64 maxSize)
@@ -131,7 +152,7 @@ qint64 MediaSource::fetch(const qint64 at, char* data, const qint64 maxSize)
     std::error_code failed;
     const auto giveUp = std::chrono::steady_clock::now() + kGiveUpAfter;
     qint64 ready = have();
-    if (at >= ready + kStreamAheadBytes) {
+    if (endsAt(at, ready)) {
         return 0;
     }
     while (ready <= at) {

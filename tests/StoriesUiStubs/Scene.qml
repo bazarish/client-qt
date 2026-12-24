@@ -100,6 +100,7 @@ ApplicationWindow {
         property bool reachable: true
         property bool uploading: false
         property bool downloading: false
+        property bool searching: false
         property real syncProgress: 0
         function contactKind(fp) { return "user" }
         function peerOnline(fp) { return false }

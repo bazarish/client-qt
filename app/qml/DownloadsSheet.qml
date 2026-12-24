@@ -188,7 +188,7 @@ WindowPopup {
                     y: parent.height
                     ContextMenuItem {
                         text: qsTr("Magnet link...")
-                        onTriggered: { magnetRow.visible = true; magnetField.forceActiveFocus() }
+                        onTriggered: { magnetRow.visible = true; magnetField.inputField.forceActiveFocus() }
                     }
                     ContextMenuItem { text: qsTr("Torrent file..."); onTriggered: torrentDialog.open() }
                     ContextMenuItem { text: qsTr("Seed a file..."); onTriggered: seedKind.ask(false) }
@@ -250,6 +250,7 @@ WindowPopup {
                 }
                 MenuButton {
                     id: addMagnet
+                    Layout.alignment: Qt.AlignBottom
                     text: qsTr("Add")
                     enabled: magnetField.text.trim().startsWith("magnet:")
                     onClicked: {

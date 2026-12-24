@@ -3074,21 +3074,29 @@ void SessionWorker::emitDownloads()
     QVariantList rows;
     bool uploading = false;
     bool downloading = false;
+    bool searching = false;
     QStringList ids;
     if (session_) {
         for (const bazarish::client::TorrentItem& item : session_->downloads()) {
             ids.append(QString::fromStdString(item.id));
             uploading = uploading || item.state.uploadRate > 0;
-            downloading = downloading || item.state.downloadRate > 0;
+            const bool fetching = !item.preparing && !item.checking
+                && (item.state.phase == bazarish::i2p::TorrentPhase::eFetchingInfo
+                    || item.state.phase == bazarish::i2p::TorrentPhase::eDownloading);
+            const bool flowing = item.state.phase == bazarish::i2p::TorrentPhase::eDownloading
+                && item.state.connections > 0;
+            downloading = downloading || (fetching && flowing);
+            searching = searching || (fetching && !flowing);
             if (watchingDownloads_) {
                 rows.append(downloadRow(item, QString::fromStdString(session_->contactDisplayName(item.peer))));
             }
         }
     }
-    if (uploading != uploading_ || downloading != downloading_) {
+    if (uploading != uploading_ || downloading != downloading_ || searching != searching_) {
         uploading_ = uploading;
         downloading_ = downloading;
-        emit transferActivity(uploading, downloading);
+        searching_ = searching;
+        emit transferActivity(uploading, downloading, searching);
     }
     if (ids != downloadIds_) {
         downloadIds_ = ids;
