@@ -14,6 +14,8 @@ ScrollColumn {
     property string errorText: ""
     property string doneText: ""
     property var pending: null
+    property var queued: null
+    property bool backgroundError: false
     property string chosenDeposit: ""
     property var askedQuote: ({})
     property real lastDepositCheckMs: 0
@@ -26,12 +28,13 @@ ScrollColumn {
     property string tokensGift: ""
     readonly property int kPollMs: 1000
     readonly property int kIdlePollMs: 5000
-    readonly property int kDepositCheckMs: 30000
+    readonly property int kDepositCheckMs: 120000
     readonly property int kMsPerSecond: 1000
     readonly property int kSecondsPerMinute: 60
     readonly property int kClockDigits: 2
     readonly property int kDateChars: 10
-    readonly property int kDepositsTab: 3
+    readonly property int kWalletTab: 3
+    readonly property var kBackgroundActions: ["refresh", "deposit.quote", "deposit.check"]
     readonly property string kDefaultDepositUsd: "10"
     readonly property string kTrocadorPayUrl: "https://trocador.app/anonpay/?ticker_to=xmr&network_to=Mainnet"
     readonly property string kTrocadorRef: "NkGyQ90sT4"
@@ -43,7 +46,9 @@ ScrollColumn {
         const chosen = root.deposits.find(deposit => deposit.id === root.chosenDeposit)
         return chosen !== undefined ? chosen : (root.deposits.length > 0 ? root.deposits[0] : null)
     }
-    readonly property bool busy: root.aliasState.busy !== "" || root.pending !== null
+    readonly property bool asking: root.aliasState.busy !== "" || root.pending !== null
+    readonly property bool busy: root.queued !== null
+        || (root.asking && !root.inBackground(root.pending !== null ? root.pending.action : root.aliasState.busy))
     readonly property bool depositsFull: root.wallet.maxDeposits !== undefined
         && root.deposits.length >= root.wallet.maxDeposits
 
@@ -60,9 +65,13 @@ ScrollColumn {
     function failed(problem) {
         root.errorText = problem
     }
+    function inBackground(action) {
+        return root.kBackgroundActions.includes(action)
+    }
     function show(data) {
         root.aliasState = data
         root.settle()
+        root.sendQueued()
     }
     function refresh() {
         root.client.call("GET", root.base + "/aliases", undefined, function(data) {
@@ -75,24 +84,56 @@ ScrollColumn {
         root.client.call("POST", root.base + "/aliases", {check: true}, root.show, root.failed)
     }
     function act(body, onDone) {
-        root.errorText = ""
-        root.doneText = ""
+        const action = body.action !== undefined ? body.action : "point"
+        if (!root.inBackground(action)) {
+            root.errorText = ""
+            root.doneText = ""
+            root.backgroundError = false
+        }
+        if (root.asking) {
+            root.queued = {body: body, onDone: onDone, label: root.runningText(body)}
+            return
+        }
+        const started = {action: action, onDone: onDone, accepted: false, label: root.runningText(body)}
+        root.pending = started
         root.client.call("POST", root.base + "/aliases", body, function(data) {
-            root.pending = {action: body.action !== undefined ? body.action : "point", onDone: onDone}
+            started.accepted = true
             root.show(data)
-        }, root.failed)
+        }, function(problem) {
+            root.pending = null
+            root.backgroundError = root.inBackground(action)
+            root.failed(problem)
+            root.sendQueued()
+        })
+    }
+    function sendQueued() {
+        if (root.queued === null || root.asking) {
+            return
+        }
+        const next = root.queued
+        root.queued = null
+        root.act(next.body, next.onDone)
     }
     function settle() {
         const done = root.aliasState.done
-        if (root.pending === null || root.aliasState.busy !== "" || done === undefined
+        if (root.pending === null || !root.pending.accepted || root.aliasState.busy !== "" || done === undefined
                 || done.action !== root.pending.action) {
             return
         }
         const finished = root.pending
         root.pending = null
+        root.lastDepositCheckMs = Date.now()
+        const background = root.inBackground(finished.action)
         if (!done.ok) {
             if (finished.action !== "deposit.check") {
+                root.backgroundError = background
                 root.errorText = done.error
+            }
+            return
+        }
+        if (background) {
+            if (root.backgroundError) {
+                root.errorText = ""
             }
             return
         }
@@ -100,6 +141,24 @@ ScrollColumn {
         if (finished.onDone) {
             finished.onDone(done)
         }
+    }
+    function runningText(body) {
+        switch (body.action) {
+        case undefined: return (body.resolving ? qsTr("Pointing %1 here") : qsTr("Unpointing %1")).arg(body.alias)
+        case "deposit.open": return qsTr("Opening a deposit")
+        case "deposit.redeem": return qsTr("Taking the deposit into the wallet")
+        case "deposit.remove": return qsTr("Deleting the deposit")
+        case "buy": return qsTr("Buying %1").arg(body.subject)
+        case "renew": return qsTr("Renewing %1").arg(body.subject)
+        case "receive": return qsTr("Making a receiving code for %1").arg(body.subject)
+        case "offer": return qsTr("Giving %1 away").arg(body.subject)
+        case "accept": return qsTr("Taking %1").arg(body.subject)
+        case "tokens.give": return qsTr("Sending %1 USD").arg(body.usd)
+        case "tokens.take":
+        case "gift.return": return qsTr("Receiving into the wallet")
+        case "cell.make": return qsTr("Creating the wallet storage")
+        }
+        return ""
     }
     function doneSaid(done) {
         const usd = done.usd !== undefined ? done.usd : 0
@@ -124,7 +183,7 @@ ScrollColumn {
     function upkeep() {
         root.nowSecs = Math.floor(Date.now() / root.kMsPerSecond)
         const deposit = root.current
-        if (root.busy || tabs.currentIndex !== root.kDepositsTab || deposit === null || !deposit.known) {
+        if (root.asking || tabs.currentIndex !== root.kWalletTab || deposit === null || !deposit.known) {
             return
         }
         if (!root.quoted(deposit)) {
@@ -135,8 +194,7 @@ ScrollColumn {
             }
             return
         }
-        if (Date.now() - root.lastDepositCheckMs >= root.kDepositCheckMs) {
-            root.lastDepositCheckMs = Date.now()
+        if (deposit.takeable === 0 && Date.now() - root.lastDepositCheckMs >= root.kDepositCheckMs) {
             root.act({action: "deposit.check", subject: deposit.id})
         }
     }
@@ -177,7 +235,7 @@ ScrollColumn {
     }
 
     Timer {
-        interval: root.busy || root.aliasState.checking === true ? root.kPollMs : root.kIdlePollMs
+        interval: root.asking || root.aliasState.checking === true ? root.kPollMs : root.kIdlePollMs
         repeat: true
         running: root.client !== null
         onTriggered: root.refresh()
@@ -196,20 +254,34 @@ ScrollColumn {
     ReachingRow {
         visible: root.wallet.balanceUsd === undefined && root.errorText.length === 0
     }
-    Label {
+    RowLayout {
         Layout.fillWidth: true
         visible: root.wallet.balanceUsd !== undefined
-        text: visible ? qsTr("Wallet: %1 USD").arg(root.wallet.balanceUsd) : ""
-        color: Theme.text
-        font.pixelSize: Theme.fontLarge
+        spacing: 8
+        Label {
+            text: root.wallet.balanceUsd !== undefined ? qsTr("Balance: %1 USD").arg(root.wallet.balanceUsd) : ""
+            color: Theme.text
+            font.pixelSize: Theme.fontLarge
+        }
+        BeamSpinner {
+            Layout.preferredWidth: Theme.iconInline
+            Layout.preferredHeight: Theme.iconInline
+            beam: 2
+            color: Theme.textDim
+            visible: root.asking || root.queued !== null
+            running: visible
+        }
+        Label {
+            Layout.fillWidth: true
+            text: root.queued !== null ? root.queued.label : (root.pending !== null ? root.pending.label : "")
+            color: Theme.textDim
+            font.pixelSize: Theme.fontSmall
+            elide: Text.ElideRight
+        }
     }
     BotHint {
         visible: root.aliasState.renewalShort === true
         text: qsTr("The wallet does not cover the next renewal")
-    }
-    ReachingRow {
-        visible: root.busy
-        text: qsTr("Asking the alias registry...")
     }
     BotHint {
         visible: !root.busy && root.doneText.length > 0
@@ -228,7 +300,7 @@ ScrollColumn {
         visible: false
     }
     Repeater {
-        model: [qsTr("My aliases"), qsTr("Buy an alias"), qsTr("Receive an alias"), qsTr("Deposits"),
+        model: [qsTr("My aliases"), qsTr("Buy an alias"), qsTr("Receive an alias"), qsTr("Wallet"),
             qsTr("Send from the wallet")]
         delegate: MenuButton {
             required property int index
@@ -410,7 +482,7 @@ ScrollColumn {
 
     ColumnLayout {
         id: depositPane
-        visible: tabs.currentIndex === root.kDepositsTab
+        visible: tabs.currentIndex === root.kWalletTab
         Layout.fillWidth: true
         spacing: 8
         readonly property var deposit: root.current

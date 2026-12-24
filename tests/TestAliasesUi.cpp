@@ -1,6 +1,7 @@
 // Bazarish project (c) 2026
 #include "TestUtil.hpp"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -25,6 +26,7 @@ constexpr int kDeposits = 300;
 constexpr int kDepositAddressRepeats = 80;
 constexpr int kMostRowsMade = 60;
 constexpr qreal kPixelSlack = 0.5;
+constexpr int kQuoteSeconds = 3600;
 
 QList<QQuickItem*> descendants(QQuickItem* root)
 {
@@ -137,6 +139,109 @@ void toEnd(QQuickItem* list)
     QTest::qWait(kSettleMs);
 }
 
+QRectF sceneRect(QQuickItem* item)
+{
+    return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+}
+
+void checkBotAliases(QQmlApplicationEngine& engine)
+{
+    engine.loadFromModule("Bazarish", "BotAliasesHost");
+    CHECK(engine.rootObjects().size() == 2);
+    auto* const window = qobject_cast<QQuickWindow*>(engine.rootObjects().last());
+    CHECK(window != nullptr);
+    CHECK(QTest::qWaitForWindowExposed(window));
+    auto* const pane = window->findChild<QQuickItem*>(QStringLiteral("botAliases"));
+    CHECK(pane != nullptr);
+    const auto sent = [window]() { return window->property("sent").toStringList(); };
+    const auto finish = [window](const bool ok, const QString& error) {
+        CHECK(QMetaObject::invokeMethod(window, "finish", Q_ARG(QVariant, ok), Q_ARG(QVariant, error)));
+        QTest::qWait(kSettleMs);
+    };
+    QTest::qWait(kSettleMs);
+    CHECK(sent() == QStringList{QStringLiteral("refresh")});
+    QQuickItem* const spinner = [pane]() {
+        QQuickItem* const label = itemWith(pane, "text", QStringLiteral("Balance: 20 USD"));
+        for (QQuickItem* const item : label->parentItem()->childItems()) {
+            if (item->property("beam").isValid()) {
+                return item;
+            }
+        }
+        CHECK(false);
+        return label;
+    }();
+    CHECK(spinner->isVisible());
+    CHECK(!showsText(pane, QStringLiteral("Asking the alias registry...")));
+    QQuickItem* const walletButton = itemWith(pane, "text", QStringLiteral("Wallet"));
+    shoot(window, QStringLiteral("20-bot-aliases"));
+
+    CHECK(QMetaObject::invokeMethod(walletButton, "clicked"));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const open = itemWith(pane, "text", QStringLiteral("New deposit address"));
+    const qreal openTop = sceneRect(open).top();
+    CHECK(open->isVisible() && open->isEnabled());
+    shoot(window, QStringLiteral("21-bot-wallet-asking"));
+    CHECK(QMetaObject::invokeMethod(open, "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(sent().size() == 1);
+    CHECK(!open->isEnabled());
+    CHECK(showsText(pane, QStringLiteral("Opening a deposit")));
+
+    finish(true, QString());
+    CHECK((sent() == QStringList{QStringLiteral("refresh"), QStringLiteral("deposit.open")}));
+    CHECK(!open->isEnabled());
+    CHECK(spinner->isVisible());
+    CHECK(std::abs(sceneRect(open).top() - openTop) < kPixelSlack);
+
+    finish(true, QString());
+    CHECK(sent().last() == QStringLiteral("deposit.quote"));
+    CHECK(showsText(pane, QStringLiteral("Opened")));
+    CHECK(open->isEnabled());
+
+    finish(false, QStringLiteral("no rate"));
+    CHECK(!spinner->isVisible());
+    CHECK(showsText(pane, QStringLiteral("no rate")));
+    CHECK(open->isEnabled());
+
+    CHECK(window->setProperty("quoteUntil", static_cast<int>(QDateTime::currentSecsSinceEpoch() + kQuoteSeconds)));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(sent().last() == QStringLiteral("deposit.quote"));
+    CHECK(pane->setProperty("lastDepositCheckMs", 0));
+    CHECK(window->setProperty("takeable", 5));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(sent().last() == QStringLiteral("deposit.quote"));
+    CHECK(window->setProperty("takeable", 0));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(sent().last() == QStringLiteral("deposit.check"));
+    CHECK(window->setProperty("takeable", 5));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(open->isEnabled());
+    QQuickItem* const take = itemWith(pane, "text", QStringLiteral("Take 5 USD into the wallet"));
+    CHECK(take->isVisible() && take->isEnabled());
+    const qreal checkingTop = sceneRect(open).top();
+    finish(false, QStringLiteral("silent"));
+    CHECK(!showsText(pane, QStringLiteral("silent")));
+    CHECK(std::abs(sceneRect(open).top() - checkingTop) < kPixelSlack);
+    CHECK(QMetaObject::invokeMethod(take, "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(sent().last() == QStringLiteral("deposit.redeem"));
+    CHECK(!take->isEnabled());
+    CHECK(showsText(pane, QStringLiteral("Taking the deposit into the wallet")));
+    shoot(window, QStringLiteral("22-bot-wallet-taking"));
+    finish(false, QStringLiteral("refused"));
+    CHECK(showsText(pane, QStringLiteral("refused")));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(sent().last() == QStringLiteral("deposit.redeem"));
+    CHECK(showsText(pane, QStringLiteral("refused")));
+    CHECK(take->isEnabled());
+    window->close();
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
@@ -151,7 +256,7 @@ try {
     CHECK(QDir().mkpath(module));
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
-    QStringList reals{QStringLiteral("Theme.qml")};
+    QStringList reals{QStringLiteral("Theme.qml"), QStringLiteral("BotAliasesPane.qml")};
     for (const QString& name : QDir(qmlDir).entryList({QStringLiteral("Alias*.qml")})) {
         reals << name;
     }
@@ -568,6 +673,7 @@ try {
         }
     }
     QTest::qWait(kSettleMs);
+    checkBotAliases(engine);
     std::fprintf(stderr, "TestAliasesUi passed\n");
     return 0;
 } catch (...) {
