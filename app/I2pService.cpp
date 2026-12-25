@@ -275,6 +275,7 @@ void I2pService::noteChoiceInForce()
     if (state_.restartNeeded) {
         client::retireI2pRouter();
     }
+    emit transportChosen();
     announce();
 }
 

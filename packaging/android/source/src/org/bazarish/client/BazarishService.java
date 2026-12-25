@@ -6,7 +6,6 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
-import android.os.PowerManager;
 import android.os.ResultReceiver;
 
 import java.lang.ref.WeakReference;
@@ -22,15 +21,11 @@ public class BazarishService extends QtServiceBase {
     static volatile boolean talking = false;
     static WeakReference<BazarishService> running = new WeakReference<>(null);
 
-    private PowerManager.WakeLock awake;
-
     @Override
     public void onCreate() {
         Shade.app = getApplicationContext();
-        // Tunnels expire in minutes; a sleeping CPU lets them lapse and no mail can arrive.
-        awake = getSystemService(PowerManager.class)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bazarish:running");
-        awake.acquire();
+        Slumber.prepare(this);
+        Slumber.stayAwake(true);
         // Android gives a started service seconds to come to the foreground; loading Qt takes longer.
         Shade.presenceChannel(this, getApplicationInfo().loadLabel(getPackageManager()).toString());
         running = new WeakReference<>(this);
@@ -40,7 +35,7 @@ public class BazarishService extends QtServiceBase {
 
     @Override
     public void onDestroy() {
-        awake.release();
+        Slumber.stayAwake(false);
         super.onDestroy();
     }
 

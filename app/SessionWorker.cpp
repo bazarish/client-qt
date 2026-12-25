@@ -1288,6 +1288,14 @@ void SessionWorker::emitDeviceState()
     emit deviceState(deviceId, primary, own, card, reserveUntil, reserveLow, revoked);
 }
 
+void SessionWorker::deviceWoke()
+{
+    if (dayTimer_ != nullptr && dayTimer_->isActive()) {
+        emitDeviceState();
+        armDayTimer();
+    }
+}
+
 void SessionWorker::armDayTimer()
 {
     if (dayTimer_ == nullptr) {

@@ -244,10 +244,17 @@ void CoreAccount::sendMedia(const QString& peer, const QString& path, const QStr
     withPoster(m, path, [this, id = m.id](const QByteArray&) { convertMedia(id); });
 }
 
+bool CoreAccount::working() const
+{
+    return log_.working()
+        || findChild<const VideoConversion*>(QString(), Qt::FindDirectChildrenOnly) != nullptr;
+}
+
 void CoreAccount::convertMedia(const qint64 id)
 {
     const StoredMessage m = store_.messageById(id);
     auto* const conversion = new VideoConversion(m.attSrcPath, m.attName, {}, this);
+    connect(conversion, &QObject::destroyed, this, &CoreAccount::workMoved);
     connect(conversion, &VideoConversion::converting, this, [this, peer = m.peer, e2eId = m.e2eId, id] {
         emit events_.transferStage(peer, e2eId, tr("Converting..."));
         log_.update(sendOpId(id), tr("Converting..."));

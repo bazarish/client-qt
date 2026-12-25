@@ -4,11 +4,16 @@
 #include <QDateTime>
 #include <QTimer>
 
+#include <algorithm>
+#include <array>
+
 namespace bazarish::app {
 
 namespace {
 constexpr int kDoneRowKeptMs = 3500;
 constexpr int kFailedRowKeptMs = 6000;
+constexpr std::array<QLatin1StringView, 3> kOwnWork{
+    QLatin1StringView("account"), QLatin1StringView("command"), QLatin1StringView("convert")};
 }  // namespace
 
 int OperationLog::indexOf(const QString& id) const
@@ -19,6 +24,14 @@ int OperationLog::indexOf(const QString& id) const
         }
     }
     return -1;
+}
+
+bool OperationLog::working() const
+{
+    return std::any_of(rows_.begin(), rows_.end(), [](const OperationRow& row) {
+        return row.state == eOpRunning
+            && std::find(kOwnWork.begin(), kOwnWork.end(), row.kind) != kOwnWork.end();
+    });
 }
 
 void OperationLog::begin(const QString& id, const QString& kind, const QString& title,

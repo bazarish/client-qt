@@ -55,6 +55,31 @@ core said it was quitting, which only the restart after a backend change asks
 for. Otherwise only the system stops the core. Its line in the shade carries no
 buttons; swiped away, it stays hidden until the core starts again.
 
+### When the processor sleeps
+
+The core lets the processor sleep unless one of these holds:
+
+- the router runs inside the app or is reached over SAM, and there is a network:
+  tunnels last minutes and are kept up from here;
+- a call is ringing or under way;
+- the device does work of its own: a queued command, an account being saved,
+  restored or re-encrypted, a video being converted.
+
+Behind a gateway the tunnels stand on the gateway, so only its socket has to
+live. A packet from the gateway wakes the device, and each record sent or
+received keeps it awake 5 s longer. An alarm wakes it for the probe due after
+silence, every 120 to 240 s in the background
+(`bazarish-server/gateway/PROTOCOL.md`, Keepalive),
+and for the wait after an unanswered probe. While the gateway cannot be reached,
+the pause between attempts grows to 120 s in the background and to 15 s in front.
+With no network the link asks for no alarm: the network's return wakes the device.
+
+Waits that must not stretch while the processor sleeps are measured by a clock
+that counts the sleep: the probe, the attempts to reach the gateway, the pauses
+of the mail wait, the outbox's retries and the app lock. The rest of the timers
+are looked at again at each alarm, when the screen goes on and when a network
+appears.
+
 An incoming call opens the window over the lock screen at once, before the window
 has heard of the call; the call screen follows as soon as the window has been
 told.

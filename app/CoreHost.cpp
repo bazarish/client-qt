@@ -163,6 +163,10 @@ CoreHost::CoreHost(QObject* const parent)
     connect(&i2p_, &I2pService::tunnelsNeedRebuild, this, &CoreHost::rebuildI2pLinks);
     connect(&log_, &OperationLog::changed, &events_, &AppEvents::opChanged);
     connect(&log_, &OperationLog::removed, &events_, &AppEvents::opRemoved);
+    connect(&log_, &OperationLog::changed, this, &CoreHost::followWork);
+    connect(&log_, &OperationLog::removed, this, &CoreHost::followWork);
+    connect(this, &CoreHost::callLiveChanged, this, &CoreHost::followWork);
+    connect(&i2p_, &I2pService::transportChosen, this, &CoreHost::followWork);
 
     connect(&commands_, &AppCommands::openAccount, this, &CoreHost::openAccount);
     connect(&commands_, &AppCommands::switchTo, this, &CoreHost::switchTo);
@@ -295,6 +299,8 @@ void CoreHost::armAutoLock()
     const int seconds = AppSettings::instance().uiAutoLockSeconds();
     if (!windowActive_ && uiLock_.enabled() && !uiLock_.locked() && seconds > 0) {
         autoLock_.start(std::chrono::seconds(seconds));
+        autoLockAt_ = device::SleepProofClock::now() + std::chrono::seconds(seconds);
+        device::wakeBy(autoLockAt_);
         bazarish::log::info("app lock: the window is inactive, locking in {} s", seconds);
     } else if (wasArmed) {
         bazarish::log::info("app lock: the window is active again, no lock");
@@ -459,13 +465,16 @@ void CoreHost::markChatRead(const QString& accountId, const QString& peer)
 void CoreHost::networkChanged()
 {
     bazarish::log::info("a network became the default: reconnecting at once");
+    deviceWoke();
     bazarish::i2p::networkChanged();
+    followWork();
 }
 
 void CoreHost::networkLost()
 {
     bazarish::log::info("the network is gone");
     bazarish::i2p::networkLost();
+    followWork();
 }
 
 void CoreHost::screenChanged(const bool on)
@@ -475,7 +484,38 @@ void CoreHost::screenChanged(const bool on)
         return;
     }
     screenOn_ = on;
+    if (on) {
+        deviceWoke();
+    }
     tellPresence();
+}
+
+void CoreHost::deviceWoke()
+{
+    device::woke();
+    if (autoLock_.isActive()) {
+        const auto left = std::chrono::ceil<std::chrono::milliseconds>(
+            autoLockAt_ - device::SleepProofClock::now());
+        autoLock_.start(std::max(left, std::chrono::milliseconds::zero()));
+        device::wakeBy(autoLockAt_);
+    }
+    for (CoreAccount* const account : sessions_) {
+        account->deviceWoke();
+    }
+}
+
+bool CoreHost::needsAwake() const
+{
+    const bool tunnelsHere = !client::usingGatewayTransport() && !i2p::networkDown();
+    return tunnelsHere || callLive_ || log_.working()
+        || std::any_of(sessions_.begin(), sessions_.end(),
+            [](const CoreAccount* const account) { return account->working(); });
+}
+
+void CoreHost::followWork()
+{
+    device::stirred();
+    emit awakeNeedChanged();
 }
 
 void CoreHost::start()
@@ -951,6 +991,7 @@ void CoreHost::openSession(const QString& id, const QString& passphrase, const b
         emit chatAllRead(account->accountId(), peer);
     });
     connect(account, &CoreAccount::callChanged, this, &CoreHost::updateRinging);
+    connect(account, &CoreAccount::workMoved, this, &CoreHost::followWork);
     connect(account, &CoreAccount::changed, this, &CoreHost::refreshAccounts);
 
     QString file;
@@ -989,6 +1030,7 @@ void CoreHost::removeSession(CoreAccount* const account)
 {
     const QString id = account->accountId();
     sessions_.removeAll(account);
+    followWork();
     if (activeId_ == id) {
         setActive(sessions_.isEmpty() ? QString() : sessions_.first()->accountId());
     }

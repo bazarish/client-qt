@@ -23,6 +23,7 @@ public:
 
 signals:
     void tunnelsNeedRebuild();
+    void transportChosen();
 
 private:
     void setPrivacyLevel(int level);

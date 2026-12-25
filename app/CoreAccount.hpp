@@ -85,12 +85,15 @@ public:
     void setPresenceAway(bool away);
     void leavePresenceNow();
     void transportChanged();
+    void deviceWoke();
+    bool working() const;
     void replayOperations();
     void beginShutdown();
 
 signals:
     void changed();
     void callChanged();
+    void workMoved();
     void messageNotification(const QString& peer, const QString& fromName, const QString& preview);
     void backlogNotification(const QString& peer, const QString& fromName, int messages, int reactions,
         const QString& preview);

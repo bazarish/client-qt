@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QString>
 
+#include <optional>
+
 namespace bazarish::app {
 
 class CoreHost;
@@ -35,11 +37,13 @@ private:
         const QString& body, bool reaction);
     void clearMessage(const QString& accountId, const QString& peer);
     void followRinging();
+    void followAwakeNeed();
 
     CoreHost& core_;
     QString line_;
     bool callShown_ = false;
     bool talking_ = false;
+    std::optional<bool> awakeNeeded_;
 };
 
 }  // namespace bazarish::app

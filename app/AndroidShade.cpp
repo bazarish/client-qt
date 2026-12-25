@@ -17,6 +17,7 @@
 
 #pragma push_macro("emit")
 #undef emit
+#include <bazarish/DeviceSleep.hpp>
 #include <bazarish/I2p.hpp>
 #include <bazarish/Log.hpp>
 #pragma pop_macro("emit")
@@ -26,6 +27,8 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <functional>
 #include <iterator>
@@ -54,8 +57,10 @@ QByteArray avatarPng(const QString& fingerprint, const QByteArray& stored)
 }
 
 const char* const kShade = "org/bazarish/client/Shade";
+const char* const kSlumber = "org/bazarish/client/Slumber";
 const char* const kLogTag = "bazarish";
 constexpr int kLogChunkBytes = 1024;
+constexpr std::chrono::seconds kStirAtMostEvery{1};
 
 std::atomic<CoreHost*> gCore{nullptr};
 // Held from reading gCore to posting to it, and while it is cleared.
@@ -102,6 +107,30 @@ void screenChanged(JNIEnv*, jclass, const jboolean on)
     inCoreThread([on](CoreHost& core) { core.screenChanged(on == JNI_TRUE); });
 }
 
+void deviceWoke(JNIEnv*, jclass)
+{
+    inCoreThread([](CoreHost& core) { core.deviceWoke(); });
+}
+
+void stirDevice()
+{
+    using Clock = device::SleepProofClock;
+    static std::atomic<Clock::rep> last{0};
+    const Clock::rep now = Clock::now().time_since_epoch().count();
+    Clock::rep before = last.load();
+    if (now - before < Clock::duration(kStirAtMostEvery).count()
+        || !last.compare_exchange_strong(before, now)) {
+        return;
+    }
+    QJniObject::callStaticMethod<void>(kSlumber, "stir", "()V");
+}
+
+void wakeDeviceAt(const device::SleepProofClock::time_point at)
+{
+    const auto elapsed = std::chrono::ceil<std::chrono::milliseconds>(at.time_since_epoch());
+    QJniObject::callStaticMethod<void>(kSlumber, "wakeAt", "(J)V", static_cast<jlong>(elapsed.count()));
+}
+
 void startedAlone(JNIEnv*, jclass)
 {
     inCoreThread([](CoreHost& core) { core.checkIdle(); });
@@ -126,11 +155,21 @@ AndroidShade::AndroidShade(CoreHost& core, Notifier& notifier, Translations& tra
     if (!env.registerNativeMethods(kShade, natives, static_cast<int>(std::size(natives)))) {
         throw std::runtime_error("the Android shade did not take its native methods");
     }
+    const JNINativeMethod slumber[] = {{"woke", "()V", reinterpret_cast<void*>(deviceWoke)}};
+    if (!env.registerNativeMethods(kSlumber, slumber, static_cast<int>(std::size(slumber)))) {
+        throw std::runtime_error("the Android alarm did not take its native method");
+    }
     {
         const std::lock_guard<std::mutex> lock(gCoreMutex);
         gCore.store(&core);
     }
     QJniObject::callStaticMethod<void>(kShade, "nativesRegistered", "()V");
+
+    device::setSleepHooks({stirDevice, wakeDeviceAt});
+    // Whatever began to wait before there were hooks asks for its alarm now.
+    core_.deviceWoke();
+    connect(&core_, &CoreHost::awakeNeedChanged, this, &AndroidShade::followAwakeNeed);
+    followAwakeNeed();
 
     line_ = presenceLine();
     show();
@@ -183,6 +222,17 @@ void AndroidShade::routeStderrToLogcat()
             }
         }
     }).detach();
+}
+
+void AndroidShade::followAwakeNeed()
+{
+    const bool needed = core_.needsAwake();
+    if (awakeNeeded_ == needed) {
+        return;
+    }
+    awakeNeeded_ = needed;
+    bazarish::log::info("android: the device {}", needed ? "stays awake" : "may sleep");
+    QJniObject::callStaticMethod<void>(kSlumber, "stayAwake", "(Z)V", static_cast<jboolean>(needed));
 }
 
 void AndroidShade::startRinging()

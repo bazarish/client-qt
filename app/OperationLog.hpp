@@ -24,6 +24,7 @@ public:
     void drop(const QString& id);
     bool has(const QString& id) const { return indexOf(id) >= 0; }
     QVector<OperationRow> rows() const { return rows_; }
+    bool working() const;
 
 signals:
     void changed(const OperationRow& row);

@@ -85,6 +85,7 @@ public slots:
     void sync();
     void setSyncEnabled(bool on);
     void rebuildI2pLinks();
+    void deviceWoke();
     void watchUnsent(const QVariantList& rows);
     void sendText(const QString& peer, const QString& text, qint64 localId,
         const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded = false,

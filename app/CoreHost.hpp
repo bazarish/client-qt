@@ -12,6 +12,7 @@
 #include "UiLock.hpp"
 #include "Wire.hpp"
 
+#include <bazarish/DeviceSleep.hpp>
 #include <bazarish/SecretBytes.hpp>
 
 #include <QHash>
@@ -73,6 +74,8 @@ public:
     void networkChanged();
     void networkLost();
     void screenChanged(bool on);
+    void deviceWoke();
+    bool needsAwake() const;
     static QString soundFolder();
 
 signals:
@@ -81,6 +84,7 @@ signals:
     void systemNotificationsChanged();
     void ringingChanged();
     void callLiveChanged();
+    void awakeNeedChanged();
     void speakerOnChanged();
     void windowActiveChanged();
     void callScreenShownChanged();
@@ -114,6 +118,7 @@ private:
     void setAccountOffline(const QString& id, bool offline);
     QString accountName(const CoreAccount* account) const;
     void updateRinging();
+    void followWork();
     void setSpeakerOn(bool on);
     void setWindowActive(bool active);
     void setWindowShown(bool shown);
@@ -190,6 +195,7 @@ private:
     UiLock uiLock_;
     IntruderNote intruder_;
     QTimer autoLock_;
+    device::SleepProofClock::time_point autoLockAt_;
     int closingSessions_ = 0;
     std::optional<bool> portableWanted_;
     bool exiting_ = false;

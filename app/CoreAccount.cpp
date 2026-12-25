@@ -645,6 +645,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&events_, &AccountEvents::chatsChanged, this, &CoreAccount::recountUnread);
     connect(&log_, &OperationLog::changed, &events_, &AccountEvents::opChanged);
     connect(&log_, &OperationLog::removed, &events_, &AccountEvents::opRemoved);
+    connect(&log_, &OperationLog::changed, this, &CoreAccount::workMoved);
+    connect(&log_, &OperationLog::removed, this, &CoreAccount::workMoved);
     connect(&commands_, &AccountCommands::sendText, this, &CoreAccount::sendText);
     connect(&commands_, &AccountCommands::sendStoryReply, this, &CoreAccount::sendStoryReply);
     connect(&commands_, &AccountCommands::sendFile, this, &CoreAccount::sendFile);
@@ -839,6 +841,15 @@ void CoreAccount::transportChanged()
         linkFailure_ = client::LinkFailure::eNone;
     }
     announcePresence();
+}
+
+void CoreAccount::deviceWoke()
+{
+    if (expiryTimer_.isActive()) {
+        expiryTimer_.stop();
+        armExpiry(expiryDueMs_);
+    }
+    QMetaObject::invokeMethod(worker_, &SessionWorker::deviceWoke, Qt::QueuedConnection);
 }
 
 int CoreAccount::attemptStatus() const

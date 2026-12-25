@@ -3,10 +3,13 @@
 
 #include "TestUtil.hpp"
 
+#include <bazarish/DeviceSleep.hpp>
 #include <bazarish/I2p.hpp>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -15,6 +18,20 @@
 
 using namespace bazarish;
 using namespace bazarish::client;
+
+namespace {
+
+std::atomic<std::int64_t> gSleptNs{0};
+
+}  // namespace
+
+// Stands in for the library's clock: the test moves it on as a sleep would.
+device::SleepProofClock::time_point device::SleepProofClock::now() noexcept
+{
+    return time_point(std::chrono::duration_cast<duration>(
+                          std::chrono::steady_clock::now().time_since_epoch())
+        + duration(gSleptNs.load()));
+}
 
 namespace {
 
@@ -33,6 +50,9 @@ constexpr ServerDownPauses kServerDown{std::chrono::milliseconds{100},
     std::chrono::milliseconds{250}, std::chrono::milliseconds{450}};
 constexpr std::chrono::milliseconds kPauseSlack{100};
 constexpr int kSteadyServerDownAsks = 2;
+constexpr std::chrono::milliseconds kSlept = std::chrono::hours{1};
+constexpr SilencePauses kSleptSilence{kSlept, kSlept, 3 * kSlept, kSlept};
+constexpr ServerDownPauses kSleptServerDown{kSlept, kSlept, kSlept};
 
 const FacadeLink kLink{"facade-link.b32.i2p", "facade.b32.i2p"};
 const FacadeLookups kNothingNewer{[]() { return FacadeLookup::eSame; }, kLink};
@@ -109,6 +129,36 @@ bool tookTheEvent(const Awaited& awaited, const MailWaitCause cause)
 
 int main()
 try {
+    {
+        MailWaitGate gate(kSleptSilence,
+            kSleptServerDown);
+        const auto sleptThrough = []() {
+            gSleptNs += std::chrono::nanoseconds(kSlept).count();
+            device::woke();
+        };
+        CHECK(tookTheEvent(serverDownAsk(gate, sleptThrough), MailWaitCause::eServerPauseOver));
+        CHECK(tookTheEvent(failedAsk(gate, sleptThrough, lookingUp([]() { return FacadeLookup::eNewer; })),
+            MailWaitCause::eNewerLeaseSet));
+    }
+
+    {
+        std::atomic<int> alarms{0};
+        device::setSleepHooks({[]() {}, [&alarms](device::SleepProofClock::time_point) { ++alarms; }});
+        MailWaitGate gate(kSleptSilence);
+        std::atomic<int> askedAgain{0};
+        CHECK(tookTheEvent(failedAsk(gate, [&]() {
+            device::wakeBy(device::SleepProofClock::now() + kPauseSlack);
+            std::this_thread::sleep_for(kPauseSlack);
+            const int before = alarms.load();
+            device::woke();
+            std::this_thread::sleep_for(kPauseSlack / 2);
+            askedAgain = alarms.load() - before;
+            gate.serverAnswered();
+        }), MailWaitCause::eServerAnswered));
+        CHECK(askedAgain.load() == 1);
+        device::setSleepHooks({[]() {}, [](device::SleepProofClock::time_point) {}});
+    }
+
     {
         MailWaitGate gate(kSilence);
         CHECK(tookTheEvent(failedAsk(gate, [&gate]() { gate.serverAnswered(); }),
