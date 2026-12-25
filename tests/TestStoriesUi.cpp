@@ -248,6 +248,26 @@ try {
     CHECK(chats->property("storiesOpen").toBool());
     std::printf("TestStoriesUi: the stories are open at the start\n");
     shoot(window, QStringLiteral("1-list"));
+    {
+        auto* const link = window->findChild<QQuickItem*>(QStringLiteral("globalSearch"));
+        auto* const chatPane = qobject_cast<QQuickItem*>(chats);
+        CHECK(link != nullptr && chatPane != nullptr);
+        CHECK(!link->isVisible());
+        QQuickItem* const search = findItemTyped(chatPane, "TextField");
+        click(window, search);
+        CHECK(search->hasActiveFocus());
+        CHECK(link->isVisible());
+        shoot(window, QStringLiteral("1a-search-focused"));
+        click(window, link);
+        CHECK(search->setProperty("text", QStringLiteral(" tea ")));
+        QTest::qWait(kSettleMs);
+        click(window, link);
+        CHECK(chats->property("globalSearches").toStringList() == (QStringList{QString(), QStringLiteral("tea")}));
+        CHECK(QMetaObject::invokeMethod(search, "clear"));
+        search->setFocus(false);
+        QTest::qWait(kSettleMs);
+        CHECK(!link->isVisible());
+    }
     QQuickItem* fold = nullptr;
     for (QQuickItem* const item : descendants(window->contentItem())) {
         if (item->objectName() == QStringLiteral("storyFold")) {

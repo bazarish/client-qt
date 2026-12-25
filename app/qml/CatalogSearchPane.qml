@@ -52,6 +52,10 @@ ColumnLayout {
             + groups.slice(groups.length - root.kHeadGroups).join(" ")
     }
 
+    function prefill(query) {
+        field.text = query
+    }
+
     function focusField() {
         if (!App.mobile) {
             field.forceActiveFocus()

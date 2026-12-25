@@ -111,6 +111,12 @@ ApplicationWindow {
         function pinChat(fp, pinned) {}
         function openAtFirstMention(fp) {}
     }
-    ChatList { objectName: "chats"; anchors.fill: parent; session: session }
+    ChatList {
+        objectName: "chats"
+        anchors.fill: parent
+        session: session
+        property var globalSearches: []
+        onGlobalSearchRequested: function(query) { globalSearches = globalSearches.concat([query]) }
+    }
     ImageViewer { session: session }
 }

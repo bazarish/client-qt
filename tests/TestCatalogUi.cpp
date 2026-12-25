@@ -86,7 +86,8 @@ try {
     CHECK(QDir().mkpath(module));
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
-    QStringList reals{QStringLiteral("Theme.qml"), QStringLiteral("CatalogSearchPane.qml")};
+    QStringList reals{QStringLiteral("Theme.qml"), QStringLiteral("CatalogSearchPane.qml"),
+        QStringLiteral("NewChatSheet.qml")};
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
         reals << QStringLiteral("components/") + name;
     }
@@ -108,7 +109,8 @@ try {
         }
         CHECK(QFile::copy(stubDir + '/' + name, module + '/' + name));
         const QString type = name.chopped(4);
-        qmldir += QStringLiteral("singleton ") + type + QStringLiteral(" 1.0 ") + name + '\n';
+        const bool singleton = type == QStringLiteral("App") || type == QStringLiteral("Tr");
+        qmldir += (singleton ? QStringLiteral("singleton ") : QString()) + type + QStringLiteral(" 1.0 ") + name + '\n';
     }
     QFile qmldirFile(module + QStringLiteral("/qmldir"));
     CHECK(qmldirFile.open(QIODevice::WriteOnly));
@@ -228,6 +230,42 @@ try {
             {});
         CHECK(window->grabWindow().save(shots + QStringLiteral("/catalog.png")));
     }
+
+    QObject* const sheet = window->findChild<QObject*>(QStringLiteral("newChat"));
+    CHECK(sheet != nullptr);
+    CHECK(QMetaObject::invokeMethod(sheet, "openSearch", Q_ARG(QVariant, QStringLiteral("tea"))));
+    CHECK(QTest::qWaitFor([sheet]() { return sheet->property("opened").toBool(); }));
+    QTest::qWait(kSettleMs);
+    auto* const content = sheet->property("contentItem").value<QQuickItem*>();
+    CHECK(content != nullptr);
+    const auto shownBack = [content]() {
+        const QList<QQuickItem*> items = descendants(content);
+        return std::any_of(items.begin(), items.end(), [](const QQuickItem* const item) {
+            return item->isVisible() && item->property("iconName").toString() == QStringLiteral("back");
+        });
+    };
+    CHECK(showsText(content, QStringLiteral("Search bots and groups")));
+    CHECK(showsText(content, QStringLiteral("tea")));
+    CHECK(!shownBack());
+    CHECK(window->activeFocusItem() != nullptr);
+    CHECK(window->activeFocusItem()->property("text").toString() == QStringLiteral("tea"));
+    shootPane(QStringLiteral("catalog-from-chats.png"));
+
+    QTest::keyClick(window, Qt::Key_Return);
+    answer(session, session->property("calls").toString(), {hit(QStringLiteral("Tea club"), {}, {})}, {});
+    CHECK(QMetaObject::invokeMethod(rowNamed(content, QStringLiteral("Tea club")), "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(content, QStringLiteral("New chat")));
+    CHECK(showsText(content, QString::fromLatin1(kInvite)));
+
+    CHECK(QMetaObject::invokeMethod(sheet, "close"));
+    CHECK(QTest::qWaitFor([sheet]() { return !sheet->property("visible").toBool(); }));
+    CHECK(QMetaObject::invokeMethod(sheet, "open"));
+    CHECK(QTest::qWaitFor([sheet]() { return sheet->property("opened").toBool(); }));
+    CHECK(showsText(content, QStringLiteral("New chat")));
+    CHECK(QMetaObject::invokeMethod(sheet, "close"));
+    CHECK(QTest::qWaitFor([sheet]() { return !sheet->property("visible").toBool(); }));
+    delete sheet;
     return 0;
 } catch (...) {
     return testutil::failed();

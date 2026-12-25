@@ -177,6 +177,7 @@ Item {
                         : Math.min(320, Math.round(panes.width * 0.38))
                     Layout.fillHeight: true
                     onNewChatRequested: newChat.open()
+                    onGlobalSearchRequested: function(query) { newChat.openSearch(query) }
                     onSettingsRequested: settings.open()
                     onAppSettingsRequested: appSettings.open()
                     onDownloadsRequested: downloads.open()

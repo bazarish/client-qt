@@ -8,6 +8,7 @@ WindowPopup {
     id: root
     property var session: null
     property bool showingSearch: false
+    property bool startsInSearch: false
     hugsContent: !root.showingSearch
 
     margins: Theme.spacing
@@ -36,13 +37,15 @@ WindowPopup {
     onAboutToShow: {
         intro.text = root.kGreeting
         if (!root.returning) {
-            root.showingSearch = false
+            root.showingSearch = root.startsInSearch
         }
     }
     onOpened: {
         targetText.text = root.prefillTarget
         errorText = ""
-        if (!App.mobile) {
+        if (root.showingSearch) {
+            searchPane.focusField()
+        } else if (!App.mobile) {
             targetText.forceActiveFocus()
         }
     }
@@ -50,6 +53,13 @@ WindowPopup {
         errorText = ""
         targetText.text = ""
         searchPane.reset()
+        root.startsInSearch = false
+    }
+
+    function openSearch(query) {
+        root.startsInSearch = true
+        searchPane.prefill(query)
+        root.open()
     }
 
     function openAlias(alias) {
@@ -108,7 +118,7 @@ WindowPopup {
 
         WindowHeader {
             title: root.showingSearch ? qsTr("Search bots and groups") : qsTr("New chat")
-            showBack: root.showingSearch
+            showBack: root.showingSearch && !root.startsInSearch
             onBackClicked: {
                 root.showingSearch = false
                 searchPane.reset()
@@ -133,6 +143,7 @@ WindowPopup {
             session: root.session
             onChosen: function(invite) {
                 root.showingSearch = false
+                root.startsInSearch = false
                 const known = root.session ? root.session.contactFor(invite) : ""
                 if (known.length > 0) {
                     root.close()

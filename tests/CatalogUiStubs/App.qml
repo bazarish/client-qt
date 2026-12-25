@@ -7,5 +7,6 @@ QtObject {
     property int keyboardInset: 0
     property bool windowFocused: true
     property string aliasSigil: "!"
+    property int maxGreetingBytes: 500
     function holdFeedback() {}
 }

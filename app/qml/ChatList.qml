@@ -10,6 +10,7 @@ Item {
     id: root
     property var session: null
     signal newChatRequested()
+    signal globalSearchRequested(string query)
     signal settingsRequested()
     signal appSettingsRequested()
     signal downloadsRequested()
@@ -18,6 +19,8 @@ Item {
 
     readonly property int kOnlineDot: Theme.presenceDot + 2 * kBadgeRing
     readonly property int kTypingBadge: 20
+    readonly property int kSearchMargin: 8
+    readonly property int kSearchPadding: 10
     readonly property int kSyncPadding: 6
     readonly property int kSyncSideMargin: 12
     readonly property int kSyncBarHeight: 4
@@ -259,11 +262,11 @@ Item {
         TextField {
             id: chatSearch
             Layout.fillWidth: true
-            Layout.margins: 8
+            Layout.margins: root.kSearchMargin
             placeholderText: qsTr("Search chats...")
             color: Theme.text
             placeholderTextColor: Theme.textDim
-            leftPadding: 10
+            leftPadding: root.kSearchPadding
             rightPadding: clearSearch.visible ? clearSearch.width : padding
             selectByMouse: true
             // A phone keyboard's word in progress is in displayText and not yet in text.
@@ -285,6 +288,22 @@ Item {
                 Accessible.name: qsTr("Clear")
                 onClicked: chatSearch.clear()
             }
+        }
+
+        Label {
+            objectName: "globalSearch"
+            visible: chatSearch.activeFocus || chatSearch.displayText.length > 0
+            Layout.maximumWidth: root.width - 2 * root.kSearchMargin
+            Layout.leftMargin: root.kSearchMargin
+            leftPadding: root.kSearchPadding
+            rightPadding: root.kSearchPadding
+            bottomPadding: root.kSearchPadding
+            text: qsTr("Switch to global search")
+            color: Theme.green
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.Wrap
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: root.globalSearchRequested(chatSearch.displayText.trim()) }
         }
 
         ListView {

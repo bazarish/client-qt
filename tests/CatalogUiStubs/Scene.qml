@@ -23,6 +23,10 @@ ApplicationWindow {
             calls += 1
             return String(calls)
         }
+        function typedAlias(typed) { return typed.startsWith("!") }
+        function aliasProblem(typed) { return "" }
+        function inviteProblem(typed) { return "" }
+        function contactFor(invite) { return "" }
     }
 
     CatalogSearchPane {
@@ -32,5 +36,10 @@ ApplicationWindow {
         session: session
         property string picked: ""
         onChosen: function(invite) { pane.picked = invite }
+    }
+
+    NewChatSheet {
+        objectName: "newChat"
+        session: session
     }
 }
