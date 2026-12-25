@@ -155,25 +155,22 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        spacing: 2
+        spacing: 8
+        leftMargin: Theme.contentInset
+        rightMargin: Theme.contentInset
+        bottomMargin: Theme.contentInset
         model: root.hits
         delegate: ItemDelegate {
             id: row
             required property var modelData
-            width: ListView.view.width
-            leftPadding: Theme.contentInset
-            rightPadding: Theme.contentInset
-            topPadding: 10
-            bottomPadding: 10
+            width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
+            padding: 12
             focusPolicy: Theme.pressFocus
             Accessible.name: row.modelData.name
             onClicked: root.chosen(row.modelData.invite)
-            background: Rectangle {
-                radius: Theme.radius
-                color: row.down ? Theme.pressed : (row.hovered ? Theme.rowHover : "transparent")
-            }
+            background: BlockFrame { pressed: row.down; hovered: row.hovered }
             contentItem: ColumnLayout {
-                spacing: 4
+                spacing: 6
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
@@ -201,7 +198,7 @@ ColumnLayout {
                             implicitWidth: chipText.implicitWidth + 12
                             implicitHeight: chipText.implicitHeight + 4
                             radius: Theme.radiusSmall
-                            color: "transparent"
+                            color: Theme.surfaceAlt
                             border.color: Theme.border
                             Label {
                                 id: chipText
