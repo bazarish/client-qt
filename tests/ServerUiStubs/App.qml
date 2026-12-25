@@ -11,6 +11,7 @@ QtObject {
     property var camera: null
     property bool clipboardOffersPaste: false
     property string aliasSigil: "!"
+    property int maxGreetingBytes: 100
     function holdFeedback() {}
     function holdSelection() {}
     function copyText(text) {}

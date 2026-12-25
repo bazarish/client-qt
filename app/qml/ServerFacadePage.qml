@@ -10,6 +10,9 @@ ScrollColumn {
     property var client: null
     property string name: ""
     property var settings: null
+    property bool fresh: false
+    property alias errorText: footer.errorText
+    property alias savedText: footer.savedText
     property string addressNote: ""
     readonly property string query: "service=" + encodeURIComponent(root.name)
     readonly property var logLevels: ["error", "warn", "info", "debug"]
@@ -18,10 +21,14 @@ ScrollColumn {
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
+    ready: root.settings !== null
+    settled: root.fresh
 
     function load() {
-        root.client.call("GET", "/api/service-settings?" + root.query, undefined, function(data) {
+        root.client.open(["/api/service-settings?" + root.query], function(got, fresh) {
+            const data = got[0]
             root.settings = data
+            root.fresh = fresh
             level.currentIndex = Math.max(0, root.logLevels.indexOf(data.logLevel || "info"))
             i2pLevel.currentIndex = Math.max(0, root.i2pLogLevels.indexOf(data.i2pLogLevel || "none"))
             privacy.currentIndex = Math.max(0, root.privacies.indexOf(data.i2pPrivacy || "max"))
@@ -31,7 +38,7 @@ ScrollColumn {
             direct.endpoint = data.directListen
             messaging.endpoint = data.messaging
             serverService.endpoint = data.serverService
-        }, function(problem) { footer.errorText = problem })
+        }, root.fresh)
     }
     function save() {
         const sockets = [listen, ops, messaging, serverService]
@@ -95,7 +102,8 @@ ScrollColumn {
         MenuButton {
             danger: true
             text: qsTr("New address")
-            enabled: root.settings !== null && !root.client.busy
+            working: root.client.doing("POST /api/facade/new-address?" + root.query)
+            enabled: working || !root.client.acting
             onClicked: root.newAddress()
         }
     }

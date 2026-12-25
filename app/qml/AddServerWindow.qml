@@ -117,6 +117,7 @@ WindowPopup {
 
         WindowHeader {
             title: qsTr("Add your own server")
+            busy: client.busy
             showBack: root.returnTo !== null
             onBackClicked: root.goBack()
             onCloseClicked: root.close()
@@ -158,24 +159,6 @@ WindowPopup {
                     font.pixelSize: Theme.fontSmall
                     wrapMode: Text.Wrap
                 }
-                RowLayout {
-                    visible: client.busy
-                    Layout.fillWidth: true
-                    spacing: 8
-                    BeamSpinner {
-                        Layout.preferredWidth: Theme.iconInline
-                        Layout.preferredHeight: Theme.iconInline
-                        beam: 2
-                        color: Theme.textDim
-                        running: client.busy
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: qsTr("Connecting...")
-                        color: Theme.textDim
-                        wrapMode: Text.Wrap
-                    }
-                }
                 CopyableError {
                     visible: root.errorText.length > 0
                     Layout.fillWidth: true
@@ -188,7 +171,8 @@ WindowPopup {
                     MenuButton {
                         primary: true
                         text: qsTr("Connect")
-                        enabled: root.linkReady && !client.busy
+                        working: client.busy
+                        enabled: root.linkReady
                         onClicked: root.join()
                     }
                 }

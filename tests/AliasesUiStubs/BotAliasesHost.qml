@@ -32,6 +32,9 @@ ApplicationWindow {
 
     QtObject {
         id: fakeClient
+        function listen(path, onDone, onFailed) {
+            onDone(host.state())
+        }
         function call(method, path, body, onDone, onFailed) {
             if (method === "POST") {
                 if (host.running.length > 0) {

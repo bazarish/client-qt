@@ -11,14 +11,15 @@ WindowPopup {
     property string host: ""
     property string name: ""
     property var system: null
-    property var admins: []
+    property var admins: null
     property string you: ""
-    property var accounts: []
-    property bool accountsKnown: false
-    property bool reached: false
+    property var accounts: null
+    readonly property bool reached: root.system !== null
+    readonly property var kTargets: ["/ui/system", "/ui/admins", "/ui/accounts"]
     property string errorText: ""
     property string pendingImport: ""
     readonly property int kRefreshMs: 30000
+    readonly property real kIdleOpacity: 0.4
     readonly property int kSecondsPerMinute: 60
     readonly property int kMsPerSecond: 1000
     readonly property var kinds: [
@@ -34,28 +35,16 @@ WindowPopup {
         if (!root.opened) {
             return
         }
-        client.call("GET", "/ui/system", undefined, function(data) {
-            root.system = data
-            root.reached = true
-            root.errorText = ""
-        }, function(problem) {
-            root.reached = false
-            root.failed(problem)
-        })
-        client.call("GET", "/ui/admins", undefined, function(data) {
-            root.admins = data.admins
-            root.you = data.you
-        }, root.failed)
-        root.refreshAccounts()
+        client.load(root.kTargets, root.show)
     }
-    function refreshAccounts() {
-        client.call("GET", "/ui/accounts", undefined, function(data) {
-            root.accounts = data
-            root.accountsKnown = true
-        }, root.failed)
+    function show(got) {
+        root.system = got[0]
+        root.admins = got[1].admins
+        root.you = got[1].you
+        root.accounts = got[2]
     }
     function ofKind(kind) {
-        return root.accounts.filter(function(account) { return account.kind === kind })
+        return root.accounts === null ? [] : root.accounts.filter(function(account) { return account.kind === kind })
     }
     function inviteAdmin() {
         client.call("POST", "/ui/admins/invites", {}, function(made) {
@@ -75,13 +64,13 @@ WindowPopup {
     function create(entry) {
         askText.ask(entry.create, qsTr("Name"), "", qsTr("Create"), function(name) {
             client.call("POST", "/ui/accounts", {action: "create", name: name, kind: entry.kind}, function(made) {
-                root.refreshAccounts()
-                root.openAccount(made.id)
+                root.openAccount(made.id, name)
             }, root.failed)
         })
     }
-    function openAccount(id) {
+    function openAccount(id, name) {
         accountWindow.accountId = id
+        accountWindow.accountName = name
         root.close()
         accountWindow.openFrom(root)
     }
@@ -96,8 +85,7 @@ WindowPopup {
         askText.ask(qsTr("Import an account"), qsTr("The backup's password"), "", qsTr("Import"), function(password) {
             client.call("POST", "/ui/accounts", {action: "import", bundle: bundle, bundlePassphrase: password},
                 function(made) {
-                    root.refreshAccounts()
-                    root.openAccount(made.id)
+                    root.openAccount(made.id, "")
                 }, root.failed)
         })
     }
@@ -107,26 +95,34 @@ WindowPopup {
             return
         }
         root.system = null
-        root.admins = []
-        root.accounts = []
-        root.accountsKnown = false
-        root.reached = false
+        root.admins = null
+        root.accounts = null
         root.errorText = ""
         client.forget()
+        client.open(root.kTargets, root.show)
     }
-    onOpened: root.refresh()
+    onOpened: if (root.returning) { root.refresh() }
 
     Timer {
         interval: root.kRefreshMs
         repeat: true
         running: root.opened
-        onTriggered: root.refresh()
+        onTriggered: if (!client.busy) { root.refresh() }
     }
 
     ServerClient {
         id: client
+        objectName: "client"
         session: root.session
         host: root.host
+    }
+
+    ServerNotice {
+        id: notice
+        window: root
+        session: root.session
+        client: client
+        owner: root
     }
 
     BotConfirm { id: confirm }
@@ -139,15 +135,17 @@ WindowPopup {
 
     BotHostSystemWindow {
         id: systemWindow
+        serverName: root.name
         session: root.session
         host: root.host
     }
 
     BotAccountWindow {
         id: accountWindow
+        objectName: "account"
+        serverName: root.name
         session: root.session
         host: root.host
-        onChanged: root.refreshAccounts()
     }
 
     FileDialog {
@@ -183,7 +181,7 @@ WindowPopup {
 
     component AccountRow: ItemDelegate {
         id: row
-        property var account: ({})
+        property var account: null
         padding: 12
         focusPolicy: Theme.pressFocus
         background: BlockFrame { pressed: row.down; hovered: row.hovered }
@@ -193,22 +191,28 @@ WindowPopup {
                 Layout.preferredWidth: Theme.presenceDot
                 Layout.preferredHeight: Theme.presenceDot
                 radius: Theme.presenceDot / 2
-                color: row.account.running ? Theme.success : Theme.textFaint
+                color: row.account !== null && row.account.running ? Theme.success : Theme.textFaint
             }
             Label {
                 Layout.fillWidth: true
-                text: row.account.name.length > 0 ? row.account.name : qsTr("unnamed account")
+                text: row.account === null ? " " : row.account.name.length > 0 ? row.account.name
+                    : qsTr("unnamed account")
                 color: Theme.text
                 elide: Text.ElideRight
+                Bone {
+                    visible: row.account === null
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
             Label {
-                visible: !row.account.enabled
+                visible: row.account !== null && !row.account.enabled
                 text: qsTr("off")
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
             }
         }
-        onClicked: root.openAccount(row.account.id)
+        enabled: row.account !== null
+        onClicked: root.openAccount(row.account.id, row.account.name)
     }
 
     contentItem: ColumnLayout {
@@ -216,6 +220,7 @@ WindowPopup {
 
         WindowHeader {
             title: root.name
+            busy: client.busy
             showBack: root.returnTo !== null
             onBackClicked: root.goBack()
             onCloseClicked: root.close()
@@ -223,6 +228,7 @@ WindowPopup {
                 iconName: "gear"
                 Accessible.name: qsTr("Server settings")
                 enabled: root.reached
+                opacity: enabled ? 1 : root.kIdleOpacity
                 onClicked: {
                     root.close()
                     systemWindow.openFrom(root)
@@ -241,44 +247,20 @@ WindowPopup {
             Layout.fillHeight: true
             inset: Theme.contentInset
             spacing: 8
-
-            RowLayout {
-                visible: client.busy && !root.reached && root.errorText.length === 0
-                Layout.fillWidth: true
-                spacing: 8
-                BeamSpinner {
-                    Layout.preferredWidth: Theme.iconInline
-                    Layout.preferredHeight: Theme.iconInline
-                    beam: 2
-                    color: Theme.textDim
-                    running: client.busy
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: qsTr("Reaching the server...")
-                    color: Theme.textDim
-                    wrapMode: Text.Wrap
-                }
-            }
-
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
+            coveredBelow: notice.covered
 
             ColumnLayout {
-                visible: root.system !== null
                 Layout.fillWidth: true
                 spacing: 6
                 BotFact {
+                    ready: root.reached
                     label: qsTr("Memory now / peak / on the server")
                     value: root.system ? App.humanBytes(root.system.memory.residentBytes) + " / "
                         + App.humanBytes(root.system.memory.peakBytes) + " / "
                         + App.humanBytes(root.system.memory.totalBytes) : ""
                 }
                 BotFact {
+                    ready: root.reached
                     label: qsTr("Disk used / free / on the server")
                     value: root.system ? App.humanBytes(root.system.disk.stateBytes) + " / "
                         + App.humanBytes(root.system.disk.freeBytes) + " / "
@@ -286,46 +268,55 @@ WindowPopup {
                 }
             }
 
-            BotSectionTitle {
-                visible: root.reached
-                text: qsTr("Admins")
-            }
+            BotSectionTitle { text: qsTr("Admins") }
             Repeater {
-                model: root.reached ? root.admins : []
+                model: root.admins !== null ? root.admins.length : 1
                 delegate: ListBlock {
-                    required property string modelData
+                    id: adminRow
+                    required property int index
+                    readonly property string admin: root.admins !== null && adminRow.index < root.admins.length
+                        ? root.admins[adminRow.index] : ""
+                    readonly property bool other: adminRow.admin.length > 0 && adminRow.admin !== root.you
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
                         MiddleElided {
                             Layout.fillWidth: true
-                            full: modelData === root.you ? qsTr("%1 (this account)").arg(modelData) : modelData
+                            full: adminRow.other || adminRow.admin.length === 0 ? adminRow.admin
+                                : qsTr("%1 (this account)").arg(adminRow.admin)
                             color: Theme.text
                             font.pixelSize: Theme.fontSmall
+                            Bone {
+                                visible: adminRow.admin.length === 0
+                                width: parent.width
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
                         }
                         IconButton {
-                            opacity: modelData !== root.you ? 1 : 0
-                            enabled: modelData !== root.you
+                            opacity: adminRow.other ? 1 : 0
+                            enabled: adminRow.other
                             iconName: "trash"
+                            working: client.doing("DELETE /ui/admins/" + encodeURIComponent(adminRow.admin))
                             Accessible.name: qsTr("Remove")
-                            onClicked: root.removeAdmin(modelData)
+                            onClicked: root.removeAdmin(adminRow.admin)
                         }
                     }
                 }
             }
             RowLayout {
-                visible: root.reached
                 Layout.fillWidth: true
                 Item { Layout.fillWidth: true }
                 MenuButton {
                     iconName: "link"
                     text: qsTr("Invite an admin")
+                    enabled: root.reached
+                    working: client.doing("POST /ui/admins/invites")
                     onClicked: root.inviteAdmin()
                 }
             }
 
             Repeater {
-                model: root.reached ? root.kinds : []
+                model: root.kinds
                 delegate: ColumnLayout {
                     id: section
                     required property var modelData
@@ -341,32 +332,35 @@ WindowPopup {
                         }
                         IconButton {
                             iconName: "plus"
+                            enabled: root.reached
+                            opacity: enabled ? 1 : root.kIdleOpacity
                             Accessible.name: section.modelData.create
                             onClicked: root.create(section.modelData)
                         }
                     }
                     BotHint {
-                        visible: root.accountsKnown && section.listed.length === 0
+                        visible: root.accounts !== null && section.listed.length === 0
                         text: section.modelData.none
                     }
                     Repeater {
-                        model: section.listed
+                        model: root.accounts !== null ? section.listed.length : 1
                         delegate: AccountRow {
-                            required property var modelData
+                            required property int index
                             Layout.fillWidth: true
-                            account: modelData
+                            account: index < section.listed.length ? section.listed[index] : null
                         }
                     }
                 }
             }
 
             RowLayout {
-                visible: root.reached
                 Layout.fillWidth: true
                 Layout.topMargin: 8
                 Item { Layout.fillWidth: true }
                 MenuButton {
                     text: qsTr("Import an account")
+                    enabled: root.reached
+                    working: client.doing("POST /ui/accounts import")
                     onClicked: importDialog.open()
                 }
             }

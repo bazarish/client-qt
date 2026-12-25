@@ -15,8 +15,11 @@ WindowPopup {
     property string logsQuery: ""
     property string errorText: ""
     property string savedText: ""
-    readonly property int kHealthPollMs: 5000
+    readonly property int kHealthPollMs: 15000
+    readonly property int kExpectedServices: 4
+    readonly property var kTargets: ["/api/panel", "/api/services"]
     readonly property int kQuarterTurn: 90
+    readonly property real kIdleOpacity: 0.5
     readonly property var kinds: root.panel ? root.panel.services.map(function(entry) { return entry.kind }) : []
     readonly property var sections: {
         const all = [
@@ -41,7 +44,7 @@ WindowPopup {
             {key: "logs", kind: "",
                 title: qsTr("Logs")}
         ]
-        return all.filter(function(entry) { return entry.kind.length === 0 || root.kinds.indexOf(entry.kind) >= 0 })
+        return all.filter(function(entry) { return entry.kind.length === 0 || root.panel === null || root.kinds.indexOf(entry.kind) >= 0 })
     }
     readonly property string sectionTitle: {
         const found = root.sections.find(function(entry) { return entry.key === root.section })
@@ -55,13 +58,11 @@ WindowPopup {
         if (!root.opened) {
             return
         }
-        client.call("GET", "/api/panel", undefined, function(data) {
-            root.panel = data
-            root.errorText = ""
-        }, root.failed)
-        if (root.section.length === 0) {
-            client.call("GET", "/api/services", undefined, function(data) { root.services = data.services }, root.failed)
-        }
+        client.load(root.kTargets, root.show)
+    }
+    function show(got) {
+        root.panel = got[0]
+        root.services = got[1].services
     }
     function leaveSection() {
         if (pane.item && pane.item.leaveItem && pane.item.leaveItem()) {
@@ -81,6 +82,9 @@ WindowPopup {
             given.query = root.logsQuery
         }
         root.logsQuery = ""
+        root.errorText = ""
+        root.savedText = ""
+        client.unanswered = ({})
         pane.setSource(pane.files[root.section], given)
     }
     function factsOf(service) {
@@ -124,9 +128,9 @@ WindowPopup {
         root.errorText = ""
         root.savedText = ""
         client.forget()
+        client.open(root.kTargets, root.show)
     }
-    onOpened: root.refresh()
-    hugsContent: root.section.length === 0
+    onOpened: if (root.returning) { root.refresh() }
     backStaysInside: root.section.length > 0
 
     Shortcut {
@@ -139,13 +143,29 @@ WindowPopup {
         interval: root.kHealthPollMs
         repeat: true
         running: root.opened && root.section.length === 0
-        onTriggered: root.refresh()
+        onTriggered: if (!client.busy) { root.refresh() }
     }
 
     ServerClient {
         id: client
+        place: [root.name, pane.item && typeof pane.item.selected === "string" ? pane.item.selected : ""]
         session: root.session
         host: root.host
+    }
+
+    ServerNotice {
+        id: notice
+        window: root
+        session: root.session
+        client: client
+        owner: root.section.length === 0 ? root : pane.item && pane.item.speaker ? pane.item.speaker : pane.item
+    }
+
+    Binding {
+        target: pane.item
+        property: "coveredBelow"
+        value: notice.covered
+        when: pane.item !== null && pane.item.coveredBelow !== undefined
     }
 
     BotConfirm { id: confirm }
@@ -198,6 +218,8 @@ WindowPopup {
 
         WindowHeader {
             title: root.section.length > 0 ? root.sectionTitle : root.name
+            busy: client.busy
+            crumbs: root.section.length > 0 ? client.crumbs : ""
             showBack: root.section.length > 0 || root.returnTo !== null
             onBackClicked: root.section.length > 0 ? root.leaveSection() : root.goBack()
             onCloseClicked: root.close()
@@ -216,37 +238,7 @@ WindowPopup {
             Layout.fillHeight: true
             inset: Theme.contentInset
             spacing: 8
-
-            RowLayout {
-                visible: root.panel === null && client.busy && root.errorText.length === 0
-                Layout.fillWidth: true
-                spacing: 8
-                BeamSpinner {
-                    Layout.preferredWidth: Theme.iconInline
-                    Layout.preferredHeight: Theme.iconInline
-                    beam: 2
-                    color: Theme.textDim
-                    running: client.busy
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: qsTr("Reaching the server...")
-                    color: Theme.textDim
-                    wrapMode: Text.Wrap
-                }
-            }
-
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
-            BotHint {
-                visible: root.savedText.length > 0
-                text: root.savedText
-                color: Theme.success
-            }
+            coveredBelow: notice.covered
 
             Label {
                 visible: root.services !== null && root.services.length === 0
@@ -257,9 +249,12 @@ WindowPopup {
             }
 
             Repeater {
-                model: root.services || []
+                model: root.services !== null ? root.services.length : root.kExpectedServices
                 delegate: ListBlock {
-                    required property var modelData
+                    id: serviceRow
+                    required property int index
+                    readonly property var service: root.services !== null && serviceRow.index < root.services.length
+                        ? root.services[serviceRow.index] : null
                     spacing: 2
                     RowLayout {
                         Layout.fillWidth: true
@@ -268,18 +263,25 @@ WindowPopup {
                             Layout.preferredWidth: Theme.spacing
                             Layout.preferredHeight: Theme.spacing
                             radius: width / 2
-                            color: modelData.up ? Theme.success : Theme.danger
+                            color: serviceRow.service === null ? Theme.pressed
+                                : serviceRow.service.up ? Theme.success : Theme.danger
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: modelData.name === modelData.kind ? modelData.name : modelData.name + " - " + modelData.kind
+                            text: serviceRow.service === null ? " "
+                                : serviceRow.service.name === serviceRow.service.kind ? serviceRow.service.name
+                                : serviceRow.service.name + " - " + serviceRow.service.kind
                             color: Theme.text
                             elide: Text.ElideRight
+                            Bone {
+                                visible: serviceRow.service === null
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
                         }
                     }
                     Label {
                         Layout.fillWidth: true
-                        text: root.factsOf(modelData)
+                        text: serviceRow.service !== null ? root.factsOf(serviceRow.service) : "\n"
                         color: Theme.textDim
                         font.pixelSize: Theme.fontSmall
                         wrapMode: Text.Wrap
@@ -288,17 +290,18 @@ WindowPopup {
             }
 
             Hairline {
-                visible: root.panel !== null
                 Layout.topMargin: 4
             }
 
             Repeater {
-                model: root.panel !== null ? root.sections : []
+                model: root.sections
                 delegate: ItemDelegate {
                     id: entryRow
                     required property var modelData
                     Layout.fillWidth: true
                     padding: 10
+                    enabled: root.panel !== null
+                    opacity: enabled ? 1 : root.kIdleOpacity
                     focusPolicy: Theme.pressFocus
                     background: Rectangle {
                         radius: Theme.radius

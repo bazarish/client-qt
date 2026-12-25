@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Bazarish
 
 ScrollView {
     id: root
@@ -9,9 +10,13 @@ ScrollView {
     property real inset: 0
     property real columnWidth: availableWidth - 2 * inset
     property bool centered: false
+    property bool ready: true
+    property bool settled: true
+    property bool listed: false
+    property real coveredBelow: 0
     contentWidth: availableWidth
     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-    contentHeight: column.height + 2 * inset
+    contentHeight: root.ready ? column.height + 2 * inset + root.coveredBelow : 0
     clip: true
 
     readonly property Item focusedItem: Window.activeFocusItem
@@ -39,8 +44,17 @@ ScrollView {
         }
     }
 
+    Loader {
+        active: !root.ready
+        x: column.x
+        y: root.inset
+        width: column.width
+        sourceComponent: Bones { listed: root.listed }
+    }
     ColumnLayout {
         id: column
+        opacity: root.ready ? 1 : 0
+        enabled: root.ready && root.settled
         spacing: root.spacing
         width: root.columnWidth
         x: (root.availableWidth - width) / 2

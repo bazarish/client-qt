@@ -16,6 +16,7 @@ Button {
     opacity: enabled ? 1 : kDisabledOpacity
     property string iconName: ""
     property real iconSize: Theme.iconInline
+    property bool working: false
     leftPadding: 14
     rightPadding: 14
     background: Rectangle {
@@ -41,5 +42,19 @@ Button {
             : (control.positive ? Theme.green : (control.danger ? Theme.danger : Theme.text))
         available: control.availableWidth
         iconSize: control.iconSize
+        working: control.working
+        opacity: control.working && control.iconName.length === 0 ? 0 : 1
+    }
+    BeamSpinner {
+        anchors.centerIn: parent
+        width: Theme.iconInline
+        height: Theme.iconInline
+        visible: control.working && control.iconName.length === 0
+        beam: 2
+        color: control.contentItem.color
+    }
+    MouseArea {
+        anchors.fill: parent
+        visible: control.working
     }
 }

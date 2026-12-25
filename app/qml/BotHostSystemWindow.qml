@@ -9,11 +9,14 @@ WindowPopup {
     id: root
     property var session: null
     property string host: ""
+    property string serverName: ""
     property var system: null
     property var settings: null
+    property bool fresh: false
     property string errorText: ""
     property string savedText: ""
     property string backupText: ""
+    property bool savingTransit: false
     readonly property int kPercent: 100
     readonly property var transports: [
         {key: "embedded", label: qsTr("Built-in router")},
@@ -29,23 +32,27 @@ WindowPopup {
         root.errorText = problem
     }
     function refresh() {
-        client.call("GET", "/ui/system", undefined, function(data) { root.system = data }, root.failed)
-        client.call("GET", "/ui/settings", undefined, function(data) {
-            root.settings = data
-            transport.currentIndex = data.transport === "sam" ? 1 : 0
-            samHost.text = data.samHost
-            samPort.text = String(data.samPort)
-            privacy.currentIndex = Math.max(0, root.privacies.findIndex(function(entry) {
-                return entry.key === data.privacy
-            }))
-            transit.checked = data.transit
-        }, root.failed)
+        client.open(["/ui/system", "/ui/settings"], root.show, root.fresh)
+    }
+    function show(got, fresh) {
+        const data = got[1]
+        root.system = got[0]
+        root.settings = data
+        root.fresh = fresh
+        transport.currentIndex = data.transport === "sam" ? 1 : 0
+        samHost.text = data.samHost
+        samPort.text = String(data.samPort)
+        privacy.currentIndex = Math.max(0, root.privacies.findIndex(function(entry) {
+            return entry.key === data.privacy
+        }))
+        transit.checked = data.transit
     }
     function connections(links) {
         const kinds = Object.keys(links)
         return kinds.length === 0 ? "0" : kinds.map(function(kind) { return kind + " " + links[kind] }).join(", ")
     }
     function saveTransport() {
+        root.savingTransit = false
         root.savedText = ""
         client.call("POST", "/ui/settings", {
             transport: root.transports[transport.currentIndex].key,
@@ -55,6 +62,7 @@ WindowPopup {
         }, function() { root.savedText = qsTr("Saved, applies after a restart") }, root.failed)
     }
     function saveTransit(on) {
+        root.savingTransit = true
         client.call("POST", "/ui/settings", {transit: on},
             function() { root.savedText = qsTr("Saved, applies after a restart") },
             function(problem) {
@@ -92,9 +100,10 @@ WindowPopup {
         root.errorText = ""
         root.savedText = ""
         root.backupText = ""
+        root.fresh = false
         client.forget()
+        root.refresh()
     }
-    onOpened: root.refresh()
 
     ServerClient {
         id: client
@@ -103,6 +112,14 @@ WindowPopup {
         onUploadProgress: function(call, sent, total) {
             root.backupText = qsTr("Uploading %1%").arg(Math.round(sent * root.kPercent / total))
         }
+    }
+
+    ServerNotice {
+        id: notice
+        window: root
+        session: root.session
+        client: client
+        owner: root
     }
 
     BotConfirm { id: confirm }
@@ -135,6 +152,8 @@ WindowPopup {
 
         WindowHeader {
             title: qsTr("Server settings")
+            crumbs: root.serverName
+            busy: client.busy
             showBack: root.returnTo !== null
             onBackClicked: root.goBack()
             onCloseClicked: root.close()
@@ -145,19 +164,11 @@ WindowPopup {
             Layout.fillHeight: true
             inset: Theme.contentInset
             spacing: 8
+            ready: root.settings !== null
+            settled: root.fresh
+            coveredBelow: notice.covered
 
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
-
-            ReachingRow {
-                visible: (root.system === null || root.settings === null) && root.errorText.length === 0
-            }
             ColumnLayout {
-                visible: root.system !== null && root.settings !== null
                 Layout.fillWidth: true
                 spacing: 8
 
@@ -210,6 +221,7 @@ WindowPopup {
                     }
                     Toggle {
                         id: transit
+                        working: root.savingTransit && client.doing("POST /ui/settings")
                         onToggled: root.saveTransit(transit.checked)
                     }
                 }
@@ -255,18 +267,13 @@ WindowPopup {
                     Layout.fillWidth: true
                     model: root.privacies.map(function(entry) { return entry.label })
                 }
-                BotHint {
-                    visible: root.savedText.length > 0
-                    text: root.savedText
-                    color: Theme.success
-                }
                 RowLayout {
                     Layout.fillWidth: true
                     Item { Layout.fillWidth: true }
                     MenuButton {
                         primary: true
                         text: qsTr("Save")
-                        enabled: root.settings !== null
+                        working: !root.savingTransit && client.doing("POST /ui/settings")
                         onClicked: root.saveTransport()
                     }
                 }
@@ -278,6 +285,7 @@ WindowPopup {
                     MenuButton {
                         danger: true
                         text: qsTr("Restart")
+                        working: client.doing("POST /ui/system/restart")
                         onClicked: root.restart()
                     }
                 }
@@ -293,13 +301,15 @@ WindowPopup {
                     Layout.fillWidth: true
                     MenuButton {
                         text: qsTr("Export")
-                        enabled: !client.busy
+                        working: client.doing("FILE /ui/system/backup")
+                        enabled: working || !client.acting
                         onClicked: backupDialog.open()
                     }
                     MenuButton {
                         danger: true
                         text: qsTr("Import")
-                        enabled: !client.busy
+                        working: client.doing("FILE /ui/system/restore")
+                        enabled: working || !client.acting
                         onClicked: restoreDialog.open()
                     }
                 }

@@ -10,6 +10,9 @@ ScrollColumn {
     property var client: null
     property var panel: null
     property var config: null
+    property bool fresh: false
+    property alias errorText: footer.errorText
+    property alias savedText: footer.savedText
     property string you: ""
     readonly property var serviceKinds: ["server-core", "server-service", "facade", "gateway"]
     readonly property int kNameMax: 96
@@ -18,11 +21,15 @@ ScrollColumn {
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
+    ready: root.config !== null
+    settled: root.fresh
 
     function load() {
-        root.client.call("GET", "/api/me", undefined, function(me) { root.you = me.you }, function() {})
-        root.client.call("GET", "/api/panel", undefined, function(data) {
+        root.client.open(["/api/panel", "/api/me"], function(got, fresh) {
+            const data = got[0]
+            root.you = got[1].you
             root.config = data
+            root.fresh = fresh
             admins.clear()
             data.admins.forEach(function(admin) { admins.append({fingerprint: admin}) })
             const consumer = data.consumer || {}
@@ -34,7 +41,7 @@ ScrollColumn {
                 services.append({name: service.name, kind: service.kind, url: service.url, pin: service.pin || ""})
             })
             listen.endpoint = data.listen
-        }, function(problem) { footer.errorText = problem })
+        }, root.fresh)
     }
     function invite() {
         root.client.call("POST", "/api/admin/invite", {}, function(data) {
@@ -200,7 +207,8 @@ ScrollColumn {
         MenuButton {
             iconName: "link"
             text: qsTr("Invite an administrator")
-            enabled: !root.client.busy
+            working: root.client.doing("POST /api/admin/invite")
+            enabled: working || !root.client.acting
             onClicked: root.invite()
         }
     }

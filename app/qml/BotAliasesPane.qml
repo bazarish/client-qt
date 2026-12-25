@@ -12,6 +12,7 @@ ScrollColumn {
     property var account: null
     property var aliasState: ({aliases: [], checking: false, busy: ""})
     property string errorText: ""
+    property bool known: false
     property string doneText: ""
     property var pending: null
     property var queued: null
@@ -54,6 +55,7 @@ ScrollColumn {
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.wallet.balanceUsd !== undefined || root.known
 
     function leaveItem() {
         if (tabs.currentIndex < 0) {
@@ -70,11 +72,12 @@ ScrollColumn {
     }
     function show(data) {
         root.aliasState = data
+        root.known = true
         root.settle()
         root.sendQueued()
     }
     function refresh() {
-        root.client.call("GET", root.base + "/aliases", undefined, function(data) {
+        root.client.listen(root.base + "/aliases", function(data) {
             root.show(data)
             root.upkeep()
         }, root.failed)
@@ -205,7 +208,8 @@ ScrollColumn {
         return new Date(seconds * root.kMsPerSecond).toISOString().slice(0, root.kDateChars)
     }
     function stateText(alias) {
-        const until = qsTr("until %1").arg(root.dateText(alias.notAfter))
+        const until = qsTr("%1 USD/year").arg(alias.priceUsd) + ", "
+            + qsTr("until %1").arg(root.dateText(alias.notAfter))
         if (!alias.resolving) {
             return until + ", " + qsTr("answers nobody")
         }
@@ -244,16 +248,6 @@ ScrollColumn {
     ShareLinkSheet { id: qrSheet }
     LinkWarningDialog { id: trocadorWarning }
 
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
-
-    ReachingRow {
-        visible: root.wallet.balanceUsd === undefined && root.errorText.length === 0
-    }
     RowLayout {
         Layout.fillWidth: true
         visible: root.wallet.balanceUsd !== undefined
@@ -396,8 +390,8 @@ ScrollColumn {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             MenuButton {
-                text: root.aliasState.checking ? qsTr("Asking...") : qsTr("Check aliases")
-                enabled: !root.aliasState.checking
+                text: qsTr("Check aliases")
+                working: root.aliasState.checking === true
                 onClicked: root.check()
             }
         }

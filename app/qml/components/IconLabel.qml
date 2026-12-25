@@ -11,6 +11,7 @@ Item {
     property int weight: Font.Normal
     property real available: width
     property real iconSize: Theme.iconInline
+    property bool working: false
     readonly property int kGap: 8
     readonly property int kMaxLines: 2
     readonly property bool worded: root.text.length > 0
@@ -28,8 +29,14 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.name.length > 0
             name: root.name
-            color: root.color
+            color: root.working ? "transparent" : root.color
             size: root.iconSize
+            BeamSpinner {
+                anchors.fill: parent
+                visible: root.working
+                beam: 2
+                color: root.color
+            }
         }
         Label {
             id: label

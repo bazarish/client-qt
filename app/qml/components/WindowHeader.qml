@@ -10,6 +10,8 @@ ColumnLayout {
     property color titleColor: Theme.green
     property bool showBack: false
     property bool showClose: true
+    property bool busy: false
+    property string crumbs: ""
     default property alias tools: tools.data
     signal backClicked()
     signal closeClicked()
@@ -28,13 +30,25 @@ ColumnLayout {
             iconName: "back"
             onClicked: root.backClicked()
         }
-        Label {
+        ColumnLayout {
             Layout.fillWidth: true
-            text: root.title
-            color: root.titleColor
-            font.pixelSize: Theme.fontTitle
-            font.weight: Font.DemiBold
-            wrapMode: Text.Wrap
+            spacing: 0
+            Label {
+                visible: root.crumbs.length > 0
+                Layout.fillWidth: true
+                text: root.crumbs
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                elide: Text.ElideMiddle
+            }
+            Label {
+                Layout.fillWidth: true
+                text: root.title
+                color: root.titleColor
+                font.pixelSize: Theme.fontTitle
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+            }
         }
         RowLayout {
             id: tools
@@ -47,5 +61,13 @@ ColumnLayout {
             onClicked: root.closeClicked()
         }
     }
-    Hairline { }
+    Hairline {
+        BusyLine {
+            y: parent.height - height
+            z: 1
+            width: parent.width
+            height: implicitHeight
+            busy: root.busy
+        }
+    }
 }

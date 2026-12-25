@@ -11,6 +11,7 @@ ScrollColumn {
     property string base: ""
     property var account: null
     property var groupState: null
+    property bool fresh: false
     property string errorText: ""
     readonly property int kSecondsPerHour: 3600
     readonly property int kSecondsPerDay: 86400
@@ -30,13 +31,17 @@ ScrollColumn {
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.groupState !== null
+    settled: root.fresh
 
     function failed(problem) {
         root.errorText = problem
     }
     function refresh() {
-        root.client.call("GET", root.base + "/group", undefined, function(data) {
+        root.client.open([root.base + "/group"], function(got, fresh) {
+            const data = got[0]
             root.groupState = data
+            root.fresh = fresh
             const config = data.config
             kind.currentIndex = config.kind === "channel" ? 1 : 0
             joining.currentIndex = config.joinMode === "approval" ? 1 : 0
@@ -48,7 +53,7 @@ ScrollColumn {
             language.currentIndex = Math.max(0, root.languages.findIndex(function(entry) {
                 return entry.code === config.language
             }))
-        }, root.failed)
+        }, root.fresh)
     }
     function save() {
         root.errorText = ""
@@ -63,13 +68,6 @@ ScrollColumn {
     }
 
     onClientChanged: if (root.client) { root.refresh() }
-
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
 
     BotFact {
         label: qsTr("Members / waiting for approval / blocked")
@@ -143,7 +141,7 @@ ScrollColumn {
         MenuButton {
             primary: true
             text: qsTr("Save")
-            enabled: root.groupState !== null
+            working: root.client !== null && root.client.doing("POST " + root.base + "/group")
             onClicked: root.save()
         }
     }

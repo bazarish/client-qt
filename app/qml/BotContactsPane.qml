@@ -10,23 +10,30 @@ ScrollColumn {
     property var client: null
     property string base: ""
     property var account: null
-    property var contacts: []
+    property var contacts: null
+    readonly property var shown: root.contacts || []
     property string errorText: ""
+    property string accepting: ""
     signal changed()
     signal openChat(string peer)
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.contacts !== null
+    listed: true
 
     function failed(problem) {
         root.errorText = problem
     }
     function refresh() {
-        root.client.call("GET", root.base + "/contacts", undefined, function(data) { root.contacts = data },
-            root.failed)
+        root.client.load([root.base + "/contacts"], root.show)
+    }
+    function show(got) {
+        root.contacts = got[0]
     }
     function accept(fingerprint) {
         root.errorText = ""
+        root.accepting = fingerprint
         root.client.call("POST", root.base + "/contacts", {accept: fingerprint}, root.refresh, root.failed)
     }
     function prefill(alias) {
@@ -39,6 +46,7 @@ ScrollColumn {
             return
         }
         root.errorText = ""
+        root.accepting = ""
         const body = typed.startsWith(App.aliasSigil) ? {alias: typed, text: intro.text}
             : {invite: typed, text: intro.text}
         root.client.call("POST", root.base + "/contacts", body, function() {
@@ -47,15 +55,8 @@ ScrollColumn {
         }, root.failed)
     }
 
-    onClientChanged: if (root.client) { root.refresh() }
+    onClientChanged: if (root.client) { root.client.open([root.base + "/contacts"], root.show) }
     onAccountChanged: if (root.account) { accepts.checked = root.account.acceptsContacts }
-
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
 
     RowLayout {
         Layout.fillWidth: true
@@ -67,6 +68,7 @@ ScrollColumn {
         }
         Toggle {
             id: accepts
+            working: root.client !== null && root.client.doing("POST " + root.base + " accept-contacts")
             onToggled: root.client.call("POST", root.base, {action: "accept-contacts", accepts: accepts.checked},
                 root.changed, function(problem) {
                     accepts.checked = !accepts.checked
@@ -76,18 +78,20 @@ ScrollColumn {
     }
 
     BotHint {
-        visible: root.contacts.length === 0
+        visible: root.shown.length === 0
         text: qsTr("Nobody yet")
     }
 
     Repeater {
-        model: root.contacts
+        model: root.shown
         delegate: ItemDelegate {
             id: row
             required property var modelData
             Layout.fillWidth: true
             padding: 12
-            enabled: !modelData.accepting
+            enabled: !modelData.accepting && !taken
+            readonly property bool taken: root.accepting === modelData.fingerprint && root.client !== null
+                && root.client.doing("POST " + root.base + "/contacts")
             focusPolicy: Theme.pressFocus
             background: BlockFrame { pressed: row.down; hovered: row.hovered }
             contentItem: RowLayout {
@@ -110,7 +114,7 @@ ScrollColumn {
                 }
                 Label {
                     text: !row.modelData.pending ? qsTr("Open the chat")
-                        : row.modelData.accepting ? qsTr("accepting...") : qsTr("Accept")
+                        : row.modelData.accepting || row.taken ? qsTr("accepting...") : qsTr("Accept")
                     color: row.modelData.pending ? Theme.green : Theme.textDim
                     font.pixelSize: Theme.fontSmall
                 }
@@ -131,6 +135,8 @@ ScrollColumn {
         MenuButton {
             iconName: "plus"
             text: qsTr("Add a contact")
+            working: root.accepting.length === 0 && root.client !== null
+                && root.client.doing("POST " + root.base + "/contacts")
             onClicked: adder.open()
         }
     }
@@ -140,6 +146,7 @@ ScrollColumn {
         padding: 0
         header: WindowHeader {
             title: qsTr("Add a contact")
+            crumbs: root.client ? root.client.crumbs : ""
             showClose: false
         }
         footer: DialogButtons {

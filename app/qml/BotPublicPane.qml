@@ -11,6 +11,7 @@ ScrollColumn {
     property string base: ""
     property var account: null
     property var state: null
+    property string posted: ""
     property string errorText: ""
     property double nowMs: Date.now()
     readonly property int kMsPerSecond: 1000
@@ -23,23 +24,27 @@ ScrollColumn {
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.state !== null
 
     function failed(problem) {
         root.errorText = problem
     }
     function show(data) {
         root.state = data
-        root.errorText = ""
     }
     function refresh() {
-        root.client.call("GET", root.base + "/catalog", undefined, root.show, root.failed)
+        root.client.load([root.base + "/catalog"], function(got) { root.show(got[0]) })
     }
     function post(body) {
         root.errorText = ""
+        root.posted = Object.keys(body)[0] + (body.alias || "")
         root.client.call("POST", root.base + "/catalog", body, root.show, function(problem) {
             root.failed(problem)
             root.refresh()
         })
+    }
+    function posting(what) {
+        return root.posted === what && root.client !== null && root.client.doing("POST " + root.base + "/catalog")
     }
     function moment(seconds) {
         return new Date(seconds * root.kMsPerSecond).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat)
@@ -78,10 +83,8 @@ ScrollColumn {
             : ""
     }
 
-    onClientChanged: if (root.client) { root.refresh() }
-
-    ReachingRow {
-        visible: root.state === null && root.errorText.length === 0
+    onClientChanged: if (root.client) {
+        root.client.open([root.base + "/catalog"], function(got) { root.show(got[0]) })
     }
 
     Timer {
@@ -94,13 +97,6 @@ ScrollColumn {
         }
     }
 
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
-
     RowLayout {
         Layout.fillWidth: true
         visible: root.state !== null
@@ -111,9 +107,10 @@ ScrollColumn {
             wrapMode: Text.Wrap
         }
         Toggle {
-            id: listed
+            id: listedToggle
+            working: root.posting("listed")
             checked: root.state !== null && root.state.listed
-            onToggled: root.post({listed: listed.checked})
+            onToggled: root.post({listed: listedToggle.checked})
         }
     }
     BotHint {
@@ -179,6 +176,7 @@ ScrollColumn {
         }
         MenuButton {
             text: qsTr("Update")
+            working: root.posting("refresh")
             enabled: root.nowMs >= root.refreshMs
             onClicked: root.post({refresh: true})
         }
@@ -213,6 +211,7 @@ ScrollColumn {
                 }
                 Toggle {
                     id: aliasShown
+                    working: root.posting("alias" + aliasRow.modelData.alias)
                     checked: aliasRow.modelData.shown
                     Accessible.name: App.aliasSigil + aliasRow.modelData.alias
                     onToggled: root.post({alias: aliasRow.modelData.alias, shown: aliasShown.checked})

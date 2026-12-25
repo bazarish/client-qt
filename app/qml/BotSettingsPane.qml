@@ -28,7 +28,8 @@ ScrollColumn {
 
     function failed(problem) {
         root.errorText = problem
-        root.contentItem.contentY = root.contentItem.originY
+        root.keyText = ""
+        databaseWindow.note = ""
     }
     function said(text) {
         root.errorText = ""
@@ -40,9 +41,9 @@ ScrollColumn {
         }, function() { root.avatar = "" })
     }
     function loadStorage() {
-        root.client.call("GET", root.base + "/storage", undefined, function(data) {
-            root.storageText = App.humanBytes(data.fileBytes)
-        }, root.failed)
+        root.client.open([root.base + "/storage"], function(got) {
+            root.storageText = App.humanBytes(got[0].fileBytes)
+        })
     }
     function askExportPassword() {
         askText.allowEmpty = true
@@ -52,7 +53,11 @@ ScrollColumn {
             exportDialog.open()
         })
     }
+    function doing(action) {
+        return root.client !== null && root.client.doing("POST " + root.base + action)
+    }
     function act(body, done) {
+        root.errorText = ""
         root.client.call("POST", root.base, body, function(data) {
             if (done) {
                 done(data)
@@ -119,13 +124,6 @@ ScrollColumn {
         }
     }
 
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
-
     ColumnLayout {
         visible: root.running
         Layout.fillWidth: true
@@ -143,6 +141,7 @@ ScrollColumn {
             MenuButton {
                 id: saveName
                 text: qsTr("Save")
+                working: root.doing(" rename")
                 onClicked: root.act({action: "rename", name: nameField.text.trim()},
                     function() { root.said(qsTr("Saved")) })
             }
@@ -167,6 +166,7 @@ ScrollColumn {
             }
             MenuButton {
                 text: qsTr("Choose a picture")
+                working: root.client !== null && root.client.doing("FILE " + root.base + "/avatar")
                 onClicked: {
                     if (App.mobile && App.canPickPictures) {
                         root.pickingAvatar = true
@@ -180,6 +180,7 @@ ScrollColumn {
                 visible: root.avatar.length > 0
                 danger: true
                 text: qsTr("Remove")
+                working: root.client !== null && root.client.doing("DELETE " + root.base + "/avatar")
                 onClicked: root.client.call("DELETE", root.base + "/avatar", undefined, root.loadAvatar, root.failed)
             }
         }
@@ -207,6 +208,7 @@ ScrollColumn {
             }
             MenuButton {
                 text: qsTr("Save")
+                working: root.doing(" set-status")
                 onClicked: root.act({action: "set-status", status: statusField.text.trim()}, function() {
                     root.said(qsTr("Saved"))
                 })
@@ -233,6 +235,7 @@ ScrollColumn {
             Layout.fillWidth: true
             iconName: "save"
             text: qsTr("Back up this account")
+            working: root.client !== null && root.client.doing("FILE " + root.base + "/export")
             onClicked: {
                 if (root.isGroup) {
                     confirm.ask(qsTr("Back up this account"), qsTr("Members, posts and group settings are not in the backup"),
@@ -246,6 +249,7 @@ ScrollColumn {
             Layout.fillWidth: true
             iconName: "stop"
             text: qsTr("Switch off")
+            working: root.doing(" disable")
             onClicked: confirm.ask(qsTr("Switch off"), qsTr("The account stops answering, and its I2P address goes down"),
                 qsTr("Switch off"), false, function() { root.act({action: "disable"}) })
         }
@@ -256,6 +260,7 @@ ScrollColumn {
         danger: true
         iconName: "trash"
         text: qsTr("Delete")
+        working: root.client !== null && root.client.doing("DELETE " + root.base)
         onClicked: confirm.ask(qsTr("Delete the account?"),
             qsTr("Closes the account and deletes its file, mailbox, conversations and tokens. To keep the account, export it first."),
             qsTr("Delete"), true, function() {
@@ -263,22 +268,30 @@ ScrollColumn {
             })
     }
 
+    ServerNotice {
+        window: keysWindow
+        session: root.session
+        client: root.client
+        owner: root
+    }
+    ServerNotice {
+        window: databaseWindow
+        session: root.session
+        client: root.client
+        owner: root
+    }
     KeyboardDialog {
         id: keysWindow
         padding: 0
         header: WindowHeader {
             title: qsTr("Keys")
+            crumbs: root.client ? root.client.crumbs : ""
+            busy: root.client !== null && root.client.busy
             onCloseClicked: keysWindow.close()
         }
         contentItem: ScrollColumn {
             inset: Theme.contentInset
             spacing: 8
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
             BotHint {
                 text: qsTr("A new address replaces this account's destination key. Invite links already handed out stop working. Contacts receive the new card.")
             }
@@ -293,6 +306,7 @@ ScrollColumn {
                 MenuButton {
                     danger: true
                     text: qsTr("New address")
+                    working: root.doing(" new-address")
                     onClicked: confirm.ask(qsTr("New address"), qsTr("The old address stops answering"),
                         qsTr("Continue"), true, function() {
                             root.keyText = qsTr("Creating a new address...")
@@ -329,6 +343,7 @@ ScrollColumn {
                             }
                             MenuButton {
                                 text: qsTr("Retry")
+                                working: root.doing(" retry-routing")
                                 onClicked: root.act({action: "retry-routing", peer: modelData}, function() {
                                     root.keyText = qsTr("Sent. The list clears on delivery.")
                                 })
@@ -346,17 +361,13 @@ ScrollColumn {
         property string note: ""
         header: WindowHeader {
             title: qsTr("Database")
+            crumbs: root.client ? root.client.crumbs : ""
+            busy: root.client !== null && root.client.busy
             onCloseClicked: databaseWindow.close()
         }
         contentItem: ScrollColumn {
             inset: Theme.contentInset
             spacing: 8
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
             BotHint { text: root.storageText }
             BotHint {
                 visible: databaseWindow.note.length > 0
@@ -373,6 +384,7 @@ ScrollColumn {
                 }
                 Toggle {
                     id: keepsHistory
+                    working: root.doing(" history")
                     onToggled: {
                         const keeps = keepsHistory.checked
                         if (keeps) {
@@ -398,6 +410,7 @@ ScrollColumn {
                 Item { Layout.fillWidth: true }
                 MenuButton {
                     text: qsTr("Compact")
+                    working: root.client !== null && root.client.doing("POST " + root.base + "/storage/compact")
                     onClicked: {
                         databaseWindow.note = qsTr("Compacting...")
                         root.client.call("POST", root.base + "/storage/compact", undefined, function(data) {

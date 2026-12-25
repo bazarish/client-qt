@@ -12,14 +12,17 @@ ColumnLayout {
     property var gateways: null
     property string selected: ""
     property string errorText: ""
+    property string savedText: ""
+    property real coveredBelow: 0
+    readonly property var speaker: page.item !== null ? page.item : root
     signal changed()
     signal openLogs(string query)
     spacing: 0
 
     function load() {
-        root.client.call("GET", "/api/services", undefined, function(data) {
-            root.gateways = data.services.filter(function(service) { return service.kind === "gateway" })
-        }, function(problem) { root.errorText = problem })
+        root.client.open(["/api/services"], function(got) {
+            root.gateways = got[0].services.filter(function(service) { return service.kind === "gateway" })
+        }, root.gateways !== null)
     }
 
     function leaveItem() {
@@ -39,15 +42,9 @@ ColumnLayout {
         Layout.fillHeight: true
         inset: Theme.contentInset
         spacing: 8
-        ReachingRow {
-            visible: root.gateways === null && root.errorText.length === 0
-        }
-        CopyableError {
-            visible: root.errorText.length > 0
-            Layout.fillWidth: true
-            session: root.session
-            reason: root.errorText
-        }
+        ready: root.gateways !== null
+        listed: true
+        coveredBelow: root.coveredBelow
         Label {
             visible: root.gateways !== null && root.gateways.length === 0
             Layout.fillWidth: true
@@ -66,6 +63,7 @@ ColumnLayout {
         }
     }
     Loader {
+        id: page
         visible: root.selected.length > 0
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -74,6 +72,7 @@ ColumnLayout {
             session: root.session
             client: root.client
             name: root.selected
+            coveredBelow: root.coveredBelow
             onOpenLogs: function(query) { root.openLogs(query) }
         }
     }

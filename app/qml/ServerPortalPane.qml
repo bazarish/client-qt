@@ -10,19 +10,26 @@ ScrollColumn {
     property var client: null
     property var panel: null
     property var settings: null
+    property bool fresh: false
+    property alias errorText: footer.errorText
+    property alias savedText: footer.savedText
     readonly property int kNameMax: 96
     readonly property int kRoleMax: 48
     signal changed()
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
+    ready: root.settings !== null
+    settled: root.fresh
 
     function sameUrl(one, other) {
         return one.replace(/\/+$/, "") === other.replace(/\/+$/, "")
     }
     function load() {
-        root.client.call("GET", "/api/settings", undefined, function(data) {
+        root.client.open(["/api/settings"], function(got, fresh) {
+            const data = got[0]
             root.settings = data
+            root.fresh = fresh
             const consumer = data.loginConsumer || {}
             consumerName.text = consumer.name || ""
             consumerRole.text = consumer.role || ""
@@ -38,7 +45,7 @@ ScrollColumn {
                 links.append({url: address, reseed: reseeds.some(function(held) { return root.sameUrl(held, address) })})
             })
             listen.endpoint = data.portalListen
-        }, function(problem) { footer.errorText = problem })
+        }, root.fresh)
     }
     function kept() {
         const out = []
@@ -86,12 +93,20 @@ ScrollColumn {
         text: qsTr("Public address")
         onClicked: frontWindow.open()
     }
+    ServerNotice {
+        window: frontWindow
+        session: root.session
+        client: root.client
+        owner: front
+    }
     KeyboardDialog {
         id: frontWindow
         padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {
             title: qsTr("Public address")
+            crumbs: root.client ? root.client.crumbs : ""
+            busy: root.client.busy
             onCloseClicked: frontWindow.close()
         }
         contentItem: ScrollColumn {

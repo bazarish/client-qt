@@ -15,7 +15,11 @@ ColumnLayout {
     property bool loading: false
     property var selected: null
     property string errorText: ""
-    property string noteText: ""
+    property string savedText: ""
+    property real coveredBelow: 0
+    readonly property var speaker: page.item !== null ? page.item : root
+    property int asked: 0
+    property bool known: false
     readonly property int kPageSize: 25
     readonly property int kSearchDebounceMs: 250
     readonly property int kBytesPerMiB: 1048576
@@ -30,28 +34,30 @@ ColumnLayout {
     spacing: 0
 
     function reload() {
-        root.users = []
         root.exhausted = false
-        root.loadPage()
+        root.loading = false
+        root.asked += 1
+        root.loadPage(0)
     }
-    function loadPage() {
+    function loadPage(from) {
         if (root.exhausted || root.loading) {
             return
         }
         root.loading = true
+        const asked = root.asked
         const query = "/api/users?q=" + encodeURIComponent(search.text.trim())
             + "&state=" + root.states[stateChoice.currentIndex].value
-            + "&limit=" + root.kPageSize + "&offset=" + root.users.length
-        root.client.call("GET", query, undefined, function(data) {
+            + "&limit=" + root.kPageSize + "&offset=" + from
+        root.client.load([query], function(got) {
+            const data = got[0]
+            if (asked !== root.asked) {
+                return
+            }
             root.loading = false
+            root.known = true
             root.total = data.total
-            root.users = root.users.concat(data.users)
+            root.users = root.users.slice(0, from).concat(data.users)
             root.exhausted = data.users.length === 0 || root.users.length >= root.total
-            root.errorText = ""
-        }, function(problem) {
-            root.loading = false
-            root.errorText = problem
-            root.exhausted = true
         })
     }
     function tagsOf(user) {
@@ -89,6 +95,9 @@ ColumnLayout {
         Layout.fillHeight: true
         inset: Theme.contentInset
         spacing: 8
+        ready: root.known
+        listed: true
+        coveredBelow: root.coveredBelow
 
         FormField {
             id: search
@@ -101,17 +110,6 @@ ColumnLayout {
             Layout.fillWidth: true
             model: root.states.map(function(entry) { return entry.label })
             onActivated: root.reload()
-        }
-        BotHint {
-            visible: root.noteText.length > 0
-            text: root.noteText
-            color: Theme.success
-        }
-        CopyableError {
-            visible: root.errorText.length > 0
-            Layout.fillWidth: true
-            session: root.session
-            reason: root.errorText
         }
         Label {
             Layout.fillWidth: true
@@ -145,7 +143,7 @@ ColumnLayout {
                     }
                 }
                 onClicked: {
-                    root.noteText = ""
+                    root.savedText = ""
                     root.selected = userRow.modelData
                 }
             }
@@ -156,12 +154,13 @@ ColumnLayout {
             Item { Layout.fillWidth: true }
             MenuButton {
                 text: qsTr("Show more")
-                enabled: !root.loading
-                onClicked: root.loadPage()
+                working: root.loading
+                onClicked: root.loadPage(root.users.length)
             }
         }
     }
     Loader {
+        id: page
         visible: root.selected !== null
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -170,9 +169,10 @@ ColumnLayout {
             session: root.session
             client: root.client
             user: root.selected
+            coveredBelow: root.coveredBelow
             onDone: function(note) {
                 root.selected = null
-                root.noteText = note
+                root.savedText = note
                 root.reload()
             }
         }

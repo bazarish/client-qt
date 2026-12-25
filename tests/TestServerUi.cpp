@@ -17,6 +17,9 @@
 namespace {
 
 constexpr int kSettleMs = 300;
+constexpr int kLineShownMs = 600;
+constexpr int kAllAnswers = 9;
+constexpr int kLoads = 3;
 
 int warnings = 0;
 
@@ -85,8 +88,10 @@ try {
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
     QStringList reals{QStringLiteral("Theme.qml"), QStringLiteral("AddServerWindow.qml"),
-        QStringLiteral("EndpointField.qml"), QStringLiteral("FrontForm.qml")};
-    for (const QString& name : QDir(qmlDir).entryList({QStringLiteral("Server*.qml")})) {
+        QStringLiteral("EndpointField.qml"), QStringLiteral("FrontForm.qml"), QStringLiteral("GatewayWindow.qml"),
+        QStringLiteral("AliasCodeBox.qml"), QStringLiteral("AliasStorageOffer.qml")};
+    for (const QString& name :
+        QDir(qmlDir).entryList({QStringLiteral("Server*.qml"), QStringLiteral("Bot*.qml")})) {
         reals << name;
     }
     for (const QString& name : QDir(qmlDir + QStringLiteral("/components")).entryList({QStringLiteral("*.qml")})) {
@@ -99,7 +104,8 @@ try {
         }
         CHECK(QFile::copy(qmlDir + '/' + real, module + '/' + name));
         const QString type = name.chopped(4);
-        qmldir += (type == QStringLiteral("Theme") ? QStringLiteral("singleton ") : QString()) + type
+        qmldir += (type == QStringLiteral("Theme") || type == QStringLiteral("ServerMemory")
+                       ? QStringLiteral("singleton ") : QString()) + type
             + QStringLiteral(" 1.0 ") + name + '\n';
     }
     for (const QString& name : stubs) {
@@ -108,7 +114,8 @@ try {
             continue;
         }
         CHECK(QFile::copy(stubDir + '/' + name, module + '/' + name));
-        const bool singleton = name == QStringLiteral("App.qml") || name == QStringLiteral("Tr.qml");
+        const bool singleton = name == QStringLiteral("App.qml") || name == QStringLiteral("Tr.qml")
+            || name == QStringLiteral("I2p.qml");
         qmldir += (singleton ? QStringLiteral("singleton ") : QString()) + name.chopped(4) + QStringLiteral(" 1.0 ") + name
             + '\n';
     }
@@ -199,6 +206,108 @@ try {
     server->setProperty("section", QStringLiteral("portal"));
     QTest::qWait(kSettleMs);
     CHECK(showsText(content, QStringLiteral("https://p.example")));
+
+    CHECK(QMetaObject::invokeMethod(server, "close"));
+    const auto shoot = [&](const QString& name) {
+        if (!shots.isEmpty()) {
+            CHECK(window->grabWindow().save(shots + '/' + name + QStringLiteral(".png")));
+        }
+    };
+    const auto release = [&](const int count) {
+        CHECK(QMetaObject::invokeMethod(session, "release", Q_ARG(QVariant, count)));
+        QTest::qWait(kSettleMs);
+    };
+    QObject* const bots = window->findChild<QObject*>(QStringLiteral("bots"));
+    CHECK(bots != nullptr);
+    session->setProperty("holding", true);
+    CHECK(QMetaObject::invokeMethod(bots, "open"));
+    QTest::qWait(kLineShownMs);
+    QQuickItem* const botContent = contentOf(bots);
+    CHECK(paneWith(botContent, "kShowAfterMs")->property("shown").toBool());
+    CHECK(showsText(botContent, QStringLiteral("Seeders")));
+    shoot(QStringLiteral("bots-loading"));
+    release(kLoads - 1);
+    CHECK(!showsText(botContent, QStringLiteral("Registry")) && !showsText(botContent, QStringLiteral("other")));
+    release(1);
+    CHECK(showsText(botContent, QStringLiteral("Registry")) && showsText(botContent, QStringLiteral("Dev group")));
+    QTest::qWait(kLineShownMs);
+    CHECK(!paneWith(botContent, "kShowAfterMs")->property("shown").toBool());
+    shoot(QStringLiteral("bots-loaded"));
+
+    QObject* const client = window->findChild<QObject*>(QStringLiteral("bots"))->findChild<QObject*>(
+        QStringLiteral("client"));
+    CHECK(client != nullptr);
+    CHECK(QMetaObject::invokeMethod(client, "call", Q_ARG(QVariant, QStringLiteral("DELETE")),
+        Q_ARG(QVariant, QStringLiteral("/ui/admins/other")), Q_ARG(QVariant, QVariant()),
+        Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, QVariant())));
+    CHECK(QMetaObject::invokeMethod(client, "call", Q_ARG(QVariant, QStringLiteral("POST")),
+        Q_ARG(QVariant, QStringLiteral("/ui/admins/invites")), Q_ARG(QVariant, QVariant()),
+        Q_ARG(QVariant, QVariant()), Q_ARG(QVariant, QVariant())));
+    QTest::qWait(kLineShownMs);
+    const auto working = [&]() {
+        const QList<QQuickItem*> items = descendants(botContent);
+        return std::count_if(items.begin(), items.end(), [](QQuickItem* const item) {
+            return item->property("iconName").isValid() && item->property("working").toBool();
+        });
+    };
+    CHECK(working() == 2);
+    shoot(QStringLiteral("bots-acting"));
+    release(kAllAnswers);
+    CHECK(working() == 0);
+
+    session->setProperty("problem", QStringLiteral("no answer"));
+    session->setProperty("holding", false);
+    CHECK(QMetaObject::invokeMethod(bots, "refresh"));
+    QTest::qWait(kLineShownMs);
+    CHECK(client->property("silence").toString() == QStringLiteral("no answer"));
+    CHECK(showsText(botContent, QStringLiteral("Registry")));
+    CHECK(showsText(botContent->parentItem(), QStringLiteral("Data as of")));
+    shoot(QStringLiteral("bots-silent"));
+    session->setProperty("problem", QString());
+    CHECK(QMetaObject::invokeMethod(client, "retry"));
+    QTest::qWait(kSettleMs);
+    CHECK(client->property("silence").toString().isEmpty());
+    CHECK(QMetaObject::invokeMethod(bots, "close"));
+    QTest::qWait(kSettleMs);
+
+    session->setProperty("holding", true);
+    CHECK(QMetaObject::invokeMethod(bots, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(botContent, QStringLiteral("Registry")));
+    CHECK(QMetaObject::invokeMethod(bots, "openAccount", Q_ARG(QVariant, QStringLiteral("a1")),
+        Q_ARG(QVariant, QStringLiteral("Registry"))));
+    QTest::qWait(kLineShownMs);
+    shoot(QStringLiteral("account-loading"));
+    release(kAllAnswers);
+    QObject* const account = window->findChild<QObject*>(QStringLiteral("account"));
+    CHECK(account != nullptr);
+    CHECK(showsText(contentOf(account), QStringLiteral("Bot server")));
+    CHECK(account->setProperty("section", QStringLiteral("contacts")));
+    QTest::qWait(kSettleMs);
+    release(kAllAnswers);
+    CHECK(showsText(contentOf(account), QStringLiteral("Bot server - Registry")));
+    shoot(QStringLiteral("account-section"));
+    CHECK(QMetaObject::invokeMethod(bots, "close"));
+
+    QObject* const gateway = window->findChild<QObject*>(QStringLiteral("gateway"));
+    CHECK(gateway != nullptr);
+    for (QObject* const child : window->findChildren<QObject*>()) {
+        if (child != gateway && child->property("opened").toBool()) {
+            CHECK(QMetaObject::invokeMethod(child, "close"));
+        }
+    }
+    CHECK(QMetaObject::invokeMethod(gateway, "open"));
+    QTest::qWait(kLineShownMs);
+    shoot(QStringLiteral("gateway-loading"));
+    release(kLoads);
+    QTest::qWait(kLineShownMs);
+    CHECK(showsText(contentOf(gateway), QStringLiteral("https://gw.example")));
+    shoot(QStringLiteral("gateway-loaded"));
+    CHECK(QMetaObject::invokeMethod(gateway, "saveSettings"));
+    QTest::qWait(kLineShownMs);
+    shoot(QStringLiteral("gateway-saving"));
+    release(1);
+    shoot(QStringLiteral("gateway-saved"));
 
     CHECK(warnings == 0);
     std::printf("TestServerUi: all checks passed\n");

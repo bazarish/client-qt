@@ -12,14 +12,16 @@ ColumnLayout {
     property var facades: null
     property string selected: ""
     property string errorText: ""
+    property string savedText: ""
+    property real coveredBelow: 0
+    readonly property var speaker: page.item !== null ? page.item : root
     signal changed()
     signal openLogs(string query)
     spacing: 0
 
     function load() {
-        root.client.call("GET", "/api/facades", undefined, function(data) {
-            root.facades = data
-        }, function(problem) { root.errorText = problem })
+        root.client.open(["/api/facades"], function(got) { root.facades = got[0] },
+            root.facades !== null)
     }
 
     function leaveItem() {
@@ -39,15 +41,9 @@ ColumnLayout {
         Layout.fillHeight: true
         inset: Theme.contentInset
         spacing: 8
-        ReachingRow {
-            visible: root.facades === null && root.errorText.length === 0
-        }
-        CopyableError {
-            visible: root.errorText.length > 0
-            Layout.fillWidth: true
-            session: root.session
-            reason: root.errorText
-        }
+        ready: root.facades !== null
+        listed: true
+        coveredBelow: root.coveredBelow
         CopyableError {
             visible: root.facades !== null && Boolean(root.facades.descriptorError)
             Layout.fillWidth: true
@@ -73,6 +69,7 @@ ColumnLayout {
         }
     }
     Loader {
+        id: page
         visible: root.selected.length > 0
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -81,6 +78,7 @@ ColumnLayout {
             session: root.session
             client: root.client
             name: root.selected
+            coveredBelow: root.coveredBelow
             onOpenLogs: function(query) { root.openLogs(query) }
         }
     }

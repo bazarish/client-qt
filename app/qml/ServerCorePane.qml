@@ -10,6 +10,9 @@ ScrollColumn {
     property var client: null
     property var panel: null
     property var settings: null
+    property bool fresh: false
+    property alias errorText: footer.errorText
+    property alias savedText: footer.savedText
     readonly property string query: "kind=server-core"
     readonly property var logLevels: ["error", "warn", "info", "debug"]
     readonly property var i2pLogLevels: ["none", "error", "warn", "info", "debug"]
@@ -18,17 +21,21 @@ ScrollColumn {
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
+    ready: root.settings !== null
+    settled: root.fresh
 
     function load() {
-        root.client.call("GET", "/api/service-settings?" + root.query, undefined, function(data) {
+        root.client.open(["/api/service-settings?" + root.query], function(got, fresh) {
+            const data = got[0]
             root.settings = data
+            root.fresh = fresh
             level.currentIndex = Math.max(0, root.logLevels.indexOf(data.logLevel || "info"))
             i2pLevel.currentIndex = Math.max(0, root.i2pLogLevels.indexOf(data.i2pLogLevel || "none"))
             privacy.currentIndex = Math.max(0, root.privacies.indexOf(data.i2pPrivacy || "max"))
             listen.endpoint = data.listen
             gateways.endpoint = data.gatewayListen
             serverService.text = data.serverService || ""
-        }, function(problem) { footer.errorText = problem })
+        }, root.fresh)
     }
     function save() {
         if (!listen.valid || (!gateways.empty && !gateways.valid)) {

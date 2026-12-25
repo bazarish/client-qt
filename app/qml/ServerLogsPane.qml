@@ -13,6 +13,7 @@ ColumnLayout {
     property string instance: ""
     property int lastSeq: 0
     property string errorText: ""
+    property bool known: false
     property bool paused: false
     property int generation: 0
     readonly property int kMaxLines: 500
@@ -35,7 +36,7 @@ ColumnLayout {
             return
         }
         const asked = root.generation
-        feed.call("GET", "/api/service-logs?" + root.query + "&after=" + root.lastSeq, undefined, function(page) {
+        feed.listen("/api/service-logs?" + root.query + "&after=" + root.lastSeq, function(page) {
             if (asked !== root.generation) {
                 return
             }
@@ -55,6 +56,7 @@ ColumnLayout {
                 lines.remove(0)
             }
             root.errorText = ""
+            root.known = true
             root.follow()
         }, function(problem) {
             if (asked !== root.generation) {
@@ -71,6 +73,7 @@ ColumnLayout {
         root.query = query
         root.instance = ""
         root.lastSeq = 0
+        root.known = false
         lines.clear()
         root.follow()
     }
@@ -114,13 +117,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
-            Item { Layout.fillWidth: true; visible: root.errorText.length === 0 }
+            Item { Layout.fillWidth: true }
             MenuButton {
                 text: root.paused ? qsTr("Resume") : qsTr("Pause")
                 onClicked: {
@@ -135,6 +132,12 @@ ColumnLayout {
         }
     }
 
+    Bones {
+        visible: !root.known && root.query.length > 0
+        Layout.fillWidth: true
+        Layout.margins: Theme.contentInset
+        listed: true
+    }
     ListView {
         id: view
         Layout.fillWidth: true

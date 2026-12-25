@@ -32,17 +32,6 @@ ColumnLayout {
         visible: root.note.length > 0
         text: root.note
     }
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
-    BotHint {
-        visible: root.savedText.length > 0
-        text: root.savedText
-        color: Theme.success
-    }
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
@@ -55,13 +44,15 @@ ColumnLayout {
         MenuButton {
             visible: root.restartQuery.length > 0
             text: qsTr("Restart")
-            enabled: !root.client.busy
+            working: root.client.doing("POST /api/restart?" + root.restartQuery)
+            enabled: working || !root.client.acting
             onClicked: root.restart()
         }
         MenuButton {
             primary: true
             text: qsTr("Save")
-            enabled: root.canSave && !root.client.busy
+            working: root.client.doingAny("PUT")
+            enabled: root.canSave && (working || !root.client.acting)
             onClicked: {
                 root.errorText = ""
                 root.savedText = ""

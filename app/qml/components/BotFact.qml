@@ -12,6 +12,7 @@ ColumnLayout {
     property bool elided: false
     readonly property int kCopiedMs: 1500
     property bool copied: false
+    property bool ready: true
     Layout.fillWidth: true
     spacing: 0
 
@@ -28,9 +29,13 @@ ColumnLayout {
         Label {
             visible: !root.elided
             Layout.fillWidth: true
-            text: root.shown
+            text: root.ready ? root.shown : " "
             color: Theme.text
             wrapMode: Text.Wrap
+            Bone {
+                visible: !root.ready
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
         MiddleElided {
             visible: root.elided

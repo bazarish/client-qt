@@ -13,10 +13,13 @@ WindowPopup {
     property var front: null
     property var settings: null
     property bool editingFront: false
+    property bool fresh: false
+    readonly property var kTargets: ["/ui/status", "/ui/front", "/ui/settings"]
     property string errorText: ""
     property string savedText: ""
     property bool useAsked: false
     readonly property bool reached: root.status !== null && root.front !== null && root.settings !== null
+    readonly property bool linked: root.status === null || root.status.link.length > 0
     readonly property bool frontPending: root.front !== null && root.front.pending !== null
     readonly property bool frontSet: root.front !== null && root.front.applied !== null
     readonly property bool wizard: root.reached && (root.editingFront || (!root.frontSet && !root.frontPending))
@@ -67,12 +70,15 @@ WindowPopup {
         if (!root.opened) {
             return
         }
-        client.call("GET", "/ui/status", undefined, function(data) {
-            root.status = data
-            root.errorText = ""
-        }, root.failed)
-        client.call("GET", "/ui/front", undefined, function(data) { root.front = data }, root.failed)
-        client.call("GET", "/ui/settings", undefined, function(data) { root.settings = data }, root.failed)
+        client.load(root.kTargets, root.show)
+    }
+    function show(got, fresh) {
+        root.status = got[0]
+        root.front = got[1]
+        if (!root.fresh) {
+            root.settings = got[2]
+        }
+        root.fresh = root.fresh || fresh
     }
     function fillWizard() {
         const shown = root.front.pending || root.front.applied
@@ -97,7 +103,6 @@ WindowPopup {
         client.call("PUT", "/ui/front", asked, function(data) {
             root.front = data
             root.editingFront = false
-            root.status = null
             root.refresh()
         }, root.failed)
     }
@@ -130,11 +135,13 @@ WindowPopup {
         root.front = null
         root.settings = null
         root.editingFront = false
+        root.fresh = false
         root.errorText = ""
         root.savedText = ""
         client.forget()
+        client.open(root.kTargets, root.show)
     }
-    onOpened: root.refresh()
+    onOpened: if (root.returning) { root.refresh() }
     onWizardChanged: {
         if (root.wizard) {
             root.fillWizard()
@@ -145,7 +152,7 @@ WindowPopup {
         interval: root.frontPending ? root.kFrontPollMs : root.kRefreshMs
         repeat: true
         running: root.opened
-        onTriggered: root.refresh()
+        onTriggered: if (!client.busy) { root.refresh() }
     }
 
     Connections {
@@ -168,6 +175,14 @@ WindowPopup {
         id: client
         session: root.session
         host: root.host
+    }
+
+    ServerNotice {
+        id: notice
+        window: root
+        session: root.session
+        client: client
+        owner: root
     }
 
     BotConfirm { id: confirm }
@@ -215,6 +230,7 @@ WindowPopup {
 
         WindowHeader {
             title: root.name
+            busy: client.busy
             showBack: root.returnTo !== null
             onBackClicked: root.goBack()
             onCloseClicked: root.close()
@@ -231,32 +247,7 @@ WindowPopup {
             Layout.fillHeight: true
             inset: Theme.contentInset
             spacing: 8
-
-            RowLayout {
-                visible: !root.reached && client.busy && root.errorText.length === 0
-                Layout.fillWidth: true
-                spacing: 8
-                BeamSpinner {
-                    Layout.preferredWidth: Theme.iconInline
-                    Layout.preferredHeight: Theme.iconInline
-                    beam: 2
-                    color: Theme.textDim
-                    running: client.busy
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: qsTr("Reaching the server...")
-                    color: Theme.textDim
-                    wrapMode: Text.Wrap
-                }
-            }
-
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
+            coveredBelow: notice.covered
 
             ColumnLayout {
                 visible: root.wizard
@@ -317,7 +308,8 @@ WindowPopup {
                     MenuButton {
                         primary: true
                         text: qsTr("Apply")
-                        enabled: !client.busy && frontName.text.trim().length > 0
+                        working: client.doing("PUT /ui/front")
+                        enabled: root.fresh && frontName.text.trim().length > 0
                             && parseInt(frontPort.text || "0") > 0
                         onClicked: root.applyFront()
                     }
@@ -325,7 +317,7 @@ WindowPopup {
             }
 
             ColumnLayout {
-                visible: root.reached && !root.wizard
+                visible: !root.wizard
                 Layout.fillWidth: true
                 spacing: 8
 
@@ -356,34 +348,40 @@ WindowPopup {
 
                 BotSectionTitle { text: qsTr("Gateway") }
                 BotFact {
+                    ready: root.reached
                     label: qsTr("Address for devices")
-                    value: root.frontSet ? root.frontUrl(root.front.applied) + " (" + root.status.listen + ")" : ""
+                    value: root.frontSet && root.status ? root.frontUrl(root.front.applied) + " (" + root.status.listen + ")" : ""
                 }
                 BotFact {
+                    ready: root.reached
                     label: qsTr("Sessions / destinations / streams")
                     value: root.status ? root.status.sessions + " / " + root.status.destinations + " / "
                         + root.status.streams : ""
                 }
                 BotFact {
+                    ready: root.reached
                     label: qsTr("I2P network")
                     value: root.status ? root.status.router.v4.status : ""
                 }
                 BotFact {
+                    ready: root.reached
                     label: qsTr("Tunnels in / out")
                     value: root.status ? root.status.router.tunnels.inbound + " / " + root.status.router.tunnels.outbound : ""
                 }
                 RowLayout {
-                    visible: root.status !== null && root.status.link.length > 0
+                    visible: root.linked
                     Layout.fillWidth: true
                     spacing: 8
                     Item { Layout.fillWidth: true }
                     MenuButton {
                         text: qsTr("Change address")
+                        enabled: root.reached
                         onClicked: root.editingFront = true
                     }
                     MenuButton {
                         iconName: "link"
                         text: qsTr("Share")
+                        enabled: root.reached
                         onClicked: {
                             root.close()
                             shareSheet.openFrom(root)
@@ -393,10 +391,10 @@ WindowPopup {
                 MenuButton {
                     readonly property bool inUse: I2p.transport === "gateway" && root.frontSet
                         && I2p.gatewayOrigin === root.frontUrl(root.front.applied)
-                    visible: root.status !== null && root.status.link.length > 0
+                    visible: root.linked
                     Layout.fillWidth: true
                     primary: !inUse
-                    enabled: !I2p.gatewayChecking && !inUse
+                    enabled: root.reached && !I2p.gatewayChecking && !inUse
                     text: I2p.gatewayChecking ? qsTr("Checking...")
                         : inUse ? qsTr("This device uses it") : qsTr("Use on this device")
                     onClicked: {
@@ -411,7 +409,8 @@ WindowPopup {
                     id: privacyChoice
                     Layout.fillWidth: true
                     model: root.privacies
-                    currentIndex: root.settings ? Math.max(0, root.privacies.indexOf(root.settings.i2pPrivacy)) : 0
+                    enabled: root.fresh
+                    currentIndex: root.settings ? Math.max(0, root.privacies.indexOf(root.settings.i2pPrivacy)) : -1
                 }
                 Label { text: qsTr("Warm pools"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
                 GridLayout {
@@ -426,6 +425,7 @@ WindowPopup {
                             required property var modelData
                             readonly property string key: modelData.key
                             Layout.fillWidth: true
+                            enabled: root.fresh
                             label: modelData.label
                             text: root.settings ? String(root.settings[modelData.key]) : ""
                             inputField.inputMethodHints: Qt.ImhDigitsOnly
@@ -436,22 +436,20 @@ WindowPopup {
                         }
                     }
                 }
-                BotHint {
-                    visible: root.savedText.length > 0
-                    text: root.savedText
-                    color: Theme.success
-                }
                 RowLayout {
                     Layout.fillWidth: true
                     Item { Layout.fillWidth: true }
                     MenuButton {
                         text: qsTr("Restart")
+                        enabled: root.reached && (!client.acting || working)
+                        working: client.doing("POST /ui/restart")
                         onClicked: root.restart()
                     }
                     MenuButton {
                         primary: true
                         text: qsTr("Save")
-                        enabled: !client.busy
+                        enabled: root.fresh && (!client.acting || working)
+                        working: client.doing("PUT /ui/settings")
                         onClicked: root.saveSettings()
                     }
                 }

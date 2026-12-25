@@ -11,8 +11,8 @@ ColumnLayout {
     property string base: ""
     property var account: null
     property string peer: ""
-    property var chats: []
-    property var lines: []
+    property var chats: null
+    property var lines: null
     property var names: ({})
     property var editing: null
     property string errorText: ""
@@ -54,21 +54,32 @@ ColumnLayout {
         return ms ? new Date(ms).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat) : ""
     }
     function refresh() {
-        root.client.call("GET", root.base + "/chats", undefined, function(data) { root.chats = data }, root.failed)
+        root.client.load([root.base + "/chats", root.base + "/contacts"], root.show)
         if (root.peer.length > 0) {
-            root.client.call("GET", root.base + "/messages?peer=" + encodeURIComponent(root.peer) + "&limit="
-                + root.kThreadLimit, undefined, function(data) {
-                    root.lines = data.slice().reverse()
-                    thread.positionViewAtEnd()
-                }, root.failed)
+            const asked = root.peer
+            root.client.load([root.base + "/messages?peer=" + encodeURIComponent(asked) + "&limit="
+                + root.kThreadLimit], function(got) {
+                    if (asked === root.peer) {
+                        root.lines = got[0].slice().reverse()
+                        thread.positionViewAtEnd()
+                    }
+                })
         }
+    }
+    function show(got) {
+        const known = {}
+        for (const contact of got[1]) {
+            known[contact.fingerprint] = contact.name
+        }
+        root.names = known
+        root.chats = got[0]
     }
     function watch() {
         if (!root.watching || !root.client) {
             return
         }
-        root.client.call("GET", root.base + "/events?since=" + root.lastEventId + "&wait=" + root.kEventWaitSeconds,
-            undefined, function(answer) {
+        root.client.listen(root.base + "/events?since=" + root.lastEventId + "&wait=" + root.kEventWaitSeconds,
+            function(answer) {
                 if (answer.lastEventId) {
                     root.lastEventId = answer.lastEventId
                 }
@@ -122,20 +133,16 @@ ColumnLayout {
         if (!root.client) {
             return
         }
-        root.client.call("GET", root.base + "/contacts", undefined, function(contacts) {
-            const known = {}
-            for (const contact of contacts) {
-                known[contact.fingerprint] = contact.name
-            }
-            root.names = known
-        }, root.failed)
-        root.refresh()
+        root.client.open([root.base + "/chats", root.base + "/contacts"], root.show)
+        if (root.peer.length > 0) {
+            root.refresh()
+        }
         root.watching = true
         root.watch()
     }
     onPeerChanged: {
         root.editing = null
-        root.lines = []
+        root.lines = null
         if (root.client) {
             root.refresh()
         }
@@ -150,20 +157,18 @@ ColumnLayout {
 
     BotConfirm { id: confirm }
 
-    CopyableError {
-        visible: root.errorText.length > 0
+    Bones {
+        visible: root.peer.length === 0 ? root.chats === null : root.lines === null
         Layout.fillWidth: true
         Layout.margins: Theme.contentInset
-        session: root.session
-        reason: root.errorText
+        listed: true
     }
-
     ListView {
         visible: root.peer.length === 0
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        model: root.chats
+        model: root.chats || []
         leftMargin: Theme.contentInset
         rightMargin: Theme.contentInset
         topMargin: Theme.contentInset
@@ -172,7 +177,7 @@ ColumnLayout {
         ScrollBar.vertical: ScrollBar { }
         header: BotHint {
             width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
-            visible: root.chats.length === 0
+            visible: root.chats !== null && root.chats.length === 0
             height: visible ? implicitHeight : 0
             text: qsTr("No conversations yet")
         }
@@ -248,7 +253,7 @@ ColumnLayout {
             Layout.fillHeight: true
             clip: true
             spacing: root.kLineGap
-            model: root.lines
+            model: root.lines || []
             ScrollBar.vertical: ScrollBar { }
             topMargin: root.kThreadGap
             bottomMargin: root.kThreadGap

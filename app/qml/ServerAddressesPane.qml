@@ -10,21 +10,28 @@ ScrollColumn {
     property var client: null
     property var panel: null
     property var settings: null
+    property bool fresh: false
+    property alias errorText: footer.errorText
+    property alias savedText: footer.savedText
     readonly property var logLevels: ["error", "warn", "info", "debug"]
     signal changed()
     signal openLogs(string query)
     signal connectAsked(string link)
     inset: Theme.contentInset
     spacing: 8
+    ready: root.settings !== null
+    settled: root.fresh
 
     function load() {
-        root.client.call("GET", "/api/settings", undefined, function(data) {
+        root.client.open(["/api/settings"], function(got, fresh) {
+            const data = got[0]
             root.settings = data
+            root.fresh = fresh
             level.currentIndex = Math.max(0, root.logLevels.indexOf(data.logLevel || "info"))
             reseeds.text = (data.reseeds || []).join("\n")
             listen.endpoint = data.listen
             messaging.endpoint = data.messaging
-        }, function(problem) { footer.errorText = problem })
+        }, root.fresh)
     }
     function save() {
         const list = reseeds.text.split("\n").map(function(line) { return line.trim() })

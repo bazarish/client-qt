@@ -10,7 +10,9 @@ ScrollColumn {
     property var client: null
     property string base: ""
     property var account: null
-    property var posts: []
+    property var posts: null
+    readonly property var shown: root.posts || []
+    readonly property string target: root.base + "/group/posts?limit=" + root.kPostsPage
     property string errorText: ""
     readonly property int kPostsPage: 100
     readonly property int kWordsHeight: 120
@@ -19,13 +21,17 @@ ScrollColumn {
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.posts !== null
+    listed: true
 
     function failed(problem) {
         root.errorText = problem
     }
     function refresh() {
-        root.client.call("GET", root.base + "/group/posts?limit=" + root.kPostsPage, undefined,
-            function(data) { root.posts = data }, root.failed)
+        root.client.load([root.target], root.show)
+    }
+    function show(got) {
+        root.posts = got[0]
     }
     function publish() {
         root.errorText = ""
@@ -48,7 +54,7 @@ ScrollColumn {
         return Object.keys(post.reactions).map(function(emoji) { return emoji + " " + post.reactions[emoji] }).join("  ")
     }
 
-    onClientChanged: if (root.client) { root.refresh() }
+    onClientChanged: if (root.client) { root.client.open([root.target], root.show) }
 
     BotConfirm { id: confirm }
 
@@ -76,18 +82,13 @@ ScrollColumn {
         Layout.fillWidth: true
         source: root.words
     }
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
     RowLayout {
         Layout.fillWidth: true
         Item { Layout.fillWidth: true }
         MenuButton {
             primary: true
             text: qsTr("Publish")
+            working: root.client !== null && root.client.doing("POST " + root.base + "/group/posts")
             enabled: root.words.length > 0
             onClicked: root.publish()
         }
@@ -96,12 +97,12 @@ ScrollColumn {
     Hairline { }
 
     BotHint {
-        visible: root.posts.length === 0
+        visible: root.shown.length === 0
         text: qsTr("No posts yet")
     }
 
     Repeater {
-        model: root.posts
+        model: root.shown
         delegate: ListBlock {
             id: postItem
             required property var modelData
@@ -141,6 +142,8 @@ ScrollColumn {
                     visible: !postItem.modelData.deleted
                     danger: true
                     text: qsTr("Delete")
+                    working: root.client !== null && root.client.doing("DELETE " + root.base + "/group/posts/"
+                        + encodeURIComponent(postItem.modelData.id))
                     onClicked: root.remove(postItem.modelData)
                 }
             }

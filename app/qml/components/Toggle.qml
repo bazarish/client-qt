@@ -7,6 +7,7 @@ Switch {
     id: root
     focusPolicy: Theme.pressFocus
 
+    property bool working: false
     readonly property int kTrackWidth: 34
     readonly property int kTrackHeight: 18
     readonly property int kHandleInset: 2
@@ -26,7 +27,7 @@ Switch {
         color: root.checked ? Theme.greenFill : Theme.deep
         border.color: root.checked ? Theme.greenFill : Theme.border2
         border.width: 1
-        opacity: root.enabled ? 1 : root.kDisabledOpacity
+        opacity: root.enabled && !root.working ? 1 : root.kDisabledOpacity
 
         Rectangle {
             x: root.checked ? parent.width - width - root.kHandleInset : root.kHandleInset
@@ -37,5 +38,10 @@ Switch {
             color: root.checked ? Theme.knobOn : Theme.textDim
             Behavior on x { NumberAnimation { duration: root.kSlideMs; easing.type: Easing.OutCubic } }
         }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        visible: root.working
     }
 }

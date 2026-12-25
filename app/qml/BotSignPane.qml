@@ -12,6 +12,7 @@ ScrollColumn {
     property var account: null
     property var seen: null
     property string signature: ""
+    property bool signing: false
     property string errorText: ""
     readonly property string typed: challenge.text.trim()
     readonly property int kChallengeHeight: 120
@@ -21,6 +22,7 @@ ScrollColumn {
 
     function describe() {
         root.seen = null
+        root.signing = false
         root.signature = ""
         root.errorText = ""
         const asked = root.typed
@@ -34,6 +36,7 @@ ScrollColumn {
         }, function(problem) { root.errorText = problem })
     }
     function sign() {
+        root.signing = true
         root.client.call("POST", root.base + "/sign", {challenge: root.typed, sign: true},
             function(data) { root.signature = data.signature },
             function(problem) { root.errorText = problem })
@@ -107,19 +110,13 @@ ScrollColumn {
         }
     }
 
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
-
     RowLayout {
         Layout.fillWidth: true
         Item { Layout.fillWidth: true }
         MenuButton {
             primary: true
             text: qsTr("Sign")
+            working: root.signing && root.client !== null && root.client.doing("POST " + root.base + "/sign")
             enabled: root.seen !== null && root.seen.ok
             onClicked: root.sign()
         }

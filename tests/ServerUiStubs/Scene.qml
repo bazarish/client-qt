@@ -17,6 +17,16 @@ ApplicationWindow {
         property var asked: []
         property string saved: ""
         property int seq: 0
+        property string accountId: "me"
+        property bool holding: false
+        property string problem: ""
+        property var held: []
+        property var admins: [kFingerprint, "other"]
+        readonly property var botRouter: ({running: true, online: true, readyDestinations: 2, destinations: 3,
+            counted: true, inboundTunnels: 4, outboundTunnels: 5, transitTunnels: 0, knownRouters: 900, floodfills: 90,
+            connections: {NTCP2: 3}})
+        readonly property var front: ({applied: {name: "gw.example", port: 443, tls: "selfsigned", cover: "stub"},
+            pending: null, error: ""})
         signal serverAnswer(string call, int status, var data, string problem)
         signal botHostUploadProgress(string call, real sent, real total)
 
@@ -58,7 +68,23 @@ ApplicationWindow {
                     quotaBytes: 104857600, registeredAt: 1700000000, banned: false, registered: true}]},
                 "/api/account": {usedBytes: 1, quotaBytes: 2, devices: 1},
                 "/api/facades": {facades: [{name: "facade-1", address: "f.b32.i2p", inDescriptor: true}]},
-                "/api/service-router": router
+                "/api/service-router": router,
+                "/ui/system": {memory: {residentBytes: 1, peakBytes: 2, totalBytes: 3}, transport: "embedded",
+                    disk: {stateBytes: 1, freeBytes: 2, totalBytes: 3}, router: botRouter, version: "1", uptimeSeconds: 9},
+                "/ui/admins": {admins: admins, you: kFingerprint},
+                "/ui/accounts": [{id: "a1", name: "Registry", kind: "bot", running: true, enabled: true},
+                    {id: "a2", name: "Bridge", kind: "bot", running: true, enabled: true},
+                    {id: "a3", name: "Dev group", kind: "group", running: true, enabled: true}],
+                "/ui/admins/other": {},
+                "/ui/accounts/a1/contacts": [],
+                "/ui/accounts/a1": {id: "a1", name: "Registry", kind: "bot", running: true, enabled: true, status: "running",
+                    acceptsContacts: true, fingerprint: kFingerprint, destination: "a.b32.i2p", invite: "https://bazari.sh/#invite?x"},
+                "/ui/status": {listen: "127.0.0.1:1", sessions: 1, destinations: 2, streams: 3, router: router,
+                    link: "https://bazari.sh/#gateway?x"},
+                "/ui/front": front,
+                "/ui/settings": {i2pPrivacy: "max", poolMax: 8, streamPool: 1, callPool: 2, watchPool: 3, torrentPool: 4,
+                    transport: "embedded", samHost: "127.0.0.1", samPort: 7656, privacy: "max", transit: false,
+                    listen: "127.0.0.1:2"}
             }
             if (path === "/api/service-settings") {
                 return {logLevel: "info", i2pLogLevel: "none", i2pPrivacy: "max", listen: {host: "127.0.0.1", port: 1},
@@ -81,22 +107,44 @@ ApplicationWindow {
             const call = String(seq)
             asked = asked.concat([method + " " + target])
             const data = reply(target)
-            if (data !== undefined) {
-                Qt.callLater(function() { session.serverAnswer(call, 200, data, "") })
+            const failure = problem
+            const answer = function() { session.serverAnswer(call, failure.length > 0 ? 0 : 200, data, failure) }
+            if (holding) {
+                held = held.concat([answer])
+            } else if (data !== undefined || failure.length > 0) {
+                Qt.callLater(answer)
             }
             return call
+        }
+        function release(count) {
+            const now = held.slice(0, count)
+            held = held.slice(count)
+            now.forEach(function(answer) { answer() })
         }
         function readServerLink(link) {
             return link.indexOf("#serveradmin?") >= 0 ? {host: kHost, invite: "secret"} : {}
         }
         function saveServer(host, name, kind) { saved = host + " " + name + " " + kind }
         function forgetServer(host) {}
+        function defaultSaveUrl(name) { return "" }
     }
 
     AddServerWindow {
         id: add
         objectName: "add"
         session: session
+    }
+    BotHostWindow {
+        objectName: "bots"
+        session: session
+        host: "bots.b32.i2p"
+        name: "Bot server"
+    }
+    GatewayWindow {
+        objectName: "gateway"
+        session: session
+        host: "gateway.b32.i2p"
+        name: "My gateway"
     }
     ServerWindow {
         id: server

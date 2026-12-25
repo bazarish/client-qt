@@ -200,7 +200,7 @@ void checkBotAliases(QQmlApplicationEngine& engine)
 
     finish(false, QStringLiteral("no rate"));
     CHECK(!spinner->isVisible());
-    CHECK(showsText(pane, QStringLiteral("no rate")));
+    CHECK(pane->property("errorText").toString() == QStringLiteral("no rate"));
     CHECK(open->isEnabled());
 
     CHECK(window->setProperty("quoteUntil", static_cast<int>(QDateTime::currentSecsSinceEpoch() + kQuoteSeconds)));
@@ -224,7 +224,7 @@ void checkBotAliases(QQmlApplicationEngine& engine)
     CHECK(take->isVisible() && take->isEnabled());
     const qreal checkingTop = sceneRect(open).top();
     finish(false, QStringLiteral("silent"));
-    CHECK(!showsText(pane, QStringLiteral("silent")));
+    CHECK(pane->property("errorText").toString() != QStringLiteral("silent"));
     CHECK(std::abs(sceneRect(open).top() - checkingTop) < kPixelSlack);
     CHECK(QMetaObject::invokeMethod(take, "clicked"));
     QTest::qWait(kSettleMs);
@@ -233,11 +233,11 @@ void checkBotAliases(QQmlApplicationEngine& engine)
     CHECK(showsText(pane, QStringLiteral("Taking the deposit into the wallet")));
     shoot(window, QStringLiteral("22-bot-wallet-taking"));
     finish(false, QStringLiteral("refused"));
-    CHECK(showsText(pane, QStringLiteral("refused")));
+    CHECK(pane->property("errorText").toString() == QStringLiteral("refused"));
     CHECK(QMetaObject::invokeMethod(pane, "refresh"));
     QTest::qWait(kSettleMs);
     CHECK(sent().last() == QStringLiteral("deposit.redeem"));
-    CHECK(showsText(pane, QStringLiteral("refused")));
+    CHECK(pane->property("errorText").toString() == QStringLiteral("refused"));
     CHECK(take->isEnabled());
     window->close();
 }
@@ -270,7 +270,8 @@ try {
         }
         CHECK(QFile::copy(qmlDir + '/' + real, module + '/' + name));
         const QString type = name.chopped(4);
-        qmldir += (type == QStringLiteral("Theme") ? QStringLiteral("singleton ") : QString()) + type
+        qmldir += (type == QStringLiteral("Theme") || type == QStringLiteral("ServerMemory")
+                       ? QStringLiteral("singleton ") : QString()) + type
             + QStringLiteral(" 1.0 ") + name + '\n';
     }
     for (const QString& name : stubs) {

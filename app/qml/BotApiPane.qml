@@ -13,6 +13,7 @@ ScrollColumn {
     property string issued: ""
     property string issuedName: ""
     property string listen: ""
+    property bool known: false
     property string errorText: ""
     readonly property var tokens: root.account ? root.account.tokens : []
     readonly property int kMsPerSecond: 1000
@@ -22,6 +23,7 @@ ScrollColumn {
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.known
 
     function failed(problem) {
         root.errorText = problem
@@ -61,20 +63,16 @@ ScrollColumn {
     }
 
     onClientChanged: if (root.client) {
-        root.client.call("GET", "/ui/settings", undefined, function(data) { root.listen = data.listen }, root.failed)
+        root.client.open(["/ui/settings"], function(got) {
+            root.listen = got[0].listen
+            root.known = true
+        })
     }
 
     BotConfirm { id: confirm }
 
     BotHint {
         text: qsTr("The API takes a token in the Authorization header. A token opens this account only. It is shown once, when issued.")
-    }
-
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
     }
 
     BotSectionTitle { text: qsTr("Access") }
@@ -100,13 +98,14 @@ ScrollColumn {
         MenuButton {
             visible: root.apiAddress.length === 0
             text: qsTr("Add an I2P address")
-            enabled: !root.client || !root.client.busy
+            working: root.client !== null && root.client.doing("POST " + root.base + "/api-address")
             onClicked: root.addAddress()
         }
         MenuButton {
             visible: root.apiAddress.length > 0
             danger: true
             text: qsTr("Remove the I2P address")
+            working: root.client !== null && root.client.doing("DELETE " + root.base + "/api-address")
             onClicked: root.removeAddress()
         }
     }
@@ -125,6 +124,7 @@ ScrollColumn {
         MenuButton {
             primary: true
             text: qsTr("Issue")
+            working: root.client !== null && root.client.doing("POST " + root.base + "/tokens")
             enabled: tokenName.displayText.trim().length > 0
             onClicked: root.issue()
         }
@@ -168,6 +168,8 @@ ScrollColumn {
                 MenuButton {
                     danger: true
                     text: qsTr("Revoke")
+                    working: root.client !== null && root.client.doing("DELETE " + root.base + "/tokens/"
+                        + encodeURIComponent(modelData.name))
                     onClicked: root.revoke(modelData.name)
                 }
             }

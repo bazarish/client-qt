@@ -7259,6 +7259,12 @@
       "zh": "每年 %1 USD",
       "ar": "⁦%1⁩ دولار سنويًا"
     },
+    "%1 USD/year": {
+      "ru": "%1 USD/год",
+      "es": "%1 USD/año",
+      "zh": "%1 USD/年",
+      "ar": "⁦%1⁩ دولار/سنة"
+    },
     "%1 USD taken": {
       "ru": "Зачислено %1 USD",
       "es": "Se han abonado %1 USD",
@@ -7942,12 +7948,6 @@
       "es": "Cualquiera con la invitación puede escribir a esta cuenta",
       "zh": "持有邀请的任何人都可以给此账户发消息",
       "ar": "يمكن لأي شخص لديه الدعوة الكتابة إلى هذا الحساب"
-    },
-    "Asking...": {
-      "ru": "Запрос...",
-      "es": "Consultando...",
-      "zh": "正在询问...",
-      "ar": "جارٍ السؤال..."
     },
     "Avatar": {
       "ru": "Аватарка",
@@ -8884,12 +8884,6 @@
       "es": "Cuota, GB",
       "zh": "配额，GB",
       "ar": "الحصة، غ.ب"
-    },
-    "Reaching the server...": {
-      "ru": "Связь с сервером...",
-      "es": "Conectando con el servidor...",
-      "zh": "正在连接服务器...",
-      "ar": "جارٍ الوصول إلى الخادم..."
     },
     "Remove from the list": {
       "ru": "Убрать из списка",
@@ -10972,6 +10966,12 @@
       "es": "Nadie comparte este archivo ahora",
       "zh": "目前无人做种此文件",
       "ar": "لا أحد يشارك هذا الملف الآن"
+    },
+    "Data as of %1": {
+      "ru": "Данные на %1",
+      "es": "Datos de las %1",
+      "zh": "数据截至 %1",
+      "ar": "البيانات حتى %1"
     }
   }
 }

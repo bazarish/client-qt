@@ -10,6 +10,9 @@ ScrollColumn {
     property var client: null
     property var panel: null
     property var settings: null
+    property bool fresh: false
+    property alias errorText: footer.errorText
+    property alias savedText: footer.savedText
     readonly property int kBytesPerMiB: 1048576
     readonly property int kMinQuotaMiB: 1
     readonly property int kMaxQuotaMiB: 1048576
@@ -17,13 +20,17 @@ ScrollColumn {
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
+    ready: root.settings !== null
+    settled: root.fresh
 
     function load() {
-        root.client.call("GET", "/api/settings", undefined, function(data) {
+        root.client.open(["/api/settings"], function(got, fresh) {
+            const data = got[0]
             root.settings = data
+            root.fresh = fresh
             quota.text = String(Math.round(data.defaultQuotaBytes / root.kBytesPerMiB))
             idle.text = String(data.idleDeleteDays)
-        }, function(problem) { footer.errorText = problem })
+        }, root.fresh)
     }
     function save() {
         const megabytes = parseInt(quota.text || "0")

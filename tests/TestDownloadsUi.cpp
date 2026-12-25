@@ -141,7 +141,8 @@ try {
         }
         CHECK(QFile::copy(qmlDir + '/' + real, module + '/' + name));
         const QString type = name.chopped(4);
-        qmldir += (type == QStringLiteral("Theme") ? QStringLiteral("singleton ") : QString()) + type
+        qmldir += (type == QStringLiteral("Theme") || type == QStringLiteral("ServerMemory")
+                       ? QStringLiteral("singleton ") : QString()) + type
             + QStringLiteral(" 1.0 ") + name + '\n';
     }
     for (const QString& name : stubs) {

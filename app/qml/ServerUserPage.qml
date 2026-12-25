@@ -38,6 +38,7 @@ ScrollColumn {
             root.errorText = qsTr("A quota is a whole number of MiB")
             return
         }
+        root.errorText = ""
         root.client.call("PUT", "/api/quota", {user: root.user.user, quotaBytes: megabytes * root.kBytesPerMiB},
             function() { root.done(qsTr("Quota set to %1 MiB").arg(megabytes)) },
             function(problem) { root.errorText = problem })
@@ -79,25 +80,20 @@ ScrollColumn {
     }
     BotFact {
         label: qsTr("Mailbox")
-        value: root.account === null ? "..." : root.account.problem ? qsTr("unknown (%1)").arg(root.account.problem)
+        ready: root.account !== null
+        value: root.account === null ? "" : root.account.problem ? qsTr("unknown (%1)").arg(root.account.problem)
             : qsTr("%1 of %2").arg(App.humanBytes(root.account.usedBytes)).arg(App.humanBytes(root.account.quotaBytes))
     }
     BotFact {
         label: qsTr("Devices")
-        value: root.account === null ? "..." : root.account.problem ? qsTr("unknown") : String(root.account.devices)
+        ready: root.account !== null
+        value: root.account === null ? "" : root.account.problem ? qsTr("unknown") : String(root.account.devices)
     }
     BotFact {
         visible: Boolean(root.user.sweepAt)
         label: qsTr("Deletion date")
         value: root.user.sweepAt ? root.dateOf(root.user.sweepAt) : ""
     }
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
-
     Dialog {
         id: actionDialog
         property string heading: ""
@@ -170,7 +166,8 @@ ScrollColumn {
             visible: root.user.banned
             Layout.fillWidth: true
             text: qsTr("Lift the ban")
-            enabled: !root.client.busy
+            working: root.client.doing("POST /api/unban")
+            enabled: working || !root.client.acting
             onClicked: actionDialog.ask(qsTr("Lift the ban"), qsTr("The key may register again"), "", "",
                 qsTr("Lift the ban"), false, function() {
                     root.act("/api/unban", {user: root.user.user}, qsTr("Ban lifted"))
@@ -185,7 +182,8 @@ ScrollColumn {
             Layout.fillWidth: true
             primary: true
             text: root.onHold ? qsTr("Return to service") : qsTr("Approve")
-            enabled: !root.client.busy
+            working: root.client.doing("POST /api/approve")
+            enabled: working || !root.client.acting
             onClicked: actionDialog.ask(root.onHold ? qsTr("Back into service") : qsTr("Approval"),
                 root.onHold ? qsTr("The app publishes the address again within a minute")
                     : qsTr("The account is served from now on"), "", "",
@@ -198,7 +196,8 @@ ScrollColumn {
             visible: !root.user.banned
             Layout.fillWidth: true
             text: qsTr("Storage quota")
-            enabled: !root.client.busy
+            working: root.client.doing("PUT /api/quota")
+            enabled: working || !root.client.acting
             onClicked: actionDialog.ask(qsTr("Storage quota"), "", qsTr("MiB"),
                 String(Math.max(root.kMinQuotaMiB, Math.round(root.user.quotaBytes / root.kBytesPerMiB))),
                 qsTr("Save"), false, root.saveQuota)
@@ -207,7 +206,8 @@ ScrollColumn {
             visible: !root.user.banned && (root.user.approval === "approved" || root.onHold)
             Layout.fillWidth: true
             text: root.onHold ? qsTr("Message to the owner") : qsTr("Take out of service")
-            enabled: !root.client.busy
+            working: root.client.doing("POST /api/undelegate")
+            enabled: working || !root.client.acting
             onClicked: {
                 actionDialog.ask(root.onHold ? qsTr("Message to the owner") : qsTr("Take out of service"),
                     root.onHold ? qsTr("Changes the message the owner sees. The account stays stopped.")
@@ -225,7 +225,8 @@ ScrollColumn {
             Layout.fillWidth: true
             danger: true
             text: qsTr("Delete account")
-            enabled: !root.client.busy
+            working: root.client.doing("POST /api/delete")
+            enabled: working || !root.client.acting
             onClicked: actionDialog.ask(qsTr("Delete this account?"), qsTr("Deletes the account. The key can register again."),
                 "", "", qsTr("Delete"), true, function() {
                     root.act("/api/delete", {user: root.user.user}, qsTr("Account deleted"))
@@ -236,7 +237,8 @@ ScrollColumn {
             Layout.fillWidth: true
             danger: true
             text: qsTr("Ban key")
-            enabled: !root.client.busy
+            working: root.client.doing("POST /api/ban")
+            enabled: working || !root.client.acting
             onClicked: actionDialog.ask(qsTr("Ban this key?"), qsTr("Deletes the account. The key cannot register again."),
                 qsTr("Reason shown to the key"), "", qsTr("Ban"), true, function(reason) {
                     root.act("/api/ban", {user: root.user.user, reason: reason}, qsTr("Key banned"))

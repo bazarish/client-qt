@@ -8,7 +8,9 @@ WindowPopup {
     id: root
     property var session: null
     property string host: ""
+    property string serverName: ""
     property string accountId: ""
+    property string accountName: ""
     property var account: null
     property string section: ""
     property string errorText: ""
@@ -38,10 +40,11 @@ WindowPopup {
         root.errorText = problem
     }
     function refresh() {
-        client.call("GET", root.base, undefined, function(data) {
-            root.account = data
-            root.errorText = ""
-        }, root.failed)
+        client.load([root.base], root.show)
+    }
+    function show(got) {
+        root.account = got[0]
+        root.accountName = got[0].name
     }
     function act(body) {
         root.errorText = ""
@@ -66,16 +69,16 @@ WindowPopup {
     }
 
     onAboutToShow: {
-        root.loadingHeight = root.returnTo ? root.returnTo.height : 0
         root.account = null
         root.section = ""
         root.errorText = ""
         client.forget()
+        client.open([root.base], root.show)
     }
-    onOpened: root.refresh()
-    hugsContent: root.section.length === 0
-    property real loadingHeight: 0
-    implicitHeight: Math.max(root.account === null ? root.loadingHeight : 0, implicitContentHeight)
+    onSectionChanged: {
+        root.errorText = ""
+        client.unanswered = ({})
+    }
     backStaysInside: root.section.length > 0
 
     Shortcut {
@@ -88,13 +91,29 @@ WindowPopup {
         interval: root.kPollMs
         repeat: true
         running: root.opened && root.account !== null && root.account.status === "starting"
-        onTriggered: root.refresh()
+        onTriggered: if (!client.busy) { root.refresh() }
     }
 
     ServerClient {
         id: client
+        place: [root.serverName, root.accountName]
         session: root.session
         host: root.host
+    }
+
+    ServerNotice {
+        id: notice
+        window: root
+        session: root.session
+        client: client
+        owner: root.section.length === 0 ? root : pane.item && pane.item.speaker ? pane.item.speaker : pane.item
+    }
+
+    Binding {
+        target: pane.item
+        property: "coveredBelow"
+        value: notice.covered
+        when: pane.item !== null && pane.item.coveredBelow !== undefined
     }
 
     ShareLinkSheet {
@@ -107,7 +126,9 @@ WindowPopup {
 
         WindowHeader {
             title: root.section.length > 0 ? root.sectionTitle
-                : (root.account ? (root.account.name.length > 0 ? root.account.name : qsTr("unnamed account")) : "")
+                : root.accountName.length > 0 ? root.accountName : root.account ? qsTr("unnamed account") : ""
+            busy: client.busy
+            crumbs: root.section.length > 0 ? client.crumbs : root.serverName
             showBack: root.section.length > 0 || root.returnTo !== null
             onBackClicked: root.section.length > 0 ? root.leaveSection() : root.goBack()
             onCloseClicked: root.close()
@@ -119,35 +140,10 @@ WindowPopup {
             Layout.fillHeight: true
             inset: Theme.contentInset
             spacing: 8
-
-            RowLayout {
-                visible: client.busy && root.account === null
-                Layout.fillWidth: true
-                spacing: 8
-                BeamSpinner {
-                    Layout.preferredWidth: Theme.iconInline
-                    Layout.preferredHeight: Theme.iconInline
-                    beam: 2
-                    color: Theme.textDim
-                    running: client.busy
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: qsTr("Reaching the server...")
-                    color: Theme.textDim
-                    wrapMode: Text.Wrap
-                }
-            }
-
-            CopyableError {
-                visible: root.errorText.length > 0
-                Layout.fillWidth: true
-                session: root.session
-                reason: root.errorText
-            }
+            ready: root.account !== null
+            coveredBelow: notice.covered
 
             ColumnLayout {
-                visible: root.account !== null
                 Layout.fillWidth: true
                 spacing: 8
 
@@ -174,6 +170,7 @@ WindowPopup {
                         MenuButton {
                             primary: true
                             text: root.account && !root.account.enabled ? qsTr("Switch on") : qsTr("Start")
+                            working: client.acting
                             onClicked: root.act({action: root.account.enabled ? "open" : "enable"})
                         }
                     }

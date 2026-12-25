@@ -14,12 +14,16 @@ ScrollColumn {
     property var users: []
     property var names: ({})
     property string errorText: ""
+    property string changing: ""
+    readonly property var targets: [root.base + "/seeder", root.base + "/contacts"]
     readonly property real kBytesPerGigabyte: 1024 * 1024 * 1024
     readonly property int kQuotaSteps: 100
     readonly property int kShortFingerprint: 12
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.config !== null
+    listed: true
 
     function failed(problem) {
         root.errorText = problem
@@ -31,10 +35,16 @@ ScrollColumn {
         return Math.round(Number(text) * root.kBytesPerGigabyte)
     }
     function refresh() {
-        root.client.call("GET", root.base + "/seeder", undefined, function(data) {
-            root.config = data.config
-            root.users = data.users
-        }, root.failed)
+        root.client.load(root.targets, root.show)
+    }
+    function show(got) {
+        const known = {}
+        for (const contact of got[1]) {
+            known[contact.fingerprint] = contact.name
+        }
+        root.names = known
+        root.config = got[0].config
+        root.users = got[0].users
     }
     function save() {
         root.errorText = ""
@@ -60,7 +70,12 @@ ScrollColumn {
     }
     function act(body) {
         root.errorText = ""
+        root.changing = body.fingerprint + (body.service || "")
         root.client.call("POST", root.base + "/seeder/users", body, root.refresh, root.failed)
+    }
+    function changingNow(what) {
+        return root.changing === what && root.client !== null
+            && root.client.doing("POST " + root.base + "/seeder/users")
     }
     function serviceText(service) {
         return service === "pending" ? qsTr("Waiting for approval") : service === "active" ? qsTr("Served")
@@ -68,21 +83,7 @@ ScrollColumn {
     }
 
     onClientChanged: if (root.client) {
-        root.client.call("GET", root.base + "/contacts", undefined, function(contacts) {
-            const known = {}
-            for (const contact of contacts) {
-                known[contact.fingerprint] = contact.name
-            }
-            root.names = known
-        }, root.failed)
-        root.refresh()
-    }
-
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
+        root.client.open(root.targets, root.show)
     }
 
     RowLayout {
@@ -94,7 +95,7 @@ ScrollColumn {
         }
         IconButton {
             iconName: "gear"
-            enabled: root.config !== null
+            working: root.client !== null && root.client.doing("POST " + root.base + "/seeder")
             Accessible.name: qsTr("New users")
             onClicked: root.openDefaults()
         }
@@ -137,11 +138,14 @@ ScrollColumn {
                 }
                 IconButton {
                     iconName: "gear"
+                    working: root.changingNow(userRow.modelData.fingerprint)
                     Accessible.name: qsTr("Limits")
                     onClicked: root.openLimits(userRow.modelData)
                 }
                 IconButton {
                     iconName: "trash"
+                    working: root.client !== null && root.client.doing("DELETE " + root.base + "/seeder/users/"
+                        + encodeURIComponent(userRow.modelData.fingerprint))
                     Accessible.name: qsTr("Remove")
                     onClicked: confirm.ask(qsTr("Remove %1?").arg(root.nameOf(userRow.modelData)),
                         qsTr("The seeder stops keeping this user's files"), qsTr("Remove"), true, function() {
@@ -154,6 +158,8 @@ ScrollColumn {
                 Layout.alignment: Qt.AlignRight
                 primary: userRow.modelData.service !== "active"
                 text: userRow.modelData.service === "active" ? qsTr("Suspend") : qsTr("Serve")
+                working: root.changingNow(userRow.modelData.fingerprint + "active")
+                    || root.changingNow(userRow.modelData.fingerprint + "suspended")
                 onClicked: root.act({fingerprint: userRow.modelData.fingerprint,
                     service: userRow.modelData.service === "active" ? "suspended" : "active"})
             }
@@ -167,6 +173,7 @@ ScrollColumn {
         padding: 0
         header: WindowHeader {
             title: qsTr("New users")
+            crumbs: root.client ? root.client.crumbs : ""
             showClose: false
         }
         footer: DialogButtons {
@@ -218,6 +225,7 @@ ScrollColumn {
         property string heading: ""
         header: WindowHeader {
             title: limits.heading
+            crumbs: root.client ? root.client.crumbs : ""
             showClose: false
         }
         footer: DialogButtons {

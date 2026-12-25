@@ -329,6 +329,7 @@ if(Qt6_FOUND)
     )
 
     set_source_files_properties(app/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+    set_source_files_properties(app/qml/components/ServerMemory.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
     set_source_files_properties(app/qml/components/TextSelection.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
     qt_add_qml_module(bazarish
         URI Bazarish
@@ -472,6 +473,11 @@ if(Qt6_FOUND)
             app/qml/components/SavedMark.qml
             app/qml/components/QrView.qml
             app/qml/components/ServerClient.qml
+            app/qml/components/ServerMemory.qml
+            app/qml/components/ServerNotice.qml
+            app/qml/components/BusyLine.qml
+            app/qml/components/Bone.qml
+            app/qml/components/Bones.qml
             app/qml/components/BotHint.qml
             app/qml/components/BotSectionTitle.qml
             app/qml/components/BotFact.qml
@@ -531,7 +537,6 @@ if(Qt6_FOUND)
             app/qml/components/CallGlow.qml
             app/qml/components/CallButton.qml
             app/qml/components/CopyableError.qml
-            app/qml/components/ReachingRow.qml
     )
     message(STATUS "Qt6 Quick found: building bazarish")
 else()

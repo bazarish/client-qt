@@ -11,6 +11,8 @@ ScrollColumn {
     property string base: ""
     property var account: null
     property var members: []
+    property bool known: false
+    property string changing: ""
     property string filter: "all"
     property string errorText: ""
     readonly property int kShortFingerprint: 12
@@ -33,6 +35,8 @@ ScrollColumn {
 
     inset: Theme.contentInset
     spacing: 8
+    ready: root.known
+    listed: true
 
     function failed(problem) {
         root.errorText = problem
@@ -53,12 +57,14 @@ ScrollColumn {
         const listed = data.filter(function(member) { return member.state !== "left" })
         listed.sort(function(a, b) { return (b.admin - a.admin) || a.name.localeCompare(b.name) })
         root.members = listed
+        root.known = true
     }
     function refresh() {
-        root.client.call("GET", root.base + "/group/members", undefined, root.show, root.failed)
+        root.client.open([root.base + "/group/members"], function(got) { root.show(got[0]) }, root.known)
     }
     function act(member, action) {
         root.errorText = ""
+        root.changing = member.fingerprint
         root.client.call("POST", root.base + "/group/members", {fingerprint: member.fingerprint, action: action},
             root.show, root.failed)
     }
@@ -89,13 +95,6 @@ ScrollColumn {
     onClientChanged: if (root.client) { root.refresh() }
 
     BotConfirm { id: confirm }
-
-    CopyableError {
-        visible: root.errorText.length > 0
-        Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
-    }
 
     TextField {
         id: search
@@ -158,6 +157,8 @@ ScrollColumn {
                 IconButton {
                     id: memberMore
                     iconName: "more"
+                    working: root.changing === memberRow.modelData.fingerprint && root.client !== null
+                        && root.client.doingAny("POST")
                     Accessible.name: qsTr("Actions")
                     onClicked: memberMenu.popup(memberMore, 0, memberMore.height)
                 }

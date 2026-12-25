@@ -57,9 +57,12 @@ ColumnLayout {
         if (!root.active || root.query.length === 0 || root.client === null) {
             return
         }
-        root.client.call("GET", "/api/service-front?" + root.query, undefined, function(data) {
-            root.front = data
-        }, function(problem) { root.errorText = problem })
+        const asked = root.query
+        root.client.load(["/api/service-front?" + asked], function(got) {
+            if (asked === root.query) {
+                root.front = got[0]
+            }
+        })
     }
     function fill() {
         const shown = root.front.pending || root.front.applied
@@ -113,11 +116,9 @@ ColumnLayout {
         onTriggered: root.refresh()
     }
 
-    CopyableError {
-        visible: root.errorText.length > 0
+    Bones {
+        visible: root.active && root.query.length > 0 && root.front === null
         Layout.fillWidth: true
-        session: root.session
-        reason: root.errorText
     }
     CopyableError {
         visible: root.front !== null && root.front.error.length > 0 && !root.pending
@@ -224,7 +225,8 @@ ColumnLayout {
             MenuButton {
                 primary: true
                 text: qsTr("Apply")
-                enabled: !root.client.busy && frontName.text.trim().length > 0 && parseInt(frontPort.text || "0") > 0
+                working: root.client.doing("PUT /api/service-front?" + root.query)
+                enabled: frontName.text.trim().length > 0 && parseInt(frontPort.text || "0") > 0
                 onClicked: root.apply()
             }
         }

@@ -10,6 +10,9 @@ ScrollColumn {
     property var client: null
     property string name: ""
     property var settings: null
+    property bool fresh: false
+    property alias errorText: footer.errorText
+    property alias savedText: footer.savedText
     readonly property string query: "service=" + encodeURIComponent(root.name)
     readonly property var logLevels: ["error", "warn", "info", "debug"]
     readonly property var i2pLogLevels: ["none", "error", "warn", "info", "debug"]
@@ -23,14 +26,18 @@ ScrollColumn {
     signal openLogs(string query)
     inset: Theme.contentInset
     spacing: 8
+    ready: root.settings !== null
+    settled: root.fresh
 
     function load() {
-        root.client.call("GET", "/api/service-settings?" + root.query, undefined, function(data) {
+        root.client.open(["/api/service-settings?" + root.query], function(got, fresh) {
+            const data = got[0]
             root.settings = data
+            root.fresh = fresh
             level.currentIndex = Math.max(0, root.logLevels.indexOf(data.logLevel || "info"))
             i2pLevel.currentIndex = Math.max(0, root.i2pLogLevels.indexOf(data.i2pLogLevel || "none"))
             privacy.currentIndex = Math.max(0, root.privacies.indexOf(data.i2pPrivacy || "minimal"))
-        }, function(problem) { footer.errorText = problem })
+        }, root.fresh)
     }
     function save() {
         const body = {
@@ -62,12 +69,20 @@ ScrollColumn {
         text: qsTr("Public address")
         onClicked: frontWindow.open()
     }
+    ServerNotice {
+        window: frontWindow
+        session: root.session
+        client: root.client
+        owner: front
+    }
     KeyboardDialog {
         id: frontWindow
         padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {
             title: qsTr("Public address")
+            crumbs: root.client ? root.client.crumbs : ""
+            busy: root.client.busy
             onCloseClicked: frontWindow.close()
         }
         contentItem: ScrollColumn {
