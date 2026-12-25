@@ -4,9 +4,11 @@
 #include "AccountManager.hpp"
 #include "AppSettings.hpp"
 #include "AudioRoute.hpp"
+#include "AvatarStore.hpp"
 #include "Documents.hpp"
 #include "EmojiText.hpp"
 #include "GatewayAddress.hpp"
+#include "Identicon.hpp"
 #include "Licenses.hpp"
 #include "Markup.hpp"
 #include "Picture.hpp"
@@ -32,6 +34,7 @@
 #include <bazarish/Log.hpp>
 #pragma pop_macro("emit")
 
+#include <QBuffer>
 #include <QClipboard>
 #include <QFile>
 #include <QEvent>
@@ -54,6 +57,7 @@ const QString kIntruderPhotoKey = QStringLiteral("app-lock-intruder");
 constexpr int kSecondsPerMinute = 60;
 constexpr int kMinutesPerHour = 60;
 constexpr int kHoursPerDay = 24;
+constexpr int kRoundPictureSide = 192;
 constexpr std::size_t kLoggedKindChars = 16;
 
 const QString kAppScope = QStringLiteral("app");
@@ -1192,6 +1196,22 @@ QString AppController::markupHtml(const QString& text, const QColor& actionColor
 QString AppController::markupPlain(const QString& text) const
 {
     return markup::toPlain(text);
+}
+
+QString AppController::roundPicture(const QString& dataUrl) const
+{
+    const QImage picture = AvatarStore::decode(
+        QByteArray::fromBase64(dataUrl.section(QLatin1Char(','), 1).toLatin1()));
+    if (picture.isNull()) {
+        return {};
+    }
+    QByteArray png;
+    QBuffer buffer(&png);
+    if (!buffer.open(QIODevice::WriteOnly)
+        || !circled(avatarImage({}, picture, kRoundPictureSide)).save(&buffer, "PNG")) {
+        throw std::runtime_error("a round picture could not be encoded");
+    }
+    return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64());
 }
 
 QString AppController::linksHtml(const QString& text) const

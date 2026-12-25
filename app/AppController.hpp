@@ -269,6 +269,7 @@ public:
         bool sendLinks = true) const;
     Q_INVOKABLE QString markupPlain(const QString& text) const;
     Q_INVOKABLE QString linksHtml(const QString& text) const;
+    Q_INVOKABLE QString roundPicture(const QString& dataUrl) const;
     Q_INVOKABLE int emojiCount(const QString& text) const;
     Q_INVOKABLE static int utf8Bytes(const QString& text);
     // Whole code points only: a surrogate pair is never split.

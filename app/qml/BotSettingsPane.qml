@@ -156,12 +156,11 @@ ScrollColumn {
                 Layout.preferredHeight: Theme.avatar
                 radius: Theme.avatar / 2
                 color: Theme.surfaceAlt
-                clip: true
                 Image {
                     anchors.fill: parent
-                    visible: root.avatar.length > 0
-                    source: root.avatar
-                    fillMode: Image.PreserveAspectCrop
+                    source: root.avatar.length > 0 ? App.roundPicture(root.avatar) : ""
+                    smooth: true
+                    mipmap: true
                 }
             }
             MenuButton {
