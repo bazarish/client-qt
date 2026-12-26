@@ -1065,7 +1065,7 @@ void SessionController::setAvatarBusy(const bool busy)
 
 bool SessionController::hasAvatar() const
 {
-    return AvatarStore::instance().has(fingerprint_);
+    return AvatarStore::instance().has(accountId_, fingerprint_);
 }
 
 void SessionController::clearAvatar()

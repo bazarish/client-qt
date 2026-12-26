@@ -45,7 +45,7 @@ private:
     void showWindow();
     void toggleWindow();
     bool bodyReadsMarkup();
-    QImage noticeImage(const QString& peer) const;
+    QImage noticeImage(const QString& accountId, const QString& peer) const;
 
     AppController& app_;
     QSystemTrayIcon tray_;

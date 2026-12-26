@@ -108,13 +108,15 @@ QImage AvatarProvider::requestImage(
     const QString& id, QSize* size, const QSize& requestedSize)
 {
     const int dim = requestedSize.width() > 0 ? requestedSize.width() : kDefaultAvatarSide;
-    const QString fingerprint = id.section('?', 0, 0);
+    const QString path = id.section('?', 0, 0);
+    const QString account = path.section('/', 0, 0);
+    const QString fingerprint = path.section('/', 1);
     const bool round = id.section('?', 1).contains(QLatin1String("round=1"));
 
     if (size != nullptr) {
         *size = QSize(dim, dim);
     }
-    const QImage square = avatarImage(fingerprint, AvatarStore::instance().image(fingerprint), dim);
+    const QImage square = avatarImage(fingerprint, AvatarStore::instance().image(account, fingerprint), dim);
     return round ? circled(square) : square;
 }
 

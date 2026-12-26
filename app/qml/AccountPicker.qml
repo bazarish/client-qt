@@ -93,6 +93,7 @@ Item {
                     contentItem: RowLayout {
                         spacing: 12
                         Avatar {
+                            account: model.accountId
                             fingerprint: model.fingerprint
                             size: 40
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter

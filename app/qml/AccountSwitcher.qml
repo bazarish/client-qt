@@ -82,6 +82,7 @@ WindowPopup {
                 contentItem: Item {
                     Avatar {
                         id: rowAvatar
+                        account: model.accountId
                         fingerprint: model.fingerprint
                         size: 42
                         anchors.left: parent.left

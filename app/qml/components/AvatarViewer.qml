@@ -7,6 +7,7 @@ import Bazarish
 Popup {
     id: viewer
     property string fingerprint: ""
+    property string account: App.session ? App.session.accountId : ""
     // The account's own picture: Change and, when there is one, Delete under it.
     property bool own: false
     property bool removable: false
@@ -43,7 +44,7 @@ Popup {
             Layout.fillWidth: true
             Layout.fillHeight: true
             source: viewer.fingerprint.length > 0
-                ? "image://avatar/" + viewer.fingerprint + "?r=" + Avatars.revision : ""
+                ? "image://avatar/" + viewer.account + "/" + viewer.fingerprint + "?r=" + Avatars.revision : ""
             sourceSize: Qt.size(512, 512)
             fillMode: Image.PreserveAspectFit
             smooth: true

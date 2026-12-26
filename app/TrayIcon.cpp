@@ -267,7 +267,7 @@ void TrayIcon::showNotice(const QString& accountId, const QString& peer, const Q
     call << QStringLiteral("Bazarish") << noticeOfChat_.value(chat, 0) << QStringLiteral("bazarish") << title
          << shownBody << QStringList{QStringLiteral("default"), tr("Open")}
          << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral("bazarish")},
-                {QStringLiteral("image-data"), QVariant::fromValue(imageData(noticeImage(peer)))}}
+                {QStringLiteral("image-data"), QVariant::fromValue(imageData(noticeImage(accountId, peer)))}}
          << kPopupMs;
     const QDBusMessage reply = QDBusConnection::sessionBus().call(call);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) {
@@ -303,10 +303,10 @@ void TrayIcon::noticeClosed(const uint id, const uint)
     chatOfNotice_.erase(found);
 }
 
-QImage TrayIcon::noticeImage(const QString& peer) const
+QImage TrayIcon::noticeImage(const QString& accountId, const QString& peer) const
 {
     if (!peer.isEmpty() && !(app_.uiLocked() && app_.uiLockHidesAll())) {
-        return circled(avatarImage(peer, AvatarStore::instance().image(peer), kNoticeImageSide));
+        return circled(avatarImage(peer, AvatarStore::instance().image(accountId, peer), kNoticeImageSide));
     }
     if (app_.lightTheme()) {
         return QImage(QStringLiteral(":/icon/bazarish.png"))

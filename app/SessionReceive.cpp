@@ -93,7 +93,7 @@ void SessionController::onDeliveredThrough(const QString& peer, const qint64 upt
 
 void SessionController::onAvatarReady(const QString& fingerprint, const QByteArray& data)
 {
-    AvatarStore::instance().put(fingerprint, data);
+    AvatarStore::instance().put(accountId_, fingerprint, data);
     if (fingerprint == fingerprint_) {
         avatarBusy_ = false;
         emit avatarChanged();

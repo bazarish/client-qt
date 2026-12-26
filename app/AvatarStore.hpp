@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QImage>
 #include <QObject>
+#include <QPair>
 #include <QReadWriteLock>
 #include <QString>
 
@@ -20,24 +21,26 @@ public:
 
     static constexpr int kMaxSide = 1024;
 
-    void put(const QString& fingerprint, const QByteArray& imageData);
+    void put(const QString& account, const QString& fingerprint, const QByteArray& imageData);
 
-    bool has(const QString& fingerprint) const;
-    QImage image(const QString& fingerprint);
+    bool has(const QString& account, const QString& fingerprint) const;
+    QImage image(const QString& account, const QString& fingerprint);
     static QImage decode(QByteArray data);
 
 signals:
     void revisionChanged();
 
 private:
+    using Key = QPair<QString, QString>;
+
     explicit AvatarStore(QObject* parent = nullptr)
         : QObject(parent)
     {
     }
 
     mutable QReadWriteLock lock_;
-    QHash<QString, QByteArray> bytes_;
-    QHash<QString, QImage> images_;
+    QHash<Key, QByteArray> bytes_;
+    QHash<Key, QImage> images_;
     int revision_ = 0;
 };
 

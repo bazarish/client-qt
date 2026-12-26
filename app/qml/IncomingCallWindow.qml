@@ -55,6 +55,7 @@ Window {
                 }
                 Avatar {
                     anchors.centerIn: parent
+                    account: App.ringingAccount
                     fingerprint: App.ringingPeerFingerprint
                     size: 120
                 }

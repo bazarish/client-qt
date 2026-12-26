@@ -96,6 +96,7 @@ class AppController : public QObject {
 
     Q_PROPERTY(QString ringingPeer READ ringingPeer NOTIFY ringingChanged)
     Q_PROPERTY(QString ringingPeerFingerprint READ ringingPeerFingerprint NOTIFY ringingChanged)
+    Q_PROPERTY(QString ringingAccount READ ringingAccount NOTIFY ringingChanged)
     Q_PROPERTY(QString ringingAccountName READ ringingAccountName NOTIFY ringingChanged)
     Q_PROPERTY(qreal ringLevel READ ringLevel NOTIFY ringLevelChanged)
 public:
@@ -206,6 +207,7 @@ public:
     qreal ringLevel() const { return ringLevel_; }
     QString ringingPeer() const { return ringingPeer_; }
     QString ringingPeerFingerprint() const { return ringingPeerFingerprint_; }
+    QString ringingAccount() const { return ringingAccount_; }
     QString ringingAccountName() const { return ringingAccountName_; }
     Q_INVOKABLE void answerRinging();
     Q_INVOKABLE void declineRinging();

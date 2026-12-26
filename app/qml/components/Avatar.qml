@@ -5,6 +5,7 @@ import Bazarish
 Item {
     id: root
     property string fingerprint: ""
+    property string account: App.session ? App.session.accountId : ""
     property int size: Theme.avatar
     property bool enlargeable: false
     property string kind: ""
@@ -26,7 +27,7 @@ Item {
         anchors.fill: parent
         // Rounded by the provider: a scene-graph mask is a shader effect the software renderer skips.
         source: root.fingerprint.length > 0
-            ? "image://avatar/" + root.fingerprint + "?r=" + Avatars.revision + "&round=1" : ""
+            ? "image://avatar/" + root.account + "/" + root.fingerprint + "?r=" + Avatars.revision + "&round=1" : ""
         sourceSize: Qt.size(root.size, root.size)
         smooth: true
         asynchronous: true
@@ -69,6 +70,7 @@ Item {
         id: preview
         active: false
         sourceComponent: AvatarViewer {
+            account: root.account
             fingerprint: root.fingerprint
             onClosed: preview.active = false
         }
