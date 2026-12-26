@@ -2454,10 +2454,19 @@ void SessionWorker::fetchMedia(const QString& peer, const QString& e2eId)
     }
 }
 
-void SessionWorker::stopSeeding(const QString& peer, const QString& infoHash)
+void SessionWorker::stopSeedingAll(const QString& peer)
 {
     try {
-        openSession().stopSeeding(peer.toStdString(), infoHash.toStdString());
+        openSession().stopSeeding(peer.toStdString(), {});
+    } catch (const std::exception& e) {
+        emit actionFailed(failureText(e, FarSide::eContact));
+    }
+}
+
+void SessionWorker::deleteSeed(const QString& peer, const QString& infoHash, const QString& e2eId)
+{
+    try {
+        openSession().deleteSeed(peer.toStdString(), infoHash.toStdString(), e2eId.toStdString());
     } catch (const std::exception& e) {
         emit actionFailed(failureText(e, FarSide::eContact));
     }

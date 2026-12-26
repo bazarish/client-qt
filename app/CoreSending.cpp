@@ -632,11 +632,12 @@ void CoreAccount::deleteMessage(const QString& peer, const qint64 localId, const
         reportUnsaved();
         return;
     }
-    if (row.type == QLatin1String(client::kTypeSeed) && !row.attRef.isEmpty()) {
-        emit commands_.requestStopSeeding(peer, row.attRef);
-    }
     log_.drop(sendOpId(localId));
     emit events_.rowRemoved(peer, localId, e2eId);
+    if (row.type == QLatin1String(client::kTypeSeed)) {
+        emit commands_.requestDeleteSeed(peer, row.attRef, row.e2eId);
+        return;
+    }
     if (e2eId.isEmpty()) {
         return;
     }

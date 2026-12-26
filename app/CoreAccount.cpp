@@ -63,7 +63,8 @@ const char* commandTitle(const QByteArray& signalName)
         {"requestSendPin", QT_TR_NOOP("Pinning a message")},
         {"requestSendEdit", QT_TR_NOOP("Sending an edit")},
         {"requestSendDelete", QT_TR_NOOP("Deleting a message for both sides")},
-        {"requestStopSeeding", QT_TR_NOOP("Removing a file from the seeder")},
+        {"requestStopSeedingAll", QT_TR_NOOP("Removing a file from the seeder")},
+        {"requestDeleteSeed", QT_TR_NOOP("Removing a file from the seeder")},
         {"requestFetchMedia", QT_TR_NOOP("Fetching a file")},
         {"requestDeleteOnOwnDevices", QT_TR_NOOP("Deleting a message on your devices")},
         {"requestUnsend", QT_TR_NOOP("Withdrawing a file")},
@@ -211,7 +212,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::requestSendCommand, worker_, &SessionWorker::sendCommand);
     connect(&commands_, &AccountCommands::requestSendEdit, worker_, &SessionWorker::sendEdit);
     connect(&commands_, &AccountCommands::requestSendDelete, worker_, &SessionWorker::sendDelete);
-    connect(&commands_, &AccountCommands::requestStopSeeding, worker_, &SessionWorker::stopSeeding);
+    connect(&commands_, &AccountCommands::requestStopSeedingAll, worker_, &SessionWorker::stopSeedingAll);
+    connect(&commands_, &AccountCommands::requestDeleteSeed, worker_, &SessionWorker::deleteSeed);
     connect(&commands_, &AccountCommands::requestSendMedia, worker_, &SessionWorker::sendMedia);
     connect(&commands_, &AccountCommands::requestFetchMedia, worker_, &SessionWorker::fetchMedia);
     connect(&commands_, &AccountCommands::requestDeleteOnOwnDevices, worker_,

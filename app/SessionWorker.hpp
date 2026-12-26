@@ -112,7 +112,8 @@ public slots:
         const QString& opId, const QString& peer, const QString& command, const QString& args);
     void sendEdit(const QString& peer, const QString& refId, const QString& text);
     void sendDelete(const QString& peer, const QString& refId);
-    void stopSeeding(const QString& peer, const QString& infoHash);
+    void stopSeedingAll(const QString& peer);
+    void deleteSeed(const QString& peer, const QString& infoHash, const QString& e2eId);
     void sendMedia(const QString& peer, const QString& localPath, const QString& key,
         qint64 localId, const QString& e2eId, const QString& replyTo, const QString& after, bool forwarded,
         const QByteArray& poster);

@@ -132,8 +132,8 @@ signals:
         const QString& args);
     void requestSendEdit(const QString& peer, const QString& refId, const QString& text);
     void requestSendDelete(const QString& peer, const QString& refId);
-    // An empty infoHash takes every file off that seeder.
-    void requestStopSeeding(const QString& peer, const QString& infoHash);
+    void requestStopSeedingAll(const QString& peer);
+    void requestDeleteSeed(const QString& peer, const QString& infoHash, const QString& e2eId);
     void requestDeleteOnOwnDevices(const QString& peer, const QString& refId, bool incoming);
     void requestUnsend(const QString& refId);
     void requestDropChatFiles(const QString& peer);

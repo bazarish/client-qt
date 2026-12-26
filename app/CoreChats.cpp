@@ -117,7 +117,7 @@ void CoreAccount::clearChat(const QString& peer, const bool forEveryone)
         return;
     }
     if (contacts_.state(peer).kind == QLatin1String("seeder")) {
-        emit commands_.requestStopSeeding(peer, {});
+        emit commands_.requestStopSeedingAll(peer);
     }
     if (!forEveryone) {
         emit commands_.requestSyncChatClear(peer);
