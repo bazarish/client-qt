@@ -89,10 +89,12 @@ What the link carries decides where it opens:
 | `bazarish://invite?...` | the add-contact sheet, with the invite in it |
 | `bazarish://server?...` | the connect form, with the server in it |
 | `bazarish://sign?...` | the sign-with-key sheet, with the challenge in it |
+| `bazarish://serveradmin?...`, `bazarish://gatewayadmin?...`, `bazarish://bots?...` | the form that adds a server the account administers, with the link in it |
 | `bazarish://pair?...` | the wizard that enrols this device, with the link in it |
+| `bazarish://gateway?...` | a question whether to use the gateway the link names |
 
-The first three act on an open account, so a link that arrives before one is open
-waits for it. A link of any other shape is refused on
+An invite, server, sign or administration link acts on an open account, so one that
+arrives before an account is open waits for it. A link of any other shape is refused on
 screen and written to the log.
 
 The association is registered where each desktop keeps it: the desktop entry

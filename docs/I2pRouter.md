@@ -78,18 +78,19 @@ uses OpenSSL.
 - **Two profiles, as Chrome has.** A WebSocket offers ALPN `http/1.1` alone; a
   decoy connection offers `h2,http/1.1` and ALPS for `h2`. The front must answer
   `http/1.1`: a decoy connection on which it chooses `h2` is closed as a failure.
-- **Resumption.** Sessions are kept per host and port for an hour, two TLS 1.3
+- **Resumption.** Sessions are kept per host, port and pin for an hour, two TLS 1.3
   tickets at most, each used once, as Chrome keeps them.
 - **No close_notify.** A connection ends at the TCP layer, as Chrome ends one.
 - **Requests.** The WebSocket upgrade and the decoy requests carry Chrome's
-  headers in Chrome's order, with the User-Agent and client hints of Chrome 157
+  headers in Chrome's order, with the User-Agent and client hints of Chrome 159
   on the platform the client runs on (Linux, Android, Windows or macOS). A decoy
   page is asked as a navigation, a decoy resource as an image.
-- **Certificate.** Not checked, as before: the channel inside the socket proves
-  the gateway. The front's certificate has to be one Chrome's signature
+- **Certificate.** Checked against the `pin` of the gateway's link, when it has
+  one, before the request with the secret path is sent; a link without a `pin`
+  takes any certificate. The channel inside the socket proves the gateway. The front's certificate has to be one Chrome's signature
   algorithms cover (ECDSA or RSA); an Ed25519 certificate fails the handshake.
 
-Measured against Chrome 157.0.8103.78 on Linux (2026-11-12): JA4
+Measured against Chrome 159.0.8154.112 on Linux (2026-12-25): JA4
 `t13d1516h1_8daaf6152771_5b37b36a67c0` for a fresh WebSocket,
 `t13d1517h2_8daaf6152771_cb7bf5808d99` for a page, and
 `t13d1517h1_8daaf6152771_c4a234726a38` for a WebSocket that resumes a page's
