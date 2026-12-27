@@ -273,7 +273,7 @@ void I2pService::noteChoiceInForce()
         || (transport() == QLatin1String("gateway") && state_.gatewayAddress != gatewayAtStart_)
         || state_.restartForProxy;
     if (state_.restartNeeded) {
-        client::retireI2pRouter();
+        inBackground([]() { client::retireI2pRouter(); });
     }
     emit transportChosen();
     announce();
