@@ -249,6 +249,9 @@ void CoreHost::detachWindow()
     relay_.detach();
     setWindowActive(false);
     setCallScreenShown(false);
+    for (CoreAccount* const account : sessions_) {
+        account->windowGone();
+    }
 }
 
 void CoreHost::setWindowActive(const bool active)

@@ -88,6 +88,7 @@ public:
     void deviceWoke();
     bool working() const;
     void replayOperations();
+    void windowGone();
     void beginShutdown();
 
 signals:

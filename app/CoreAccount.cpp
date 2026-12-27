@@ -785,6 +785,16 @@ void CoreAccount::replayOperations()
     }
 }
 
+void CoreAccount::windowGone()
+{
+    emit commands_.viewConversation({});
+    emit commands_.watchPresence({});
+    emit commands_.watchOverview(false);
+    emit commands_.watchDownloads(false);
+    emit commands_.watchConnectionLog(false);
+    emit commands_.aliasesShown(false);
+}
+
 void CoreAccount::setPresenceFocused(const bool focused)
 {
     presenceFocused_ = focused;
