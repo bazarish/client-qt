@@ -269,8 +269,15 @@ if(Qt6_FOUND)
         # Without RC enabled the .rc file is silently skipped and the binary gets no icon.
         enable_language(RC)
         set_target_properties(bazarish PROPERTIES WIN32_EXECUTABLE TRUE)
-        target_sources(bazarish PRIVATE app/icon/bazarish.rc)
-        set_source_files_properties(app/icon/bazarish.rc PROPERTIES
+        bazarish_git_version(${CMAKE_CURRENT_SOURCE_DIR} kWindowsVersionName unusedVersionCode)
+        set(kWindowsVersion 0,0,0,0)
+        if(kWindowsVersionName MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+) ")
+            set(kWindowsVersion ${CMAKE_MATCH_1},${CMAKE_MATCH_2},${CMAKE_MATCH_3},0)
+        endif()
+        set(kWindowsResources ${CMAKE_CURRENT_BINARY_DIR}/bazarish.rc)
+        configure_file(app/icon/bazarish.rc.in ${kWindowsResources} @ONLY)
+        target_sources(bazarish PRIVATE ${kWindowsResources})
+        set_source_files_properties(${kWindowsResources} PROPERTIES
             COMPILE_OPTIONS "-I${CMAKE_CURRENT_SOURCE_DIR}/app/icon")
         target_sources(bazarish PRIVATE app/UrlScheme.cpp app/UrlScheme.hpp)
     endif()

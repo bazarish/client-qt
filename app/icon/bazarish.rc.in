@@ -1,0 +1,33 @@
+// Bazarish project (c) 2026
+// The Windows resources of the application: the icon a shell draws, and the
+// manifest that settles what the narrow entry points mean by a byte.
+
+// A shell shows the lowest-numbered icon resource of an executable.
+1 ICON "bazarish.ico"
+
+// CREATEPROCESS_MANIFEST_RESOURCE_ID and RT_MANIFEST, by number: the resource
+// compiler is not given the headers that name them.
+1 24 "bazarish.manifest"
+
+1 VERSIONINFO
+FILEVERSION @kWindowsVersion@
+PRODUCTVERSION @kWindowsVersion@
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        // US English in Unicode.
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Bazarish"
+            VALUE "FileDescription", "Bazarish"
+            VALUE "FileVersion", "@kWindowsVersionName@"
+            VALUE "OriginalFilename", "bazarish.exe"
+            VALUE "ProductName", "Bazarish"
+            VALUE "ProductVersion", "@kWindowsVersionName@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 0x4B0
+    END
+END
