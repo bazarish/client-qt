@@ -330,6 +330,7 @@ void AppController::endSession(const QString& id)
     refreshCallSession();
     ctrl->deleteLater();
     emit accountsChanged();
+    emit accountClosed(id);
 }
 
 bool AppController::eventFilter(QObject* const watched, QEvent* const event)

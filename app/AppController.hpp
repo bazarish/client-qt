@@ -333,6 +333,7 @@ signals:
     void restartRequired(const QString& message);
     void accountListChanged();
     void accountsChanged();
+    void accountClosed(const QString& id);
     void notificationsEnabledChanged();
     void notificationTextChanged();
     void systemNotificationsChanged();
