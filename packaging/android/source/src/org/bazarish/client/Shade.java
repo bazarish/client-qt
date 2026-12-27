@@ -284,7 +284,7 @@ public final class Shade {
         if (picture.length > 0) {
             showSender(built, tag, account, peer, title, body, picture, ownName);
         }
-        if (!reaction) {
+        if (!reaction && !peer.isEmpty()) {
             built.addAction(new Notification.Action.Builder(
                     Icon.createWithResource(app, R.drawable.ic_notification), markReadLabel,
                     BazarishService.markingRead(app, account, peer))
