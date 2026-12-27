@@ -781,6 +781,19 @@ if(Qt6_FOUND)
         set_tests_properties(TestServerUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
+        add_executable(TestPagesUi tests/TestPagesUi.cpp)
+        target_compile_definitions(TestPagesUi PRIVATE
+            BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
+            BAZARISH_PAGES_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/PagesUiStubs"
+            BAZARISH_CATALOG="${CMAKE_CURRENT_SOURCE_DIR}/app/i18n/messages.json"
+            BAZARISH_FONT="${CMAKE_CURRENT_SOURCE_DIR}/app/fonts/RobotoMono-Regular.ttf")
+        target_link_libraries(TestPagesUi PRIVATE bazarish_test_util
+            Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
+        target_compile_options(TestPagesUi PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestPagesUi COMMAND TestPagesUi)
+        set_tests_properties(TestPagesUi PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
+
         add_executable(TestStoriesUi tests/TestStoriesUi.cpp)
         target_compile_definitions(TestStoriesUi PRIVATE
             BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"

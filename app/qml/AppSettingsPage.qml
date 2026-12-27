@@ -6,6 +6,7 @@ import Bazarish
 
 WindowPopup {
     id: root
+    property bool leadsToOwnServers: false
     signal showRouterStatus()
     signal showOwnServers()
 
@@ -519,7 +520,9 @@ WindowPopup {
                     }
 
                     MenuButton {
-                        visible: transportTabs.currentIndex === 0
+                        id: ownServersButton
+                        objectName: "ownServers"
+                        visible: root.leadsToOwnServers && transportTabs.currentIndex === 0
                         Layout.fillWidth: true
                         Layout.topMargin: 8
                         iconName: "server"
@@ -533,7 +536,7 @@ WindowPopup {
 
                     MenuButton {
                         Layout.fillWidth: true
-                        Layout.topMargin: transportTabs.currentIndex === 0 ? 0 : 8
+                        Layout.topMargin: ownServersButton.visible ? 0 : 8
                         iconName: "info"
                         text: qsTr("I2P status")
                         onClicked: { root.close(); root.showRouterStatus() }

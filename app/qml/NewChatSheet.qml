@@ -62,10 +62,19 @@ WindowPopup {
         root.open()
     }
 
-    function openAlias(alias) {
-        root.prefillTarget = App.aliasSigil + alias
+    function openWith(target) {
+        if (root.opened) {
+            root.showingSearch = false
+            targetText.text = target
+            return
+        }
+        root.prefillTarget = target
         root.open()
         root.prefillTarget = ""
+    }
+
+    function openAlias(alias) {
+        root.openWith(App.aliasSigil + alias)
     }
 
     function openInvite(uri) {
@@ -74,11 +83,8 @@ WindowPopup {
             root.session.openConversation(known)
             return
         }
-        root.prefillTarget = uri
-        root.open()
-        root.prefillTarget = ""
+        root.openWith(uri)
     }
-
 
     function startRequest(fn) { errorText = ""; fn(); close() }
 

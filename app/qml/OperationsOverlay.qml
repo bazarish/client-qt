@@ -118,7 +118,7 @@ Item {
             Hairline { }
 
             Label {
-                visible: opsList.count === 0
+                visible: accountOps.count + opsList.count === 0
                 Layout.fillWidth: true
                 Layout.margins: 24
                 horizontalAlignment: Text.AlignHCenter

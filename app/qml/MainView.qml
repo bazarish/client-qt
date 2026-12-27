@@ -155,7 +155,10 @@ Item {
 
     Component {
         id: connectComponent
-        ConnectServerPage { session: root.session }
+        ConnectServerPage {
+            session: root.session
+            onOwnServersRequested: function(from) { ownServers.openList(from) }
+        }
     }
 
     Component {
@@ -346,6 +349,7 @@ Item {
     function offerGateway(link) { appSettings.offerGateway(link) }
     AppSettingsPage {
         id: appSettings
+        leadsToOwnServers: true
         onShowRouterStatus: routerStatus.openFrom(appSettings)
         onShowOwnServers: ownServers.openList(appSettings)
     }

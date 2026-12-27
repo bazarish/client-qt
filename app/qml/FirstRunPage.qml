@@ -18,6 +18,10 @@ Item {
     readonly property bool busy: I2p.gatewayChecking
     property string problem: ""
 
+    function offerGateway(link) {
+        root.problem = ""
+        addressField.text = link
+    }
     function saveGateway() {
         root.problem = ""
         I2p.checkAndSaveGateway(addressField.text)
@@ -214,6 +218,7 @@ Item {
             Layout.fillWidth: true
             FormField {
                 id: addressField
+                objectName: "gatewayAddress"
                 Layout.fillWidth: true
                 enabled: !root.busy
                 label: qsTr("Address")
