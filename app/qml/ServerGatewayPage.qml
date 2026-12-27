@@ -37,7 +37,16 @@ ScrollColumn {
             level.currentIndex = Math.max(0, root.logLevels.indexOf(data.logLevel || "info"))
             i2pLevel.currentIndex = Math.max(0, root.i2pLogLevels.indexOf(data.i2pLogLevel || "none"))
             privacy.currentIndex = Math.max(0, root.privacies.indexOf(data.i2pPrivacy || "minimal"))
+            address.text = data.publicAddress || ""
         }, root.fresh)
+    }
+    function saveAddress() {
+        front.errorText = ""
+        front.savedText = ""
+        root.client.call("PUT", "/api/service-settings?" + root.query, {publicAddress: address.text.trim()}, function() {
+            front.savedText = qsTr("Saved")
+            root.load()
+        }, function(problem) { front.errorText = problem })
     }
     function save() {
         const body = {
@@ -77,6 +86,7 @@ ScrollColumn {
     }
     KeyboardDialog {
         id: frontWindow
+        objectName: "gatewayAddress"
         padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {
@@ -100,6 +110,25 @@ ScrollColumn {
                     if (front.front !== null && front.front.applied !== null && !front.pending) {
                         root.load()
                     }
+                }
+            }
+            FormField {
+                id: address
+                label: qsTr("Address")
+                placeholder: "https://gateway.example"
+                inputField.inputMethodHints: Qt.ImhUrlCharactersOnly
+            }
+            BotHint {
+                text: qsTr("Base URL for clients. Schemes https and http; the address is a domain, IPv4 or IPv6 (in square brackets)")
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                MenuButton {
+                    text: qsTr("Save")
+                    working: root.client.doing("PUT /api/service-settings?" + root.query)
+                    enabled: root.settings !== null && (working || !root.client.acting)
+                    onClicked: root.saveAddress()
                 }
             }
         }

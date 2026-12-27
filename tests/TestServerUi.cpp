@@ -207,6 +207,24 @@ try {
         if (!shots.isEmpty()) {
             CHECK(window->grabWindow().save(shots + QStringLiteral("/server-") + name + QStringLiteral(".png")));
         }
+        if (QLatin1String(name) == QLatin1String("gw")) {
+            QQuickItem* const page = paneWith(content, "i2pLogLevels");
+            CHECK(page != nullptr);
+            QObject* const address = page->findChild<QObject*>(QStringLiteral("gatewayAddress"));
+            CHECK(address != nullptr);
+            CHECK(QMetaObject::invokeMethod(address, "open"));
+            QTest::qWait(kSettleMs);
+            CHECK(showsText(contentOf(address), QStringLiteral("https://gw.example")));
+            if (!shots.isEmpty()) {
+                CHECK(window->grabWindow().save(shots + QStringLiteral("/server-gw-address.png")));
+            }
+            CHECK(QMetaObject::invokeMethod(page, "saveAddress"));
+            QTest::qWait(kSettleMs);
+            CHECK(session->property("asked").toStringList().contains(
+                QStringLiteral("PUT /api/service-settings?service=gw")));
+            CHECK(QMetaObject::invokeMethod(address, "close"));
+            QTest::qWait(kSettleMs);
+        }
     }
     server->setProperty("section", QStringLiteral("logs"));
     QTest::qWait(kSettleMs);

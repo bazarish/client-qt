@@ -14,6 +14,7 @@ ColumnLayout {
     property var front: null
     property bool editing: false
     property string errorText: ""
+    property string savedText: ""
     readonly property bool pending: root.front !== null && root.front.pending !== null
     readonly property bool set: root.front !== null && root.front.applied !== null
     readonly property bool wizard: root.front !== null && (root.editing || (!root.set && !root.pending))

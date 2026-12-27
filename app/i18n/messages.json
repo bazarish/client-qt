@@ -455,6 +455,12 @@
       "zh": "添加联系人",
       "ar": "إضافة جهة اتصال"
     },
+    "Base URL for clients. Schemes https and http; the address is a domain, IPv4 or IPv6 (in square brackets)": {
+      "ru": "Базовый URL для клиентов. Поддерживаются схемы https и http, в качестве адреса домен, IPv4 или IPv6 (в квадратных скобках)",
+      "es": "URL base para los clientes. Se admiten los esquemas https y http; la dirección es un dominio, IPv4 o IPv6 (entre corchetes)",
+      "zh": "客户端的基础 URL。支持 https 和 http 协议，地址可以是域名、IPv4 或 IPv6（放在方括号中）",
+      "ar": "عنوان URL الأساسي للعملاء. يدعم المخططين https وhttp، والعنوان نطاق أو IPv4 أو IPv6 (بين قوسين مربعين)"
+    },
     "Address": {
       "ru": "Адрес",
       "es": "Dirección",
