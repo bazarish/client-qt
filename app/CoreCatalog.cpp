@@ -4,6 +4,7 @@
 
 #include <bazarish/Log.hpp>
 
+#include "CatalogWords.hpp"
 #include "CoreAccount.hpp"
 #include "Background.hpp"
 #include "LinkFailureText.hpp"
@@ -88,7 +89,7 @@ void CoreAccount::searchCatalog(const QString& call, const QString& query)
         QString problem;
         try {
             found = client::searchCatalogOverI2p(
-                client::readySharedI2pRouter(), client::tunnelPrivacy(), label, query, known, watch, stop);
+                client::readySharedI2pRouter(), client::tunnelPrivacy(), label, query, catalogWords, known, watch, stop);
             if (found->asked == 0) {
                 problem = tr("No catalog node is known yet");
             } else if (found->answered == 0) {

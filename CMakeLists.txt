@@ -126,6 +126,8 @@ if(Qt6_FOUND)
         app/CoreChats.cpp
         app/CoreServers.cpp
         app/CoreCatalog.cpp
+        app/CatalogWords.cpp
+        app/CatalogWords.hpp
         app/CoreContacts.cpp
         app/CoreSending.cpp
         app/CoreTransfers.cpp
@@ -944,6 +946,12 @@ if(Qt6_FOUND)
     target_link_libraries(TestNetworkWatch PRIVATE bazarish_test_util bazarish_client Qt6::Network)
     target_compile_options(TestNetworkWatch PRIVATE -Wall -Wextra -Werror)
     add_test(NAME TestNetworkWatch COMMAND TestNetworkWatch)
+
+    add_executable(TestCatalogWords tests/TestCatalogWords.cpp app/CatalogWords.cpp)
+    target_include_directories(TestCatalogWords PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+    target_link_libraries(TestCatalogWords PRIVATE bazarish_test_util Qt6::Core)
+    target_compile_options(TestCatalogWords PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestCatalogWords COMMAND TestCatalogWords)
 
     add_executable(TestMailWaitGate tests/TestMailWaitGate.cpp)
     target_link_libraries(TestMailWaitGate PRIVATE bazarish_test_util bazarish_client)
