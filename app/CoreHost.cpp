@@ -506,8 +506,8 @@ void CoreHost::deviceWoke()
 
 bool CoreHost::needsAwake() const
 {
-    const bool tunnelsHere = !client::usingGatewayTransport() && !i2p::networkDown();
-    return tunnelsHere || callLive_ || log_.working()
+    const bool tunnelsHere = anyOnline_ && !client::usingGatewayTransport() && !i2p::networkDown();
+    return tunnelsHere || callLive_ || pairing_ || log_.working()
         || std::any_of(sessions_.begin(), sessions_.end(),
             [](const CoreAccount* const account) { return account->working(); });
 }
@@ -844,6 +844,10 @@ void CoreHost::refreshAccounts()
     const bool anyOnline = std::any_of(sessions_.cbegin(), sessions_.cend(),
         [](const CoreAccount* const account) { return account->online(); });
     client::setWarmDestsWanted(anyOnline);
+    if (anyOnline_ != anyOnline) {
+        anyOnline_ = anyOnline;
+        followWork();
+    }
     emit events_.accounts(accountStatuses_);
     emit accountsChanged();
 }
@@ -1161,6 +1165,7 @@ void CoreHost::cancelUnlock()
 void CoreHost::announcePairing()
 {
     emit events_.pairing(pairStatus_, pairProgress_, pairNeedsCode_, pairing_);
+    followWork();
 }
 
 void CoreHost::failPairing(const QString& reason)

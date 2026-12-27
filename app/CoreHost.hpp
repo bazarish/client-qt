@@ -185,6 +185,7 @@ private:
     QList<CoreAccount*> sessions_;
     QString activeId_;
     QSet<QString> offline_;
+    bool anyOnline_ = false;
     QString unlockingId_;
     bool unlockToBringOnline_ = false;
     QString pendingDeleteId_;

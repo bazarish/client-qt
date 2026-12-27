@@ -59,11 +59,11 @@ buttons; swiped away, it stays hidden until the core starts again.
 
 The core lets the processor sleep unless one of these holds:
 
-- the router runs inside the app or is reached over SAM, and there is a network:
-  tunnels last minutes and are kept up from here;
+- an account is switched on, the router runs inside the app or is reached over SAM,
+  and there is a network: tunnels last minutes and are kept up from here;
 - a call is ringing or under way;
 - the device does work of its own: a queued command, an account being saved,
-  restored or re-encrypted, a video being converted.
+  restored, re-encrypted or received from another device, a video being converted.
 
 Behind a gateway the tunnels stand on the gateway, so only its socket has to
 live. A packet from the gateway wakes the device, and each record sent or
