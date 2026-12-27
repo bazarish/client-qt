@@ -2,6 +2,7 @@
 #include "DataMove.hpp"
 
 #include <bazarish/PathText.hpp>
+#include <bazarish/PrivateFile.hpp>
 
 #include <algorithm>
 #include <map>
@@ -128,6 +129,19 @@ bool within(const fs::path& inner, const fs::path& outer)
     return !relative.empty() && *relative.begin() != "..";
 }
 
+void syncTree(const fs::path& path)
+{
+    const fs::file_status status = fs::symlink_status(path);
+    if (fs::is_directory(status)) {
+        for (const fs::directory_entry& entry : fs::directory_iterator(path)) {
+            syncTree(entry.path());
+        }
+        syncDirectory(path);
+    } else if (fs::is_regular_file(status)) {
+        syncFile(path);
+    }
+}
+
 class Move {
 public:
     void createDirectories(const fs::path& dir)
@@ -142,6 +156,7 @@ public:
                     std::make_error_code(std::errc::file_exists));
             }
             createdDirs_.push_back(*it);
+            syncDirectory(it->parent_path());
         }
     }
 
@@ -159,6 +174,8 @@ public:
         }
         transfers_.push_back(Transfer{from, to, false});
         fs::copy(from, to, fs::copy_options::recursive | fs::copy_options::copy_symlinks);
+        syncTree(to);
+        syncDirectory(to.parent_path());
     }
 
     std::string undo()
