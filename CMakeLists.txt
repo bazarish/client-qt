@@ -74,6 +74,7 @@ if(Qt6_FOUND)
         app/MentionText.hpp
         app/LinkFailureText.cpp
         app/LinkFailureText.hpp
+        app/DelegationRenewal.hpp
         app/Translations.cpp
         app/Translations.hpp
         app/TranscriptStore.cpp
@@ -558,6 +559,12 @@ add_executable(TestMailboxFill tests/TestMailboxFill.cpp app/MailboxFill.hpp)
 target_include_directories(TestMailboxFill PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_compile_options(TestMailboxFill PRIVATE -Wall -Wextra -Werror)
 add_test(NAME TestMailboxFill COMMAND TestMailboxFill)
+
+add_executable(TestDelegationRenewal tests/TestDelegationRenewal.cpp app/DelegationRenewal.hpp)
+target_include_directories(TestDelegationRenewal PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+target_link_libraries(TestDelegationRenewal PRIVATE bazarish_test_util bazarish_client)
+target_compile_options(TestDelegationRenewal PRIVATE -Wall -Wextra -Werror)
+add_test(NAME TestDelegationRenewal COMMAND TestDelegationRenewal)
 
 add_executable(TestDataMove tests/TestDataMove.cpp app/DataMove.cpp app/DataMove.hpp)
 target_include_directories(TestDataMove PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)

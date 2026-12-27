@@ -1,5 +1,6 @@
 // Bazarish project (c) 2026
 #include "SessionWorker.hpp"
+#include "DelegationRenewal.hpp"
 #include "VideoConversion.hpp"
 #include "Background.hpp"
 
@@ -339,9 +340,7 @@ constexpr std::chrono::milliseconds kSlowStretch{200};
 constexpr int kFirstClientError = 400;
 constexpr int kFirstServerError = 500;
 
-constexpr qint64 kTransientRenewLeadSeconds = 5 * 24 * 3600;
-
-constexpr qint64 kTransientJitterSeconds = 6 * 3600;
+constexpr double kLargestByte = 255.0;
 constexpr qint64 kAliasRenewNoticeSeconds = 30 * 24 * 3600;
 constexpr std::uint64_t kAliasRenewYears = 1;
 constexpr int kUsdShownDecimals = 2;
@@ -2084,10 +2083,9 @@ void SessionWorker::maintain()
     if (transientAt.has_value() && nowMillis() >= *transientAt) {
         lastTransientCheckMs_ = nowMillis();
         try {
-            const qint64 jitter
-                = static_cast<qint64>(bazarish::randomBytes(1)[0]) * kTransientJitterSeconds / 255;
-            if (session_->refreshI2pTransientIfDue(
-                    QDateTime::currentSecsSinceEpoch(), kTransientRenewLeadSeconds - jitter)) {
+            const double jitterShare = bazarish::randomBytes(1)[0] / kLargestByte;
+            if (session_->refreshI2pTransientIfDue(QDateTime::currentSecsSinceEpoch(),
+                    delegationRenewLead(session_->delegationDays(), jitterShare))) {
                 bazarish::log::info("delegation re-issued for this account");
                 refreshI2pStatus();
             }
