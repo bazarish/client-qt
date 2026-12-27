@@ -2356,7 +2356,7 @@ void SessionWorker::ackPending(const QString& pendingId)
     if (!session_ || pendingId.isEmpty()) {
         return;
     }
-    queueAck(pendingId.toStdString());
+    storing([this, &pendingId]() { session_->releaseItem(pendingId.toStdString()); });
 }
 
 void SessionWorker::askGroupMembers(const QString& peer)
