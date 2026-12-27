@@ -88,7 +88,7 @@ WindowPopup {
                             enabled: !root.busy && root.chats.length > 0
                             onClicked: {
                                 trimDialog.peer = ""
-                                trimDialog.who = "every chat"
+                                trimDialog.who = ""
                                 trimDialog.open()
                             }
                         }
@@ -188,7 +188,7 @@ WindowPopup {
         width: Math.min(Theme.dialogWidth, parent ? parent.width - Theme.windowSideRoom : Theme.dialogWidth)
         background: DialogFrame { }
         header: WindowHeader {
-            title: qsTr("Trim %1").arg(trimDialog.who)
+            title: trimDialog.peer.length === 0 ? qsTr("Trim every chat") : qsTr("Trim %1").arg(trimDialog.who)
             showClose: false
         }
         footer: DialogButtons {

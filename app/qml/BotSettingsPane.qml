@@ -45,14 +45,6 @@ ScrollColumn {
             root.storageText = App.humanBytes(got[0].fileBytes)
         })
     }
-    function askExportPassword() {
-        askText.allowEmpty = true
-        askText.secret = true
-        askText.ask(qsTr("Back up this account"), qsTr("Password for the backup"), "", qsTr("Continue"), function(password) {
-            root.exportPassword = password
-            exportDialog.open()
-        })
-    }
     function doing(action) {
         return root.client !== null && root.client.doing("POST " + root.base + action)
     }
@@ -88,12 +80,19 @@ ScrollColumn {
     }
 
     BotConfirm { id: confirm }
-    BotAskText { id: askText }
+    BackupPasswordDialog {
+        id: exportPassDialog
+        acceptText: qsTr("Continue")
+        onChosen: function(password) {
+            root.exportPassword = password
+            exportDialog.open()
+        }
+    }
 
     FileDialog {
         id: avatarDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp)", "All files (*)"]
+        nameFilters: [qsTr("Images") + " (*.png *.jpg *.jpeg *.webp *.bmp)", qsTr("All files") + " (*)"]
         onAccepted: avatarCrop.openFor(selectedFile)
     }
     Connections {
@@ -121,7 +120,7 @@ ScrollColumn {
         id: exportDialog
         fileMode: FileDialog.SaveFile
         defaultSuffix: "bazarish"
-        nameFilters: ["Bazarish backup (*.bazarish)", "All files (*)"]
+        nameFilters: [qsTr("Bazarish backup") + " (*.bazarish)", qsTr("All files") + " (*)"]
         currentFile: root.session && root.account
             ? root.session.defaultSaveUrl((root.account.name.length > 0 ? root.account.name : "bazarish")
                 .replace(/[^A-Za-z0-9._-]+/g, "_") + ".bazarish") : ""
@@ -132,6 +131,7 @@ ScrollColumn {
             }, root.failed, {bundlePassphrase: root.exportPassword})
             root.exportPassword = ""
         }
+        onRejected: root.exportPassword = ""
     }
 
     ColumnLayout {
@@ -250,7 +250,7 @@ ScrollColumn {
                     confirm.ask(qsTr("Back up this account"), qsTr("Members, posts and group settings are not in the backup"),
                         qsTr("Continue"), false, root.askExportPassword)
                 } else {
-                    root.askExportPassword()
+                    root.exportPassDialog.open()
                 }
             }
         }

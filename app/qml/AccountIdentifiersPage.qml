@@ -447,7 +447,7 @@ WindowPopup {
     FileDialog {
         id: i2pKeyDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: ["I2P destination key (*.dat)", "All files (*)"]
+        nameFilters: [qsTr("I2P destination key") + " (*.dat)", qsTr("All files") + " (*)"]
         onAccepted: if (root.session) root.session.loadPersonalKey(selectedFile)
     }
 

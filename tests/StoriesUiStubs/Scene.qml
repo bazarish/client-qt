@@ -9,6 +9,10 @@ ApplicationWindow {
     height: 760
     visible: true
     property var toasts: []
+    property bool rightToLeft: false
+    property real chatsWidth: width
+    LayoutMirroring.enabled: rightToLeft
+    LayoutMirroring.childrenInherit: true
     function showToast(message) { toasts = toasts.concat([message]) }
     function clearToasts() { toasts = [] }
 
@@ -113,7 +117,8 @@ ApplicationWindow {
     }
     ChatList {
         objectName: "chats"
-        anchors.fill: parent
+        width: window.chatsWidth
+        height: parent.height
         session: session
         property var globalSearches: []
         onGlobalSearchRequested: function(query) { globalSearches = globalSearches.concat([query]) }

@@ -15,6 +15,7 @@
 #include <QWheelEvent>
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 
 namespace {
@@ -46,6 +47,8 @@ constexpr qreal kShortPull = 40;
 constexpr qreal kLongPull = 240;
 constexpr int kManyAuthors = 15;
 constexpr int kStripDrag = 200;
+constexpr int kUnread = 12;
+constexpr std::array kNarrowLists{213, 243, 299};
 constexpr int kWheelNotch = 120;
 
 QList<QQuickItem*> descendants(QQuickItem* root)
@@ -343,6 +346,12 @@ try {
     shoot(window, QStringLiteral("2b-viewer-link-warning"));
     CHECK(QMetaObject::invokeMethod(linkWarning, "close"));
     CHECK(QTest::qWaitFor([viewer]() { return !viewer->property("paused").toBool(); }, kLoadMs));
+    CHECK(appStub->setProperty("uiLocked", true));
+    CHECK(viewer->property("paused").toBool());
+    CHECK(appStub->setProperty("uiLocked", false) && !viewer->property("paused").toBool());
+    CHECK(appStub->setProperty("inFront", false));
+    CHECK(viewer->property("paused").toBool());
+    CHECK(appStub->setProperty("inFront", true) && !viewer->property("paused").toBool());
     QQuickItem* const closeButton = buttonWithIcon(viewed, QStringLiteral("close"));
     CHECK(closeButton != nullptr);
     QTest::mouseMove(window, closeButton->mapToScene(QPointF(closeButton->width() / 2, closeButton->height() / 2)).toPoint());
@@ -412,6 +421,12 @@ try {
     CHECK(deleteItem != nullptr);
     CHECK(deleteItem->mapToScene({}).x() > window->width() / 2.0);
     click(window, deleteItem);
+    CHECK(list(session, "deleted").isEmpty());
+    QObject* const confirm = findTyped(window, "BotConfirm");
+    CHECK(confirm->property("opened").toBool() && viewer->property("paused").toBool());
+    shoot(window, QStringLiteral("8a-own-delete"));
+    CHECK(QMetaObject::invokeMethod(confirm, "accept"));
+    QTest::qWait(kSettleMs);
     CHECK(list(session, "deleted") == QStringList{QStringLiteral("m1")});
 
     clickAt(window, QPointF(window->width() * 0.85, window->height() / 2.0));
@@ -659,6 +674,42 @@ try {
     stepOn();
     CHECK(QTest::qWaitFor([viewer]() { return !viewer->property("opened").toBool(); }, kLoadMs));
     std::printf("TestStoriesUi: the viewer walks every author though one turns seen or goes away\n");
+
+    CHECK(window->setProperty("rightToLeft", true));
+    QTest::qWait(kSettleMs);
+    CHECK(session->setProperty("stories", QVariantList{made(QStringLiteral("b1"), QStringLiteral("fp-bob"), 5, false),
+        made(QStringLiteral("b2"), QStringLiteral("fp-bob"), 1, false)}));
+    CHECK(QMetaObject::invokeMethod(viewer, "showStory", Q_RETURN_ARG(QVariant, found), Q_ARG(QVariant, QStringLiteral("b1"))));
+    QTest::qWait(kSettleMs);
+    clickAt(window, QPointF(window->width() * 0.15, window->height() / 2.0));
+    CHECK(shownId() == QStringLiteral("b2"));
+    shoot(window, QStringLiteral("19-viewer-rtl"));
+    clickAt(window, QPointF(window->width() * 0.9, window->height() / 2.0));
+    CHECK(shownId() == QStringLiteral("b1"));
+    CHECK(QMetaObject::invokeMethod(viewer, "close"));
+    CHECK(QMetaObject::invokeMethod(pictures, "show", Q_ARG(QVariant, wide), Q_ARG(QVariant, QStringLiteral("p2")),
+        Q_ARG(QVariant, QStringLiteral("p2.png"))));
+    QTest::qWait(kSettleMs);
+    CHECK(pageButton("nextPicture")->mapToScene({}).x() < window->width() / 2.0);
+    shoot(window, QStringLiteral("20-pictures-rtl"));
+    QTest::keyClick(window, Qt::Key_Left, Qt::ControlModifier);
+    QTest::qWait(kSettleMs);
+    CHECK(pictures->property("e2eId").toString() == QStringLiteral("p3"));
+    CHECK(QMetaObject::invokeMethod(pictures, "close"));
+    CHECK(window->setProperty("rightToLeft", false));
+    std::printf("TestStoriesUi: right to left the viewers turn the other way\n");
+
+    CHECK(session->setProperty("displayName", QStringLiteral("Konstantin Dmitrievich")));
+    CHECK(appStub->setProperty("uiLockEnabled", true) && appStub->setProperty("unreadElsewhere", kUnread));
+    auto* const menu = window->findChild<QQuickItem*>(QStringLiteral("menuButton"));
+    CHECK(menu != nullptr);
+    for (const int width : kNarrowLists) {
+        CHECK(window->setProperty("chatsWidth", width));
+        QTest::qWait(kSettleMs);
+        CHECK(menu->isVisible() && menu->mapToScene(QPointF(menu->width(), 0)).x() <= width);
+        shoot(window, QStringLiteral("21-list-%1").arg(width));
+    }
+    std::printf("TestStoriesUi: the menu button stays in a narrow list\n");
 
     std::fprintf(stderr, "TestStoriesUi passed\n");
     return 0;

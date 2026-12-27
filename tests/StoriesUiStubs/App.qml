@@ -7,6 +7,8 @@ QtObject {
     property int keyboardInset: 0
     property int maxReactionChars: 16
     property bool uiLockEnabled: false
+    property bool uiLocked: false
+    property bool inFront: true
     property int unreadElsewhere: 0
     property bool storiesInBackground: false
     property int picks: 0

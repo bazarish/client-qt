@@ -128,7 +128,7 @@ WindowPopup {
         id: backupDialog
         fileMode: FileDialog.SaveFile
         defaultSuffix: "zip"
-        nameFilters: ["Zip (*.zip)", "All files (*)"]
+        nameFilters: [qsTr("Zip archive") + " (*.zip)", qsTr("All files") + " (*)"]
         currentFile: root.session ? root.session.defaultSaveUrl("bazarish-bot-backup.zip") : ""
         onAccepted: {
             root.backupText = qsTr("Downloading...")
@@ -143,7 +143,7 @@ WindowPopup {
     FileDialog {
         id: restoreDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: ["Zip (*.zip)", "All files (*)"]
+        nameFilters: [qsTr("Zip archive") + " (*.zip)", qsTr("All files") + " (*)"]
         onAccepted: root.restore(selectedFile)
     }
 

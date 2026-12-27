@@ -26,7 +26,7 @@ Popup {
     property bool viewersShown: false
     property real pull: 0
     readonly property bool paused: root.held || root.typing || root.reacting || root.viewersShown
-        || linkWarning.visible
+        || linkWarning.visible || confirm.visible || App.uiLocked || !App.inFront
         || storyMenu.visible || swipe.active || root.pull > 0
     readonly property var kRefusalTexts: ({
         [Stories.kNotBuilt]: qsTr("Not published: the file cannot be read"),
@@ -292,13 +292,16 @@ Popup {
                     }
                     pullBack.start()
                     if (Math.abs(dx) > root.kSwipeTurn) {
-                        root.turn(dx < 0 ? 1 : -1)
+                        root.turn((dx < 0) === root.mirrored ? -1 : 1)
                     }
                 }
             }
             TapHandler {
                 onPressedChanged: root.held = pressed
-                onTapped: (point) => root.step(point.position.x < gestures.width * root.kTapShare ? -1 : 1)
+                onTapped: (point) => {
+                    const from = root.mirrored ? gestures.width - point.position.x : point.position.x
+                    root.step(from < gestures.width * root.kTapShare ? -1 : 1)
+                }
             }
         }
 
@@ -342,21 +345,16 @@ Popup {
                 spacing: root.kSegmentGap
                 Repeater {
                     model: root.group ? root.group.stories.length : 0
-                    Rectangle {
+                    FillBar {
                         required property int index
                         width: (header.width - root.kSegmentGap * (root.group.stories.length - 1))
                             / root.group.stories.length
                         height: root.kSegmentHeight
-                        radius: height / 2
                         color: Qt.rgba(1, 1, 1, root.kScrim)
-                        Rectangle {
-                            height: parent.height
-                            radius: parent.radius
-                            color: "white"
-                            width: parent.width * (index < root.storyIndex ? 1 : index > root.storyIndex ? 0
-                                : root.video ? (player.duration > 0 ? player.position / player.duration : 0)
-                                : Math.min(1, root.elapsed / root.kPhotoMs))
-                        }
+                        fill: "white"
+                        share: index < root.storyIndex ? 1 : index > root.storyIndex ? 0
+                            : root.video ? (player.duration > 0 ? player.position / player.duration : 0)
+                            : root.elapsed / root.kPhotoMs
                     }
                 }
             }
@@ -400,7 +398,11 @@ Popup {
                         id: storyMenu
                         ContextMenuItem {
                             text: qsTr("Delete")
-                            onTriggered: root.session.deleteStory(root.story.id)
+                            onTriggered: {
+                                const id = root.story.id
+                                confirm.ask(qsTr("Delete the story?"), qsTr("The story is deleted for everyone"),
+                                    qsTr("Delete"), true, function() { root.session.deleteStory(id) })
+                            }
                         }
                     }
                 }
@@ -495,7 +497,7 @@ Popup {
             }
             RowLayout {
                 id: replyRow
-                readonly property bool writing: root.typing || replyField.text.trim().length > 0
+                readonly property bool writing: root.typing || replyField.displayText.trim().length > 0
                 visible: root.replyable
                 Layout.fillWidth: true
                 spacing: root.kEdge
@@ -545,7 +547,7 @@ Popup {
                     }
                 }
                 ViewerButton {
-                    visible: replyField.text.trim().length > 0
+                    visible: replyField.displayText.trim().length > 0
                     iconName: "send"
                     tint: root.typing ? Theme.accent : "white"
                     focusPolicy: Qt.NoFocus
@@ -572,4 +574,5 @@ Popup {
         }
     }
     LinkWarningDialog { id: linkWarning }
+    BotConfirm { id: confirm }
 }

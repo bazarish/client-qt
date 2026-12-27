@@ -291,14 +291,11 @@ WindowPopup {
                                     value: (storageSection.ok && storageSection.quota > 0)
                                         ? Math.min(1, storageSection.used / storageSection.quota)
                                         : 0
-                                    contentItem: Item {
-                                        Rectangle {
-                                            width: storageBar.visualPosition * parent.width
-                                            height: parent.height
-                                            radius: height / 2
-                                            color: storageSection.nearlyFull ? Theme.danger
-                                                : (storageSection.fresh ? Theme.green : Theme.textStale)
-                                        }
+                                    contentItem: FillBar {
+                                        color: "transparent"
+                                        share: storageBar.position
+                                        fill: storageSection.nearlyFull ? Theme.danger
+                                            : (storageSection.fresh ? Theme.green : Theme.textStale)
                                     }
                                 }
                                 Label {
@@ -669,7 +666,7 @@ WindowPopup {
         id: exportDialog
         fileMode: FileDialog.SaveFile
         defaultSuffix: "bazarish"
-        nameFilters: ["Bazarish backup (*.bazarish)", "All files (*)"]
+        nameFilters: [qsTr("Bazarish backup") + " (*.bazarish)", qsTr("All files") + " (*)"]
         // A bare "file:///name" opens the chooser at the filesystem root.
         currentFile: root.session
             ? root.session.defaultSaveUrl(root.backupName + ".bazarish") : ""
@@ -687,7 +684,7 @@ WindowPopup {
     FileDialog {
         id: avatarDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp)", "All files (*)"]
+        nameFilters: [qsTr("Images") + " (*.png *.jpg *.jpeg *.webp *.bmp)", qsTr("All files") + " (*)"]
         onAccepted: if (root.session) { avatarCrop.openFor(selectedFile) }
     }
 
@@ -894,18 +891,11 @@ WindowPopup {
         }
     }
 
-    KeyboardDialog {
+    BackupPasswordDialog {
         id: exportPassDialog
-        title: qsTr("Backup password")
-        onAccepted: root.session.exportAccount(
-            root.pendingExportFile, exportPass.text, root.pendingExportPrimary)
-        header: WindowHeader {
-            title: exportPassDialog.title
-            showClose: false
+        onChosen: function(password) {
+            root.session.exportAccount(root.pendingExportFile, password, root.pendingExportPrimary)
         }
-        footer: DialogButtons { onAccepted: exportPassDialog.accept(); onRejected: exportPassDialog.reject() }
-        contentItem: TextField { id: exportPass; echoMode: TextInput.Password; placeholderText: qsTr("password"); color: Theme.text; placeholderTextColor: Theme.textDim; implicitWidth: 260; onAccepted: exportPassDialog.accept()
-            background: Rectangle { radius: 8; color: Theme.surface; border.color: exportPass.activeFocus ? Theme.accent : Theme.border } }
     }
 
     KeyboardDialog {

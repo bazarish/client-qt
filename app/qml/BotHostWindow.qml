@@ -151,7 +151,7 @@ WindowPopup {
     FileDialog {
         id: importDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: ["Bazarish backup (*.bazarish)", "All files (*)"]
+        nameFilters: [qsTr("Bazarish backup") + " (*.bazarish)", qsTr("All files") + " (*)"]
         onAccepted: root.importAccount(selectedFile)
     }
 

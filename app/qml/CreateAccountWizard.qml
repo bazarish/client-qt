@@ -158,7 +158,7 @@ Item {
     FileDialog {
         id: restoreDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: ["Bazarish backup (*.bazarish)", "All files (*)"]
+        nameFilters: [qsTr("Bazarish backup") + " (*.bazarish)", qsTr("All files") + " (*)"]
         onAccepted: { root.pendingBackupFile = selectedFile; backupPassDialog.open() }
     }
 

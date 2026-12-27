@@ -27,7 +27,7 @@
       "ru": "%1 %2",
       "es": "%1 %2",
       "zh": "%2%1日",
-      "ar": "⁦%1⁩ %2"
+      "ar": "⁦%1⁩ ⁨%2⁩"
     },
     "(this device)": {
       "ru": "(это устройство)",
@@ -139,8 +139,8 @@
     },
     "Reaction to your story": {
       "ru": "Реакция на вашу историю",
-      "es": "Reacción a su historia",
-      "zh": "对您的动态的表情回应",
+      "es": "Reacción a tu historia",
+      "zh": "对你的动态的表情回应",
       "ar": "تفاعل مع قصتك"
     },
     "Menu": {
@@ -201,37 +201,37 @@
       "ru": "Новых сообщений: %1",
       "es": "Mensajes nuevos: %1",
       "zh": "新消息：%1",
-      "ar": "رسائل جديدة: %1"
+      "ar": "رسائل جديدة: ⁦%1⁩"
     },
     "New reactions: %1": {
       "ru": "Новых реакций: %1",
       "es": "Reacciones nuevas: %1",
       "zh": "新的表情回应：%1",
-      "ar": "تفاعلات جديدة: %1"
+      "ar": "تفاعلات جديدة: ⁦%1⁩"
     },
     "New messages: %1, chats: %2": {
       "ru": "Новых сообщений: %1, чатов: %2",
       "es": "Mensajes nuevos: %1, chats: %2",
       "zh": "新消息：%1，聊天：%2",
-      "ar": "رسائل جديدة: %1، محادثات: %2"
+      "ar": "رسائل جديدة: ⁦%1⁩، محادثات: ⁦%2⁩"
     },
     "New messages for %1": {
       "ru": "Новые сообщения для %1",
       "es": "Mensajes nuevos para %1",
       "zh": "%1 的新消息",
-      "ar": "رسائل جديدة لـ %1"
+      "ar": "رسائل جديدة لـ ⁨%1⁩"
     },
     "%1, account %2": {
       "ru": "%1, аккаунт %2",
       "es": "%1, cuenta %2",
       "zh": "%1，账户 %2",
-      "ar": "%1، الحساب %2"
+      "ar": "⁨%1⁩، الحساب ⁨%2⁩"
     },
     "%1, the last: %2": {
       "ru": "%1, последнее: %2",
       "es": "%1, el último: %2",
       "zh": "%1，最新一条：%2",
-      "ar": "%1، الأخيرة: %2"
+      "ar": "⁨%1⁩، الأخيرة: ⁨%2⁩"
     },
     "Receive stories": {
       "ru": "Получать истории",
@@ -1167,7 +1167,7 @@
       "ru": "Подключен (%1 из %2)",
       "es": "Conectado (%1 de %2)",
       "zh": "已连接（%1/%2）",
-      "ar": "متصل (%1 من %2)"
+      "ar": "متصل (⁦%1⁩ من ⁦%2⁩)"
     },
     "Connecting...": {
       "ru": "Подключение...",
@@ -2413,7 +2413,7 @@
     },
     "Paste the challenge": {
       "ru": "Вставьте вызов",
-      "es": "Pegue el desafío",
+      "es": "Pega el desafío",
       "zh": "粘贴质询",
       "ar": "الصق التحدي"
     },
@@ -5695,7 +5695,7 @@
     },
     "This is the only primary device, and the account key goes with it. Without the key no device can be added, and within 30 days the account stops receiving messages. Back up the account to keep the key.": {
       "ru": "Это единственное основное устройство, и ключ аккаунта удалится вместе с ним. Без ключа нельзя будет добавлять устройства, а в течение 30 дней аккаунт перестанет получать сообщения. Сделайте резервную копию аккаунта, чтобы сохранить ключ.",
-      "es": "Este es el único dispositivo principal, y la clave de la cuenta se va con él. Sin la clave no se puede añadir ningún dispositivo, y en 30 días la cuenta deja de recibir mensajes. Haga una copia de seguridad de la cuenta para conservar la clave.",
+      "es": "Este es el único dispositivo principal, y la clave de la cuenta se va con él. Sin la clave no se puede añadir ningún dispositivo, y en 30 días la cuenta deja de recibir mensajes. Haz una copia de seguridad de la cuenta para conservar la clave.",
       "zh": "这是唯一的主设备，账号密钥会随之删除。没有密钥就无法添加设备，并且账号将在 30 天内停止接收消息。请备份账号以保留密钥。",
       "ar": "هذا هو الجهاز الرئيسي الوحيد، ويُحذف مفتاح الحساب معه. ولا يمكن من دون المفتاح إضافة أي جهاز، وفي غضون 30 يومًا يتوقف الحساب عن استقبال الرسائل. احفظ نسخة احتياطية من الحساب للاحتفاظ بالمفتاح."
     },
@@ -5805,7 +5805,7 @@
       "ru": "Эпоха %1 до %2",
       "es": "Época %1 hasta %2",
       "zh": "第 %1 期，至 %2",
-      "ar": "الحقبة %1 حتى %2"
+      "ar": "الحقبة ⁦%1⁩ حتى ⁦%2⁩"
     },
     "Revoked devices": {
       "ru": "Отозванные устройства",
@@ -5893,7 +5893,7 @@
     },
     "Repeat the password": {
       "ru": "Повторите пароль",
-      "es": "Repita la contraseña",
+      "es": "Repite la contraseña",
       "zh": "再次输入密码",
       "ar": "أعد إدخال كلمة المرور"
     },
@@ -5935,8 +5935,8 @@
     },
     "Confirm it is you": {
       "ru": "Подтвердите, что это вы",
-      "es": "Confirme que es usted",
-      "zh": "请确认是您本人",
+      "es": "Confirma que eres tú",
+      "zh": "请确认是你本人",
       "ar": "أكّد أنك أنت"
     },
     "The phone needs a screen lock": {
@@ -6007,7 +6007,7 @@
     },
     "The interface lock is an extra privacy option for cases when your device may fall into unwanted hands in everyday situations. It protects against being seen and does not replace the encryption of the account database on disk.": {
       "ru": "Блокирование интерфейса является дополнительной опцией приватности для случаев, когда ваше устройство может попасть в нежелательные руки в бытовых условиях. Это защита от визуального контакта, которая не заменяет шифрование базы данных аккаунта на диске.",
-      "es": "El bloqueo de la interfaz es una opción de privacidad adicional para los casos en que su dispositivo pueda caer en manos no deseadas en el día a día. Protege de miradas ajenas y no sustituye el cifrado de la base de datos de la cuenta en el disco.",
+      "es": "El bloqueo de la interfaz es una opción de privacidad adicional para los casos en que tu dispositivo pueda caer en manos no deseadas en el día a día. Protege de miradas ajenas y no sustituye el cifrado de la base de datos de la cuenta en el disco.",
       "zh": "界面锁定是一项额外的隐私选项，适用于设备在日常生活中可能落入他人之手的情况。它防止他人看到内容，但不能替代磁盘上账号数据库的加密。",
       "ar": "قفل الواجهة خيار خصوصية إضافي للحالات التي قد يقع فيها جهازك في أيدٍ غير مرغوب فيها في الحياة اليومية. إنه حماية من الاطلاع البصري ولا يغني عن تشفير قاعدة بيانات الحساب على القرص."
     },
@@ -6055,8 +6055,8 @@
     },
     "The embedded router's proxy is applied at startup. Your accounts are closed; restart the application.": {
       "ru": "Прокси встроенного роутера применяется на старте. Аккаунты закрыты. Перезапустите приложение.",
-      "es": "El proxy del router integrado se aplica al arrancar. Sus cuentas están cerradas. Reinicie la aplicación.",
-      "zh": "内置路由器的代理在启动时生效。您的账号已关闭。请重新启动应用。",
+      "es": "El proxy del router integrado se aplica al arrancar. Tus cuentas están cerradas. Reinicia la aplicación.",
+      "zh": "内置路由器的代理在启动时生效。你的账号已关闭。请重新启动应用。",
       "ar": "يُطبَّق وكيل الموجّه المدمج عند بدء التشغيل. أُغلقت حساباتك. أعد تشغيل التطبيق."
     },
     "For everyone": {
@@ -6073,32 +6073,32 @@
     },
     "Delete the message for everyone or only on your side?": {
       "ru": "Удалить сообщение у всех или только на своей стороне?",
-      "es": "¿Eliminar el mensaje para todos o solo de su lado?",
-      "zh": "为所有人删除这条消息，还是只在您这边删除？",
+      "es": "¿Eliminar el mensaje para todos o solo de tu lado?",
+      "zh": "为所有人删除这条消息，还是只在你这边删除？",
       "ar": "أتريد حذف الرسالة لدى الجميع أم من جهتك فقط؟"
     },
     "Delete the message on your side?": {
       "ru": "Удалить сообщение на своей стороне?",
-      "es": "¿Eliminar el mensaje de su lado?",
-      "zh": "在您这边删除这条消息？",
+      "es": "¿Eliminar el mensaje de tu lado?",
+      "zh": "在你这边删除这条消息？",
       "ar": "أتريد حذف الرسالة من جهتك؟"
     },
     "They are removed from your devices only": {
       "ru": "Они удалятся только на ваших устройствах",
-      "es": "Se eliminan solo de sus dispositivos",
-      "zh": "它们只会从您的设备上删除",
+      "es": "Se eliminan solo de tus dispositivos",
+      "zh": "它们只会从你的设备上删除",
       "ar": "ستُحذف من أجهزتك فقط"
     },
     "Your messages among them (%1) are removed from the other side too, the rest only from your devices": {
       "ru": "Ваши сообщения среди них (%1) удалятся и у собеседника, остальные только на ваших устройствах",
-      "es": "Sus mensajes entre ellos (%1) se eliminan también del otro lado, el resto solo de sus dispositivos",
-      "zh": "其中您的消息（%1 条）也会从对方那里删除，其余的只从您的设备上删除",
-      "ar": "تُحذف رسائلك بينها (%1) لدى الطرف الآخر أيضًا، والباقي من أجهزتك فقط"
+      "es": "Tus mensajes entre ellos (%1) se eliminan también del otro lado, el resto solo de tus dispositivos",
+      "zh": "其中你的消息（%1 条）也会从对方那里删除，其余的只从你的设备上删除",
+      "ar": "تُحذف رسائلك بينها (⁦%1⁩) لدى الطرف الآخر أيضًا، والباقي من أجهزتك فقط"
     },
     "Deleting a message on your devices": {
       "ru": "Удаление сообщения на ваших устройствах",
-      "es": "Eliminando un mensaje en sus dispositivos",
-      "zh": "正在从您的设备上删除消息",
+      "es": "Eliminando un mensaje en tus dispositivos",
+      "zh": "正在从你的设备上删除消息",
       "ar": "جارٍ حذف رسالة من أجهزتك"
     },
     "All": {
@@ -6177,7 +6177,7 @@
       "ru": "%1/с",
       "es": "%1/s",
       "zh": "%1/秒",
-      "ar": "%1/ث"
+      "ar": "⁦%1⁩/ث"
     },
     "Add": {
       "ru": "Добавить",
@@ -6193,7 +6193,7 @@
     },
     "Choose a magnet link or a .torrent file and a folder": {
       "ru": "Выберите magnet-ссылку или файл .torrent и папку",
-      "es": "Elija un enlace magnet o un archivo .torrent y una carpeta",
+      "es": "Elige un enlace magnet o un archivo .torrent y una carpeta",
       "zh": "请选择 magnet 链接或 .torrent 文件以及文件夹",
       "ar": "اختر رابط magnet أو ملف .torrent ومجلدًا"
     },
@@ -6405,7 +6405,7 @@
       "ru": "Целостность в порядке, проверено в %1",
       "es": "Íntegro, comprobado a las %1",
       "zh": "完整，检查于 %1",
-      "ar": "سليم، تم التحقق عند %1"
+      "ar": "سليم، تم التحقق عند ⁨%1⁩"
     },
     "Information": {
       "ru": "Информация",
@@ -6561,7 +6561,7 @@
       "ru": "до %1",
       "es": "hasta %1",
       "zh": "至 %1",
-      "ar": "حتى %1"
+      "ar": "حتى ⁦%1⁩"
     },
     "Search downloads": {
       "ru": "Поиск в загрузках",
@@ -6723,7 +6723,7 @@
       "ru": "Раздаётся (%1)",
       "es": "Distribuyendo (%1)",
       "zh": "正在做种（%1）",
-      "ar": "قيد المشاركة (%1)"
+      "ar": "قيد المشاركة (⁦%1⁩)"
     },
     "Sent automatically": {
       "ru": "Автоматическая отправка",
@@ -6783,7 +6783,7 @@
       "ru": "и ещё %1",
       "es": "y %1 más",
       "zh": "还有 %1 个",
-      "ar": "و%1 أخرى"
+      "ar": "و⁦%1⁩ أخرى"
     },
     "These are small files, they go inside the messages. No direct seeding is needed.": {
       "ru": "Это небольшие файлы, они будут отправлены внутри сообщений. Прямая раздача не требуется.",
@@ -6933,7 +6933,7 @@
       "ru": "Просмотры: %1",
       "es": "Vistas: %1",
       "zh": "查看：%1",
-      "ar": "المشاهدات: %1"
+      "ar": "المشاهدات: ⁦%1⁩"
     },
     "Story unavailable": {
       "ru": "История недоступна",
@@ -6955,7 +6955,7 @@
     },
     "At most 24 stories at a time, delete one to publish": {
       "ru": "Не больше 24 историй одновременно, удалите одну, чтобы опубликовать",
-      "es": "Como máximo 24 historias a la vez, elimine una para publicar",
+      "es": "Como máximo 24 historias a la vez, elimina una para publicar",
       "zh": "同时最多 24 条动态，删除一条后再发布",
       "ar": "24 قصة على الأكثر في وقت واحد، احذف واحدة للنشر"
     },
@@ -7069,8 +7069,8 @@
     },
     "Reply to your story": {
       "ru": "Ответ на вашу историю",
-      "es": "Respuesta a su historia",
-      "zh": "回复了您的动态",
+      "es": "Respuesta a tu historia",
+      "zh": "回复了你的动态",
       "ar": "رد على قصتك"
     },
     "No room on the seeder": {
@@ -7089,7 +7089,7 @@
       "ru": "Не удалось сконвертировать видео: %1",
       "es": "No se puede convertir el vídeo: %1",
       "zh": "无法转换视频：%1",
-      "ar": "تعذّر تحويل الفيديو: %1"
+      "ar": "تعذّر تحويل الفيديو: ⁨%1⁩"
     },
     "Story": {
       "ru": "История",
@@ -7179,7 +7179,7 @@
       "ru": "Публикация... %1%",
       "es": "Publicando... %1%",
       "zh": "正在发布... %1%",
-      "ar": "جارٍ النشر... %1%"
+      "ar": "جارٍ النشر... ⁦%1%⁩"
     },
     "Not published: the file cannot be read": {
       "ru": "Не опубликовано: файл не читается",
@@ -7525,21 +7525,21 @@
     },
     "Send exactly %1 XMR to get %2 USD": {
       "ru": "Отправьте ровно %1 XMR, чтобы получить %2 USD",
-      "es": "Envíe exactamente %1 XMR para recibir %2 USD",
+      "es": "Envía exactamente %1 XMR para recibir %2 USD",
       "zh": "准确发送 %1 XMR 即可获得 %2 美元",
-      "ar": "أرسل %1 XMR بالضبط لتحصل على %2 دولار"
+      "ar": "أرسل ⁦%1 XMR⁩ بالضبط لتحصل على ⁦%2⁩ دولار"
     },
     "1 XMR = %1 USD, fixed for %2": {
       "ru": "1 XMR = %1 USD, курс зафиксирован на %2",
       "es": "1 XMR = %1 USD, fijado durante %2",
       "zh": "1 XMR = %1 USD，锁定 %2",
-      "ar": "1 XMR = %1 USD، مثبت لمدة %2"
+      "ar": "⁦1 XMR = %1 USD⁩، مثبت لمدة ⁨%2⁩"
     },
     "Pay with another cryptocurrency via %1": {
       "ru": "Оплатить другой криптовалютой через %1",
       "es": "Pagar con otra criptomoneda vía %1",
       "zh": "通过 %1 用其他加密货币支付",
-      "ar": "الدفع بعملة مشفرة أخرى عبر %1"
+      "ar": "الدفع بعملة مشفرة أخرى عبر ⁨%1⁩"
     },
     "No fixed rate yet": {
       "ru": "Курс ещё не зафиксирован",
@@ -7563,13 +7563,13 @@
       "ru": "Включая разовые %1 USD за создание хранилища кошелька",
       "es": "Incluye un pago único de %1 USD por el almacén del monedero",
       "zh": "含一次性 %1 USD 钱包存储费用",
-      "ar": "يشمل %1 USD لمرة واحدة مقابل مخزن المحفظة"
+      "ar": "يشمل ⁦%1 USD⁩ لمرة واحدة مقابل مخزن المحفظة"
     },
     "%1 USD": {
       "ru": "%1 USD",
       "es": "%1 USD",
       "zh": "%1 美元",
-      "ar": "%1 دولار"
+      "ar": "⁦%1⁩ دولار"
     },
     "Aliases": {
       "ru": "Алиасы",
@@ -7621,7 +7621,7 @@
     },
     "Ask the receiver for a receiving code and make an offer code from it": {
       "ru": "Попросите у получателя код получения и создайте по нему код передачи",
-      "es": "Pida al receptor un código de recepción y cree con él un código de oferta",
+      "es": "Pide al receptor un código de recepción y crea con él un código de oferta",
       "zh": "向接收者索取接收码，并用它生成转让码",
       "ar": "اطلب من المستلم رمز استلام وأنشئ منه رمز عرض"
     },
@@ -7833,7 +7833,7 @@
       "ru": "Сервер ответил %1",
       "es": "El servidor respondió %1",
       "zh": "服务器返回 %1",
-      "ar": "ردّ الخادم بـ %1"
+      "ar": "ردّ الخادم بـ ⁨%1⁩"
     },
     "The server does not answer": {
       "ru": "Сервер не отвечает",
@@ -8344,12 +8344,6 @@
       "es": "Abrir el chat",
       "zh": "打开聊天",
       "ar": "فتح المحادثة"
-    },
-    "Password for the backup": {
-      "ru": "Пароль резервной копии",
-      "es": "Contraseña de la copia",
-      "zh": "备份密码",
-      "ar": "كلمة مرور النسخة الاحتياطية"
     },
     "Picture": {
       "ru": "Изображение",
@@ -8875,7 +8869,7 @@
     },
     "Paste the challenge from a site that signs in with a Bazarish key": {
       "ru": "Вставьте запрос сайта, который входит по ключу Bazarish",
-      "es": "Pegue el desafío de un sitio que inicia sesión con una clave de Bazarish",
+      "es": "Pega el desafío de un sitio que inicia sesión con una clave de Bazarish",
       "zh": "粘贴使用 Bazarish 密钥登录的网站给出的质询",
       "ar": "الصق التحدي من موقع يسجّل الدخول بمفتاح Bazarish"
     },
@@ -9147,7 +9141,7 @@
       "ru": "Алиасы, которые указывают на этот аккаунт. В карточку попадает не больше %1.",
       "es": "Alias que apuntan a esta cuenta. En la tarjeta entran como máximo %1.",
       "zh": "指向此账户的别名。卡片中最多放入 %1 个。",
-      "ar": "الأسماء المستعارة التي تشير إلى هذا الحساب. يدخل البطاقة %1 منها على الأكثر."
+      "ar": "الأسماء المستعارة التي تشير إلى هذا الحساب. يدخل البطاقة ⁦%1⁩ منها على الأكثر."
     },
     "Being removed from search": {
       "ru": "Убирается из поиска",
@@ -9171,7 +9165,7 @@
       "ru": "Публикация после %1",
       "es": "Se publicará después de %1",
       "zh": "将在 %1 之后发布",
-      "ar": "سيُنشر بعد %1"
+      "ar": "سيُنشر بعد ⁦%1⁩"
     },
     "Being published...": {
       "ru": "Публикуется...",
@@ -9189,13 +9183,13 @@
       "ru": "Следующая попытка после %1",
       "es": "Próximo intento después de %1",
       "zh": "%1 之后再次尝试",
-      "ar": "المحاولة التالية بعد %1"
+      "ar": "المحاولة التالية بعد ⁦%1⁩"
     },
     "Next update after %1": {
       "ru": "Следующее обновление после %1",
       "es": "Próxima actualización después de %1",
       "zh": "下次更新在 %1 之后",
-      "ar": "التحديث التالي بعد %1"
+      "ar": "التحديث التالي بعد ⁦%1⁩"
     },
     "No alias": {
       "ru": "Нет алиасов",
@@ -9213,13 +9207,13 @@
       "ru": "Proof-Of-Work: %1",
       "es": "Proof-Of-Work: %1",
       "zh": "Proof-Of-Work: %1",
-      "ar": "Proof-Of-Work: %1"
+      "ar": "⁦Proof-Of-Work: %1⁩"
     },
     "Proof-Of-Work: %1, mining since %2": {
       "ru": "Proof-Of-Work: %1, майнинг с %2",
       "es": "Proof-Of-Work: %1, minando desde %2",
       "zh": "Proof-Of-Work: %1，挖矿开始于 %2",
-      "ar": "Proof-Of-Work: %1، التعدين منذ %2"
+      "ar": "⁦Proof-Of-Work: %1⁩، التعدين منذ ⁦%2⁩"
     },
     "Publicity": {
       "ru": "Публичность",
@@ -9231,7 +9225,7 @@
       "ru": "Опубликован на узлах каталога: %1",
       "es": "Publicado en %1 nodos del catálogo",
       "zh": "已发布在 %1 个目录节点上",
-      "ar": "منشور على %1 من عُقد الفهرس"
+      "ar": "منشور على ⁦%1⁩ من عُقد الفهرس"
     },
     "Removed from search": {
       "ru": "Убран из поиска",
@@ -10611,7 +10605,7 @@
       "ru": "Правка не доставлена: %1",
       "es": "La edición no se entregó: %1",
       "zh": "修改未送达：%1",
-      "ar": "لم يتم تسليم التعديل: %1"
+      "ar": "لم يتم تسليم التعديل: ⁨%1⁩"
     },
     "Use this server?": {
       "ru": "Использовать этот сервер?",
@@ -10621,9 +10615,9 @@
     },
     "You can start using the new server %1. The former server then automatically stops serving your public I2P address and receiving incoming mail. The account's other devices are also told to connect to the new server.": {
       "ru": "Вы можете начать пользоваться новым сервером %1. При этом прежний сервер автоматически прекратит обслуживание вашего публичного адреса I2P и приём входящей почты. Другие устройства аккаунта также получат указание о подключении к новому серверу.",
-      "es": "Puede empezar a usar el nuevo servidor %1. El servidor anterior dejará automáticamente de servir su dirección I2P pública y de recibir el correo entrante. Los demás dispositivos de la cuenta también recibirán la indicación de conectarse al nuevo servidor.",
-      "zh": "您可以开始使用新服务器 %1。原服务器将自动停止为您的公开 I2P 地址提供服务并停止接收传入邮件。账户的其他设备也会收到连接到新服务器的指示。",
-      "ar": "يمكنك البدء باستخدام الخادم الجديد %1. عندها يتوقف الخادم السابق تلقائيًا عن خدمة عنوان I2P العام الخاص بك وعن استقبال البريد الوارد. وتتلقى أجهزة الحساب الأخرى أيضًا تعليمات بالاتصال بالخادم الجديد."
+      "es": "Puedes empezar a usar el nuevo servidor %1. El servidor anterior dejará automáticamente de servir tu dirección I2P pública y de recibir el correo entrante. Los demás dispositivos de la cuenta también recibirán la indicación de conectarse al nuevo servidor.",
+      "zh": "你可以开始使用新服务器 %1。原服务器将自动停止为你的公开 I2P 地址提供服务并停止接收传入邮件。账户的其他设备也会收到连接到新服务器的指示。",
+      "ar": "يمكنك البدء باستخدام الخادم الجديد ⁦%1⁩. عندها يتوقف الخادم السابق تلقائيًا عن خدمة عنوان I2P العام الخاص بك وعن استقبال البريد الوارد. وتتلقى أجهزة الحساب الأخرى أيضًا تعليمات بالاتصال بالخادم الجديد."
     },
     "This server link cannot be read": {
       "ru": "Не удаётся прочитать ссылку на сервер",
@@ -10647,7 +10641,7 @@
       "ru": "Не удалось подключиться к новому серверу аккаунта: %1",
       "es": "No se pudo unir al nuevo servidor de la cuenta: %1",
       "zh": "未能加入账户的新服务器：%1",
-      "ar": "تعذّر الانضمام إلى خادم الحساب الجديد: %1"
+      "ar": "تعذّر الانضمام إلى خادم الحساب الجديد: ⁨%1⁩"
     },
     "The account moved to another server": {
       "ru": "Аккаунт переехал на другой сервер",
@@ -10659,13 +10653,13 @@
       "ru": "Прежний сервер не прекратил обслуживание адреса: %1",
       "es": "El servidor anterior no ha dejado de servir la dirección: %1",
       "zh": "原服务器未停止为该地址提供服务：%1",
-      "ar": "لم يتوقف الخادم السابق عن خدمة العنوان: %1"
+      "ar": "لم يتوقف الخادم السابق عن خدمة العنوان: ⁨%1⁩"
     },
     "The former server did not answer for %1 days: move the other devices by hand": {
       "ru": "Прежний сервер не отвечал %1 дней: переключите остальные устройства вручную",
-      "es": "El servidor anterior no respondió durante %1 días: cambie los demás dispositivos manualmente",
+      "es": "El servidor anterior no respondió durante %1 días: cambia los demás dispositivos manualmente",
       "zh": "原服务器 %1 天未响应：请手动切换其他设备",
-      "ar": "لم يستجب الخادم السابق لمدة %1 أيام: انقل الأجهزة الأخرى يدويًا"
+      "ar": "لم يستجب الخادم السابق لمدة ⁦%1⁩ أيام: انقل الأجهزة الأخرى يدويًا"
     },
     "The site did not confirm it received the signature": {
       "ru": "Сайт не подтвердил получение подписи",
@@ -10677,7 +10671,7 @@
       "ru": "Реакция отправлена: %1",
       "es": "Reacción enviada: %1",
       "zh": "已发送回应：%1",
-      "ar": "أُرسل التفاعل: %1"
+      "ar": "أُرسل التفاعل: ⁨%1⁩"
     },
     "Reaction removed": {
       "ru": "Реакция убрана",
@@ -10689,7 +10683,7 @@
       "ru": "Реакция на историю: %1",
       "es": "Reacción a la historia: %1",
       "zh": "对动态的回应：%1",
-      "ar": "تفاعل مع القصة: %1"
+      "ar": "تفاعل مع القصة: ⁨%1⁩"
     },
     "Waiting for the registry's XMR/USD rate": {
       "ru": "Ждём курс XMR/USD от реестра",
@@ -10701,7 +10695,7 @@
       "ru": "За вычетом разовых %1 USD за создание хранилища кошелька",
       "es": "Menos un pago único de %1 USD por el almacén del monedero",
       "zh": "扣除一次性 %1 USD 钱包存储费用",
-      "ar": "مخصومًا منه %1 USD لمرة واحدة مقابل مخزن المحفظة"
+      "ar": "مخصومًا منه ⁦%1 USD⁩ لمرة واحدة مقابل مخزن المحفظة"
     },
     "Manage": {
       "ru": "Управление",
@@ -10725,7 +10719,7 @@
       "ru": "Ошибка: %1",
       "es": "Error: %1",
       "zh": "错误：%1",
-      "ar": "خطأ: %1"
+      "ar": "خطأ: ⁨%1⁩"
     },
     "bots & groups": {
       "ru": "боты и группы",
@@ -10755,7 +10749,7 @@
       "ru": "Убрать %1?",
       "es": "¿Quitar a %1?",
       "zh": "移除 %1？",
-      "ar": "إزالة %1؟"
+      "ar": "إزالة ⁨%1⁩؟"
     },
     "The seeder stops keeping this user's files": {
       "ru": "Сидер перестаёт хранить файлы этого пользователя",
@@ -10785,7 +10779,7 @@
       "ru": "В ссылке указаны другие адреса сервера аккаунта:\n%1",
       "es": "El enlace indica otras direcciones para el servidor de la cuenta:\n%1",
       "zh": "该链接为账户的服务器给出了其他地址：\n%1",
-      "ar": "يذكر الرابط عناوين أخرى لخادم الحساب:\n%1"
+      "ar": "يذكر الرابط عناوين أخرى لخادم الحساب:\n⁨%1⁩"
     },
     "Taking an address": {
       "ru": "Выбор адреса",
@@ -10845,13 +10839,13 @@
       "ru": "Оплачено до %1",
       "es": "Pagado hasta %1",
       "zh": "已付至 %1",
-      "ar": "مدفوع حتى %1"
+      "ar": "مدفوع حتى ⁦%1⁩"
     },
     "An alias is paid for at most %1 years ahead": {
       "ru": "Алиас оплачивается не более чем на %1 года вперёд",
       "es": "Un alias se paga como máximo %1 años por adelantado",
       "zh": "别名最多可提前支付 %1 年",
-      "ar": "يُدفع الاسم المستعار مقدمًا لمدة %1 سنوات على الأكثر"
+      "ar": "يُدفع الاسم المستعار مقدمًا لمدة ⁦%1⁩ سنوات على الأكثر"
     },
     "Kind": {
       "ru": "Тип",
@@ -10875,19 +10869,19 @@
       "ru": "Создать хранилище кошелька за %1 USD",
       "es": "Crear el almacén del monedero por %1 USD",
       "zh": "以 %1 USD 创建钱包存储",
-      "ar": "إنشاء مخزن المحفظة مقابل %1 USD"
+      "ar": "إنشاء مخزن المحفظة مقابل ⁦%1 USD⁩"
     },
     "A transfer above %1 USD pays %1 USD once for the wallet storage, which syncs the wallet between devices": {
       "ru": "Из перевода больше %1 USD один раз расходуется %1 USD на создание хранилища, которое синхронизирует кошелёк между устройствами",
       "es": "De una transferencia superior a %1 USD se gastan una sola vez %1 USD en crear el almacén que sincroniza el monedero entre dispositivos",
       "zh": "转账超过 %1 USD 时，将一次性支出 %1 USD 用于创建在设备之间同步钱包的存储",
-      "ar": "من تحويل يزيد على %1 USD يُنفق %1 USD مرة واحدة لإنشاء المخزن الذي يزامن المحفظة بين الأجهزة"
+      "ar": "من تحويل يزيد على ⁦%1 USD⁩ يُنفق ⁦%1 USD⁩ مرة واحدة لإنشاء المخزن الذي يزامن المحفظة بين الأجهزة"
     },
     "%1 USD paid for the wallet storage": {
       "ru": "%1 USD израсходовано на создание хранилища кошелька",
       "es": "%1 USD gastados en crear el almacén del monedero",
       "zh": "%1 USD 已用于创建钱包存储",
-      "ar": "أُنفق %1 USD على إنشاء مخزن المحفظة"
+      "ar": "أُنفق ⁦%1 USD⁩ على إنشاء مخزن المحفظة"
     },
     "Creating the wallet storage": {
       "ru": "Создание хранилища кошелька",
@@ -10971,13 +10965,49 @@
       "ru": "Данные на %1",
       "es": "Datos de las %1",
       "zh": "数据截至 %1",
-      "ar": "البيانات حتى %1"
+      "ar": "البيانات حتى ⁦%1⁩"
     },
     "Switch to global search": {
       "ru": "Переключиться на глобальный поиск",
       "es": "Cambiar a la búsqueda global",
       "zh": "切换到全局搜索",
       "ar": "الانتقال إلى البحث العام"
+    },
+    "Images": {
+      "ru": "Изображения",
+      "es": "Imágenes",
+      "zh": "图片",
+      "ar": "الصور"
+    },
+    "Bazarish backup": {
+      "ru": "Резервная копия Bazarish",
+      "es": "Copia de seguridad de Bazarish",
+      "zh": "Bazarish 备份",
+      "ar": "نسخة Bazarish الاحتياطية"
+    },
+    "I2P destination key": {
+      "ru": "Ключ I2P-назначения",
+      "es": "Clave de destino I2P",
+      "zh": "I2P 目的地密钥",
+      "ar": "مفتاح وجهة I2P"
+    },
+    "Zip archive": {
+      "ru": "Архив zip",
+      "es": "Archivo zip",
+      "zh": "zip 压缩包",
+      "ar": "أرشيف zip"
+    },
+    "Delete the story?": {
+      "ru": "Удалить историю?",
+      "es": "¿Eliminar la historia?",
+      "zh": "删除动态？",
+      "ar": "حذف القصة؟"
+    },
+    "The story is deleted for everyone": {
+      "ru": "История удаляется у всех",
+      "es": "La historia se elimina para todos",
+      "zh": "动态会对所有人删除",
+      "ar": "تُحذف القصة لدى الجميع"
     }
   }
 }

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Refuses a build that would show a string nobody translated.
 
-Four things are checked, all fatal:
+Checked, all fatal:
 
   * every text the interface puts on screen goes through qsTr()/tr(), so a
     literal written straight into a visible property is an error;
   * every string those calls name is in the catalog;
-  * every catalog entry has every language, with the same %N values;
+  * every catalog entry has every language, with the same %N values, isolated in Arabic;
   * every catalog entry is still shown by some source.
 """
 import json
@@ -21,6 +21,7 @@ SOURCE_LANGUAGE = "en"
 QML_TEXT_PROPERTIES = (
     "text", "placeholderText", "placeholder", "title", "label", "description", "acceptText",
     "actionText", "rejectText", "cancelText", "caption", "reason", "failure", "unavailable",
+    "nameFilters", "who",
     r"Accessible\.name", r"ToolTip\.text",
 )
 QML_TEXT_CALLS = ("showError", "showToast")
@@ -63,6 +64,8 @@ CODE_WORD = re.compile(r'^[a-z0-9_.:-]+$')
 RETURNED = re.compile(r'\breturn\s+(' + JOINED + r')')
 # Inside a visible property even one word is prose; only these are not.
 NOT_SHOWN = re.compile(r'^"(?:|[^a-zA-Z]*|#[0-9a-fA-F]+|qrc:.*|image://.*|\w+://.*)"$')
+# The part of a file filter Qt reads: the patterns after the translated name.
+FILE_PATTERNS = re.compile(r'^ \((?:\*[.\w]* ?)+\)$')
 # Compared against, not shown: a transport name, a date format Qt reads.
 NOT_TEXT = ("gateway", "embedded", "sam", "hh:mm", "yyyy-MM-dd", "dd MMM hh:mm")
 # Shown, and deliberately the same in every language.
@@ -94,7 +97,7 @@ def one_string(part):
 def is_prose(literal, shown=False):
     if (NOT_SHOWN if shown else NOT_PROSE).match(literal):
         return False
-    if SVG_PATH.match(unquote(literal)):
+    if SVG_PATH.match(unquote(literal)) or FILE_PATTERNS.match(unquote(literal)):
         return False
     if unquote(literal) in NOT_TEXT or unquote(literal) in UNTRANSLATED:
         return False
@@ -112,11 +115,16 @@ def stops_one_sentence(text):
     return bool(LAST_STOP.search(text)) and not INNER_STOP.search(text[:-1])
 
 
+# A value put into right-to-left text keeps its own direction only inside an isolate.
+ISOLATED = re.compile("[\u2066\u2068][^\u2069]*\u2069")
+
+
 def read_catalog():
     document = json.loads(CATALOG.read_text(encoding="utf-8"))
     languages = [entry["code"] for entry in document["languages"]]
     wanted = [code for code in languages if code != SOURCE_LANGUAGE]
-    return document["messages"], wanted
+    mirrored = {entry["code"] for entry in document["languages"] if entry.get("rtl")}
+    return document["messages"], wanted, mirrored
 
 
 def used_strings(problems):
@@ -227,7 +235,7 @@ def check_cpp(path, text, problems):
 def main():
     problems = []
     used = used_strings(problems)
-    messages, wanted = read_catalog()
+    messages, wanted, mirrored = read_catalog()
 
     for key in sorted(used):
         entry = messages.get(key)
@@ -256,6 +264,11 @@ def main():
                 problems.append(
                     f"{CATALOG.relative_to(ROOT)}: the {code} text of {key!r} does not carry "
                     f"the same values as the source - {text!r}")
+
+            if code in mirrored and re.search(r'%\d', ISOLATED.sub("", text)):
+                problems.append(
+                    f"{CATALOG.relative_to(ROOT)}: the {code} text of {key!r} leaves a value outside "
+                    f"an isolate - {text!r}")
 
     for key in sorted(set(messages) - set(used)):
         problems.append(
