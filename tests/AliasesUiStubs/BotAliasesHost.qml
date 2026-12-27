@@ -13,9 +13,12 @@ ApplicationWindow {
     property var done: undefined
     property int quoteUntil: 0
     property int takeable: 0
+    property var held: []
+    property bool silent: false
+    property int unanswered: 0
 
     function state() {
-        const answer = { aliases: [], checking: false, busy: running, renewalShort: false,
+        const answer = { aliases: held, checking: false, busy: running, renewalShort: false,
             wallet: { ready: true, storageFeeUsd: 10, balanceUsd: 20, maxDeposits: 10, gifts: [],
                 deposits: [{ id: "dep0", address: "8" + "A".repeat(94), known: true, credited: "0.00", takeable: takeable,
                     feeUsd: 0, leftoverMicroUsd: 0, rate: 346600000, rateText: "346.60", quoteUntil: quoteUntil }] } }
@@ -25,14 +28,21 @@ ApplicationWindow {
         return answer
     }
     function finish(ok, error) {
-        done = { action: running, ok: ok, error: error, subject: "", code: "", usd: 0 }
+        done = { action: running, ok: ok, error: error, subject: "", code: running === "offer" ? "offer-code" : "", usd: 0 }
         running = ""
         pane.refresh()
     }
 
     QtObject {
         id: fakeClient
+        property string crumbs: "Bot server - Registry"
+        property string silence: ""
+        property double answeredAt: 0
         function listen(path, onDone, onFailed) {
+            if (host.silent) {
+                host.unanswered += 1
+                return
+            }
             onDone(host.state())
         }
         function call(method, path, body, onDone, onFailed) {

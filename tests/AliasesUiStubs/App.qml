@@ -10,6 +10,7 @@ QtObject {
     property bool windowFocused: true
     property bool clipboardOffersPaste: false
     property string copied: ""
+    property string aliasSigil: "!"
     function holdFeedback() {}
     function copyText(text) { copied = text }
     function lockUi() {}

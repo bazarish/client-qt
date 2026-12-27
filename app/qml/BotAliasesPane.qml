@@ -21,8 +21,6 @@ ScrollColumn {
     property var askedQuote: ({})
     property real lastDepositCheckMs: 0
     property int nowSecs: Math.floor(Date.now() / kMsPerSecond)
-    property string offerFor: ""
-    property string offerCode: ""
     property string receivingCode: ""
     property string tokensCode: ""
     property string tokensNote: ""
@@ -50,6 +48,8 @@ ScrollColumn {
     readonly property bool asking: root.aliasState.busy !== "" || root.pending !== null
     readonly property bool busy: root.queued !== null
         || (root.asking && !root.inBackground(root.pending !== null ? root.pending.action : root.aliasState.busy))
+    readonly property string runningLabel: root.queued !== null ? root.queued.label
+        : (root.pending !== null ? root.pending.label : "")
     readonly property bool depositsFull: root.wallet.maxDeposits !== undefined
         && root.deposits.length >= root.wallet.maxDeposits
 
@@ -77,10 +77,15 @@ ScrollColumn {
         root.sendQueued()
     }
     function refresh() {
+        poll.stop()
         root.client.listen(root.base + "/aliases", function(data) {
+            poll.start()
             root.show(data)
             root.upkeep()
-        }, root.failed)
+        }, function(problem) {
+            poll.start()
+            root.failed(problem)
+        })
     }
     function check() {
         root.errorText = ""
@@ -231,20 +236,98 @@ ScrollColumn {
 
     onClientChanged: if (root.client) {
         root.client.call("GET", root.base + "/aliases", undefined, function(data) {
+            poll.start()
             root.show(data)
             if (data.busy === "") {
                 root.act({action: "refresh"})
             }
-        }, root.failed)
+        }, function(problem) {
+            poll.start()
+            root.failed(problem)
+        })
     }
 
     Timer {
+        id: poll
         interval: root.asking || root.aliasState.checking === true ? root.kPollMs : root.kIdlePollMs
-        repeat: true
-        running: root.client !== null
         onTriggered: root.refresh()
     }
 
+    KeyboardDialog {
+        id: options
+        objectName: "aliasOptions"
+        property string alias: ""
+        property string offerCode: ""
+        readonly property var holding: root.aliasState.aliases.find(entry => entry.alias === options.alias) || null
+        function show(alias) {
+            options.alias = alias
+            options.open()
+        }
+        padding: 0
+        height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
+        onHoldingChanged: {
+            if (options.opened && options.holding === null) {
+                options.close()
+            }
+        }
+        onClosed: {
+            options.offerCode = ""
+            offerReceiving.text = ""
+        }
+        header: WindowHeader {
+            title: options.holding !== null ? App.aliasSigil + root.fullName(options.holding) : ""
+            crumbs: root.client ? root.client.crumbs : ""
+            onCloseClicked: options.close()
+        }
+        contentItem: ScrollColumn {
+            inset: Theme.contentInset
+            spacing: 8
+            coveredBelow: notice.covered
+            Label {
+                Layout.fillWidth: true
+                text: options.holding !== null ? root.stateText(options.holding) : ""
+                color: Theme.text
+                wrapMode: Text.Wrap
+            }
+            MenuButton {
+                Layout.fillWidth: true
+                text: qsTr("Renew for a year")
+                enabled: !root.busy && options.holding !== null && root.wallet.balanceUsd !== undefined
+                    && root.wallet.balanceUsd >= options.holding.priceUsd
+                onClicked: root.act({action: "renew", subject: options.alias})
+            }
+            BotHint {
+                visible: text.length > 0
+                text: root.busy ? root.runningLabel : root.doneText
+            }
+            Hairline { Layout.topMargin: Theme.spacing }
+            BotSectionTitle { text: qsTr("Give away") }
+            BotHint { text: qsTr("Ask the receiver for a receiving code and make an offer code from it") }
+            FormField {
+                id: offerReceiving
+                Layout.fillWidth: true
+                label: qsTr("Receiving code")
+                inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                onDisplayTextChanged: options.offerCode = ""
+            }
+            MenuButton {
+                Layout.fillWidth: true
+                danger: true
+                text: qsTr("Make an offer code")
+                enabled: !root.busy && offerReceiving.displayText.trim().length > 0
+                onClicked: root.act({action: "offer", subject: options.alias, code: offerReceiving.displayText.trim()},
+                    function(done) { options.offerCode = done.code })
+            }
+            AliasCodeBox { code: options.offerCode }
+        }
+    }
+    ServerNotice {
+        id: notice
+        window: options
+        session: root.session
+        client: root.client
+        owner: root
+    }
     ShareLinkSheet { id: qrSheet }
     LinkWarningDialog { id: trocadorWarning }
 
@@ -267,7 +350,7 @@ ScrollColumn {
         }
         Label {
             Layout.fillWidth: true
-            text: root.queued !== null ? root.queued.label : (root.pending !== null ? root.pending.label : "")
+            text: root.runningLabel
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
             elide: Text.ElideRight
@@ -335,49 +418,20 @@ ScrollColumn {
                     font.pixelSize: Theme.fontSmall
                     wrapMode: Text.Wrap
                 }
-                ButtonRow {
+                RowLayout {
                     Layout.fillWidth: true
+                    spacing: 8
+                    Item { Layout.fillWidth: true }
                     MenuButton {
-                        Layout.fillWidth: true
                         text: aliasRow.modelData.resolving ? qsTr("Point nowhere") : qsTr("Point here")
                         enabled: !root.busy
                         onClicked: root.act({alias: aliasRow.modelData.alias, resolving: !aliasRow.modelData.resolving})
                     }
-                    MenuButton {
-                        Layout.fillWidth: true
-                        text: qsTr("Renew for a year")
-                        enabled: !root.busy && root.wallet.balanceUsd !== undefined
-                            && root.wallet.balanceUsd >= aliasRow.modelData.priceUsd
-                        onClicked: root.act({action: "renew", subject: aliasRow.modelData.alias})
+                    IconButton {
+                        iconName: "gear"
+                        Accessible.name: qsTr("Settings")
+                        onClicked: options.show(aliasRow.modelData.alias)
                     }
-                    MenuButton {
-                        Layout.fillWidth: true
-                        text: qsTr("Give away")
-                        onClicked: {
-                            root.offerFor = root.offerFor === aliasRow.modelData.alias ? "" : aliasRow.modelData.alias
-                            root.offerCode = ""
-                        }
-                    }
-                }
-                ColumnLayout {
-                    visible: root.offerFor === aliasRow.modelData.alias
-                    Layout.fillWidth: true
-                    spacing: 8
-                    BotHint { text: qsTr("Ask the receiver for a receiving code and make an offer code from it") }
-                    FormField {
-                        id: offerReceiving
-                        Layout.fillWidth: true
-                        label: qsTr("Receiving code")
-                        inputField.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                    }
-                    MenuButton {
-                        Layout.fillWidth: true
-                        text: qsTr("Make an offer code")
-                        enabled: !root.busy && offerReceiving.displayText.trim().length > 0
-                        onClicked: root.act({action: "offer", subject: aliasRow.modelData.alias,
-                            code: offerReceiving.displayText.trim()}, function(done) { root.offerCode = done.code })
-                    }
-                    AliasCodeBox { code: root.offerFor === aliasRow.modelData.alias ? root.offerCode : "" }
                 }
             }
         }

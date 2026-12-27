@@ -27,6 +27,8 @@ constexpr int kDepositAddressRepeats = 80;
 constexpr int kMostRowsMade = 60;
 constexpr qreal kPixelSlack = 0.5;
 constexpr int kQuoteSeconds = 3600;
+constexpr int kPaidUntil = 1828000000;
+constexpr int kSilentMs = 6000;
 
 QList<QQuickItem*> descendants(QQuickItem* root)
 {
@@ -239,6 +241,45 @@ void checkBotAliases(QQmlApplicationEngine& engine)
     CHECK(sent().last() == QStringLiteral("deposit.redeem"));
     CHECK(pane->property("errorText").toString() == QStringLiteral("refused"));
     CHECK(take->isEnabled());
+
+    CHECK(window->setProperty("held",
+        QVariantList{QVariantMap{{QStringLiteral("alias"), QStringLiteral("name")}, {QStringLiteral("word"), QStringLiteral("word")},
+            {QStringLiteral("priceUsd"), 5}, {QStringLiteral("notAfter"), kPaidUntil}, {QStringLiteral("resolving"), true},
+            {QStringLiteral("live"), true}}}));
+    CHECK(QMetaObject::invokeMethod(pane, "leaveItem"));
+    CHECK(QMetaObject::invokeMethod(itemWith(pane, "text", QStringLiteral("My aliases")), "clicked"));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(pane, QStringLiteral("Point nowhere")));
+    CHECK(!showsText(pane, QStringLiteral("Give away")) && !showsText(pane, QStringLiteral("Renew for a year")));
+    shoot(window, QStringLiteral("23-bot-alias-row"));
+    CHECK(QMetaObject::invokeMethod(itemWith(pane, "iconName", QStringLiteral("gear")), "clicked"));
+    QTest::qWait(kSettleMs);
+    QObject* const options = window->findChild<QObject*>(QStringLiteral("aliasOptions"));
+    CHECK(options != nullptr && options->property("opened").toBool());
+    QQuickItem* const shown = contentOf(options);
+    CHECK(showsText(shown, QStringLiteral("Give away")));
+    CHECK(QMetaObject::invokeMethod(itemWith(shown, "text", QStringLiteral("Renew for a year")), "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(sent().last() == QStringLiteral("renew"));
+    CHECK(showsText(shown, QStringLiteral("Renewing name")));
+    finish(false, QStringLiteral("refused"));
+    shoot(window, QStringLiteral("24-bot-alias-options"));
+    CHECK(itemWith(shown, "label", QStringLiteral("Receiving code"))->setProperty("text", QStringLiteral("code")));
+    CHECK(QMetaObject::invokeMethod(itemWith(shown, "text", QStringLiteral("Make an offer code")), "clicked"));
+    QTest::qWait(kSettleMs);
+    finish(true, QString());
+    CHECK(showsText(shown, QStringLiteral("offer-code")));
+    shoot(window, QStringLiteral("25-bot-alias-offer"));
+    CHECK(window->setProperty("held", QVariantList()));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(!options->property("opened").toBool());
+
+    CHECK(window->setProperty("silent", true));
+    CHECK(QMetaObject::invokeMethod(pane, "refresh"));
+    QTest::qWait(kSilentMs);
+    CHECK(window->property("unanswered").toInt() == 1);
     window->close();
 }
 

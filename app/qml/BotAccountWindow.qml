@@ -76,6 +76,7 @@ WindowPopup {
         paneClient.forget()
         client.open([root.base], root.show)
     }
+    onClosed: root.section = ""
     onSectionChanged: {
         root.errorText = ""
         paneClient.disown()
