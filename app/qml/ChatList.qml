@@ -50,7 +50,6 @@ Item {
     readonly property int kMentionMarkReach: 6
     readonly property int kPreviewChars: 200
     readonly property int kMillisPerDay: 86400000
-    readonly property int kDayTurnGraceMs: 1000
     readonly property int kStoryRing: 2
     readonly property int kStoryRingGap: 2
     readonly property var storyGroups: Stories.groups(root.session ? root.session.stories : [],
@@ -79,17 +78,12 @@ Item {
         return root.storyGroups.find(group => !group.mine && group.author === peer)
     }
 
-    property date today: new Date()
+    DayClock { id: clock }
     readonly property string yesterdayLabel: qsTr("yesterday")
     readonly property string dayMonthPattern: qsTr("%1 %2")
     readonly property var shortMonths: [qsTr("Jan"), qsTr("Feb"), qsTr("Mar"), qsTr("Apr"),
         qsTr("May"), qsTr("Jun"), qsTr("Jul"), qsTr("Aug"), qsTr("Sep"), qsTr("Oct"), qsTr("Nov"),
         qsTr("Dec")]
-
-    function untilNextDay(from) {
-        const next = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1)
-        return next.getTime() - from.getTime() + root.kDayTurnGraceMs
-    }
 
     function formatTime(ts, today) {
         if (!ts) return ""
@@ -104,13 +98,6 @@ Item {
             return root.yesterdayLabel
         }
         return root.dayMonthPattern.arg(at.getDate()).arg(root.shortMonths[at.getMonth()])
-    }
-
-    Timer {
-        running: true
-        repeat: true
-        interval: root.untilNextDay(root.today)
-        onTriggered: root.today = new Date()
     }
 
     function previewText(s) {
@@ -148,14 +135,14 @@ Item {
                             color: Theme.text
                             font.weight: Font.Medium
                             elide: Text.ElideRight
-                            Layout.maximumWidth: 180
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: Math.ceil(implicitWidth)
                         }
                         Icon { name: "chevron"; color: Theme.textDim; size: 14 }
                         UnreadBadge { count: App.unreadElsewhere }
                     }
                     TapHandler { onTapped: root.accountsRequested() }
                 }
-                Item { Layout.fillWidth: true }
                 LockButton { }
                 IconButton {
                     visible: !root.narrow
@@ -179,6 +166,7 @@ Item {
                     }
                 }
                 IconButton {
+                    objectName: "menuButton"
                     Accessible.name: qsTr("Menu")
                     visible: root.narrow
                     iconName: "burger"
@@ -481,7 +469,7 @@ Item {
                                 font.weight: Font.Medium
                                 elide: Text.ElideRight
                             }
-                            Label { text: root.formatTime(model.lastTime, root.today); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
+                            Label { text: root.formatTime(model.lastTime, clock.today); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
                         }
                         RowLayout {
                             Layout.fillWidth: true

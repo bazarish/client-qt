@@ -23,13 +23,13 @@ Item {
     property string pendingDeleteProtocol: ""
     property bool pendingDeleteOutgoing: false
 
-    function formatDaySection(iso, language) {
+    DayClock { id: clock }
+    function formatDaySection(iso, language, now) {
         if (!iso || iso.length < 10) {
             return ""
         }
         const parts = iso.split("-")
         const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
-        const now = new Date()
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
         const diff = Math.round((today.getTime() - d.getTime()) / 86400000)
         if (diff === 0) {
@@ -833,7 +833,7 @@ Item {
                         Label {
                             id: dayLabel
                             anchors.centerIn: parent
-                            text: root.formatDaySection(sectionRoot.section, Tr.language)
+                            text: root.formatDaySection(sectionRoot.section, Tr.language, clock.today)
                             color: Theme.textDim
                             font.pixelSize: Theme.fontSmall
                         }
@@ -1102,20 +1102,11 @@ Item {
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }
-        Rectangle {
+        FillBar {
             visible: historyStrip.loading
             Layout.fillWidth: true
-            height: 4
-            radius: 2
-            color: Theme.deep
-            Rectangle {
-                x: root.LayoutMirroring.enabled ? parent.width - width : 0
-                width: historyStrip.total > 0 ? parent.width * historyStrip.done / historyStrip.total : 0
-                height: parent.height
-                radius: 2
-                color: Theme.greenFill
-                Behavior on width { NumberAnimation { duration: 120 } }
-            }
+            share: historyStrip.total > 0 ? historyStrip.done / historyStrip.total : 0
+            animated: true
         }
     }
 

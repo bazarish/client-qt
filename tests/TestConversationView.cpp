@@ -3,6 +3,7 @@
 #include "TestUtil.hpp"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -15,6 +16,7 @@
 #include <QTest>
 #include <QWheelEvent>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <vector>
@@ -234,6 +236,30 @@ try {
     open(session, QStringLiteral("a"), 0, kFirstChat, ViewLanding::eEnd, 0);
     QTest::qWait(kSettleMs);
     expect(atEnd(list), "a chat opens at its end");
+    QObject* clock = nullptr;
+    for (QObject* const child : view.rootObject()->findChildren<QObject*>()) {
+        if (child->property("today").isValid()) {
+            clock = child;
+        }
+    }
+    CHECK(clock != nullptr);
+    const auto dayShown = [&](const QString& label) {
+        QList<QQuickItem*> items{list};
+        for (qsizetype at = 0; at < items.size(); ++at) {
+            if (items[at]->property("text").toString() == label) {
+                return true;
+            }
+            items << items[at]->childItems();
+        }
+        return false;
+    };
+    CHECK(QMetaObject::invokeMethod(list, "positionViewAtBeginning"));
+    QTest::qWait(kSettleMs);
+    const QDateTime sent = QDateTime::fromMSecsSinceEpoch(kSentAt);
+    CHECK(clock->setProperty("today", sent));
+    expect(dayShown(QStringLiteral("Today")), "messages of the day stand under Today");
+    CHECK(clock->setProperty("today", sent.addDays(1)));
+    expect(dayShown(QStringLiteral("Yesterday")), "after midnight they stand under Yesterday");
     expect(shownOnlyAtEnd(frames), "no frame of it is drawn away from the end");
 
     auto* const pinStrip = view.rootObject()->findChild<QQuickItem*>(QStringLiteral("pinStrip"));
