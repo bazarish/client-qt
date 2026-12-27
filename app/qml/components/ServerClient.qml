@@ -72,7 +72,7 @@ Item {
                 if (left > 0 || broken) {
                     return
                 }
-                targets.forEach(function(kept, i) { ServerMemory.keep(root.placeOf(kept), got[i]) })
+                targets.forEach(function(kept, i) { ServerMemory.renew(root.placeOf(kept), got[i]) })
                 root.answeredAt = Date.now()
                 root.noteSilence(name, null)
                 show(got, true)
@@ -86,15 +86,16 @@ Item {
         })
     }
     function open(targets, show, known) {
-        const kept = known ? [undefined] : targets.map(function(target) { return ServerMemory.recall(root.placeOf(target)) })
-        if (kept.every(function(entry) { return entry !== undefined })) {
+        const kept = known ? [null] : targets.map(function(target) { return ServerMemory.recall(root.placeOf(target)) })
+        if (kept.every(function(entry) { return entry !== null })) {
             root.answeredAt = Math.min.apply(null, kept.map(function(entry) { return entry.at }))
             show(kept.map(function(entry) { return entry.data }), false)
         }
+        targets.forEach(function(target) { ServerMemory.expect(root.placeOf(target)) })
         root.load(targets, show)
     }
     function placeOf(target) {
-        return root.session.accountId + " " + root.host + " " + target
+        return ServerMemory.placeOf(root.session.accountId, root.host, target)
     }
     function noteSilence(name, entry) {
         const now = Object.assign({}, root.unanswered)
@@ -110,6 +111,14 @@ Item {
         root.unanswered = ({})
         Object.keys(waiting).forEach(function(name) { waiting[name].again() })
     }
+    function disown() {
+        const held = root.pending
+        Object.keys(held).forEach(function(call) {
+            held[call].done = null
+            held[call].failed = null
+        })
+        root.unanswered = ({})
+    }
     function forget() {
         root.pending = ({})
         root.unanswered = ({})
@@ -123,18 +132,20 @@ Item {
             if (waiting === undefined) {
                 return
             }
+            delete root.pending[call]
             root.cause = waiting.because.length > 0 ? waiting.because : waiting.method !== "GET" ? waiting.key : ""
-            if (problem.length > 0) {
-                if (waiting.failed) {
-                    waiting.failed(status === root.kUnauthorized ? qsTr("Access denied") : problem, status)
+            try {
+                if (problem.length > 0) {
+                    if (waiting.failed) {
+                        waiting.failed(status === root.kUnauthorized ? qsTr("Access denied") : problem, status)
+                    }
+                } else if (waiting.done) {
+                    waiting.done(data)
                 }
-            } else if (waiting.done) {
-                waiting.done(data)
+            } finally {
+                root.cause = ""
+                root.pending = root.pending
             }
-            root.cause = ""
-            const now = root.pending
-            delete now[call]
-            root.pending = now
         }
         function onBotHostUploadProgress(call, sent, total) {
             if (root.pending[call] !== undefined) {

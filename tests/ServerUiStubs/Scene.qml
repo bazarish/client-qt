@@ -8,6 +8,9 @@ ApplicationWindow {
     height: 800
     visible: true
 
+    function remembered() { return Object.keys(ServerMemory.answers) }
+    function closeAccount(id) { App.accountClosed(id) }
+
     QtObject {
         id: session
         objectName: "session"

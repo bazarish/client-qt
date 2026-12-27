@@ -73,18 +73,18 @@ WindowPopup {
     }
 
     onSectionChanged: {
+        paneClient.disown()
         if (root.section.length === 0 || root.panel === null) {
             pane.source = ""
             return
         }
-        const given = {session: root.session, client: client, panel: root.panel}
+        const given = {session: root.session, client: paneClient, panel: root.panel}
         if (root.section === "logs") {
             given.query = root.logsQuery
         }
         root.logsQuery = ""
         root.errorText = ""
         root.savedText = ""
-        client.unanswered = ({})
         pane.setSource(pane.files[root.section], given)
     }
     function factsOf(service) {
@@ -128,6 +128,7 @@ WindowPopup {
         root.errorText = ""
         root.savedText = ""
         client.forget()
+        paneClient.forget()
         client.open(root.kTargets, root.show)
     }
     onOpened: if (root.returning) { root.refresh() }
@@ -148,6 +149,13 @@ WindowPopup {
 
     ServerClient {
         id: client
+        session: root.session
+        host: root.host
+    }
+
+    ServerClient {
+        id: paneClient
+        objectName: "paneClient"
         place: [root.name, pane.item && typeof pane.item.selected === "string" ? pane.item.selected : ""]
         session: root.session
         host: root.host
@@ -157,7 +165,7 @@ WindowPopup {
         id: notice
         window: root
         session: root.session
-        client: client
+        client: root.section.length === 0 ? client : paneClient
         owner: root.section.length === 0 ? root : pane.item && pane.item.speaker ? pane.item.speaker : pane.item
     }
 
@@ -218,8 +226,8 @@ WindowPopup {
 
         WindowHeader {
             title: root.section.length > 0 ? root.sectionTitle : root.name
-            busy: client.busy
-            crumbs: root.section.length > 0 ? client.crumbs : ""
+            busy: client.busy || paneClient.busy
+            crumbs: root.section.length > 0 ? paneClient.crumbs : ""
             showBack: root.section.length > 0 || root.returnTo !== null
             onBackClicked: root.section.length > 0 ? root.leaveSection() : root.goBack()
             onCloseClicked: root.close()

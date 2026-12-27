@@ -78,6 +78,10 @@ ColumnLayout {
             return false
         }
         root.selected = null
+        root.client.disown()
+        if (root.loading) {
+            root.reload()
+        }
         return true
     }
 
@@ -172,6 +176,7 @@ ColumnLayout {
             coveredBelow: root.coveredBelow
             onDone: function(note) {
                 root.selected = null
+                root.client.disown()
                 root.savedText = note
                 root.reload()
             }

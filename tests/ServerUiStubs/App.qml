@@ -12,6 +12,7 @@ QtObject {
     property bool clipboardOffersPaste: false
     property string aliasSigil: "!"
     property int maxGreetingBytes: 100
+    signal accountClosed(string id)
     function holdFeedback() {}
     function holdSelection() {}
     function copyText(text) {}

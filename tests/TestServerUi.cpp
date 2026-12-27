@@ -207,6 +207,50 @@ try {
     QTest::qWait(kSettleMs);
     CHECK(showsText(content, QStringLiteral("https://p.example")));
 
+    QObject* const paneClient = server->findChild<QObject*>(QStringLiteral("paneClient"));
+    CHECK(paneClient != nullptr);
+    session->setProperty("holding", true);
+    server->setProperty("section", QStringLiteral("users"));
+    QTest::qWait(kSettleMs);
+    CHECK(paneClient->property("busy").toBool());
+    CHECK(QMetaObject::invokeMethod(server, "leaveSection"));
+    QTest::qWait(kSettleMs);
+    CHECK(paneClient->property("busy").toBool());
+    CHECK(QMetaObject::invokeMethod(session, "release", Q_ARG(QVariant, kAllAnswers)));
+    QTest::qWait(kSettleMs);
+    CHECK(!paneClient->property("busy").toBool());
+    session->setProperty("holding", false);
+    server->setProperty("section", QStringLiteral("users"));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const userList = paneWith(content, "exhausted");
+    CHECK(userList != nullptr);
+    userList->setProperty("selected", userList->property("users").toList().first());
+    QTest::qWait(kSettleMs);
+    session->setProperty("holding", true);
+    CHECK(QMetaObject::invokeMethod(paneWith(content, "held"), "act", Q_ARG(QVariant, QStringLiteral("/api/ban")),
+        Q_ARG(QVariant, QVariantMap()), Q_ARG(QVariant, QStringLiteral("Banned"))));
+    CHECK(paneClient->property("acting").toBool());
+    CHECK(QMetaObject::invokeMethod(server, "leaveSection"));
+    QTest::qWait(kSettleMs);
+    CHECK(QMetaObject::invokeMethod(session, "release", Q_ARG(QVariant, kAllAnswers)));
+    QTest::qWait(kSettleMs);
+    CHECK(!paneClient->property("acting").toBool());
+    session->setProperty("holding", false);
+
+    const auto remembered = [&]() {
+        QVariant count;
+        CHECK(QMetaObject::invokeMethod(window, "remembered", Q_RETURN_ARG(QVariant, count)));
+        return count.toStringList();
+    };
+    const QStringList kept = remembered();
+    CHECK(!kept.isEmpty());
+    CHECK(std::none_of(kept.begin(), kept.end(),
+        [](const QString& place) { return place.contains(QStringLiteral("/api/users?")); }));
+    CHECK(QMetaObject::invokeMethod(window, "closeAccount", Q_ARG(QVariant, QStringLiteral("other"))));
+    CHECK(remembered().size() == kept.size());
+    CHECK(QMetaObject::invokeMethod(window, "closeAccount", Q_ARG(QVariant, QStringLiteral("me"))));
+    CHECK(remembered().isEmpty());
+
     CHECK(QMetaObject::invokeMethod(server, "close"));
     const auto shoot = [&](const QString& name) {
         if (!shots.isEmpty()) {

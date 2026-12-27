@@ -73,11 +73,12 @@ WindowPopup {
         root.section = ""
         root.errorText = ""
         client.forget()
+        paneClient.forget()
         client.open([root.base], root.show)
     }
     onSectionChanged: {
         root.errorText = ""
-        client.unanswered = ({})
+        paneClient.disown()
     }
     backStaysInside: root.section.length > 0
 
@@ -96,6 +97,13 @@ WindowPopup {
 
     ServerClient {
         id: client
+        session: root.session
+        host: root.host
+    }
+
+    ServerClient {
+        id: paneClient
+        objectName: "paneClient"
         place: [root.serverName, root.accountName]
         session: root.session
         host: root.host
@@ -105,7 +113,7 @@ WindowPopup {
         id: notice
         window: root
         session: root.session
-        client: client
+        client: root.section.length === 0 ? client : paneClient
         owner: root.section.length === 0 ? root : pane.item && pane.item.speaker ? pane.item.speaker : pane.item
     }
 
@@ -127,8 +135,8 @@ WindowPopup {
         WindowHeader {
             title: root.section.length > 0 ? root.sectionTitle
                 : root.accountName.length > 0 ? root.accountName : root.account ? qsTr("unnamed account") : ""
-            busy: client.busy
-            crumbs: root.section.length > 0 ? client.crumbs : root.serverName
+            busy: client.busy || paneClient.busy
+            crumbs: root.section.length > 0 ? paneClient.crumbs : root.serverName
             showBack: root.section.length > 0 || root.returnTo !== null
             onBackClicked: root.section.length > 0 ? root.leaveSection() : root.goBack()
             onCloseClicked: root.close()
@@ -266,7 +274,7 @@ WindowPopup {
                 pane.item.session = root.session
                 pane.item.base = root.base
                 pane.item.account = Qt.binding(function() { return root.account })
-                pane.item.client = client
+                pane.item.client = paneClient
             }
             Connections {
                 target: pane.item

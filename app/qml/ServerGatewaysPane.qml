@@ -30,6 +30,7 @@ ColumnLayout {
             return false
         }
         root.selected = ""
+        root.client.disown()
         root.load()
         return true
     }
