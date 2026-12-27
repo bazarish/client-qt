@@ -73,6 +73,7 @@ class SessionController : public QObject {
     Q_PROPERTY(bool awaitingApproval READ awaitingApproval NOTIFY approvalChanged)
     Q_PROPERTY(bool accountHeld READ accountHeld NOTIFY approvalChanged)
     Q_PROPERTY(QString approvalNote READ approvalNote NOTIFY approvalChanged)
+    Q_PROPERTY(QString receivingStopped READ receivingStopped NOTIFY receivingStoppedChanged)
     Q_PROPERTY(bool approvalRefused READ approvalRefused NOTIFY approvalChanged)
     Q_PROPERTY(bool overviewKnown READ overviewKnown NOTIFY i2pStatusChanged)
     Q_PROPERTY(bool overviewFresh READ overviewFresh NOTIFY i2pStatusChanged)
@@ -238,6 +239,7 @@ public:
     bool awaitingApproval() const { return awaitingApproval_; }
     bool accountHeld() const { return accountHeld_; }
     QString approvalNote() const { return approvalNote_; }
+    QString receivingStopped() const { return receivingStopped_; }
     bool approvalRefused() const { return approvalRefused_; }
     bool overviewKnown() const { return overviewKnown_; }
     bool overviewFresh() const { return overviewFresh_; }
@@ -706,6 +708,7 @@ signals:
     void onlineChanged();
     void reachableChanged();
     void syncStateChanged();
+    void receivingStoppedChanged();
     void approvalChanged();
     void acceptingContactChanged();
     void ownInviteChanged();
@@ -820,6 +823,7 @@ private:
     bool accountHeld_ = false;
     bool approvalRefused_ = false;
     QString approvalNote_;
+    QString receivingStopped_;
     bool overviewKnown_ = false;
     bool overviewFresh_ = false;
     bool overviewFailed_ = false;

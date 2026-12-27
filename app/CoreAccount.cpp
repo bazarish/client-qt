@@ -441,6 +441,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::opDone, &log_, &OperationLog::finish);
     connect(worker_, &SessionWorker::opStage, &log_, &OperationLog::setDetail);
     connect(worker_, &SessionWorker::approvalState, &events_, &AccountEvents::approvalState);
+    connect(worker_, &SessionWorker::receivingStopped, this, &CoreAccount::noteReceivingStopped);
     connect(worker_, &SessionWorker::overviewReady, &events_, &AccountEvents::overviewReady);
     connect(worker_, &SessionWorker::overviewFailed, &events_, &AccountEvents::overviewFailed);
     connect(worker_, &SessionWorker::mailboxUsage, &events_, &AccountEvents::mailboxUsage);
@@ -478,8 +479,8 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
         [this](std::shared_ptr<bazarish::client::LoginSigner> signer) {
             loginSigner_ = std::move(signer);
         });
-    connect(worker_, &SessionWorker::opened, this,
     connect(worker_, &SessionWorker::loginSignerRefused, this, [this]() { loginRefused_ = true; });
+    connect(worker_, &SessionWorker::opened, this,
         [this](const QString& fingerprint, const QString& displayName, const bool connected) {
             contacts_.setOwnFingerprint(fingerprint);
             displayName_ = displayName;
@@ -994,10 +995,39 @@ void CoreAccount::reportUnsaved()
     emit events_.actionFailed(tr("History not saved: %1").arg(store_.lastError()));
 }
 
+bool CoreAccount::stored(const std::function<void(client::AccountDb&)>& write)
+{
+    try {
+        write(accountDb());
+        return true;
+    } catch (const client::StorageError& error) {
+        emit events_.actionFailed(tr("History not saved: %1").arg(QString::fromUtf8(error.what())));
+        return false;
+    }
+}
+
+void CoreAccount::noteReceivingStopped(const QString& reason)
+{
+    if (receivingStopped_ == reason) {
+        return;
+    }
+    receivingStopped_ = reason;
+    emit events_.receivingStopped(reason);
+    announcePresence();
+}
+
 void CoreAccount::onMessageReceived(const bazarish::client::IncomingMessage& message)
 {
-    if (!ingest_.takeIn(message)) {
-        emit events_.actionFailed(tr("Receiving stopped: %1").arg(store_.lastError()));
+    if (receivingStopped_.isEmpty() && !ingest_.takeIn(message)) {
+        const QString reason = store_.lastError();
+        noteReceivingStopped(reason);
+        QMetaObject::invokeMethod(
+            worker_, [worker = worker_, reason]() { worker->stopReceiving(reason); }, Qt::QueuedConnection);
+    }
+    if (!receivingStopped_.isEmpty()) {
+        const QString pendingId = QString::fromStdString(message.pendingId);
+        QMetaObject::invokeMethod(
+            worker_, [worker = worker_, pendingId]() { worker->returnPending(pendingId); }, Qt::QueuedConnection);
         return;
     }
     if (!message.pendingId.empty()) {
@@ -1194,8 +1224,9 @@ void CoreAccount::persistReactionsToFlash()
     for (const QString& entry : reactionsToFlash_) {
         array.append(entry);
     }
-    accountDb().putText("reactions-to-flash",
-        QJsonDocument(array).toJson(QJsonDocument::Compact).toStdString());
+    stored([&array](client::AccountDb& db) {
+        db.putText("reactions-to-flash", QJsonDocument(array).toJson(QJsonDocument::Compact).toStdString());
+    });
     emit events_.reactionsToFlash(reactionsToFlash_);
 }
 
@@ -1411,7 +1442,7 @@ void CoreAccount::onCommandFinished()
 
 void CoreAccount::chooseAliasDeposit(const QString& id)
 {
-    accountDb().putText(kAliasDepositChoiceName, id.toStdString());
+    stored([&id](client::AccountDb& db) { db.putText(kAliasDepositChoiceName, id.toStdString()); });
     emit events_.aliasDepositChoice(id);
 }
 

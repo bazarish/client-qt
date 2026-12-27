@@ -743,6 +743,7 @@ void SessionWorker::startEventWaiter()
         bazarish::log::warn("no event waiter: {}", error.what());
         return;
     }
+    noteReceiving();
     eventWaiterRunning_ = std::make_shared<std::atomic<bool>>(true);
     mailGate_.restart();
     eventWaiter_ = std::thread([this, context, running = eventWaiterRunning_]() {
@@ -802,7 +803,7 @@ void SessionWorker::startEventWaiter()
                         this,
                         [this, served = context.endpoint.serverFingerprint]() {
                             if (session_) {
-                                session_->servedBy(served);
+                                storing([this, &served]() { session_->servedBy(served); });
                             }
                         },
                         Qt::QueuedConnection);
@@ -816,7 +817,7 @@ void SessionWorker::startEventWaiter()
                     this,
                     [this, usage]() {
                         if (usage.has_value()) {
-                            takeMailboxUsage(*usage);
+                            storing([this, &usage]() { takeMailboxUsage(*usage); });
                         }
                         if (overview_) {
                             overview_->linkBack();
@@ -1048,6 +1049,32 @@ void SessionWorker::stopEventWaiter()
     drainSettled_ = true;
 }
 
+void SessionWorker::stopReceiving(const QString& reason)
+{
+    if (receivingStopped_) {
+        return;
+    }
+    receivingStopped_ = true;
+    bazarish::log::error("receiving stopped: {}", reason.toStdString());
+    stopEventWaiter();
+    emit receivingStopped(reason);
+    emit actionFailed(tr("Receiving stopped: %1").arg(reason));
+}
+
+void SessionWorker::noteReceiving()
+{
+    if (std::exchange(receivingStopped_, false)) {
+        emit receivingStopped({});
+    }
+}
+
+void SessionWorker::returnPending(const QString& pendingId)
+{
+    if (session_) {
+        session_->forgetPending(pendingId.toStdString());
+    }
+}
+
 void SessionWorker::settleDrain()
 {
     {
@@ -1228,7 +1255,7 @@ void SessionWorker::deviceRevoked()
     if (!session_ || session_->deviceRevoked()) {
         return;
     }
-    session_->noteDeviceRevoked();
+    storing([this]() { session_->noteDeviceRevoked(); });
     setSyncEnabled(false);
     emitDeviceState();
 }
@@ -1710,6 +1737,7 @@ void SessionWorker::setSyncEnabled(bool on)
         stopApprovalWaiter();
         stopFormerServerWaiter();
         stopMaintenance();
+        noteReceiving();
     }
 }
 
@@ -1896,7 +1924,7 @@ void SessionWorker::formerServerSettled(
     if (!session_) {
         return;
     }
-    session_->formerServerSettled(former);
+    storing([this, &former]() { session_->formerServerSettled(former); });
     switch (outcome) {
         case FormerOutcome::eWithdrawn:
             bazarish::log::info("the former server no longer serves this account's address");
@@ -1941,8 +1969,7 @@ void SessionWorker::drainMailbox()
     try {
         messages = session_->takeIn(std::move(chunk), false);
     } catch (const std::exception& error) {
-        stopEventWaiter();
-        emit actionFailed(tr("Receiving stopped: %1").arg(QString::fromUtf8(error.what())));
+        stopReceiving(QString::fromUtf8(error.what()));
         return;
     }
     if (!addsResumed_) {
@@ -2603,7 +2630,7 @@ void SessionWorker::forgetPendingAdd(const QString& opId)
     if (!session_) {
         return;
     }
-    session_->forgetPendingContactAdd(opId.toStdString());
+    storing([this, &opId]() { session_->forgetPendingContactAdd(opId.toStdString()); });
 }
 
 void SessionWorker::resumePendingAdds()
@@ -2676,7 +2703,7 @@ void SessionWorker::drainResolvedAdds()
             emit contactAddResolved(entry.opId, fingerprint);
         } catch (const std::exception& e) {
             if (!resending) {
-                session_->forgetUnansweredContact(resolved.fingerprint);
+                storing([this, &resolved]() { session_->forgetUnansweredContact(resolved.fingerprint); });
                 emitContacts();
             }
             emit contactAddDone(entry.opId, false, QString::fromUtf8(e.what()));
@@ -2733,7 +2760,9 @@ void SessionWorker::finishContactRequest(const QString& opId, const QString& fin
     const std::optional<bazarish::ErrorCode> code
         = bazarish::errorCodeFromString(outcome.errorCode);
     if (session_ && recordedHere) {
-        session_->settleContactRequest(fingerprint.toStdString(), outcome);
+        storing([this, &fingerprint, &outcome]() {
+            session_->settleContactRequest(fingerprint.toStdString(), outcome);
+        });
         emitContacts();
     }
     if (code == bazarish::ErrorCode::eContactRateLimited) {
@@ -3398,7 +3427,7 @@ void SessionWorker::watchOverview(const bool open)
                             if (!session_) {
                                 return;
                             }
-                            session_->keepOverview(overview);
+                            storing([this, &overview]() { session_->keepOverview(overview); });
                             toldUsage_ = overview.usage;
                             emit overviewReady(overviewMap(overview), true);
                         },
@@ -4056,7 +4085,7 @@ void SessionWorker::retryRoutingTo(const QString& peer)
     if (!session_) {
         return;
     }
-    session_->retryRoutingTo(peer.toStdString());
+    storing([this, &peer]() { session_->retryRoutingTo(peer.toStdString()); });
 }
 
 void SessionWorker::setDelegationDays(const int days)
@@ -4144,7 +4173,7 @@ void SessionWorker::cancelTransfer(const QString& e2eId)
     if (!session_) {
         return;
     }
-    session_->cancelTransfer(e2eId.toStdString());
+    storing([this, &e2eId]() { session_->cancelTransfer(e2eId.toStdString()); });
 }
 
 void SessionWorker::pauseDownload(const QString& id)
@@ -4415,7 +4444,7 @@ void SessionWorker::drainAliasErrands()
             bazarish::log::info("name servicing will try again: {}", result.error);
             continue;
         }
-        session_->applyAliasErrand(result);
+        storing([this, &result]() { session_->applyAliasErrand(result); });
         bazarish::client::Session::AliasWork work = session_->aliasWork();
         try {
             if (work.aliasFinishOpen()) {

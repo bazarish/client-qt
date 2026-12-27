@@ -403,6 +403,10 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
             }
         });
     connect(&events_, &AccountEvents::approvalState, this, &SessionController::onApprovalState);
+    connect(&events_, &AccountEvents::receivingStopped, this, [this](const QString& reason) {
+        receivingStopped_ = reason;
+        emit receivingStoppedChanged();
+    });
     connect(&events_, &AccountEvents::deviceState, this, &SessionController::onDeviceState);
     connect(&events_, &AccountEvents::contactDevices, this, &SessionController::onContactDevices);
     connect(&events_, &AccountEvents::facadeInfo, this, &SessionController::onFacadeInfo);

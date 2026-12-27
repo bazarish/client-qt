@@ -86,7 +86,7 @@ void CoreAccount::rememberReaction(const QString& emoji)
         return;
     }
     recentReactions_ = withNewest(recentReactions_, trimmed, kRecentReactions);
-    accountDb().putText("recent-reactions", asJson(recentReactions_));
+    stored([this](client::AccountDb& db) { db.putText("recent-reactions", asJson(recentReactions_)); });
     emit events_.recentReactions(recentReactions_);
 }
 
@@ -96,7 +96,7 @@ void CoreAccount::rememberEmoji(const QString& emoji)
         return;
     }
     recentEmoji_ = withNewest(recentEmoji_, emoji, kRecentEmoji);
-    accountDb().putText("recent-emoji", asJson(recentEmoji_));
+    stored([this](client::AccountDb& db) { db.putText("recent-emoji", asJson(recentEmoji_)); });
     emit events_.recentEmoji(recentEmoji_);
 }
 

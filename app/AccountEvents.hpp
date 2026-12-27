@@ -107,6 +107,7 @@ inline constexpr Latch kAccountLatches[] = {
     {"contactsRefreshed"},
     {"accountSettings"},
     {"approvalState"},
+    {"receivingStopped"},
     {"overviewReady"},
     {"mailboxUsage"},
     {"i2pKeyState"},
@@ -182,6 +183,7 @@ signals:
     void downloadFilesListed(const QString& id, const QVariantList& files);
     void transferActivity(bool uploading, bool downloading, bool searching);
     void approvalState(bool pending, bool held, bool refused, const QString& note);
+    void receivingStopped(const QString& reason);
     void facadeInfo(const QString& activeAddress, const QStringList& configured,
         const QString& serverFp, const QStringList& reseeds);
     void i2pKeyState(bool hasKey, const QString& address);

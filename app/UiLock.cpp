@@ -2,6 +2,7 @@
 #include "UiLock.hpp"
 
 #include <bazarish/Argon2.hpp>
+#include <bazarish/Log.hpp>
 #include <bazarish/PrivateFile.hpp>
 
 #include <nlohmann/json.hpp>
@@ -211,9 +212,13 @@ void IntruderNote::keepPhoto(Bytes jpeg, const std::int64_t atSeconds)
     }
     photoSeconds_ = atSeconds;
     save();
-    writeFileAtomic(photoFile(),
-        std::string_view(reinterpret_cast<const char*>(jpeg.data()), jpeg.size()), kOwnerOnly);
     photo_ = std::move(jpeg);
+    try {
+        writeFileAtomic(photoFile(),
+            std::string_view(reinterpret_cast<const char*>(photo_.data()), photo_.size()), kOwnerOnly);
+    } catch (const std::exception& error) {
+        log::warn("the photo of the failed unlock is not written: {}", error.what());
+    }
 }
 
 void IntruderNote::clear()
@@ -232,7 +237,11 @@ void IntruderNote::save() const
     if (photoSeconds_ > 0) {
         record["photoAt"] = photoSeconds_;
     }
-    writePrivateFile(recordFile(), record.dump());
+    try {
+        writePrivateFile(recordFile(), record.dump());
+    } catch (const std::exception& error) {
+        log::warn("the failed unlock is not written: {}", error.what());
+    }
 }
 
 }  // namespace bazarish::app

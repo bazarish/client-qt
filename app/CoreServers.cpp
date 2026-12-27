@@ -39,10 +39,15 @@ void CoreAccount::loadServers()
     emit events_.servers(storedServers(accountDb()).toVariantList());
 }
 
-void CoreAccount::storeServers(const QJsonArray& hosts)
+bool CoreAccount::storeServers(const QJsonArray& hosts)
 {
-    accountDb().putText(kServersKey, QJsonDocument(hosts).toJson(QJsonDocument::Compact).toStdString());
-    emit events_.servers(hosts.toVariantList());
+    const bool kept = stored([&hosts](client::AccountDb& db) {
+        db.putText(kServersKey, QJsonDocument(hosts).toJson(QJsonDocument::Compact).toStdString());
+    });
+    if (kept) {
+        emit events_.servers(hosts.toVariantList());
+    }
+    return kept;
 }
 
 void CoreAccount::takeServers(const QByteArray& hosts)
@@ -66,8 +71,9 @@ void CoreAccount::saveServer(const QString& host, const QString& name, const QSt
     if (!found) {
         hosts.append(QJsonObject{{"host", host}, {"name", name}, {"kind", kind}});
     }
-    storeServers(hosts);
-    emit commands_.requestSyncServers(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
+    if (storeServers(hosts)) {
+        emit commands_.requestSyncServers(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
+    }
 }
 
 void CoreAccount::forgetServer(const QString& host)
@@ -78,8 +84,9 @@ void CoreAccount::forgetServer(const QString& host)
             hosts.removeAt(at);
         }
     }
-    storeServers(hosts);
-    emit commands_.requestSyncServers(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
+    if (storeServers(hosts)) {
+        emit commands_.requestSyncServers(QJsonDocument(hosts).toJson(QJsonDocument::Compact));
+    }
 }
 
 void CoreAccount::callServer(const QString& call, const QString& host, const QString& method, const QString& target,

@@ -65,7 +65,7 @@ public:
     QString fingerprint() const { return contacts_.ownFingerprint(); }
     QString displayName() const { return displayName_; }
     bool online() const { return online_; }
-    bool reachable() const { return reachable_ && transport_ == i2p::TransportState::eUp; }
+    bool reachable() const { return reachable_ && transport_ == i2p::TransportState::eUp && receivingStopped_.isEmpty(); }
     QString activeFacade() const { return activeFacade_; }
     bool hasServer() const { return hasServer_; }
     bool serverless() const { return serverKnown_ && !hasServer_; }
@@ -131,7 +131,7 @@ private:
     void forgetServer(const QString& host);
     void loadServers();
     void takeServers(const QByteArray& hosts);
-    void storeServers(const QJsonArray& hosts);
+    bool storeServers(const QJsonArray& hosts);
     void cancelLoginFetch(const QString& link);
     void showLoginFetchStage(const QString& op, const QString& link, client::FetchStage stage);
     void finishLoginFetch(const QString& op, const QString& link,
@@ -145,6 +145,8 @@ private:
     void forgetReactionFlash(const QString& peer);
     void persistReactionsToFlash();
     void reportUnsaved();
+    bool stored(const std::function<void(client::AccountDb&)>& write);
+    void noteReceivingStopped(const QString& reason);
     void armExpiry(qint64 atMs);
     bool isSavedChat(const QString& peer) const;
     int shownUnread() const;
@@ -281,6 +283,7 @@ private:
     bool serverKnown_ = false;
     bool reachable_ = false;
     QString gatewayRefusal_;
+    QString receivingStopped_;
     client::LinkFailure linkFailure_ = client::LinkFailure::eNone;
     std::optional<client::LinkStage> attemptStage_;
     i2p::TransportState transport_ = i2p::transportState();

@@ -102,7 +102,9 @@ void CoreAccount::searchCatalog(const QString& call, const QString& query)
         }
         const QVariantList hits = found.has_value() ? hitMaps(found->hits) : QVariantList();
         onAccount([call, hits, problem, known = found.has_value() ? found->known : known](CoreAccount& self) {
-            self.accountDb().putDocument(client::kCatalogNodesState, client::knownNodesJson(known));
+            self.stored([&known](client::AccountDb& db) {
+                db.putDocument(client::kCatalogNodesState, client::knownNodesJson(known));
+            });
             emit self.events_.catalogFound(call, hits, problem);
         });
     });

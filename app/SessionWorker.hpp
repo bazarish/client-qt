@@ -77,9 +77,21 @@ private:
     }
     QString loggedFailureText(const std::exception& error);
 
+    template <typename Work>
+    void storing(Work&& work)
+    {
+        try {
+            work();
+        } catch (const bazarish::client::StorageError& error) {
+            stopReceiving(QString::fromUtf8(error.what()));
+        }
+    }
+
 public slots:
     void openAccount(const QString& dir, const QString& passphrase, bool startOnline);
     void forgetPendingAdd(const QString& opId);
+    void stopReceiving(const QString& reason);
+    void returnPending(const QString& pendingId);
     void connectAndRegister(const QStringList& facades, const QString& serverFp,
         const QStringList& reseedUrls);
     void sync();
@@ -311,6 +323,7 @@ signals:
     // shown: the backlog is more than one pass of items.
     void syncProgress(bool syncing, bool shown, qint64 takenBytes, qint64 totalBytes);
     void approvalState(bool pending, bool held, bool refused, const QString& note);
+    void receivingStopped(const QString& reason);
     void facadeInfo(const QString& activeAddress, const QStringList& configured,
         const QString& serverFp, const QStringList& reseeds);
     void i2pKeyState(bool hasKey, const QString& address);
@@ -475,6 +488,8 @@ private:
     void queueAck(const std::string& pendingId);
 
     void settleDrain();
+    void noteReceiving();
+    bool receivingStopped_ = false;
     std::mutex drainMutex_;
     std::condition_variable drainDone_;
     bool drainSettled_ = true;
