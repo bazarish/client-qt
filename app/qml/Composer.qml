@@ -301,7 +301,8 @@ Rectangle {
                     Image {
                         anchors.fill: parent
                         visible: thumb.picture
-                        source: thumb.picture ? "image://picture/" + thumb.key : ""
+                        source: thumb.picture && root.session
+                            ? "image://picture/" + root.session.accountId + "/" + thumb.key : ""
                         fillMode: Image.PreserveAspectCrop
                         sourceSize.width: root.kThumbSize * 2
                         asynchronous: true

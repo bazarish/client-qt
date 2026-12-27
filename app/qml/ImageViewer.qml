@@ -37,7 +37,7 @@ Popup {
     property string afterSource: ""
 
     function pictureUrl(e2eId) {
-        return "image://picture/" + e2eId
+        return root.session ? "image://picture/" + root.session.accountId + "/" + e2eId : ""
     }
     function show(url, e2eId, name) {
         root.source = url

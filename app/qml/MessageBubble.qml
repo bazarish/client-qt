@@ -93,8 +93,9 @@ Item {
             view.playingBubble = null
         }
     }
+    readonly property string pictureRoot: "image://picture/" + (delegate.session ? delegate.session.accountId : "") + "/"
     readonly property string pictureUrl: (delegate.isPicture && model.hasPicture)
-        ? "image://picture/" + model.e2eId + "?v=" + model.pictureVersion : ""
+        ? delegate.pictureRoot + model.e2eId + "?v=" + model.pictureVersion : ""
     readonly property bool pictureBroken: delegate.isPicture && !model.hasPicture
     readonly property var albumItems: model.album
     readonly property bool isAlbum: delegate.albumItems.length > 1
@@ -978,7 +979,7 @@ Item {
                                 anchors.fill: parent
                                 visible: parent.entry.hasPicture && status === Image.Ready
                                 source: parent.entry.hasPicture
-                                    ? "image://picture/" + parent.entry.e2eId + "?v=" + parent.entry.pictureVersion : ""
+                                    ? delegate.pictureRoot + parent.entry.e2eId + "?v=" + parent.entry.pictureVersion : ""
                                 asynchronous: true
                                 fillMode: Image.PreserveAspectCrop
                                 sourceSize.width: parent.width * 2
@@ -989,7 +990,7 @@ Item {
                                 }
                             }
                             TapHandler {
-                                onTapped: delegate.imageRequested("image://picture/" + parent.entry.e2eId
+                                onTapped: delegate.imageRequested(delegate.pictureRoot + parent.entry.e2eId
                                     + "?v=" + parent.entry.pictureVersion, parent.entry.e2eId, parent.entry.attName)
                             }
                             HoverHandler { cursorShape: Qt.PointingHandCursor }

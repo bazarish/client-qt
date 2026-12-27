@@ -27,6 +27,7 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: DialogFrame { }
 
+    readonly property string pictureRoot: "image://picture/" + (session ? session.accountId : "") + "/"
     readonly property bool inGroup: session !== null && session.activeIsGroup
     readonly property var kinds: {
         const kinds = [{ kind: SearchKind.All, word: qsTr("All") },
@@ -235,12 +236,12 @@ Popup {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: popup.pictureRequested("image://picture/" + thumb.modelData,
+                                    onClicked: popup.pictureRequested(popup.pictureRoot + thumb.modelData,
                                         thumb.modelData)
                                 }
                                 Image {
                                     anchors.fill: parent
-                                    source: thumb.filled ? "image://picture/" + thumb.modelData : ""
+                                    source: thumb.filled ? popup.pictureRoot + thumb.modelData : ""
                                     asynchronous: true
                                     fillMode: Image.PreserveAspectCrop
                                     sourceSize.width: popup.kThumbSize * 2
