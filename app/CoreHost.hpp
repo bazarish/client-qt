@@ -113,6 +113,7 @@ private:
     void refreshAccountRows();
     void refreshAccounts();
     void setActive(const QString& id);
+    void showActive(const QString& id);
     void loadOfflineSet();
     void persistOfflineSet() const;
     void setAccountOffline(const QString& id, bool offline);

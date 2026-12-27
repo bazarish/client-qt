@@ -853,8 +853,13 @@ void CoreHost::setActive(const QString& id)
     if (id == activeId_) {
         return;
     }
-    activeId_ = id;
     AppSettings::instance().setActiveAccount(id.toStdString());
+    showActive(id);
+}
+
+void CoreHost::showActive(const QString& id)
+{
+    activeId_ = id;
     emit events_.activeChanged(id);
     refreshAccounts();
     tellPresence();
@@ -1772,6 +1777,7 @@ void CoreHost::prepareForExit()
 
 void CoreHost::closeAllSessions()
 {
+    showActive({});
     const QList<CoreAccount*> open = sessions_;
     for (CoreAccount* const account : open) {
         removeSession(account);
