@@ -134,8 +134,10 @@ ColumnLayout {
             emoji: mine ? "" : emoji}, root.refresh, root.failed)
     }
     function remove(line) {
-        root.client.call("DELETE", root.base + "/messages/" + line.messageId + "?peer=" + encodeURIComponent(root.peer),
-            undefined, root.refresh, root.failed)
+        const target = root.base + "/messages/" + line.messageId + "?peer=" + encodeURIComponent(root.peer)
+        confirm.ask(qsTr("Delete message"), qsTr("Delete the message on both sides?"), qsTr("Delete"), true, function() {
+            root.client.call("DELETE", target, undefined, root.refresh, root.failed)
+        })
     }
     function clear(everyone) {
         confirm.ask(everyone ? qsTr("Clear for everyone") : qsTr("Clear for me"),

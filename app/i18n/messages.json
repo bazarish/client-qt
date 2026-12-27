@@ -8981,6 +8981,12 @@
       "zh": "账户未运行：%1",
       "ar": "الحساب لا يعمل: ⁦%1⁩"
     },
+    "Delete the message on both sides?": {
+      "ru": "Удалить сообщение у обеих сторон?",
+      "es": "¿Borrar el mensaje en ambos lados?",
+      "zh": "在双方删除这条消息？",
+      "ar": "أتريد حذف الرسالة لدى الطرفين؟"
+    },
     "The conversation is deleted here": {
       "ru": "Переписка будет удалена здесь",
       "es": "La conversación se borra aquí",
