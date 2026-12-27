@@ -12,7 +12,10 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLocalServer>
 #include <QProcess>
 #include <QStringList>
@@ -279,6 +282,36 @@ try {
         CHECK(settleUntil([&]() { return !enabled; }));
         emit second.commands.enableUiLock(QLatin1String(kUiPin));
         CHECK(settleUntil([&]() { return enabled && !locked; }));
+    }
+
+    {
+        QStringList open;
+        QString active;
+        const QObject blockScope;
+        QObject::connect(&second.events, &AppEvents::accounts, &blockScope,
+            [&](const QVector<AccountRow>& rows) {
+                open.clear();
+                active.clear();
+                for (const AccountRow& row : rows) {
+                    if (row.open) {
+                        open << row.id;
+                    }
+                    if (row.active) {
+                        active = row.id;
+                    }
+                }
+            });
+        emit second.commands.createAccount(QStringLiteral("other"), {});
+        CHECK(settleUntil([&]() { return open.size() == 2; }));
+        const QString chosen = open.front() == active ? open.back() : open.front();
+        emit second.commands.switchTo(chosen);
+        CHECK(settleUntil([&]() { return active == chosen; }));
+        emit second.commands.closeAllSessions();
+        CHECK(settleUntil([&]() { return open.isEmpty(); }));
+        QFile settings(home.filePath(QStringLiteral("data/settings.json")));
+        CHECK(settings.open(QIODevice::ReadOnly));
+        CHECK(QJsonDocument::fromJson(settings.readAll()).object().value(QStringLiteral("activeAccount")).toString()
+            == chosen);
     }
 
     Window third;
