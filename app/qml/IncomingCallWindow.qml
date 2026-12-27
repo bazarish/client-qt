@@ -62,7 +62,9 @@ Window {
             }
 
             Label {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
                 text: App.ringingPeer
                 color: Theme.text
                 font.pixelSize: Theme.fontTitle

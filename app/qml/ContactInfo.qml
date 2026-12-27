@@ -107,7 +107,9 @@ WindowPopup {
             }
             Label {
                 visible: !root.saved
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
                 text: (root.session && root.session.contactsRevision >= 0)
                     ? root.session.peerName(root.session.activePeer) : ""
                 color: Theme.text

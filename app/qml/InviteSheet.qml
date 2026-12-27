@@ -97,7 +97,7 @@ WindowPopup {
             ColumnLayout {
                 visible: root.hasAliases && !root.showQr
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: 10
                 Repeater {
                     model: root.aliasRows
                     delegate: RowLayout {
@@ -109,9 +109,9 @@ WindowPopup {
                         Layout.fillWidth: true
                         spacing: 8
                         Timer { id: aliasCopied; interval: 1500; onTriggered: aliasRow.copied = false }
-                        RowLayout {
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 0
+                            spacing: 2
                             HoverHandler { cursorShape: Qt.PointingHandCursor }
                             TapHandler {
                                 onTapped: {
@@ -123,41 +123,46 @@ WindowPopup {
                                     aliasCopied.restart()
                                 }
                             }
-                            Label {
-                                text: "!"
-                                color: Theme.textFaint
-                                font.pixelSize: Theme.fontLarge
+                            RowLayout {
+                                Layout.alignment: Qt.AlignLeft
+                                LayoutMirroring.enabled: false
+                                LayoutMirroring.childrenInherit: true
+                                spacing: 0
+                                Label {
+                                    text: "!"
+                                    color: Theme.textFaint
+                                    font.pixelSize: Theme.fontLarge
+                                }
+                                Label {
+                                    text: aliasRow.modelData.alias
+                                    color: aliasRow.copied
+                                        ? Theme.green
+                                        : (aliasRow.modelData.resolving ? Theme.text : Theme.textDim)
+                                    font.pixelSize: Theme.fontLarge
+                                }
+                                Label {
+                                    visible: aliasRow.modelData.word.length > 0
+                                    text: "-" + aliasRow.modelData.word
+                                    color: aliasRow.copied ? Theme.green : Theme.textFaint
+                                    font.pixelSize: Theme.fontLarge
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                    Layout.maximumWidth: Math.ceil(implicitWidth)
+                                }
                             }
                             Label {
-                                text: aliasRow.modelData.alias
-                                color: aliasRow.copied
-                                    ? Theme.green
-                                    : (aliasRow.modelData.resolving ? Theme.text : Theme.textDim)
-                                font.pixelSize: Theme.fontLarge
-                            }
-                            Label {
-                                visible: aliasRow.modelData.word.length > 0
-                                text: "-" + aliasRow.modelData.word
-                                color: aliasRow.copied ? Theme.green : Theme.textFaint
-                                font.pixelSize: Theme.fontLarge
-                                elide: Text.ElideRight
+                                text: aliasRow.copied
+                                    ? qsTr("Copied to clipboard")
+                                    : (aliasRow.modelData.resolving
+                                        ? (aliasRow.modelData.live
+                                            ? aliasRow.modelData.term
+                                            : qsTr("pointing it here..."))
+                                        : qsTr("answers nobody"))
+                                color: aliasRow.copied ? Theme.green : Theme.textDim
+                                font.pixelSize: Theme.fontSmall
+                                wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
-                            Item {
-                                visible: aliasRow.modelData.word.length === 0
-                                Layout.fillWidth: true
-                            }
-                        }
-                        Label {
-                            text: aliasRow.copied
-                                ? qsTr("Copied to clipboard")
-                                : (aliasRow.modelData.resolving
-                                    ? (aliasRow.modelData.live
-                                        ? aliasRow.modelData.term
-                                        : qsTr("pointing it here..."))
-                                    : qsTr("answers nobody"))
-                            color: aliasRow.copied ? Theme.green : Theme.textDim
-                            font.pixelSize: Theme.fontSmall
                         }
                         Toggle {
                             checked: aliasRow.modelData.resolving

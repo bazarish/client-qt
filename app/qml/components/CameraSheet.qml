@@ -111,7 +111,12 @@ Popup {
             }
         }
         Label {
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: Theme.contentInset
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
             visible: cameraGate.refused || (cameraGate.granted && !parent.haveCamera)
             text: cameraGate.refused ? qsTr("No access to the camera")
                 : (App.cameraSupported ? qsTr("No camera on this machine")

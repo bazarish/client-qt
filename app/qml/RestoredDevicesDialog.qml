@@ -73,23 +73,23 @@ Dialog {
                     checked: root.chosen[deviceRow.modelData.deviceId] === true
                     onToggled: root.toggle(deviceRow.modelData.deviceId, checked)
                 }
-                Fingerprint {
-                    value: deviceRow.modelData.deviceId
-                    whole: true
-                    font.pixelSize: Theme.fontSmall
-                }
-                Label {
-                    text: deviceRow.modelData.primary ? qsTr("Primary") : qsTr("Secondary")
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
-                }
-                Label {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    elide: Text.ElideRight
-                    text: qsTr("Added %1").arg(new Date(deviceRow.modelData.issuedAt * 1000)
-                        .toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat))
-                    color: Theme.textDim
-                    font.pixelSize: Theme.fontSmall
+                    spacing: 2
+                    Fingerprint {
+                        value: deviceRow.modelData.deviceId
+                        whole: true
+                        font.pixelSize: Theme.fontSmall
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        text: (deviceRow.modelData.primary ? qsTr("Primary") : qsTr("Secondary")) + " · "
+                            + qsTr("Added %1").arg(new Date(deviceRow.modelData.issuedAt * 1000)
+                                .toLocaleDateString(Qt.locale(Tr.language), Locale.ShortFormat))
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                    }
                 }
             }
         }

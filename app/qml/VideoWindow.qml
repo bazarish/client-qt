@@ -146,7 +146,12 @@ Popup {
                 onClicked: root.onDisk ? root.session.showInFolder(root.path) : root.saveAsRequested()
             }
             Label {
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: Theme.contentInset
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
                 visible: player.error !== MediaPlayer.NoError
                 text: !root.stored && root.buffered < 1 ? qsTr("The video format does not suit streaming")
                     : qsTr("This video cannot be played here")

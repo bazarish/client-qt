@@ -74,13 +74,15 @@ Popup {
             }
         }
         Label {
-            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: spectrum.implicitWidth
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
             text: meter.caption
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
         }
         Item {
-            Layout.alignment: Qt.AlignHCenter
+            id: spectrum
             implicitWidth: meter.bars * meter.barWidth + (meter.bars - 1) * meter.barGap
             implicitHeight: meter.barHeight
             Row {
@@ -174,7 +176,7 @@ Popup {
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 18
-            spacing: 16
+            spacing: Theme.spacing
             Item { Layout.fillHeight: true }
             Item {
                 Layout.alignment: Qt.AlignHCenter
@@ -193,7 +195,9 @@ Popup {
                 }
             }
             Label {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
                 text: root.session ? root.session.callPeerName : ""
                 color: Theme.text
                 font.pixelSize: Theme.fontTitle
