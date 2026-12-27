@@ -33,7 +33,9 @@ puts it back.
 3. An item is acked only after the core has stored it. A store that fails leaves
    the item on the server and stops receiving for that account with the
    database's error, so a crash or a full disk between fetching and storing loses
-   nothing. An ack the server did not take stays owed and is sent before the next
+   nothing. A record of the account the database does not take while mail comes in, such as
+   the mailbox's used bytes, stops receiving the same way. Receiving resumes when the account
+   is switched off and on, or the application is started again. An ack the server did not take stays owed and is sent before the next
    wait.
 4. The loop asks again once that pass has given back everything it took. A
    mailbox answers the next wait at once while it still holds what this device is
@@ -106,7 +108,8 @@ Before any wait has failed there is no reason, and the strip says only
 *Connecting*. An account its server holds for approval shows **Waiting for
 approval** in place of the state, a declined or banned one **Not approved**, and
 one the operator took out of service **Account suspended** on a red strip
-(Waiting for approval, below).
+(Waiting for approval, below). An account whose database refused a write (step 3)
+shows **Receiving stopped** on a red strip with the database's error.
 
 A failed connection or request to a server gives its reason in the same words;
 an answer that carries the server's own error code shows the server's word

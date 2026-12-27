@@ -16,6 +16,8 @@ Rectangle {
     readonly property bool held: root.session !== null && root.session.accountHeld
     readonly property bool heldForApproval: root.session !== null && root.session.awaitingApproval
     readonly property bool refused: root.session !== null && root.session.approvalRefused
+    readonly property bool stopped: root.session !== null && !root.isOffline
+        && root.session.receivingStopped.length > 0
     readonly property int failure: root.session !== null ? root.session.linkFailure : LinkStatus.None
     readonly property bool noNetwork: root.isConnecting && root.failure === LinkStatus.NoNetwork
     readonly property string whyNotReachable: root.session === null
@@ -27,9 +29,9 @@ Rectangle {
     readonly property int kPadding: 4
     readonly property int kSideMargin: 12
 
-    readonly property bool danger: root.revoked || root.held
+    readonly property bool danger: root.revoked || root.held || root.stopped
     visible: root.session !== null && (root.revoked || root.session.connected
-        && (root.isOffline || root.isConnecting || root.heldForApproval || root.refused))
+        && (root.isOffline || root.stopped || root.isConnecting || root.heldForApproval || root.refused))
     implicitHeight: line.implicitHeight + 2 * root.kPadding
     color: root.danger ? Theme.dangerFill : Theme.warnFill
 
@@ -47,6 +49,7 @@ Rectangle {
                 : root.refused ? qsTr("Not approved")
                 : root.heldForApproval ? qsTr("Waiting for approval")
                 : root.isOffline ? qsTr("Disconnected")
+                : root.stopped ? qsTr("Receiving stopped")
                 : root.noNetwork ? qsTr("No network")
                 : qsTr("Connecting...")
             color: root.danger ? Theme.dangerInk : Theme.warnInk
@@ -67,7 +70,9 @@ Rectangle {
                 ? (root.session.approvalNote.length > 0
                     ? root.session.approvalNote
                     : qsTr("Your server holds this account until its operator approves it — you cannot send or receive yet"))
-                : (root.isOffline ? qsTr("This account is not syncing") : root.whyNotReachable)
+                : root.isOffline ? qsTr("This account is not syncing")
+                : root.stopped ? root.session.receivingStopped
+                : root.whyNotReachable
             color: root.danger ? Theme.dangerInk : Theme.warnInk
             font.pixelSize: Theme.fontSmall
             elide: Text.ElideRight
