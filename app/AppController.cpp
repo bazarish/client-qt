@@ -177,6 +177,7 @@ AppController::AppController(Translations& translations, Relay& relay, QObject* 
                     session->stopVoice();
                     session->stopTrack();
                     session->stopVoiceTake();
+                    session->stopVoiceRecording();
                 }
             }
             uiLocked_ = locked;
