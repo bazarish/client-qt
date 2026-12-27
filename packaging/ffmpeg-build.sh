@@ -11,6 +11,7 @@ readonly kJobs=${3:?$kUsage}
 # The head of x264's stable branch.
 readonly kX264=31e19f92f00c7003fa115047ce50978bc98c3a0d
 readonly kFfmpeg=7.1
+readonly kFfmpegSha256=40973d44970dbc83ef302b0609f2e74982be2d85916dd2ee7472d30678a7abe6
 readonly kMark=$kPrefix/.ffmpeg-$kFfmpeg-x264-$kX264
 
 if [ -f "$kMark" ]; then
@@ -20,20 +21,19 @@ fi
 mkdir -p "$kWork"
 cd "$kWork"
 
-wget -q -O "x264-$kX264.tar.bz2.part" \
-    "https://code.videolan.org/videolan/x264/-/archive/$kX264/x264-$kX264.tar.bz2"
-mv "x264-$kX264.tar.bz2.part" "x264-$kX264.tar.bz2"
 rm -rf "x264-$kX264"
-tar xf "x264-$kX264.tar.bz2"
+git init -q "x264-$kX264"
 cd "x264-$kX264"
+git fetch -q --depth 1 https://code.videolan.org/videolan/x264.git "$kX264"
+git checkout -q --detach "$kX264"
 ./configure --prefix="$kPrefix" --enable-static --enable-pic --disable-cli
 make -j"$kJobs"
 make install
 cd "$kWork"
-rm -rf "x264-$kX264" "x264-$kX264.tar.bz2"
+rm -rf "x264-$kX264"
 
-wget -q -O "ffmpeg-$kFfmpeg.tar.xz.part" "https://ffmpeg.org/releases/ffmpeg-$kFfmpeg.tar.xz"
-mv "ffmpeg-$kFfmpeg.tar.xz.part" "ffmpeg-$kFfmpeg.tar.xz"
+wget -q -O "ffmpeg-$kFfmpeg.tar.xz" "https://ffmpeg.org/releases/ffmpeg-$kFfmpeg.tar.xz"
+echo "$kFfmpegSha256  ffmpeg-$kFfmpeg.tar.xz" | sha256sum -c
 rm -rf "ffmpeg-$kFfmpeg"
 tar xf "ffmpeg-$kFfmpeg.tar.xz"
 cd "ffmpeg-$kFfmpeg"

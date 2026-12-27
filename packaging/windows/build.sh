@@ -23,8 +23,14 @@ case "$kArch" in
     *) echo "$kUsage" >&2; exit 2 ;;
 esac
 case "$(uname -m)" in
-    x86_64) readonly kQtHost=linux kQtHostArch=linux_gcc_64 kQtHostDir=gcc_64 ;;
-    aarch64) readonly kQtHost=linux_arm64 kQtHostArch=linux_gcc_arm64 kQtHostDir=gcc_arm64 ;;
+    x86_64)
+        readonly kQtHost=linux kQtHostArch=linux_gcc_64 kQtHostDir=gcc_64
+        readonly kLlvmMingwSha256=919380403de87dca3c581c2053230cd298af5e891286628ba0613b7fed370926
+        ;;
+    aarch64)
+        readonly kQtHost=linux_arm64 kQtHostArch=linux_gcc_arm64 kQtHostDir=gcc_arm64
+        readonly kLlvmMingwSha256=595e95bdffabfc62559fe26e30bdfbccf277cbaed4902793555015ee47306b94
+        ;;
     *) echo "build.sh: no host Qt for $(uname -m)" >&2; exit 2 ;;
 esac
 if [ "$kArch" = x86_64 ] && ! command -v nasm > /dev/null; then
@@ -38,8 +44,11 @@ readonly kBuild=$kWork/build-$kArch
 mkdir -p "$kWork"
 
 if [ ! -x "$kLlvmMingw/bin/clang" ]; then
-    curl -fsSL "https://github.com/mstorsjo/llvm-mingw/releases/download/$kLlvmMingwRelease/$(basename "$kLlvmMingw").tar.xz" \
-        | tar -xJ -C "$kWork"
+    curl -fsSL -o "$kLlvmMingw.tar.xz" \
+        "https://github.com/mstorsjo/llvm-mingw/releases/download/$kLlvmMingwRelease/$(basename "$kLlvmMingw").tar.xz"
+    echo "$kLlvmMingwSha256  $kLlvmMingw.tar.xz" | sha256sum -c --quiet
+    tar -xJ -C "$kWork" -f "$kLlvmMingw.tar.xz"
+    rm "$kLlvmMingw.tar.xz"
 fi
 
 if [ ! -d "$kSysroot" ]; then

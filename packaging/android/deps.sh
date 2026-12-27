@@ -60,10 +60,13 @@ done_with() {
     touch "$kPrefix/.$1"
 }
 
+# fetch <url> <file> <sha256>
 fetch() {
-    test -f "$kWork/$2" && return 0
-    curl -fsSL -o "$kWork/$2.part" "$1"
-    mv "$kWork/$2.part" "$kWork/$2"
+    if [ ! -f "$kWork/$2" ]; then
+        curl -fsSL -o "$kWork/$2.part" "$1"
+        mv "$kWork/$2.part" "$kWork/$2"
+    fi
+    echo "$3  $kWork/$2" | sha256sum -c --quiet
 }
 
 unpack() {
@@ -72,7 +75,7 @@ unpack() {
 
 if step openssl; then
     fetch "https://github.com/openssl/openssl/releases/download/openssl-$kOpenSsl/openssl-$kOpenSsl.tar.gz" \
-        "openssl-$kOpenSsl.tar.gz"
+        "openssl-$kOpenSsl.tar.gz" a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8
     unpack "openssl-$kOpenSsl.tar.gz" "openssl-$kOpenSsl"
     # no-autoload-config: the config path would be this build machine's, not the phone's.
     PATH="$kToolchain/bin:$PATH" ./Configure "$kOpenSslTarget" -D__ANDROID_API__=$kApi \
@@ -86,7 +89,7 @@ fi
 
 if step "boost-${kBoostLibraries//,/-}"; then
     fetch "https://archives.boost.io/release/$kBoost/source/boost_${kBoost//./_}.tar.bz2" \
-        "boost-$kBoost.tar.bz2"
+        "boost-$kBoost.tar.bz2" af57be25cb4c4f4b413ed692fe378affb4352ea50fbe294a11ef548f4d527d89
     unpack "boost-$kBoost.tar.bz2" "boost_${kBoost//./_}"
     ./bootstrap.sh --with-libraries="$kBoostLibraries"
     cat > android-config.jam <<EOF
@@ -102,7 +105,8 @@ EOF
 fi
 
 if step opus; then
-    fetch "https://downloads.xiph.org/releases/opus/opus-$kOpus.tar.gz" "opus-$kOpus.tar.gz"
+    fetch "https://downloads.xiph.org/releases/opus/opus-$kOpus.tar.gz" "opus-$kOpus.tar.gz" \
+        65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1
     unpack "opus-$kOpus.tar.gz" "opus-$kOpus"
     cmake -S . -B build "${kCmakeAndroid[@]}" -DOPUS_BUILD_PROGRAMS=OFF -DOPUS_BUILD_TESTING=OFF
     cmake --build build -j "$kJobs"
@@ -113,7 +117,7 @@ fi
 
 if step qrencode; then
     fetch "https://github.com/fukuchi/libqrencode/archive/refs/tags/v$kQrencode.tar.gz" \
-        "qrencode-$kQrencode.tar.gz"
+        "qrencode-$kQrencode.tar.gz" 5385bc1b8c2f20f3b91d258bf8ccc8cf62023935df2d2676b5b67049f31a049c
     unpack "qrencode-$kQrencode.tar.gz" "libqrencode-$kQrencode"
     # Its CMakeLists asks for a policy version this CMake no longer accepts.
     cmake -S . -B build "${kCmakeAndroid[@]}" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
@@ -125,7 +129,8 @@ if step qrencode; then
 fi
 
 if step brotli; then
-    fetch "https://github.com/google/brotli/archive/refs/tags/v$kBrotli.tar.gz" "brotli-$kBrotli.tar.gz"
+    fetch "https://github.com/google/brotli/archive/refs/tags/v$kBrotli.tar.gz" "brotli-$kBrotli.tar.gz" \
+        e720a6ca29428b803f4ad165371771f5398faba397edf6778837a18599ea13ff
     unpack "brotli-$kBrotli.tar.gz" "brotli-$kBrotli"
     cmake -S . -B build "${kCmakeAndroid[@]}" -DBROTLI_DISABLE_TESTS=ON
     cmake --build build -j "$kJobs"
@@ -136,7 +141,7 @@ fi
 
 if step sqlcipher; then
     fetch "https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v$kSqlCipher.tar.gz" \
-        "sqlcipher-$kSqlCipher.tar.gz"
+        "sqlcipher-$kSqlCipher.tar.gz" 7075f96cbabe45b4ecfc2e6b1745a625f856f695b0827a5506ce9ed85b906aa0
     unpack "sqlcipher-$kSqlCipher.tar.gz" "sqlcipher-$kSqlCipher"
     # Configured for this machine: only the generated sqlite3.c is compiled for the phone.
     ./configure --with-tempstore=yes
@@ -154,7 +159,8 @@ fi
 
 # Headers only: the libraries come with Qt, and avconfig.h says the same on any little-endian host.
 if step "ffmpeg-headers-$kFfmpeg"; then
-    fetch "https://ffmpeg.org/releases/ffmpeg-$kFfmpeg.tar.xz" "ffmpeg-$kFfmpeg.tar.xz"
+    fetch "https://ffmpeg.org/releases/ffmpeg-$kFfmpeg.tar.xz" "ffmpeg-$kFfmpeg.tar.xz" \
+        40973d44970dbc83ef302b0609f2e74982be2d85916dd2ee7472d30678a7abe6
     unpack "ffmpeg-$kFfmpeg.tar.xz" "ffmpeg-$kFfmpeg"
     ./configure --prefix="$kPrefix" --disable-everything --disable-programs --disable-doc --disable-x86asm
     make install-headers

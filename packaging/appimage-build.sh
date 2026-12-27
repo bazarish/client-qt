@@ -5,6 +5,7 @@ export DEBIAN_FRONTEND=noninteractive
 export APPIMAGE_EXTRACT_AND_RUN=1
 # A build that scales to the host starves the desktop it runs beside.
 readonly kJobs=4
+readonly kAqtVersion=3.3.0
 
 case "$(uname -m)" in
 x86_64)
@@ -20,6 +21,13 @@ aarch64)
     exit 1
     ;;
 esac
+
+# fetch <url> <file> <sha256>
+fetch() {
+    # Ubuntu's wget is linked against OpenSSL, and the one built here has no CA store.
+    env -u LD_LIBRARY_PATH wget -q -O "$2" "$1"
+    echo "$3  $2" | sha256sum -c --quiet
+}
 
 apt-get update -qq
 # qt6-*-dev only pulls in Qt's system libraries; GStreamer 1.24 moved gstphotography to -good.
@@ -37,7 +45,7 @@ apt-get install -y -qq --no-install-recommends \
 
 QTDIR="/opt/Qt/6.8.2/$kQtDir"
 if [ ! -x "$QTDIR/bin/qmake" ]; then
-    pip install --break-system-packages -q aqtinstall
+    pip install --break-system-packages -q "aqtinstall==$kAqtVersion"
     aqt install-qt "$kQtHost" desktop 6.8.2 "$kQtArch" \
         -m qtmultimedia qtshadertools -O /opt/Qt
 fi
@@ -47,7 +55,8 @@ test -x "$QTDIR/bin/qmake"
 OPENSSL_VERSION=3.5.7
 if [ ! -f /opt/openssl/lib/libcrypto.so.3 ]; then
     cd /work-openssl 2>/dev/null || { mkdir -p /work-openssl; cd /work-openssl; }
-    wget -q "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
+    fetch "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz" \
+        "openssl-${OPENSSL_VERSION}.tar.gz" a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8
     tar xf "openssl-${OPENSSL_VERSION}.tar.gz"
     cd "openssl-${OPENSSL_VERSION}"
     ./Configure --prefix=/opt/openssl --openssldir=/opt/openssl/ssl --libdir=lib shared no-docs
@@ -60,9 +69,8 @@ export LD_LIBRARY_PATH=/opt/openssl/lib:${LD_LIBRARY_PATH:-}
 SQLCIPHER_VERSION=4.6.1
 if [ ! -f /opt/sqlcipher/lib/libsqlcipher.so ]; then
     cd /work-sqlcipher 2>/dev/null || { mkdir -p /work-sqlcipher; cd /work-sqlcipher; }
-    # Ubuntu's wget is linked against OpenSSL, and the one built above has no CA store.
-    env -u LD_LIBRARY_PATH wget -q -O "sqlcipher-${SQLCIPHER_VERSION}.tar.gz" \
-        "https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v${SQLCIPHER_VERSION}.tar.gz"
+    fetch "https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v${SQLCIPHER_VERSION}.tar.gz" \
+        "sqlcipher-${SQLCIPHER_VERSION}.tar.gz" d8f9afcbc2f4b55e316ca4ada4425daf3d0b4aab25f45e11a802ae422b9f53a3
     tar xf "sqlcipher-${SQLCIPHER_VERSION}.tar.gz"
     cd "sqlcipher-${SQLCIPHER_VERSION}"
     ./configure --prefix=/opt/sqlcipher --enable-tempstore=yes --disable-tcl \
