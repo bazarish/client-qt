@@ -956,6 +956,14 @@ if(Qt6_FOUND)
     target_compile_options(TestTransportChoice PRIVATE -Wall -Wextra -Werror)
     add_test(NAME TestTransportChoice COMMAND TestTransportChoice)
 
+    if(NOT WIN32)
+        add_executable(TestFullDisk tests/TestFullDisk.cpp)
+        target_include_directories(TestFullDisk PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+        target_link_libraries(TestFullDisk PRIVATE bazarish_test_util bazarish_app_core)
+        target_compile_options(TestFullDisk PRIVATE -Wall -Wextra -Werror)
+        add_test(NAME TestFullDisk COMMAND TestFullDisk)
+    endif()
+
     add_executable(TestSocketChannel tests/TestSocketChannel.cpp app/CoreSocket.cpp app/Wire.cpp
         app/AppSettings.cpp app/UiLock.cpp)
     target_include_directories(TestSocketChannel PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
