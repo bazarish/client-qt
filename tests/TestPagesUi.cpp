@@ -28,7 +28,8 @@ constexpr int kNameLines = 2;
 constexpr qreal kSlack = 1;
 constexpr qreal kFillShare = 0.1;
 constexpr int kVoiceMs = 10000;
-constexpr std::array kPopups{"contact", "call", "invite", "devices", "storage", "video", "password", "newChat", "settings"};
+constexpr std::array kPopups{"contact", "call", "invite", "devices", "storage", "video", "password", "newChat", "settings",
+    "aliasOptions"};
 
 class Catalog : public QTranslator {
 public:
@@ -72,6 +73,17 @@ QQuickItem* itemWith(QQuickItem* root, const char* property, const QString& valu
             return item;
         }
     }
+    return nullptr;
+}
+
+QQuickItem* itemWithin(QQuickItem* root, const char* property, const QString& value)
+{
+    for (QQuickItem* const item : descendants(root)) {
+        if (item->property(property).toString() == value) {
+            return item;
+        }
+    }
+    CHECK(false);
     return nullptr;
 }
 
@@ -196,6 +208,10 @@ try {
         return found;
     };
 
+    CHECK(named("aliasOptions")->setProperty("alias", QStringLiteral("sixteencharacter")));
+    auto* const aliasPane = qobject_cast<QQuickItem*>(named("aliasPane"));
+    CHECK(aliasPane != nullptr);
+    CHECK(QMetaObject::invokeMethod(itemWithin(aliasPane, "text", QStringLiteral("My aliases")), "clicked"));
     bool fits = true;
     for (const QString& language : {QStringLiteral("en"), QStringLiteral("ru"), QStringLiteral("es"),
              QStringLiteral("zh"), QStringLiteral("ar")}) {
@@ -220,6 +236,11 @@ try {
             CHECK(QMetaObject::invokeMethod(popup, "close"));
             QTest::qWait(kSettleMs);
         }
+        aliasPane->setVisible(true);
+        QTest::qWait(kSettleMs);
+        shoot(window, QStringLiteral("aliases-") + language);
+        fits = holdsItsText(aliasPane) && fits;
+        aliasPane->setVisible(false);
     }
     CHECK(fits);
     std::printf("TestPagesUi: a phone's width holds every page in five languages\n");

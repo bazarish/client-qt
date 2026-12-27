@@ -100,6 +100,26 @@ ApplicationWindow {
         function fileExists(path) { return false }
     }
 
+    QtObject {
+        id: aliasServer
+        property string crumbs: "Bot server - Registry"
+        property string silence: ""
+        property double answeredAt: 0
+        readonly property var aliases: ({aliases: [{alias: "sixteencharacter", word: "longestword", priceUsd: 5,
+            notAfter: 1828000000, resolving: true, live: true}], checking: false, busy: "",
+            wallet: {balanceUsd: 20, ready: true, deposits: [], gifts: [], maxDeposits: 10}})
+        function listen(path, done, failed) { done(aliases) }
+        function call(method, path, body, done, failed) { done(aliases) }
+    }
+    BotAliasesPane {
+        id: aliasPane
+        objectName: "aliasPane"
+        visible: false
+        anchors.fill: parent
+        session: session
+        client: aliasServer
+    }
+
     FirstRunPage { objectName: "firstRun"; anchors.fill: parent; visible: false }
     OperationsOverlay { objectName: "operations"; visible: false }
     Column {
