@@ -476,6 +476,8 @@ if(Qt6_FOUND)
             app/qml/components/ServerMemory.qml
             app/qml/components/ServerNotice.qml
             app/qml/components/BusyLine.qml
+            app/qml/components/FillBar.qml
+            app/qml/components/DayClock.qml
             app/qml/components/Bone.qml
             app/qml/components/Bones.qml
             app/qml/components/BotHint.qml
@@ -483,6 +485,7 @@ if(Qt6_FOUND)
             app/qml/components/BotFact.qml
             app/qml/components/BotConfirm.qml
             app/qml/components/BotAskText.qml
+            app/qml/components/BackupPasswordDialog.qml
             app/qml/components/KeyboardDialog.qml
             app/qml/components/BotMarkupText.qml
             app/qml/components/CameraSheet.qml

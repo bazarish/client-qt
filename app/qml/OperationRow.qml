@@ -74,26 +74,18 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                text: row.detail.length > 0 ? (row.status + "  ·  " + row.detail) : row.status
+                text: row.detail.length > 0 ? (row.status + " · " + row.detail) : row.status
                 color: row.stateColor
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
-            Rectangle {
+            FillBar {
                 visible: row.progress >= 0
                 Layout.fillWidth: true
                 Layout.topMargin: 2
-                height: 4
-                radius: 2
-                color: Theme.deep
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(1, row.progress))
-                    height: parent.height
-                    radius: 2
-                    color: Theme.greenFill
-                    Behavior on width { NumberAnimation { duration: 120 } }
-                }
+                share: row.progress
+                animated: true
             }
         }
 

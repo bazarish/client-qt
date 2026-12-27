@@ -72,13 +72,15 @@ Popup {
         onClicked: root.turn(step)
     }
 
+    readonly property int lead: root.mirrored ? -1 : 1
+
     function turn(step) {
         if (slide.running || !(step > 0 ? root.after : root.before).found) {
             return false
         }
         settle.stop()
         slide.step = step
-        slide.to = -step * (view.width + root.kSlideGap)
+        slide.to = -root.lead * step * (view.width + root.kSlideGap)
         slide.start()
         return true
     }
@@ -107,8 +109,8 @@ Popup {
 
     contentItem: Item {
         focus: true
-        Keys.onLeftPressed: root.turn(-1)
-        Keys.onRightPressed: root.turn(1)
+        Keys.onLeftPressed: root.turn(-root.lead)
+        Keys.onRightPressed: root.turn(root.lead)
 
         // Takes every press the picture leaves, so none reaches the chat behind.
         MouseArea {
@@ -217,7 +219,7 @@ Popup {
                         yAxis.enabled: false
                         onActiveTranslationChanged: {
                             const dx = activeTranslation.x
-                            const open = dx < 0 ? root.after.found : root.before.found
+                            const open = dx * root.lead < 0 ? root.after.found : root.before.found
                             root.pull = open ? dx : dx * root.kEdgeResistance
                         }
                         onActiveChanged: {
@@ -225,8 +227,8 @@ Popup {
                                 settle.stop()
                                 return
                             }
-                            const step = root.pull <= -root.kTurnPull ? 1
-                                : (root.pull >= root.kTurnPull ? -1 : 0)
+                            const step = Math.abs(root.pull) < root.kTurnPull ? 0
+                                : (root.pull * root.lead < 0 ? 1 : -1)
                             if (step === 0 || !root.turn(step)) {
                                 settle.start()
                             }
@@ -236,11 +238,11 @@ Popup {
             }
         }
         Image {
-            x: view.x + root.pull - view.width - root.kSlideGap
+            x: view.x + root.pull - root.lead * (view.width + root.kSlideGap)
             y: view.y
             width: view.width
             height: view.height
-            visible: root.pull > 0
+            visible: root.pull * root.lead > 0
             source: root.beforeSource
             fillMode: Image.PreserveAspectFit
             asynchronous: true
@@ -248,11 +250,11 @@ Popup {
             sourceSize.height: root.kMaxDecodeEdge
         }
         Image {
-            x: view.x + root.pull + view.width + root.kSlideGap
+            x: view.x + root.pull + root.lead * (view.width + root.kSlideGap)
             y: view.y
             width: view.width
             height: view.height
-            visible: root.pull < 0
+            visible: root.pull * root.lead < 0
             source: root.afterSource
             fillMode: Image.PreserveAspectFit
             asynchronous: true

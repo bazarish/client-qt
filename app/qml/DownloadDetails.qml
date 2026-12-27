@@ -87,17 +87,9 @@ ListView {
             font.pixelSize: Theme.fontSmall
             elide: Text.ElideRight
         }
-        Rectangle {
+        FillBar {
             Layout.preferredWidth: root.kHaveBarWidth
-            height: 4
-            radius: 2
-            color: Theme.deep
-            Rectangle {
-                width: parent.width * modelData.have
-                height: parent.height
-                radius: 2
-                color: Theme.greenFill
-            }
+            share: modelData.have
         }
         Label {
             Layout.preferredWidth: root.kHaveTextWidth
@@ -263,18 +255,10 @@ ListView {
                 visible: root.sheet.showsProgress(root.row)
                 Layout.fillWidth: true
                 spacing: 8
-                Rectangle {
+                FillBar {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    height: 4
-                    radius: 2
-                    color: Theme.deep
-                    Rectangle {
-                        width: parent.width * parent.parent.share
-                        height: parent.height
-                        radius: 2
-                        color: Theme.greenFill
-                    }
+                    share: parent.share
                 }
                 Label {
                     text: Math.floor(parent.share * root.kPercent) + "%"

@@ -15,6 +15,8 @@ Item {
     implicitHeight: size
 
     readonly property int kBleedDivisor: 4
+    readonly property var kDirectional: ["back", "forward", "arrowRight", "forwarded", "reply", "signout"]
+    readonly property bool turned: root.LayoutMirroring.enabled && root.kDirectional.includes(root.name)
     readonly property real kGrid: 24
     readonly property real gridScale: root.size / root.kGrid
 
@@ -25,6 +27,10 @@ Item {
         anchors.alignWhenCentered: false
         width: root.size + 2 * root.size / root.kBleedDivisor
         height: width
+        transform: Scale {
+            origin.x: root.size / 2 + root.size / root.kBleedDivisor
+            xScale: root.turned ? -1 : 1
+        }
         layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
 
         Shape {

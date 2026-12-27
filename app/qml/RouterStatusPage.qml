@@ -243,22 +243,15 @@ WindowPopup {
                             snapMode: Slider.SnapAlways
                             value: I2p.privacyLevel
                             onMoved: I2p.privacyLevel = value
-                            background: Rectangle {
+                            background: FillBar {
                                 x: privacySlider.leftPadding
                                 y: privacySlider.topPadding
                                     + (privacySlider.availableHeight - height) / 2
                                 width: privacySlider.availableWidth
                                 height: root.kSliderTrackHeight
-                                radius: height / 2
-                                color: Theme.deep
                                 border.color: Theme.border2
                                 border.width: 1
-                                Rectangle {
-                                    width: privacySlider.visualPosition * parent.width
-                                    height: parent.height
-                                    radius: height / 2
-                                    color: Theme.greenFill
-                                }
+                                share: privacySlider.position
                             }
                             handle: Rectangle {
                                 x: privacySlider.leftPadding + privacySlider.visualPosition

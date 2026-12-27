@@ -538,19 +538,11 @@ WindowPopup {
                                     text: qsTr("Specify new location")
                                     onClicked: root.relocate(row.modelData)
                                 }
-                                Rectangle {
+                                FillBar {
                                     visible: root.showsProgress(row.modelData)
                                     Layout.fillWidth: true
                                     Layout.rightMargin: Theme.contentInset
-                                    height: 4
-                                    radius: 2
-                                    color: Theme.deep
-                                    Rectangle {
-                                        width: parent.width * Math.max(0, Math.min(1, row.modelData.progress))
-                                        height: parent.height
-                                        radius: 2
-                                        color: Theme.greenFill
-                                    }
+                                    share: row.modelData.progress
                                 }
                             }
                         }

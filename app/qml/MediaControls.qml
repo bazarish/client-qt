@@ -86,17 +86,16 @@ RowLayout {
                 color: Theme.deep
                 border.color: Theme.border2
                 border.width: 1
-                Rectangle {
-                    width: Math.max(0, Math.min(1, root.buffered)) * parent.width
-                    height: parent.height
-                    radius: height / 2
-                    color: Theme.border2
+                FillBar {
+                    anchors.fill: parent
+                    color: "transparent"
+                    share: root.buffered
+                    fill: Theme.border2
                 }
-                Rectangle {
-                    width: track.visualPosition * parent.width
-                    height: parent.height
-                    radius: height / 2
-                    color: Theme.greenFill
+                FillBar {
+                    anchors.fill: parent
+                    color: "transparent"
+                    share: track.position
                 }
             }
             handle: Rectangle {

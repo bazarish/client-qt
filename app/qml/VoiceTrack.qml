@@ -68,7 +68,8 @@ RowLayout {
                 return
             }
             const drawn = bars.count * (bars.kBarWidth + bars.spacing) - bars.spacing
-            const fraction = Math.min(1, Math.max(0, x / drawn))
+            const from = bars.LayoutMirroring.enabled ? bars.width - x : x
+            const fraction = Math.min(1, Math.max(0, from / drawn))
             root.session.playVoice(root.e2eId, Math.round(fraction * root.durationMs))
         }
         TapHandler {
