@@ -271,6 +271,13 @@ void AppController::detach()
     for (SessionController* const ctrl : open) {
         endSession(ctrl->accountId());
     }
+    emit events_.ringing({}, {}, {}, {});
+    emit events_.call(false);
+    emit events_.speakerOn(false);
+    emit events_.deleting({});
+    emit events_.pairing({}, kProgressUnknown, false, false);
+    operations_.clear();
+    emit operationsChanged();
     attached_ = false;
     emit attachedChanged();
 }

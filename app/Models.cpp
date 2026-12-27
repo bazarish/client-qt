@@ -798,6 +798,13 @@ void OperationListModel::upsert(const OperationRow& row)
     emit dataChanged(idx, idx);
 }
 
+void OperationListModel::clear()
+{
+    beginResetModel();
+    ops_.clear();
+    endResetModel();
+}
+
 void OperationListModel::remove(const QString& id)
 {
     const int i = indexOf(id);
