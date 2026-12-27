@@ -910,6 +910,11 @@ if(Qt6_FOUND)
     target_compile_options(TestWire PRIVATE -Wall -Wextra -Werror)
     add_test(NAME TestWire COMMAND TestWire)
 
+    add_executable(TestI2pController tests/TestI2pController.cpp app/I2pController.cpp app/I2pController.hpp)
+    target_link_libraries(TestI2pController PRIVATE bazarish_test_util bazarish_app_shared Qt6::Qml Qt6::Test)
+    target_compile_options(TestI2pController PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestI2pController COMMAND TestI2pController)
+
     add_executable(TestNetworkWatch tests/TestNetworkWatch.cpp app/NetworkWatch.cpp)
     target_include_directories(TestNetworkWatch PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
     target_link_libraries(TestNetworkWatch PRIVATE bazarish_test_util bazarish_client Qt6::Network)

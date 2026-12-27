@@ -25,13 +25,13 @@ auto statusOf(const I2pState& state)
 
 auto samOf(const I2pState& state)
 {
-    return std::tie(state.samEnabled, state.samChecking, state.samHost, state.samPort);
+    return std::tie(state.samEnabled, state.samHost, state.samPort);
 }
 
 auto gatewayOf(const I2pState& state)
 {
-    return std::tie(state.gatewayAsked, state.gatewayEnabled, state.gatewayChecking,
-        state.gatewayAddress, state.gatewayHost);
+    return std::tie(state.gatewayAsked, state.gatewayEnabled, state.gatewayAddress,
+        state.gatewayHost);
 }
 
 auto transportFields(const I2pState& state)
@@ -81,8 +81,14 @@ void I2pController::take(const I2pState& state)
     if (samOf(was) != samOf(state_)) {
         emit samChanged();
     }
+    if (was.samChecking != state_.samChecking) {
+        emit samCheckingChanged();
+    }
     if (gatewayOf(was) != gatewayOf(state_)) {
         emit gatewayChanged();
+    }
+    if (was.gatewayChecking != state_.gatewayChecking) {
+        emit gatewayCheckingChanged();
     }
     if (transportFields(was) != transportFields(state_)) {
         emit transportChanged();

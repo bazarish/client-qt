@@ -33,13 +33,13 @@ class I2pController : public QObject {
     Q_PROPERTY(int proxyPort READ proxyPort NOTIFY proxyChanged)
     Q_PROPERTY(bool proxyChecking READ proxyChecking NOTIFY proxyCheckingChanged)
     Q_PROPERTY(bool samEnabled READ samEnabled NOTIFY samChanged)
-    Q_PROPERTY(bool samChecking READ samChecking NOTIFY samChanged)
+    Q_PROPERTY(bool samChecking READ samChecking NOTIFY samCheckingChanged)
     Q_PROPERTY(QString samHost READ samHost NOTIFY samChanged)
     Q_PROPERTY(int samPort READ samPort NOTIFY samChanged)
     Q_PROPERTY(bool gatewayAsked READ gatewayAsked NOTIFY gatewayChanged)
     Q_PROPERTY(bool gatewayEnabled READ gatewayEnabled NOTIFY gatewayChanged)
     Q_PROPERTY(QString gatewayAddress READ gatewayAddress NOTIFY gatewayChanged)
-    Q_PROPERTY(bool gatewayChecking READ gatewayChecking NOTIFY gatewayChanged)
+    Q_PROPERTY(bool gatewayChecking READ gatewayChecking NOTIFY gatewayCheckingChanged)
     Q_PROPERTY(QString gatewayHost READ gatewayHost NOTIFY gatewayChanged)
     Q_PROPERTY(QString gatewayOrigin READ gatewayOrigin NOTIFY gatewayChanged)
     Q_PROPERTY(QString transport READ transport NOTIFY transportChanged)
@@ -107,7 +107,9 @@ signals:
     void proxyCheckingChanged();
     void proxyRefused(const QString& reason);
     void samChanged();
+    void samCheckingChanged();
     void gatewayChanged();
+    void gatewayCheckingChanged();
     void transportChanged();
     void gatewaySaved();
     void gatewayRefused(const QString& reason);
