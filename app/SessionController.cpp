@@ -154,6 +154,7 @@ bool holds(const QVector<StoredMessage>& rows, const qint64 id)
 
 SessionController::SessionController(const QString& accountId, QObject* parent)
     : QObject(parent)
+    , pending_(accountId)
     , accountId_(accountId)
 {
     contactsProxy_.setSourceModel(&contacts_);
@@ -260,7 +261,11 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
     connect(&events_, &AccountEvents::reactionsToFlash, this,
         &SessionController::onReactionsToFlash);
     connect(&PictureStore::instance(), &PictureStore::pictureChanged, this,
-        [this](const QString& e2eId) { conversation_.notePictureChanged(e2eId); });
+        [this](const QString& account, const QString& key) {
+            if (account == accountId_) {
+                conversation_.notePictureChanged(key);
+            }
+        });
     connect(&events_, &AccountEvents::recentReactions, this, [this](const QStringList& recent) {
         recentReactions_ = recent;
         emit recentReactionsChanged();
@@ -1308,7 +1313,7 @@ void SessionController::fetchStory(const QString& author, const QString& id)
 QString SessionController::storyPictureUrl(const QString& id)
 {
     refillPicture(id);
-    return PictureStore::instance().has(id) ? QStringLiteral("image://picture/") + id : QString();
+    return PictureStore::instance().has(accountId_, id) ? PictureStore::url(accountId_, id) : QString();
 }
 
 bool SessionController::storyIsVideo(const QString& fileUrl) const
@@ -1842,7 +1847,7 @@ void SessionController::attachPicture(const PreparedPicture& picture)
     item.mime = picture.mime;
     item.size = picture.bytes.size();
     item.bytes = picture.bytes;
-    PictureStore::instance().put(item.key, item.bytes);
+    PictureStore::instance().hold(accountId_, item.key, item.bytes);
     pending_.append(std::move(item));
 }
 
@@ -1929,7 +1934,7 @@ void SessionController::sendAttachments(
             head.clear();
         }
         if (item.picture) {
-            PictureStore::instance().put(id, item.bytes);
+            PictureStore::instance().cache(accountId_, id, item.bytes);
             emit commands_.sendPicture(peer, item.bytes, item.name, item.mime, replyTo, id, caption, head);
         } else {
             emit commands_.sendFile(peer, item.path, replyTo, id, caption, head);
@@ -1945,17 +1950,18 @@ void SessionController::sendAttachments(
 QString SessionController::posterUrl(const QString& e2eId) const
 {
     const QString key = QString::fromLatin1(client::kPosterKeyPrefix) + e2eId;
-    const bool here = PictureStore::instance().has(key) || PictureStore::instance().put(key, store_.media(key));
-    return here ? QStringLiteral("image://picture/") + key : QString();
+    const bool here = PictureStore::instance().has(accountId_, key)
+        || PictureStore::instance().cache(accountId_, key, store_.media(key));
+    return here ? PictureStore::url(accountId_, key) : QString();
 }
 
 void SessionController::refillPicture(const QString& e2eId)
 {
-    if (PictureStore::instance().has(e2eId)) {
+    if (PictureStore::instance().has(accountId_, e2eId)) {
         return;
     }
     const QByteArray bytes = store_.media(QString::fromLatin1(client::kPictureKeyPrefix) + e2eId);
-    if (!PictureStore::instance().put(e2eId, bytes)) {
+    if (!PictureStore::instance().cache(accountId_, e2eId, bytes)) {
         bazarish::log::warn("picture {} has no drawable bytes here", e2eId.toStdString());
     }
 }
@@ -1970,7 +1976,7 @@ QVariantMap SessionController::pictureBeside(const QString& e2eId, const int ste
     for (StoredMessage next = store_.pictureBeside(activePeer_, from.id, step > 0); next.id > 0;
          next = store_.pictureBeside(activePeer_, next.id, step > 0)) {
         requestPicturesFor({next});
-        if (PictureStore::instance().has(next.e2eId)) {
+        if (PictureStore::instance().has(accountId_, next.e2eId)) {
             beside[QStringLiteral("found")] = true;
             beside[QStringLiteral("e2eId")] = next.e2eId;
             beside[QStringLiteral("name")] = next.attName;
@@ -2781,11 +2787,11 @@ void SessionController::requestPicturesFor(const QList<StoredMessage>& messages)
         if (!message.hasPicture || message.e2eId.isEmpty()) {
             continue;
         }
-        if (PictureStore::instance().has(message.e2eId)) {
+        if (PictureStore::instance().has(accountId_, message.e2eId)) {
             continue;
         }
         const QByteArray bytes = store_.media(QString::fromLatin1(client::kPictureKeyPrefix) + message.e2eId);
-        if (bytes.isEmpty() || !PictureStore::instance().put(message.e2eId, bytes)) {
+        if (bytes.isEmpty() || !PictureStore::instance().cache(accountId_, message.e2eId, bytes)) {
             conversation_.markPictureMissingForId(message.id);
         }
     }
@@ -2794,7 +2800,7 @@ void SessionController::requestPicturesFor(const QList<StoredMessage>& messages)
 void SessionController::savePictureAs(const QString& e2eId, const QString& fileUrl)
 {
     const QString path = dialogTarget(fileUrl);
-    const QByteArray bytes = PictureStore::instance().bytes(e2eId);
+    const QByteArray bytes = PictureStore::instance().bytes(accountId_, e2eId);
     if (path.isEmpty() || bytes.isEmpty()) {
         emit actionFailed(tr("This picture is not here to save"));
         return;
@@ -2814,7 +2820,7 @@ void SessionController::savePictureAs(const QString& e2eId, const QString& fileU
 
 bool SessionController::savePictureToDownloads(const QString& e2eId, const QString& name)
 {
-    const QByteArray bytes = PictureStore::instance().bytes(e2eId);
+    const QByteArray bytes = PictureStore::instance().bytes(accountId_, e2eId);
     if (bytes.isEmpty()) {
         emit actionFailed(tr("This picture is not here to save"));
         return false;
@@ -2836,7 +2842,7 @@ bool SessionController::savePictureToDownloads(const QString& e2eId, const QStri
 void SessionController::copyPicture(const QString& e2eId)
 {
 #ifdef Q_OS_ANDROID
-    const QByteArray bytes = PictureStore::instance().bytes(e2eId);
+    const QByteArray bytes = PictureStore::instance().bytes(accountId_, e2eId);
     if (bytes.isEmpty()) {
         emit actionFailed(tr("This picture is not here to copy"));
         return;
@@ -2847,7 +2853,7 @@ void SessionController::copyPicture(const QString& e2eId)
     }
     emit actionOk(tr("Picture copied"));
 #else
-    const QImage picture = PictureStore::instance().image(e2eId);
+    const QImage picture = PictureStore::instance().image(accountId_, e2eId);
     if (picture.isNull()) {
         emit actionFailed(tr("This picture is not here to copy"));
         return;
@@ -2864,7 +2870,7 @@ void SessionController::copyPicture(const QString& e2eId)
 
 QUrl SessionController::defaultPictureSaveUrl(const QString& e2eId, const QString& name) const
 {
-    const QByteArray bytes = PictureStore::instance().bytes(e2eId);
+    const QByteArray bytes = PictureStore::instance().bytes(accountId_, e2eId);
     const QString suffix = pictureSuffix(bytes);
     const QString base = name.isEmpty() ? QStringLiteral("picture") : QFileInfo(name).completeBaseName();
     return defaultSaveUrl(base + suffix);

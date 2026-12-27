@@ -17,6 +17,10 @@ using namespace bazarish::app;
 
 namespace {
 
+const QString kAccount = QStringLiteral("first");
+const QString kOtherAccount = QStringLiteral("second");
+const QString kProviderRoot = QStringLiteral("image://picture/");
+constexpr int kSmallEdge = 8;
 // Decoded at 4 bytes a pixel this is 16 MiB: a handful passes the decoded budget.
 constexpr int kLargeEdge = 2048;
 constexpr int kLargePictures = 6;
@@ -96,53 +100,53 @@ QByteArray noise(const int edge)
 void decodedBudgetKeepsEveryPicture()
 {
     PictureStore& store = PictureStore::instance();
-    store.clear();
+    store.forget(kAccount);
     for (int i = 0; i < kLargePictures; ++i) {
         const QString id = QStringLiteral("large%1").arg(i);
-        CHECK(store.put(id, flat(kLargeEdge, QColor::fromHsv(i * 40, 200, 200))));
-        CHECK(!store.image(id).isNull());
+        CHECK(store.cache(kAccount, id, flat(kLargeEdge, QColor::fromHsv(i * 40, 200, 200))));
+        CHECK(!store.image(kAccount, id).isNull());
     }
     for (int i = 0; i < kLargePictures; ++i) {
         const QString id = QStringLiteral("large%1").arg(i);
-        CHECK(store.has(id));
-        CHECK(store.image(id).size() == QSize(kLargeEdge, kLargeEdge));
+        CHECK(store.has(kAccount, id));
+        CHECK(store.image(kAccount, id).size() == QSize(kLargeEdge, kLargeEdge));
     }
 }
 
 void keptBytesBudgetLetsTheOldestGoAndPutBringsItBack()
 {
     PictureStore& store = PictureStore::instance();
-    store.clear();
+    store.forget(kAccount);
     QByteArray first;
     for (int i = 0; i < kNoisyPictures; ++i) {
         const QByteArray bytes = noise(kNoisyEdge);
         if (i == 0) {
             first = bytes;
         }
-        CHECK(store.put(QStringLiteral("noisy%1").arg(i), bytes));
+        CHECK(store.cache(kAccount, QStringLiteral("noisy%1").arg(i), bytes));
     }
-    CHECK(!store.has(QStringLiteral("noisy0")));
-    CHECK(store.has(QStringLiteral("noisy%1").arg(kNoisyPictures - 1)));
+    CHECK(!store.has(kAccount, QStringLiteral("noisy0")));
+    CHECK(store.has(kAccount, QStringLiteral("noisy%1").arg(kNoisyPictures - 1)));
 
     QStringList announced;
     const QMetaObject::Connection watching = QObject::connect(&store,
-        &PictureStore::pictureChanged, [&announced](const QString& id) { announced << id; });
-    CHECK(store.put(QStringLiteral("noisy0"), first));
-    CHECK(store.has(QStringLiteral("noisy0")));
-    CHECK(!store.image(QStringLiteral("noisy0")).isNull());
-    CHECK(!store.put(QStringLiteral("text"), QByteArrayLiteral("not a picture")));
+        &PictureStore::pictureChanged, [&announced](const QString& account, const QString& id) { announced << account + id; });
+    CHECK(store.cache(kAccount, QStringLiteral("noisy0"), first));
+    CHECK(store.has(kAccount, QStringLiteral("noisy0")));
+    CHECK(!store.image(kAccount, QStringLiteral("noisy0")).isNull());
+    CHECK(!store.cache(kAccount, QStringLiteral("text"), QByteArrayLiteral("not a picture")));
     QObject::disconnect(watching);
-    CHECK(announced == QStringList{QStringLiteral("noisy0")});
+    CHECK(announced == QStringList{kAccount + QStringLiteral("noisy0")});
 }
 
 // What another client sent straight from its camera shows the way its gallery did.
 void cameraOrientationIsApplied()
 {
     PictureStore& store = PictureStore::instance();
-    store.clear();
+    store.forget(kAccount);
     const QString e2eId = QStringLiteral("turned");
-    CHECK(store.put(e2eId, bazarish::test::turnedLeftJpeg()));
-    const QImage shown = store.image(e2eId);
+    CHECK(store.cache(kAccount, e2eId, bazarish::test::turnedLeftJpeg()));
+    const QImage shown = store.image(kAccount, e2eId);
     CHECK(shown.width() == bazarish::test::kTurnedHigh);
     CHECK(shown.height() == bazarish::test::kTurnedWide);
 }
@@ -150,14 +154,57 @@ void cameraOrientationIsApplied()
 void hugeHeaderIsNotDecoded()
 {
     PictureStore& store = PictureStore::instance();
-    store.clear();
+    store.forget(kAccount);
     const QByteArray bytes = claimingHugeSize();
     QBuffer buffer;
     buffer.setData(bytes);
     CHECK(buffer.open(QIODevice::ReadOnly));
     CHECK(QImageReader(&buffer).size() == QSize(kHugeEdge, kHugeEdge));
-    CHECK(store.put(QStringLiteral("huge"), bytes));
-    CHECK(store.image(QStringLiteral("huge")).isNull());
+    CHECK(store.cache(kAccount, QStringLiteral("huge"), bytes));
+    CHECK(store.image(kAccount, QStringLiteral("huge")).isNull());
+}
+
+void accountsKeepTheirPicturesApart()
+{
+    PictureStore& store = PictureStore::instance();
+    store.forget(kAccount);
+    store.forget(kOtherAccount);
+    const QString key = QStringLiteral("pending-1");
+    CHECK(store.hold(kAccount, key, flat(kSmallEdge, Qt::red)));
+    CHECK(!store.has(kOtherAccount, key));
+    CHECK(store.hold(kOtherAccount, key, flat(kSmallEdge, Qt::blue)));
+
+    PictureProvider provider;
+    const auto shown = [&provider, &key](const QString& account) {
+        const QString id = PictureStore::url(account, key).mid(kProviderRoot.size());
+        return provider.requestImage(id + QStringLiteral("?v=1"), nullptr, {}).pixelColor(0, 0);
+    };
+    CHECK(shown(kAccount) == QColor(Qt::red));
+    CHECK(shown(kOtherAccount) == QColor(Qt::blue));
+
+    store.remove(kOtherAccount, key);
+    CHECK(store.has(kAccount, key));
+    store.forget(kAccount);
+    CHECK(!store.has(kAccount, key));
+}
+
+void whatTheDatabaseLacksOutlivesTheCache()
+{
+    PictureStore& store = PictureStore::instance();
+    store.forget(kAccount);
+    const QString held = QStringLiteral("held");
+    const QString cached = QStringLiteral("cached");
+    CHECK(store.hold(kAccount, held, noise(kNoisyEdge)));
+    CHECK(store.cache(kAccount, cached, flat(kSmallEdge, Qt::red)));
+    store.dropCached(kOtherAccount);
+    CHECK(store.has(kAccount, cached));
+    store.dropCached(kAccount);
+    CHECK(!store.has(kAccount, cached));
+    CHECK(store.has(kAccount, held));
+    for (int i = 0; i < kNoisyPictures; ++i) {
+        CHECK(store.cache(kAccount, QStringLiteral("noisy%1").arg(i), noise(kNoisyEdge)));
+    }
+    CHECK(store.has(kAccount, held));
 }
 
 }  // namespace
@@ -169,6 +216,8 @@ try {
     keptBytesBudgetLetsTheOldestGoAndPutBringsItBack();
     cameraOrientationIsApplied();
     hugeHeaderIsNotDecoded();
+    accountsKeepTheirPicturesApart();
+    whatTheDatabaseLacksOutlivesTheCache();
     std::printf("TestPictureStore: ok\n");
     return 0;
 } catch (...) {

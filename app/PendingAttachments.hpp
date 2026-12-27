@@ -26,7 +26,7 @@ class PendingAttachments : public QAbstractListModel {
     Q_PROPERTY(int pictures READ pictures NOTIFY changed)
 public:
     enum Roles { KeyRole = Qt::UserRole + 1, PictureRole, FolderRole, NameRole, SizeRole };
-    using QAbstractListModel::QAbstractListModel;
+    explicit PendingAttachments(QString account, QObject* parent = nullptr);
 
     int rowCount(const QModelIndex& parent = {}) const override;
     QVariant data(const QModelIndex& index, int role) const override;
@@ -45,6 +45,7 @@ signals:
     void changed();
 
 private:
+    const QString account_;
     QVector<PendingAttachment> items_;
 };
 

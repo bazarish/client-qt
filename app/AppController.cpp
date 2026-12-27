@@ -195,8 +195,8 @@ AppController::AppController(Translations& translations, Relay& relay, QObject* 
             intruderCount_ = count;
             intruderLastSeconds_ = lastSeconds;
             intruderPhotoSeconds_ = photoSeconds;
-            PictureStore::instance().remove(kIntruderPhotoKey);
-            intruderHasPhoto_ = !photo.isEmpty() && PictureStore::instance().put(kIntruderPhotoKey, photo);
+            PictureStore::instance().remove(kAppPictures, kIntruderPhotoKey);
+            intruderHasPhoto_ = !photo.isEmpty() && PictureStore::instance().hold(kAppPictures, kIntruderPhotoKey, photo);
             emit intruderChanged();
         });
     connect(&events_, &AppEvents::settings, this,
@@ -323,6 +323,7 @@ void AppController::endSession(const QString& id)
     ctrl->stopVoiceTake();
     relay_.forget(id);
     sessions_.removeAll(ctrl);
+    PictureStore::instance().forget(id);
     if (activeId_ == id) {
         activeId_.clear();
         emit sessionChanged();
@@ -486,7 +487,6 @@ void AppController::refreshCallSession()
 namespace {
 
 const QString kAvatarPickPrefix = QStringLiteral("avatar-pick:");
-const QString kPictureProvider = QStringLiteral("image://picture/");
 const QString kStoryPickPrefix = QStringLiteral("story-pick:");
 
 // QML reads a content address only from the document providers; the picker's is not one.
@@ -494,7 +494,7 @@ QString keepPickedPicture(const QString& uri, const QString& prefix)
 {
     const PreparedPicture picture = preparePictureFile(uri);
     const QString key = prefix + newE2eId();
-    if (picture.isEmpty() || !PictureStore::instance().put(key, picture.bytes)) {
+    if (picture.isEmpty() || !PictureStore::instance().hold(kAppPictures, key, picture.bytes)) {
         return {};
     }
     return key;
@@ -515,13 +515,13 @@ void AppController::takeAvatarPick(const QString& uri)
         return;
     }
     avatarPickKey_ = key;
-    emit avatarPicked(kPictureProvider + key);
+    emit avatarPicked(PictureStore::url(kAppPictures, key));
 }
 
 void AppController::dropAvatarPick()
 {
     if (!avatarPickKey_.isEmpty()) {
-        PictureStore::instance().remove(std::exchange(avatarPickKey_, {}));
+        PictureStore::instance().remove(kAppPictures, std::exchange(avatarPickKey_, {}));
     }
 }
 
@@ -924,7 +924,7 @@ void AppController::takePicked(const QStringList& uris)
 void AppController::dropStoryPick()
 {
     if (!storyPickKey_.isEmpty()) {
-        PictureStore::instance().remove(std::exchange(storyPickKey_, {}));
+        PictureStore::instance().remove(kAppPictures, std::exchange(storyPickKey_, {}));
     }
 }
 
@@ -941,7 +941,7 @@ void AppController::takeStoryPick(const QString& uri)
         return;
     }
     storyPickKey_ = key;
-    emit storyMediaPicked(uri, kPictureProvider + key);
+    emit storyMediaPicked(uri, PictureStore::url(kAppPictures, key));
 }
 
 void AppController::pickAvatar() const
@@ -1006,7 +1006,7 @@ QString AppController::autoLockLabel(const int seconds) const
 
 QString AppController::intruderPhoto() const
 {
-    return intruderHasPhoto_ ? QStringLiteral("image://picture/") + kIntruderPhotoKey : QString();
+    return intruderHasPhoto_ ? PictureStore::url(kAppPictures, kIntruderPhotoKey) : QString();
 }
 
 void AppController::lockUi()

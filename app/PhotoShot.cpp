@@ -65,7 +65,7 @@ PhotoShot::~PhotoShot()
 
 QString PhotoShot::source() const
 {
-    return key_.isEmpty() ? QString() : QStringLiteral("image://picture/") + key_;
+    return key_.isEmpty() ? QString() : PictureStore::url(kAppPictures, key_);
 }
 
 void PhotoShot::setVideoSink(QVideoSink* const sink)
@@ -133,7 +133,7 @@ void PhotoShot::release()
     if (key_.isEmpty()) {
         return;
     }
-    PictureStore::instance().remove(key_);
+    PictureStore::instance().remove(kAppPictures, key_);
     key_.clear();
     picture_ = {};
 }
@@ -148,7 +148,7 @@ void PhotoShot::publish(const PreparedPicture& picture)
         return;
     }
     const QString key = kShotKeyPrefix + newE2eId();
-    if (!PictureStore::instance().put(key, picture_.bytes)) {
+    if (!PictureStore::instance().hold(kAppPictures, key, picture_.bytes)) {
         picture_ = {};
         emit failed(QStringLiteral("the photograph could not be held"));
         emit shotChanged();

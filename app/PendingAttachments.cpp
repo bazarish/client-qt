@@ -8,6 +8,12 @@
 
 namespace bazarish::app {
 
+PendingAttachments::PendingAttachments(QString account, QObject* const parent)
+    : QAbstractListModel(parent)
+    , account_(std::move(account))
+{
+}
+
 int PendingAttachments::rowCount(const QModelIndex& parent) const
 {
     return parent.isValid() ? 0 : static_cast<int>(items_.size());
@@ -56,7 +62,7 @@ void PendingAttachments::remove(const int row)
         return;
     }
     beginRemoveRows({}, row, row);
-    PictureStore::instance().remove(items_.at(row).key);
+    PictureStore::instance().remove(account_, items_.at(row).key);
     items_.removeAt(row);
     endRemoveRows();
     emit changed();
@@ -85,7 +91,7 @@ QVector<PendingAttachment> PendingAttachments::takeAll()
     QVector<PendingAttachment> taken = std::exchange(items_, {});
     endResetModel();
     for (const PendingAttachment& item : taken) {
-        PictureStore::instance().remove(item.key);
+        PictureStore::instance().remove(account_, item.key);
     }
     emit changed();
     return taken;

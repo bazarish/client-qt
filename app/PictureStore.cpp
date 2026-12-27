@@ -12,6 +12,7 @@
 #include <QImageReader>
 
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
 #include <vector>
 
@@ -20,8 +21,10 @@ namespace bazarish::app {
 namespace {
 
 constexpr qint64 kDecodedBudgetBytes = 64 * 1024 * 1024;
-constexpr qint64 kStoredBudgetBytes = 32 * 1024 * 1024;
+constexpr qint64 kCachedBudgetBytes = 32 * 1024 * 1024;
 constexpr int kBytesPerPixel = 4;
+const QString kProviderRoot = QStringLiteral("image://picture/");
+constexpr QLatin1Char kAccountEnd('/');
 
 qint64 decodedSize(const QImage& image)
 {
@@ -36,44 +39,63 @@ PictureStore& PictureStore::instance()
     return store;
 }
 
-PictureStore::Insert PictureStore::insert(const QString& e2eId, const QByteArray& data)
+QString PictureStore::url(const QString& account, const QString& key)
+{
+    return kProviderRoot + account + kAccountEnd + key;
+}
+
+PictureStore::Insert PictureStore::insert(const Key& key, const QByteArray& data, const bool held)
 {
     if (pictureFormat(data).isEmpty()) {
         return Insert::eRefused;
     }
     const QWriteLocker locker(&lock_);
-    if (entries_.contains(e2eId)) {
+    if (entries_.contains(key)) {
         return Insert::eKept;
     }
     Entry entry;
+    entry.held = held;
     entry.bytes = data;
     entry.usedAt = ++clock_;
-    storedBytes_ += data.size();
-    entries_.insert(e2eId, entry);
+    if (!held) {
+        cachedBytes_ += data.size();
+    }
+    entries_.insert(key, entry);
     evictLocked();
     return Insert::eAdded;
 }
 
-bool PictureStore::put(const QString& e2eId, const QByteArray& data)
+bool PictureStore::keep(const Key& key, const QByteArray& data, const bool held)
 {
-    const Insert result = insert(e2eId, data);
+    const Insert result = insert(key, data, held);
     if (result == Insert::eAdded) {
-        emit pictureChanged(e2eId);
+        emit pictureChanged(key.first, key.second);
     }
     return result != Insert::eRefused;
 }
 
-bool PictureStore::has(const QString& e2eId) const
+bool PictureStore::cache(const QString& account, const QString& key, const QByteArray& data)
 {
-    const QReadLocker locker(&lock_);
-    return entries_.contains(e2eId);
+    return keep(Key(account, key), data, false);
 }
 
-QImage PictureStore::image(const QString& e2eId)
+bool PictureStore::hold(const QString& account, const QString& key, const QByteArray& data)
 {
+    return keep(Key(account, key), data, true);
+}
+
+bool PictureStore::has(const QString& account, const QString& key) const
+{
+    const QReadLocker locker(&lock_);
+    return entries_.contains(Key(account, key));
+}
+
+QImage PictureStore::image(const QString& account, const QString& key)
+{
+    const Key wanted(account, key);
     {
         const QReadLocker locker(&lock_);
-        const auto found = entries_.constFind(e2eId);
+        const auto found = entries_.constFind(wanted);
         if (found == entries_.constEnd()) {
             return {};
         }
@@ -85,7 +107,7 @@ QImage PictureStore::image(const QString& e2eId)
     QByteArray data;
     {
         const QReadLocker locker(&lock_);
-        const auto found = entries_.constFind(e2eId);
+        const auto found = entries_.constFind(wanted);
         if (found == entries_.constEnd()) {
             return {};
         }
@@ -110,7 +132,7 @@ QImage PictureStore::image(const QString& e2eId)
     }
 
     const QWriteLocker locker(&lock_);
-    const auto found = entries_.find(e2eId);
+    const auto found = entries_.find(wanted);
     if (found == entries_.end()) {
         return decoded;
     }
@@ -123,26 +145,36 @@ QImage PictureStore::image(const QString& e2eId)
     return decoded;
 }
 
-QByteArray PictureStore::bytes(const QString& e2eId) const
+QByteArray PictureStore::bytes(const QString& account, const QString& key) const
 {
     const QReadLocker locker(&lock_);
-    const auto found = entries_.constFind(e2eId);
+    const auto found = entries_.constFind(Key(account, key));
     return found == entries_.constEnd() ? QByteArray() : found->bytes;
+}
+
+QHash<PictureStore::Key, PictureStore::Entry>::iterator PictureStore::eraseLocked(
+    const QHash<Key, Entry>::iterator entry)
+{
+    decodedBytes_ -= decodedSize(entry->decoded);
+    if (!entry->held) {
+        cachedBytes_ -= entry->bytes.size();
+    }
+    return entries_.erase(entry);
 }
 
 void PictureStore::evictLocked()
 {
-    if (decodedBytes_ <= kDecodedBudgetBytes && storedBytes_ <= kStoredBudgetBytes) {
+    if (decodedBytes_ <= kDecodedBudgetBytes && cachedBytes_ <= kCachedBudgetBytes) {
         return;
     }
-    std::vector<std::pair<quint64, QString>> byAge;
+    std::vector<std::pair<quint64, Key>> byAge;
     byAge.reserve(entries_.size());
     for (auto it = entries_.constBegin(); it != entries_.constEnd(); ++it) {
         byAge.emplace_back(it->usedAt, it.key());
     }
     std::sort(byAge.begin(), byAge.end());
     for (const auto& [usedAt, key] : byAge) {
-        if (decodedBytes_ <= kDecodedBudgetBytes && storedBytes_ <= kStoredBudgetBytes) {
+        if (decodedBytes_ <= kDecodedBudgetBytes && cachedBytes_ <= kCachedBudgetBytes) {
             return;
         }
         const auto found = entries_.find(key);
@@ -154,43 +186,46 @@ void PictureStore::evictLocked()
             decodedBytes_ -= decodedSize(found->decoded);
             found->decoded = QImage();
         }
-        if (storedBytes_ > kStoredBudgetBytes) {
-            decodedBytes_ -= decodedSize(found->decoded);
-            storedBytes_ -= found->bytes.size();
-            entries_.erase(found);
+        if (cachedBytes_ > kCachedBudgetBytes && !found->held) {
+            eraseLocked(found);
         }
     }
 }
 
-void PictureStore::remove(const QString& e2eId)
+void PictureStore::remove(const QString& account, const QString& key)
 {
     {
         const QWriteLocker locker(&lock_);
-        const auto found = entries_.find(e2eId);
+        const auto found = entries_.find(Key(account, key));
         if (found == entries_.end()) {
             return;
         }
-        decodedBytes_ -= decodedSize(found->decoded);
-        storedBytes_ -= found->bytes.size();
-        entries_.erase(found);
+        eraseLocked(found);
     }
-    emit pictureChanged(e2eId);
+    emit pictureChanged(account, key);
 }
 
-void PictureStore::clear()
+void PictureStore::dropCached(const QString& account)
 {
-    {
-        const QWriteLocker locker(&lock_);
-        entries_.clear();
-        decodedBytes_ = 0;
-        storedBytes_ = 0;
+    const QWriteLocker locker(&lock_);
+    for (auto it = entries_.begin(); it != entries_.end();) {
+        it = it.key().first == account && !it->held ? eraseLocked(it) : std::next(it);
+    }
+}
+
+void PictureStore::forget(const QString& account)
+{
+    const QWriteLocker locker(&lock_);
+    for (auto it = entries_.begin(); it != entries_.end();) {
+        it = it.key().first == account ? eraseLocked(it) : std::next(it);
     }
 }
 
 QImage PictureProvider::requestImage(const QString& id, QSize* size, const QSize& requestedSize)
 {
-    const QString e2eId = id.section(QLatin1Char('?'), 0, 0);
-    const QImage image = PictureStore::instance().image(e2eId);
+    const QString path = id.section(QLatin1Char('?'), 0, 0);
+    const QImage image
+        = PictureStore::instance().image(path.section(kAccountEnd, 0, 0), path.section(kAccountEnd, 1));
     if (image.isNull()) {
         return image;
     }

@@ -41,7 +41,7 @@ void SessionController::onRowRemoved(const QString& peer, const qint64 id, const
         conversation_.removeById(id);
     }
     if (!e2eId.isEmpty()) {
-        PictureStore::instance().remove(e2eId);
+        PictureStore::instance().remove(accountId_, e2eId);
         if (voicePlaying_ == e2eId) {
             stopVoice();
         }
@@ -63,8 +63,8 @@ void SessionController::onPeerReset(const QString& peer)
 
 void SessionController::dropShownMediaOf(const QString& peer)
 {
-    // The store keeps no chat per picture, so a whole chat's going empties all of it.
-    PictureStore::instance().clear();
+    // The store keeps no chat per picture, so a whole chat's going drops all the account cached.
+    PictureStore::instance().dropCached(accountId_);
     if (peer == activePeer_ && !voicePlaying_.isEmpty()) {
         stopVoice();
     }

@@ -5,31 +5,38 @@
 #include <QHash>
 #include <QImage>
 #include <QObject>
+#include <QPair>
 #include <QQuickImageProvider>
 #include <QReadWriteLock>
 #include <QString>
 
 namespace bazarish::app {
 
+inline const QString kAppPictures = QStringLiteral("app");
+
 class PictureStore : public QObject {
     Q_OBJECT
 public:
     static PictureStore& instance();
+    static QString url(const QString& account, const QString& key);
 
-    bool put(const QString& e2eId, const QByteArray& bytes);
+    bool cache(const QString& account, const QString& key, const QByteArray& bytes);
+    bool hold(const QString& account, const QString& key, const QByteArray& bytes);
 
-    bool has(const QString& e2eId) const;
+    bool has(const QString& account, const QString& key) const;
 
-    QImage image(const QString& e2eId);
+    QImage image(const QString& account, const QString& key);
 
-    QByteArray bytes(const QString& e2eId) const;
+    QByteArray bytes(const QString& account, const QString& key) const;
 
-    void remove(const QString& e2eId);
+    void remove(const QString& account, const QString& key);
 
-    void clear();
+    void dropCached(const QString& account);
+
+    void forget(const QString& account);
 
 signals:
-    void pictureChanged(const QString& e2eId);
+    void pictureChanged(const QString& account, const QString& key);
 
 private:
     explicit PictureStore(QObject* parent = nullptr)
@@ -37,21 +44,26 @@ private:
     {
     }
 
+    using Key = QPair<QString, QString>;
+
     struct Entry {
+        bool held = false;
         QByteArray bytes;
         QImage decoded;
         quint64 usedAt = 0;
     };
 
     enum class Insert { eRefused, eKept, eAdded };
-    Insert insert(const QString& e2eId, const QByteArray& bytes);
+    bool keep(const Key& key, const QByteArray& bytes, bool held);
+    Insert insert(const Key& key, const QByteArray& bytes, bool held);
+    QHash<Key, Entry>::iterator eraseLocked(QHash<Key, Entry>::iterator entry);
     void evictLocked();
 
     mutable QReadWriteLock lock_;
-    QHash<QString, Entry> entries_;
+    QHash<Key, Entry> entries_;
     quint64 clock_ = 0;
     qint64 decodedBytes_ = 0;
-    qint64 storedBytes_ = 0;
+    qint64 cachedBytes_ = 0;
 };
 
 class PictureProvider : public QQuickImageProvider {
