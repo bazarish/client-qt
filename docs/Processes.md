@@ -44,7 +44,7 @@ way.
 ## On Android
 
 The core is a foreground service in a process of its own, `:core`, started by the
-window or at boot. The window is the activity's process and ends with it, so
+window, at boot or after an update of the app. The window is the activity's process and ends with it, so
 swiping the app from the recent apps leaves the core and its tunnels standing,
 and the next window attaches to them in seconds. What only the window showed - the server's
 overview, downloads, the connection log, who is online - is no longer asked for.

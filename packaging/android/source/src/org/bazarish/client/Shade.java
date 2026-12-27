@@ -56,7 +56,7 @@ public final class Shade {
     static final String ACTION_RING = "org.bazarish.client.RING";
     static final String ACTION_DECLINE = "org.bazarish.client.DECLINE";
     static final String ACTION_MARK_READ = "org.bazarish.client.MARK_READ";
-    static final String ACTION_BOOT = "org.bazarish.client.BOOT";
+    static final String ACTION_ALONE = "org.bazarish.client.ALONE";
     // Not exported: what a notice asks of the window cannot come from another app.
     static final String NOTICE_ENTRY = "org.bazarish.client.NoticeEntry";
     static final int PRESENCE_ID = 1;
@@ -212,7 +212,7 @@ public final class Shade {
             String peer = action.getStringExtra(EXTRA_PEER);
             clearMessage(account, peer);
             markRead(account, peer);
-        } else if (ACTION_BOOT.equals(action.getAction())) {
+        } else if (ACTION_ALONE.equals(action.getAction())) {
             startedAlone();
         }
     }
