@@ -7,7 +7,9 @@ ApplicationWindow {
     width: 480
     height: 800
     visible: true
+    property string toast: ""
 
+    function showToast(text) { toast = text }
     function remembered() { return Object.keys(ServerMemory.answers) }
     function closeAccount(id) { App.accountClosed(id) }
 
@@ -81,7 +83,10 @@ ApplicationWindow {
                 "/ui/admins/other": {},
                 "/ui/accounts/a1/contacts": [],
                 "/ui/accounts/a1": {id: "a1", name: "Registry", kind: "bot", running: true, enabled: true, status: "running",
-                    acceptsContacts: true, fingerprint: kFingerprint, destination: "a.b32.i2p", invite: "https://bazari.sh/#invite?x"},
+                    acceptsContacts: true, history: true, statusText: "", pendingRouting: [], pendingRegistry: false,
+                    fingerprint: kFingerprint, destination: "a.b32.i2p", invite: "https://bazari.sh/#invite?x"},
+                "/ui/accounts/a1/avatar": "",
+                "/ui/accounts/a1/storage": {fileBytes: 4096},
                 "/ui/status": {listen: "127.0.0.1:1", sessions: 1, destinations: 2, streams: 3, router: router,
                     link: "https://bazari.sh/#gateway?x"},
                 "/ui/front": front,

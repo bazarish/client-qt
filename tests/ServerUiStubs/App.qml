@@ -13,6 +13,8 @@ QtObject {
     property string aliasSigil: "!"
     property int maxGreetingBytes: 100
     signal accountClosed(string id)
+    signal avatarPicked(string uri)
+    signal avatarPickFailed(string reason)
     function holdFeedback() {}
     function holdSelection() {}
     function copyText(text) {}

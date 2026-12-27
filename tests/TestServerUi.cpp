@@ -331,6 +331,27 @@ try {
     release(kAllAnswers);
     CHECK(showsText(contentOf(account), QStringLiteral("Bot server - Registry")));
     shoot(QStringLiteral("account-section"));
+    session->setProperty("holding", false);
+    CHECK(account->setProperty("section", QStringLiteral("account")));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const settings = paneWith(contentOf(account), "exportPassword");
+    CHECK(settings != nullptr);
+    QObject* const keeps = settings->findChild<QObject*>(QStringLiteral("keepsHistory"));
+    CHECK(keeps != nullptr && keeps->property("checked").toBool());
+    for (const bool wanted : {false, true}) {
+        CHECK(keeps->setProperty("checked", !wanted));
+        session->setProperty("problem", QStringLiteral("no answer"));
+        CHECK(QMetaObject::invokeMethod(settings, "keepHistory", Q_ARG(QVariant, wanted)));
+        QTest::qWait(kSettleMs);
+        CHECK(keeps->property("checked").toBool() == !wanted);
+        CHECK(settings->property("errorText").toString() == QStringLiteral("no answer"));
+        session->setProperty("problem", QString());
+        CHECK(QMetaObject::invokeMethod(settings, "keepHistory", Q_ARG(QVariant, wanted)));
+        QTest::qWait(kSettleMs);
+        CHECK(keeps->property("checked").toBool() == wanted);
+        CHECK(settings->property("errorText").toString().isEmpty());
+    }
+    session->setProperty("holding", true);
     CHECK(QMetaObject::invokeMethod(bots, "close"));
 
     QObject* const gateway = window->findChild<QObject*>(QStringLiteral("gateway"));

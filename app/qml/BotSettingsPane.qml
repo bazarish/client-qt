@@ -66,6 +66,16 @@ ScrollColumn {
         }, root.failed)
     }
 
+    function keepHistory(keeps) {
+        keepsHistory.checked = keeps
+        root.errorText = ""
+        root.client.call("POST", root.base, {action: "history", keeps: keeps}, function() { root.changed() },
+            function(problem) {
+                keepsHistory.checked = !keeps
+                root.failed(problem)
+            })
+    }
+
     onAccountChanged: if (root.account && root.filledFor !== root.account.id) {
         root.filledFor = root.account.id
         nameField.text = root.account.name
@@ -383,19 +393,16 @@ ScrollColumn {
                 }
                 Toggle {
                     id: keepsHistory
+                    objectName: "keepsHistory"
                     working: root.doing(" history")
                     onToggled: {
-                        const keeps = keepsHistory.checked
-                        if (keeps) {
-                            root.act({action: "history", keeps: true})
+                        if (keepsHistory.checked) {
+                            root.keepHistory(true)
                             return
                         }
                         keepsHistory.checked = true
                         confirm.ask(qsTr("Stop keeping the history?"), qsTr("Stored history is deleted"), qsTr("Delete"), true,
-                            function() {
-                                keepsHistory.checked = false
-                                root.act({action: "history", keeps: false})
-                            })
+                            function() { root.keepHistory(false) })
                     }
                 }
             }
