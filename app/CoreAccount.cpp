@@ -1179,7 +1179,7 @@ void CoreAccount::releaseHeldNotices()
     for (const QString& peer : heldNoticeOrder_) {
         const HeldNotice& held = heldNotices_.value(peer);
         const bool stillNew = held.messages > 0 ? store_.unreadCount(peer) > 0 : held.reactions > 0;
-        if (stillNew && peer != viewedPeer_) {
+        if (stillNew) {
             chats.append(peer);
             messages += held.messages;
         }

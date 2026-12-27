@@ -45,7 +45,7 @@ being read after connecting, nothing is announced; when it is through, each chat
 that still has unread messages gets one notice saying how many came and, with the
 text of notifications on, the last of them. When more than three chats have
 something, a single notice says how many messages arrived in how many chats. A
-chat already read on another device in the meantime, or open in the window, is
+chat already read, on this device or another, in the meantime is
 left out.
 
 ## Where a replacement goes
