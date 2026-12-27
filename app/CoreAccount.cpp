@@ -477,9 +477,9 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(worker_, &SessionWorker::loginSignerReady, this,
         [this](std::shared_ptr<bazarish::client::LoginSigner> signer) {
             loginSigner_ = std::move(signer);
-    connect(worker_, &SessionWorker::loginSignerRefused, this, [this]() { loginRefused_ = true; });
         });
     connect(worker_, &SessionWorker::opened, this,
+    connect(worker_, &SessionWorker::loginSignerRefused, this, [this]() { loginRefused_ = true; });
         [this](const QString& fingerprint, const QString& displayName, const bool connected) {
             contacts_.setOwnFingerprint(fingerprint);
             displayName_ = displayName;
