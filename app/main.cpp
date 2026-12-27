@@ -438,8 +438,15 @@ int main(int argc, char** argv)
             exitNow();
         }
         controller.detach();
-        bazarish::app::AndroidWindow::startCore();
     });
+    // Android lets a window start the core only while it is in front.
+    const auto callCore = [&controller]() {
+        if (controller.inFront() && !controller.attached()) {
+            bazarish::app::AndroidWindow::startCore();
+        }
+    };
+    QObject::connect(&coreLink, &bazarish::app::CoreLink::lost, &controller, callCore);
+    QObject::connect(&controller, &bazarish::app::AppController::inFrontChanged, &controller, callCore);
     bazarish::app::AndroidWindow::startCore();
 #else
     bazarish::app::CoreHost core;

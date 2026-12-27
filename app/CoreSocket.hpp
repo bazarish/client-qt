@@ -44,6 +44,8 @@ signals:
     void lost();
 
 private:
+    void drop();
+
     Relay& relay_;
     QString path_;
     SocketChannelEnd* channel_ = nullptr;

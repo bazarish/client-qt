@@ -109,9 +109,8 @@ CoreLink::CoreLink(Relay& relay, const QString& path, QObject* const parent)
 
 void CoreLink::open()
 {
-    relay_.detach();
     if (channel_ != nullptr) {
-        channel_->deleteLater();
+        return;
     }
     auto* const socket = new QLocalSocket;
     channel_ = new SocketChannelEnd(socket, this);
@@ -122,6 +121,7 @@ void CoreLink::open()
             return;
         }
         relay_.detach();
+        drop();
         bazarish::log::warn("wire: the core went away");
         emit lost();
     });
@@ -133,9 +133,16 @@ void CoreLink::open()
             }
             bazarish::log::warn("wire: the core is not there: {}",
                 socket->errorString().toStdString());
+            drop();
             emit lost();
         });
     socket->connectToServer(path_);
+}
+
+void CoreLink::drop()
+{
+    channel_->deleteLater();
+    channel_ = nullptr;
 }
 
 }  // namespace bazarish::app
