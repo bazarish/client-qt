@@ -18,6 +18,7 @@ QtObject {
     function holdFeedback() {}
     function holdSelection() {}
     function copyText(text) {}
+    function markupHtml(text) { return text.replace(/\n/g, "<br>") }
     function isAppLink(link) { return false }
     function openLink(link) {}
     function humanBytes(bytes) { return bytes + " B" }

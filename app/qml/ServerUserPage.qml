@@ -130,7 +130,7 @@ ScrollColumn {
         footer: DialogButtons {
             acceptText: actionDialog.acceptText
             danger: actionDialog.danger
-            acceptEnabled: !actionDialog.needsText || actionField.text.trim().length > 0
+            acceptEnabled: !actionDialog.needsText || actionField.displayText.trim().length > 0
             onAccepted: actionDialog.accept()
             onRejected: actionDialog.reject()
         }

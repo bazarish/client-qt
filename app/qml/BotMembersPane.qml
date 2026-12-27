@@ -28,7 +28,7 @@ ScrollColumn {
         {key: "banned", label: qsTr("Blocked")}
     ]
     readonly property var shown: root.members.filter(function(member) {
-        const asked = search.text.trim().toLowerCase()
+        const asked = search.displayText.trim().toLowerCase()
         return root.inFilter(member, root.filter)
             && (asked.length === 0 || member.name.toLowerCase().includes(asked) || member.fingerprint.includes(asked))
     })

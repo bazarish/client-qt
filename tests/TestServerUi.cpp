@@ -3,6 +3,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -11,6 +12,7 @@
 #include <QTest>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <tuple>
 
@@ -20,6 +22,10 @@ constexpr int kSettleMs = 300;
 constexpr int kLineShownMs = 600;
 constexpr int kAllAnswers = 9;
 constexpr int kLoads = 3;
+constexpr int kPhoneWidth = 360;
+constexpr int kLines = 30;
+constexpr int kReadLine = 10;
+constexpr qreal kEndSlack = 24;
 
 int warnings = 0;
 
@@ -78,6 +84,8 @@ QQuickItem* contentOf(QObject* popup)
 int main(int argc, char** argv)
 try {
     QGuiApplication app(argc, argv);
+    CHECK(QFontDatabase::addApplicationFont(QStringLiteral(BAZARISH_FONT)) >= 0);
+    QGuiApplication::setFont(QFont(QStringLiteral("Roboto Mono")));
     const QString qmlDir = QStringLiteral(BAZARISH_QML_DIR);
     const QString stubDir = QStringLiteral(BAZARISH_SERVER_STUBS);
 
@@ -352,7 +360,62 @@ try {
         CHECK(settings->property("errorText").toString().isEmpty());
     }
     session->setProperty("holding", true);
-    CHECK(QMetaObject::invokeMethod(bots, "close"));
+    CHECK(account->setProperty("section", QString()));
+    session->setProperty("holding", false);
+    const int roomyWidth = window->width();
+    window->setWidth(kPhoneWidth);
+    CHECK(QMetaObject::invokeMethod(session, "talk", Q_ARG(QVariant, kLines)));
+    CHECK(account->setProperty("section", QStringLiteral("chats")));
+    QTest::qWait(kSettleMs);
+    QQuickItem* const talk = paneWith(contentOf(account), "lastEventId");
+    CHECK(talk != nullptr && talk->setProperty("peer", QStringLiteral("p1")));
+    QTest::qWait(kSettleMs);
+    auto* const thread = talk->findChild<QQuickItem*>(QStringLiteral("thread"));
+    CHECK(thread != nullptr);
+    const auto below = [&]() {
+        return thread->property("originY").toReal() + thread->property("contentHeight").toReal()
+            - thread->property("contentY").toReal() - thread->height();
+    };
+    const auto fits = [&]() {
+        const QRectF room = thread->mapRectToScene(QRectF(0, 0, thread->width(), thread->height()));
+        const QList<QQuickItem*> items = descendants(thread);
+        return std::all_of(items.begin(), items.end(), [&](QQuickItem* const item) {
+            const QRectF at = item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+            return !item->isVisible() || (at.left() >= room.left() - 1 && at.right() <= room.right() + 1);
+        });
+    };
+    CHECK(QTest::qWaitFor([&]() { return below() < kEndSlack && fits(); }));
+    shoot(QStringLiteral("bot-chat"));
+    CHECK(QMetaObject::invokeMethod(session, "talk", Q_ARG(QVariant, kLines + 1)));
+    CHECK(QMetaObject::invokeMethod(talk, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(QTest::qWaitFor([&]() { return below() < kEndSlack; }));
+    CHECK(thread->setProperty("follows", false));
+    CHECK(QMetaObject::invokeMethod(thread, "positionViewAtIndex", Q_ARG(int, kReadLine), Q_ARG(int, 0)));
+    CHECK(QMetaObject::invokeMethod(thread, "noteEnd"));
+    QTest::qWait(kSettleMs);
+    CHECK(!thread->property("follows").toBool());
+    const auto readingAt = [&]() {
+        for (QQuickItem* const item : descendants(thread)) {
+            if (item->property("modelData").toMap().value(QStringLiteral("messageId")).toString()
+                == QStringLiteral("m%1").arg(kReadLine)) {
+                return item->mapToItem(thread, QPointF()).y();
+            }
+        }
+        return -kEndSlack;
+    };
+    const qreal readBefore = readingAt();
+    CHECK(QMetaObject::invokeMethod(session, "talk", Q_ARG(QVariant, kLines + 2)));
+    CHECK(QMetaObject::invokeMethod(talk, "refresh"));
+    QTest::qWait(kSettleMs);
+    CHECK(std::abs(readingAt() - readBefore) < 1);
+    CHECK(window->setProperty("rightToLeft", true));
+    CHECK(QTest::qWaitFor(fits));
+    shoot(QStringLiteral("bot-chat-rtl"));
+    CHECK(window->setProperty("rightToLeft", false));
+    window->setWidth(roomyWidth);
+    session->setProperty("holding", true);
+    CHECK(QMetaObject::invokeMethod(account, "close"));
 
     QObject* const gateway = window->findChild<QObject*>(QStringLiteral("gateway"));
     CHECK(gateway != nullptr);

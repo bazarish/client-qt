@@ -772,7 +772,8 @@ if(Qt6_FOUND)
         add_executable(TestServerUi tests/TestServerUi.cpp)
         target_compile_definitions(TestServerUi PRIVATE
             BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
-            BAZARISH_SERVER_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/ServerUiStubs")
+            BAZARISH_SERVER_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/ServerUiStubs"
+            BAZARISH_FONT="${CMAKE_CURRENT_SOURCE_DIR}/app/fonts/RobotoMono-Regular.ttf")
         target_link_libraries(TestServerUi PRIVATE bazarish_test_util
             Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
         target_compile_options(TestServerUi PRIVATE -Wall -Wextra -Werror)

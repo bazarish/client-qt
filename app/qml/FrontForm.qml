@@ -226,7 +226,7 @@ ColumnLayout {
                 primary: true
                 text: qsTr("Apply")
                 working: root.client.doing("PUT /api/service-front?" + root.query)
-                enabled: frontName.text.trim().length > 0 && parseInt(frontPort.text || "0") > 0
+                enabled: frontName.displayText.trim().length > 0 && parseInt(frontPort.displayText || "0") > 0
                 onClicked: root.apply()
             }
         }

@@ -25,6 +25,7 @@ ColumnLayout {
     readonly property int kRetryMs: 3000
     readonly property int kThreadGap: 8
     readonly property int kLineGap: 6
+    readonly property int kEndSlack: 24
     readonly property int kEventWaitSeconds: 50
     readonly property int kShortFingerprint: 12
     readonly property var kReactions: ["\u{1F44D}", "❤️", "\u{1F602}", "\u{1F389}", "\u{1F440}", "✅"]
@@ -60,10 +61,30 @@ ColumnLayout {
             root.client.load([root.base + "/messages?peer=" + encodeURIComponent(asked) + "&limit="
                 + root.kThreadLimit], function(got) {
                     if (asked === root.peer) {
-                        root.lines = got[0].slice().reverse()
-                        thread.positionViewAtEnd()
+                        root.showLines(got[0].slice().reverse())
                     }
                 })
+        }
+    }
+    function showLines(lines) {
+        const top = thread.contentY
+        if (root.lines === null) {
+            thread.follows = true
+        }
+        const first = thread.follows ? -1 : [top, top + root.kLineGap].map(y => thread.indexAt(thread.width / 2, y))
+            .find(index => index >= 0)
+        const held = first >= 0 ? root.lines[first] : null
+        const below = held !== null ? thread.itemAtIndex(first).y - top : 0
+        root.lines = lines
+        if (thread.follows) {
+            thread.toEnd()
+            return
+        }
+        const now = held === null ? -1
+            : lines.findIndex(line => line.sentAt === held.sentAt && line.messageId === held.messageId)
+        if (now >= 0) {
+            thread.positionViewAtIndex(now, ListView.Beginning)
+            thread.contentY = thread.itemAtIndex(now).y - below
         }
     }
     function show(got) {
@@ -98,6 +119,10 @@ ColumnLayout {
         const target = root.editing
         root.editing = null
         composer.text = ""
+        if (target === null) {
+            thread.follows = true
+            thread.toEnd()
+        }
         const path = target ? root.base + "/messages/" + target.messageId : root.base + "/messages"
         root.client.call("POST", path, {peer: root.peer, text: text}, root.refresh, root.failed)
     }
@@ -249,12 +274,26 @@ ColumnLayout {
 
         ListView {
             id: thread
+            objectName: "thread"
+            property bool follows: true
+            function toEnd() {
+                if (thread.follows && !thread.moving) {
+                    thread.positionViewAtEnd()
+                }
+            }
+            function noteEnd() {
+                thread.follows = thread.contentY + thread.height + root.kEndSlack
+                    >= thread.originY + thread.contentHeight
+            }
+            onContentHeightChanged: Qt.callLater(thread.toEnd)
+            onHeightChanged: Qt.callLater(thread.toEnd)
+            onMovementEnded: thread.noteEnd()
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             spacing: root.kLineGap
             model: root.lines || []
-            ScrollBar.vertical: ScrollBar { }
+            ScrollBar.vertical: ScrollBar { onPressedChanged: if (!pressed) { thread.noteEnd() } }
             topMargin: root.kThreadGap
             bottomMargin: root.kThreadGap
             leftMargin: Theme.contentInset
@@ -303,7 +342,9 @@ ColumnLayout {
                 }
                 Label {
                     visible: lineItem.modelData.keyboard !== undefined && lineItem.modelData.keyboard !== null
-                    Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
+                    Layout.fillWidth: true
+                    horizontalAlignment: lineItem.modelData.outgoing ? Text.AlignRight : Text.AlignLeft
+                    wrapMode: Text.Wrap
                     text: visible ? lineItem.modelData.keyboard.map(function(row) {
                         return row.map(function(button) { return "[" + button.text + "]" }).join(" ")
                     }).join("\n") : ""
@@ -319,6 +360,10 @@ ColumnLayout {
                     Layout.alignment: lineItem.modelData.outgoing ? Qt.AlignRight : Qt.AlignLeft
                     spacing: 4
                     Label {
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Math.ceil(implicitWidth)
+                        horizontalAlignment: lineItem.modelData.outgoing ? Text.AlignRight : Text.AlignLeft
+                        wrapMode: Text.Wrap
                         text: root.when(lineItem.modelData.sentAt)
                             + (lineItem.modelData.edited ? qsTr(" · edited") : "")
                             + (lineItem.modelData.outgoing && lineItem.modelData.status

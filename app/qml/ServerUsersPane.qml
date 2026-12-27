@@ -45,7 +45,7 @@ ColumnLayout {
         }
         root.loading = true
         const asked = root.asked
-        const query = "/api/users?q=" + encodeURIComponent(search.text.trim())
+        const query = "/api/users?q=" + encodeURIComponent(search.displayText.trim())
             + "&state=" + root.states[stateChoice.currentIndex].value
             + "&limit=" + root.kPageSize + "&offset=" + from
         root.client.load([query], function(got) {
@@ -107,7 +107,7 @@ ColumnLayout {
             id: search
             Layout.fillWidth: true
             label: qsTr("Search by fingerprint or address")
-            inputField.onTextEdited: debounce.restart()
+            onDisplayTextChanged: debounce.restart()
         }
         Dropdown {
             id: stateChoice

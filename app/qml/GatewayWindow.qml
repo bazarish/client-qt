@@ -309,8 +309,8 @@ WindowPopup {
                         primary: true
                         text: qsTr("Apply")
                         working: client.doing("PUT /ui/front")
-                        enabled: root.fresh && frontName.text.trim().length > 0
-                            && parseInt(frontPort.text || "0") > 0
+                        enabled: root.fresh && frontName.displayText.trim().length > 0
+                            && parseInt(frontPort.displayText || "0") > 0
                         onClicked: root.applyFront()
                     }
                 }

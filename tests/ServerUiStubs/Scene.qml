@@ -8,6 +8,9 @@ ApplicationWindow {
     height: 800
     visible: true
     property string toast: ""
+    property bool rightToLeft: false
+    LayoutMirroring.enabled: rightToLeft
+    LayoutMirroring.childrenInherit: true
 
     function showToast(text) { toast = text }
     function remembered() { return Object.keys(ServerMemory.answers) }
@@ -26,6 +29,16 @@ ApplicationWindow {
         property bool holding: false
         property string problem: ""
         property var held: []
+        property var botLines: []
+        function talk(count) {
+            const lines = []
+            for (let i = count - 1; i >= 0; --i) {
+                lines.push({messageId: "m" + i, type: "text", text: "message " + i + (i % 3 === 0 ? "\nand one more line" : ""),
+                    outgoing: i % 2 === 0, sentAt: 1700000000000 + i * 60000, edited: true, status: "delivered",
+                    keyboard: i % 5 === 0 ? [[{text: "The first of the buttons"}, {text: "The second of the buttons"}]] : null})
+            }
+            botLines = lines
+        }
         property var admins: [kFingerprint, "other"]
         readonly property var botRouter: ({running: true, online: true, readyDestinations: 2, destinations: 3,
             counted: true, inboundTunnels: 4, outboundTunnels: 5, transitTunnels: 0, knownRouters: 900, floodfills: 90,
@@ -81,7 +94,9 @@ ApplicationWindow {
                     {id: "a2", name: "Bridge", kind: "bot", running: true, enabled: true},
                     {id: "a3", name: "Dev group", kind: "group", running: true, enabled: true}],
                 "/ui/admins/other": {},
-                "/ui/accounts/a1/contacts": [],
+                "/ui/accounts/a1/contacts": [{fingerprint: "p1", name: "Bob"}],
+                "/ui/accounts/a1/chats": [{peer: "p1", type: "text", text: "hi", outgoing: false}],
+                "/ui/accounts/a1/messages": botLines,
                 "/ui/accounts/a1": {id: "a1", name: "Registry", kind: "bot", running: true, enabled: true, status: "running",
                     acceptsContacts: true, history: true, statusText: "", pendingRouting: [], pendingRegistry: false,
                     fingerprint: kFingerprint, destination: "a.b32.i2p", invite: "https://bazari.sh/#invite?x"},

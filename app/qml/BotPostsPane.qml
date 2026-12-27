@@ -17,7 +17,7 @@ ScrollColumn {
     readonly property int kPostsPage: 100
     readonly property int kWordsHeight: 120
     readonly property real kDeletedOpacity: 0.5
-    readonly property string words: postWords.text.trim()
+    readonly property string words: (postWords.text + postWords.preeditText).trim()
 
     inset: Theme.contentInset
     spacing: 8
@@ -51,7 +51,7 @@ ScrollColumn {
         return post.type === "image" ? qsTr("Picture") : post.type === "audio" ? qsTr("Voice message") : post.text
     }
     function reactionsOf(post) {
-        return Object.keys(post.reactions).map(function(emoji) { return emoji + " " + post.reactions[emoji] }).join("  ")
+        return Object.keys(post.reactions).map(function(emoji) { return emoji + " " + post.reactions[emoji] }).join(" ")
     }
 
     onClientChanged: if (root.client) { root.client.open([root.target], root.show) }

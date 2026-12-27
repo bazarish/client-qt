@@ -110,7 +110,7 @@ ColumnLayout {
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
             width: height
-            enabled: !root.busy && field.text.trim().length > 0
+            enabled: !root.busy && field.displayText.trim().length > 0
             iconName: "search"
             tint: enabled ? Theme.text : Theme.textDim
             focusPolicy: Qt.NoFocus
