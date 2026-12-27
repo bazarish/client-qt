@@ -17,7 +17,9 @@ public:
     explicit SingleInstance(QString folder, QObject* parent = nullptr);
     ~SingleInstance() override;
 
-    bool claim();
+    enum class Claim { eOurs, eTaken, eRefused };
+    Claim claim();
+    QString refusalText() const;
     bool handOver(const QString& link);
 
 signals:

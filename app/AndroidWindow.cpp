@@ -150,6 +150,12 @@ void coreAnswered(JNIEnv*, jclass)
     });
 }
 
+void coreGaveUp(JNIEnv*, jclass, const jstring why)
+{
+    const QString text = QJniObject(why).toString();
+    inWindowThread<AndroidWindow>(gWindow, [text](AndroidWindow& window) { emit window.coreRefused(text); });
+}
+
 }  // namespace
 
 AndroidWindow::AndroidWindow(AppController& app, QObject* const parent)
@@ -163,6 +169,7 @@ AndroidWindow::AndroidWindow(AppController& app, QObject* const parent)
         {"linkOpened", "(Ljava/lang/String;)V", reinterpret_cast<void*>(linkOpened)},
         {"unlocked", "()V", reinterpret_cast<void*>(unlocked)},
         {"coreListening", "()V", reinterpret_cast<void*>(coreAnswered)},
+        {"coreRefused", "(Ljava/lang/String;)V", reinterpret_cast<void*>(coreGaveUp)},
         {"keyboardCovers", "(I)V", reinterpret_cast<void*>(keyboardCovers)},
         {"picturesPicked", "([Ljava/lang/String;)V", reinterpret_cast<void*>(picturesPicked)},
         {"avatarPicked", "(Ljava/lang/String;)V", reinterpret_cast<void*>(avatarPicked)},

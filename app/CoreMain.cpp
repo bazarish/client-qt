@@ -35,6 +35,18 @@ void exitNow()
     std::_Exit(EXIT_SUCCESS);
 }
 
+int refuse(const QString& why)
+{
+    bazarish::log::error("the core cannot work: {}", why.toStdString());
+#ifdef Q_OS_ANDROID
+    // The service ends itself: after a bare exit the system would start it again.
+    AndroidShade::refuse(why);
+    return QCoreApplication::exec();
+#else
+    return EXIT_FAILURE;
+#endif
+}
+
 }  // namespace
 
 int runCore(int argc, char** argv)
@@ -47,19 +59,20 @@ int runCore(int argc, char** argv)
 #endif
     QCoreApplication::setApplicationName("Bazarish");
     QCoreApplication::setOrganizationName("Bazarish");
-    const std::filesystem::path accounts = accountsRoot();
-    std::filesystem::create_directories(accounts);
-    SingleInstance instance(pathText(accounts));
-    if (!instance.claim()) {
-        bazarish::log::info("another Bazarish core already has this account folder");
-        return EXIT_FAILURE;
-    }
     Translations translations;
     QCoreApplication::installTranslator(&translations);
+    SingleInstance instance(pathText(accountsRoot()));
+    switch (instance.claim()) {
+    case SingleInstance::Claim::eOurs:
+        break;
+    case SingleInstance::Claim::eTaken:
+        return refuse(QObject::tr("Another Bazarish already uses this data folder"));
+    case SingleInstance::Claim::eRefused:
+        return refuse(instance.refusalText());
+    }
     if (const std::string why = AppSettings::instance().unreadable(); !why.empty()) {
-        bazarish::log::error("settings: {} cannot be read: {}",
-            pathText(AppSettings::instance().path()).toStdString(), why);
-        return EXIT_FAILURE;
+        return refuse(QStringLiteral("%1: %2").arg(
+            pathText(AppSettings::instance().path()), QString::fromStdString(why)));
     }
     CoreHost core;
     QObject::connect(

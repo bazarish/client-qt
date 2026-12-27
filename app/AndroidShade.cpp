@@ -255,6 +255,12 @@ void AndroidShade::listening()
     QJniObject::callStaticMethod<void>(kShade, "listening", "()V");
 }
 
+void AndroidShade::refuse(const QString& why)
+{
+    QJniObject::callStaticMethod<void>(
+        kShade, "refuse", "(Ljava/lang/String;)V", javaString(why).object<jstring>());
+}
+
 void AndroidShade::windowArrived()
 {
     QJniObject::callStaticMethod<void>(kShade, "windowArrived", "()V");

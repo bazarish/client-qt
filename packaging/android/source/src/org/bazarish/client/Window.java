@@ -87,6 +87,7 @@ public final class Window {
     static native void linkOpened(String link);
     static native void unlocked();
     static native void coreListening();
+    static native void coreRefused(String why);
     static native void keyboardCovers(int pixels);
     static native void picturesPicked(String[] uris);
     static native void avatarPicked(String uri);
@@ -132,7 +133,11 @@ public final class Window {
         ResultReceiver listener = new ResultReceiver(new Handler(Looper.getMainLooper())) {
             @Override
             protected void onReceiveResult(int resultCode, Bundle resultData) {
-                coreListening();
+                if (resultCode == Shade.CORE_REFUSED) {
+                    coreRefused(resultData.getString(Shade.EXTRA_REFUSAL));
+                } else {
+                    coreListening();
+                }
             }
         };
         // The window is in sight, so a plain start is allowed; the core comes forward once, as it is made.

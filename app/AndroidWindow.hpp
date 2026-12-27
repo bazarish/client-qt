@@ -46,6 +46,7 @@ public:
 
 signals:
     void coreListening();
+    void coreRefused(const QString& why);
 
 private:
     void followCall();

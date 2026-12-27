@@ -26,6 +26,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
@@ -52,6 +53,9 @@ public final class Shade {
     static final String EXTRA_ACCOUNT = "org.bazarish.client.account";
     static final String EXTRA_PEER = "org.bazarish.client.peer";
     static final String EXTRA_LISTENER = "org.bazarish.client.listener";
+    static final String EXTRA_REFUSAL = "org.bazarish.client.refusal";
+    private static final int CORE_LISTENS = 0;
+    static final int CORE_REFUSED = 1;
     static final String ACTION_ANSWER = "org.bazarish.client.ANSWER";
     static final String ACTION_RING = "org.bazarish.client.RING";
     static final String ACTION_DECLINE = "org.bazarish.client.DECLINE";
@@ -83,6 +87,7 @@ public final class Shade {
     static String line = "";
     static volatile boolean presenceHidden = false;
     private static boolean listening = false;
+    private static String refusal = null;
     private static boolean windowAwaited = false;
     private static int lastStart = 0;
     private static final List<ResultReceiver> waiting = new ArrayList<>();
@@ -105,11 +110,28 @@ public final class Shade {
     // A window waits for this before it connects: the core answers once its socket listens.
     static synchronized void whenListening(ResultReceiver receiver) {
         windowAwaited = true;
-        if (listening) {
-            receiver.send(0, null);
+        if (listening || refusal != null) {
+            answer(receiver);
             return;
         }
         waiting.add(receiver);
+    }
+
+    private static void answer(ResultReceiver receiver) {
+        if (refusal == null) {
+            receiver.send(CORE_LISTENS, null);
+            return;
+        }
+        Bundle why = new Bundle();
+        why.putString(EXTRA_REFUSAL, refusal);
+        receiver.send(CORE_REFUSED, why);
+    }
+
+    private static void answerWaiting() {
+        for (ResultReceiver receiver : waiting) {
+            answer(receiver);
+        }
+        waiting.clear();
     }
 
     public static synchronized void windowArrived() {
@@ -127,10 +149,20 @@ public final class Shade {
 
     public static synchronized void listening() {
         listening = true;
-        for (ResultReceiver receiver : waiting) {
-            receiver.send(0, null);
+        answerWaiting();
+    }
+
+    public static synchronized void refuse(String why) {
+        refusal = why;
+        answerWaiting();
+        leaveIfRefused();
+    }
+
+    // Stopped before the process ends, or the system would bring the service back to be refused again.
+    static synchronized void leaveIfRefused() {
+        if (refusal != null && BazarishService.running.get().stopSelfResult(lastStart)) {
+            Process.killProcess(Process.myPid());
         }
-        waiting.clear();
     }
 
     // A button of a notice can start this process anew, before Qt has said what it answers to.

@@ -376,11 +376,17 @@ int main(int argc, char** argv)
     }
 
     const std::filesystem::path accounts = bazarish::app::AppController::accountsFolder();
-    std::filesystem::create_directories(accounts);
+    bazarish::app::Translations translations;
+    QCoreApplication::installTranslator(&translations);
     bazarish::app::SingleInstance instance(bazarish::app::pathText(accounts));
     // On Android the core's own process holds the folder.
 #ifndef Q_OS_ANDROID
-    if (!instance.claim()) {
+    const bazarish::app::SingleInstance::Claim claim = instance.claim();
+    if (claim == bazarish::app::SingleInstance::Claim::eRefused) {
+        QMessageBox::critical(nullptr, QStringLiteral("Bazarish"), instance.refusalText());
+        return EXIT_FAILURE;
+    }
+    if (claim == bazarish::app::SingleInstance::Claim::eTaken) {
         const bool handed = instance.handOver(link);
         bazarish::log::info("another Bazarish already has this account folder; {}",
             handed ? "brought its window forward" : "it is not answering");
@@ -391,8 +397,6 @@ int main(int argc, char** argv)
     bazarish::app::LocalOnlyNetwork localOnly;
     QQmlApplicationEngine engine;
     engine.setNetworkAccessManagerFactory(&localOnly);
-    bazarish::app::Translations translations;
-    QCoreApplication::installTranslator(&translations);
     QObject::connect(&translations, &bazarish::app::Translations::languageChanged, &engine,
         &QQmlEngine::retranslate);
     engine.rootContext()->setContextProperty("Tr", &translations);
@@ -425,6 +429,10 @@ int main(int argc, char** argv)
     bazarish::app::AndroidWindow androidWindow(controller);
     QObject::connect(&androidWindow, &bazarish::app::AndroidWindow::coreListening, &coreLink,
         &bazarish::app::CoreLink::open);
+    QObject::connect(&androidWindow, &bazarish::app::AndroidWindow::coreRefused, &app, [](const QString& why) {
+        QMessageBox::critical(nullptr, QStringLiteral("Bazarish"), why);
+        exitWith(EXIT_FAILURE);
+    });
     QObject::connect(&coreLink, &bazarish::app::CoreLink::lost, &app, [&controller]() {
         if (controller.coreClosing()) {
             exitNow();

@@ -40,15 +40,19 @@ public class BazarishService extends QtServiceBase {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public int onStartCommand(Intent intent, int flags, int startId) {
         Shade.started(startId);
-        if (intent == null) {
-            return START_NOT_STICKY;
-        }
+        // The system brings a core it took away back with no intent.
+        take(intent != null ? intent : new Intent(Shade.ACTION_ALONE));
+        Shade.leaveIfRefused();
+        return START_STICKY;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void take(Intent intent) {
         if (ACTION_HIDDEN.equals(intent.getAction())) {
             Shade.presenceHidden = true;
-            return START_NOT_STICKY;
+            return;
         }
         ResultReceiver listener = intent.getParcelableExtra(Shade.EXTRA_LISTENER);
         if (listener != null) {
@@ -57,7 +61,6 @@ public class BazarishService extends QtServiceBase {
         if (intent.getAction() != null) {
             Shade.act(intent);
         }
-        return START_NOT_STICKY;
     }
 
     void comeForward() {

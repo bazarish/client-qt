@@ -24,6 +24,7 @@ public:
     static void startRinging();
     static void stopRinging();
     static void listening();
+    static void refuse(const QString& why);
     static void windowArrived();
     static void leaveIfAlone();
     static void buzzForMessage();

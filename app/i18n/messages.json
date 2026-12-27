@@ -833,6 +833,18 @@
       "zh": "取消",
       "ar": "إلغاء"
     },
+    "Cannot write to the data folder %1. Check its permissions and the free disk space, then start Bazarish again.": {
+      "ru": "Не удаётся записать в папку данных %1. Проверьте права на неё и свободное место на диске и запустите Bazarish снова.",
+      "es": "No se puede escribir en la carpeta de datos %1. Comprueba sus permisos y el espacio libre en disco y vuelve a iniciar Bazarish.",
+      "zh": "无法写入数据文件夹 %1。请检查该文件夹的权限和磁盘可用空间，然后重新启动 Bazarish。",
+      "ar": "تعذّرت الكتابة في مجلد البيانات ⁦%1⁩. تحقق من أذوناته ومن المساحة الحرة على القرص، ثم شغّل Bazarish من جديد."
+    },
+    "Another Bazarish already uses this data folder": {
+      "ru": "Эту папку данных уже использует другой Bazarish",
+      "es": "Otro Bazarish ya usa esta carpeta de datos",
+      "zh": "另一个 Bazarish 已在使用此数据文件夹",
+      "ar": "يستخدم Bazarish آخر مجلد البيانات هذا بالفعل"
+    },
     "Cannot read the settings file %1. Fix or delete it, then start Bazarish again.": {
       "ru": "Не удаётся прочитать файл настроек %1. Исправьте или удалите его и запустите Bazarish снова.",
       "es": "No se puede leer el archivo de configuración %1. Corrígelo o elimínalo y vuelve a iniciar Bazarish.",

@@ -53,7 +53,10 @@ A window starts the core and connects once the core answers that it listens; the
 socket is the name `bazarish-core-` followed by a digest of the installation
 root. A window that loses its core starts it again and attaches anew, unless the
 core said it was quitting, which only the restart after a backend change asks
-for. Otherwise only the system stops the core. Its line in the shade carries no
+for. Otherwise only the system stops the core, and brings it back on its own; a
+core with no account open leaves again. A core that cannot work - its data folder
+takes no write, or its settings do not read - tells the window why, ends its
+service and stays down until it is started again. Its line in the shade carries no
 buttons; swiped away, it stays hidden until the core starts again.
 
 ### When the processor sleeps

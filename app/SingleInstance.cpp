@@ -1,6 +1,8 @@
 // Bazarish project (c) 2026
 #include "SingleInstance.hpp"
 
+#include "PathText.hpp"
+
 #pragma push_macro("emit")
 #undef emit
 #include <bazarish/Log.hpp>
@@ -12,6 +14,9 @@
 #include <QLocalSocket>
 #include <QLockFile>
 #include <QStandardPaths>
+
+#include <filesystem>
+#include <system_error>
 
 namespace bazarish::app {
 
@@ -45,8 +50,21 @@ QString SingleInstance::socketName() const
 #endif
 }
 
-bool SingleInstance::claim()
+QString SingleInstance::refusalText() const
 {
+    return tr("Cannot write to the data folder %1. Check its permissions and the free disk space, "
+              "then start Bazarish again.")
+        .arg(folder_);
+}
+
+SingleInstance::Claim SingleInstance::claim()
+{
+    std::error_code error;
+    std::filesystem::create_directories(toPath(folder_), error);
+    if (error) {
+        bazarish::log::error("account folder could not be created: {}", error.message());
+        return Claim::eRefused;
+    }
     const QString lockPath = folder_ + QStringLiteral("/.lock");
 #ifdef Q_OS_WIN
     // Windows refuses to delete a file its owner holds open: only a dead owner's lock goes.
@@ -54,12 +72,13 @@ bool SingleInstance::claim()
 #endif
     lock_ = std::make_unique<QLockFile>(lockPath);
     if (!lock_->tryLock()) {
-        if (lock_->error() != QLockFile::LockFailedError) {
-            bazarish::log::warn("account folder could not be locked: QLockFile error {}",
-                static_cast<int>(lock_->error()));
-        }
+        const QLockFile::LockError why = lock_->error();
         lock_.reset();
-        return false;
+        if (why == QLockFile::LockFailedError) {
+            return Claim::eTaken;
+        }
+        bazarish::log::error("account folder could not be locked: QLockFile error {}", static_cast<int>(why));
+        return Claim::eRefused;
     }
     server_ = std::make_unique<QLocalServer>();
     server_->setSocketOptions(QLocalServer::UserAccessOption);
@@ -70,7 +89,7 @@ bool SingleInstance::claim()
         bazarish::log::warn("another copy will not be able to hand over: {}",
             server_->errorString().toStdString());
         server_.reset();
-        return true;
+        return Claim::eOurs;
     }
     connect(server_.get(), &QLocalServer::newConnection, this, [this]() {
         while (QLocalSocket* const client = server_->nextPendingConnection()) {
@@ -85,7 +104,7 @@ bool SingleInstance::claim()
             emit showRequested();
         }
     });
-    return true;
+    return Claim::eOurs;
 }
 
 bool SingleInstance::handOver(const QString& link)
