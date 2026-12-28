@@ -17,6 +17,7 @@ ApplicationWindow {
     readonly property string kLongName: "Bartholomew Montgomery-Featherstonehaugh of Greater Nottingham"
     property var voiceAt: -1
     property bool listAsked: false
+    property bool ownServerAsked: false
 
     function startOperation() {
         App.operations.append({kind: "service", title: "Deleting an account", status: "Working", detail: "step 1",
@@ -45,6 +46,20 @@ ApplicationWindow {
             chats: [{peer: "p", name: "Bob", messages: 4, bytes: 5}]})
         property int activeOperations: 0
         property bool connecting: false
+        property int connectPercent: 0
+        property string connectError: ""
+        property string serverFingerprint: ""
+        property var configuredFacades: []
+        property var configuredReseeds: []
+        property string loginFetchLink: ""
+        property string loginFetchedChallenge: ""
+        property string loginFetchStatus: ""
+        property bool loginFetching: false
+        property string loginSendChallenge: ""
+        property string loginSendStatus: ""
+        property bool loginSending: false
+        property var loginSendStartedAt: 0
+        property bool loginAccepted: false
         property ListModel operations: ListModel { }
         property string activePeer: "peer"
         property bool activeIsGroup: false
@@ -121,6 +136,13 @@ ApplicationWindow {
     }
 
     FirstRunPage { objectName: "firstRun"; anchors.fill: parent; visible: false }
+    ConnectServerPage {
+        objectName: "connectPage"
+        anchors.fill: parent
+        visible: false
+        session: session
+        onOwnServerAsked: window.ownServerAsked = true
+    }
     OperationsOverlay { objectName: "operations"; visible: false }
     Column {
         objectName: "bars"

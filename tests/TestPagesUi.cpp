@@ -294,6 +294,16 @@ try {
     shoot(window, QStringLiteral("first-run-gateway"));
     firstRun->setVisible(false);
 
+    auto* const connectPage = qobject_cast<QQuickItem*>(named("connectPage"));
+    connectPage->setVisible(true);
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("connect"));
+    CHECK(holdsItsText(connectPage));
+    QQuickItem* const setUp = itemWith(connectPage, "text", QStringLiteral("Set up your own server"));
+    CHECK(setUp != nullptr && QMetaObject::invokeMethod(setUp, "clicked"));
+    CHECK(window->property("ownServerAsked").toBool());
+    connectPage->setVisible(false);
+
     QObject* const settings = named("settings");
     CHECK(QMetaObject::invokeMethod(settings, "open"));
     QTest::qWait(kSettleMs);

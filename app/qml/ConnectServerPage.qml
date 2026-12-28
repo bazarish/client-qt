@@ -8,6 +8,7 @@ Item {
     id: root
     property var session: null
     signal ownServersRequested(var from)
+    signal ownServerAsked()
 
     function takeLink(uri) {
         connectForm.takeLink(uri)
@@ -113,6 +114,14 @@ Item {
             initialFacades: root.session ? root.session.configuredFacades : []
             initialFingerprint: root.session ? root.session.serverFingerprint : ""
             initialReseeds: root.session ? root.session.configuredReseeds : []
+        }
+
+        MenuButton {
+            Layout.fillWidth: true
+            iconName: "server"
+            text: qsTr("Set up your own server")
+            enabled: root.session !== null
+            onClicked: root.ownServerAsked()
         }
 
         Label {

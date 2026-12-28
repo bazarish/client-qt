@@ -9293,11 +9293,11 @@
       "zh": "发往你其他设备的服务器列表",
       "ar": "الخوادم لأجهزتك الأخرى"
     },
-    "Add your own server": {
-      "ru": "Добавить свой сервер",
-      "es": "Añadir un servidor propio",
-      "zh": "添加自己的服务器",
-      "ar": "إضافة خادم خاص"
+    "Set up your own server": {
+      "ru": "Развернуть свой сервер",
+      "es": "Instalar un servidor propio",
+      "zh": "搭建自己的服务器",
+      "ar": "إعداد خادمك الخاص"
     },
     "Another site": {
       "ru": "Другой сайт",

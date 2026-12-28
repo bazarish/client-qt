@@ -116,7 +116,7 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: qsTr("Add your own server")
+            title: qsTr("Set up your own server")
             busy: client.busy
             showBack: root.returnTo !== null
             onBackClicked: root.goBack()

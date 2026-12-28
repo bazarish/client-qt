@@ -48,7 +48,7 @@ WindowPopup {
                 Layout.fillWidth: true
                 Layout.topMargin: root.hosts.length > 0 ? Theme.contentInset : 0
                 iconName: "plus"
-                text: qsTr("Add your own server")
+                text: qsTr("Set up your own server")
                 onClicked: root.addAsked()
             }
         }

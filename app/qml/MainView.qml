@@ -158,6 +158,7 @@ Item {
         ConnectServerPage {
             session: root.session
             onOwnServersRequested: function(from) { ownServers.openList(from) }
+            onOwnServerAsked: ownServers.openAdd("", null)
         }
     }
 
