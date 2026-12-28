@@ -455,12 +455,6 @@
       "zh": "添加联系人",
       "ar": "إضافة جهة اتصال"
     },
-    "Base URL for clients. Schemes https and http; the address is a domain, IPv4 or IPv6 (in square brackets)": {
-      "ru": "Базовый URL для клиентов. Поддерживаются схемы https и http, в качестве адреса домен, IPv4 или IPv6 (в квадратных скобках)",
-      "es": "URL base para los clientes. Se admiten los esquemas https y http; la dirección es un dominio, IPv4 o IPv6 (entre corchetes)",
-      "zh": "客户端的基础 URL。支持 https 和 http 协议，地址可以是域名、IPv4 或 IPv6（放在方括号中）",
-      "ar": "عنوان URL الأساسي للعملاء. يدعم المخططين https وhttp، والعنوان نطاق أو IPv4 أو IPv6 (بين قوسين مربعين)"
-    },
     "Address": {
       "ru": "Адрес",
       "es": "Dirección",
@@ -9305,12 +9299,6 @@
       "zh": "添加自己的服务器",
       "ar": "إضافة خادم خاص"
     },
-    "Address for devices": {
-      "ru": "Адрес для устройств",
-      "es": "Dirección para los dispositivos",
-      "zh": "设备使用的地址",
-      "ar": "العنوان للأجهزة"
-    },
     "Another site": {
       "ru": "Другой сайт",
       "es": "Otro sitio",
@@ -9328,6 +9316,60 @@
       "es": "Certificado",
       "zh": "证书",
       "ar": "الشهادة"
+    },
+    "%1: devices that use this address lose the gateway": {
+      "ru": "%1: устройства, которые используют этот адрес, потеряют шлюз",
+      "es": "%1: los dispositivos que usan esta dirección pierden la pasarela",
+      "zh": "%1：使用此地址的设备将失去网关",
+      "ar": "⁦%1⁩: الأجهزة التي تستخدم هذا العنوان ستفقد البوابة"
+    },
+    "Another server answers": {
+      "ru": "Отвечает другой сервер",
+      "es": "Responde otro servidor",
+      "zh": "应答的是另一台服务器",
+      "ar": "يردّ خادم آخر"
+    },
+    "Available": {
+      "ru": "Доступен",
+      "es": "Disponible",
+      "zh": "可用",
+      "ar": "متاح"
+    },
+    "Checked from the server itself: a port closed from outside does not show here": {
+      "ru": "Проверка идёт с самого сервера: закрытый снаружи порт здесь не виден",
+      "es": "La comprobación se hace desde el propio servidor: aquí no se ve si un puerto está cerrado desde fuera",
+      "zh": "检查从服务器自身发起：此处看不出端口对外是否关闭",
+      "ar": "يُجرى الفحص من الخادم نفسه: لا يظهر هنا منفذ مغلق من الخارج"
+    },
+    "Devices connect to the gateway at its address. It has none yet": {
+      "ru": "Устройства подключаются к шлюзу по его адресу. Адресов пока нет",
+      "es": "Los dispositivos se conectan a la pasarela por su dirección. Aún no tiene ninguna",
+      "zh": "设备通过网关的地址连接。目前还没有地址",
+      "ar": "تتصل الأجهزة بالبوابة عبر عنوانها. لا يوجد أي عنوان بعد"
+    },
+    "Does not answer": {
+      "ru": "Не отвечает",
+      "es": "No responde",
+      "zh": "没有应答",
+      "ar": "لا يردّ"
+    },
+    "For an address that a web server you set up yourself passes to the gateway": {
+      "ru": "Для адреса, который передаёт шлюзу веб-сервер, настроенный вручную",
+      "es": "Para una dirección que un servidor web configurado a mano pasa a la pasarela",
+      "zh": "用于由您手动配置的 Web 服务器转发给网关的地址",
+      "ar": "لعنوان يمرّره إلى البوابة خادم ويب أُعدّ يدويًا"
+    },
+    "Own web server": {
+      "ru": "Свой веб-сервер",
+      "es": "Servidor web propio",
+      "zh": "自己的 Web 服务器",
+      "ar": "خادم ويب خاص"
+    },
+    "Remove the address?": {
+      "ru": "Убрать адрес?",
+      "es": "¿Eliminar la dirección?",
+      "zh": "删除此地址？",
+      "ar": "حذف العنوان؟"
     },
     "Change address": {
       "ru": "Изменить адрес",
@@ -9402,7 +9444,7 @@
       "ar": "موقّعة ذاتيًا"
     },
     "Sessions / destinations / streams": {
-      "ru": "Сеансы / адреса / потоки",
+      "ru": "Сеансы / I2P-адреса / потоки",
       "es": "Sesiones / destinos / flujos",
       "zh": "会话 / 目标 / 流",
       "ar": "الجلسات / الوجهات / التدفقات"
@@ -9472,12 +9514,6 @@
       "es": "Red I2P",
       "zh": "I2P 网络",
       "ar": "شبكة I2P"
-    },
-    "Devices connect to the gateway at this address": {
-      "ru": "Устройства подключаются к шлюзу по этому адресу",
-      "es": "Los dispositivos se conectan a la pasarela en esta dirección",
-      "zh": "设备通过此地址连接到网关",
-      "ar": "تتصل الأجهزة بالبوابة على هذا العنوان"
     },
     "No TLS": {
       "ru": "Без TLS",
@@ -10528,12 +10564,6 @@
       "es": "El portal necesita un puerto de 1 a 65535",
       "zh": "门户需要 1 到 65535 之间的端口",
       "ar": "تحتاج البوابة إلى منفذ من 1 إلى 65535"
-    },
-    "The server sets up the web server and the certificate": {
-      "ru": "Сервер сам настроит веб-сервер и сертификат",
-      "es": "El servidor configura el servidor web y el certificado",
-      "zh": "服务器会自行配置 Web 服务器和证书",
-      "ar": "يُعد الخادم خادم الويب والشهادة بنفسه"
     },
     "The server sets up the web server and the certificate. The address also serves the reseed.": {
       "ru": "Сервер сам настроит веб-сервер и сертификат. Этот адрес также обслуживает ресид.",

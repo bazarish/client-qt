@@ -37,21 +37,12 @@ ScrollColumn {
             level.currentIndex = Math.max(0, root.logLevels.indexOf(data.logLevel || "info"))
             i2pLevel.currentIndex = Math.max(0, root.i2pLogLevels.indexOf(data.i2pLogLevel || "none"))
             privacy.currentIndex = Math.max(0, root.privacies.indexOf(data.i2pPrivacy || "minimal"))
-            address.text = data.publicAddress || ""
         }, root.fresh)
-    }
-    function saveAddress() {
-        front.errorText = ""
-        front.savedText = ""
-        root.client.call("PUT", "/api/service-settings?" + root.query, {publicAddress: address.text.trim()}, function() {
-            front.savedText = qsTr("Saved")
-            root.load()
-        }, function(problem) { front.errorText = problem })
     }
     function save() {
         const body = {
             logLevel: root.logLevels[level.currentIndex], i2pLogLevel: root.i2pLogLevels[i2pLevel.currentIndex],
-            i2pPrivacy: root.privacies[privacy.currentIndex], publicAddress: root.settings.publicAddress
+            i2pPrivacy: root.privacies[privacy.currentIndex]
         }
         for (let i = 0; i < poolFields.count; ++i) {
             const field = poolFields.itemAt(i)
@@ -68,84 +59,49 @@ ScrollColumn {
         id: shareSheet
         title: qsTr("Share gateway")
         note: qsTr("The link connects another device to this gateway")
-        link: root.settings && root.settings.link ? root.settings.link : ""
     }
 
     BotSectionTitle { text: root.name }
     MenuButton {
         Layout.fillWidth: true
         iconName: "link"
-        text: qsTr("Public address")
-        onClicked: frontWindow.open()
+        text: qsTr("Addresses")
+        onClicked: addressWindow.open()
     }
+    BotHint { text: qsTr("Give the link only to your users") }
     ServerNotice {
-        window: frontWindow
+        window: addressWindow
         session: root.session
         client: root.client
-        owner: front
+        owner: addresses
     }
     KeyboardDialog {
-        id: frontWindow
+        id: addressWindow
         objectName: "gatewayAddress"
         padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {
-            title: qsTr("Public address")
+            title: qsTr("Addresses")
             crumbs: root.client ? root.client.crumbs : ""
             busy: root.client.busy
-            onCloseClicked: frontWindow.close()
+            onCloseClicked: addressWindow.close()
         }
         contentItem: ScrollColumn {
             inset: Theme.contentInset
-            spacing: 8
-            BotHint { text: qsTr("The server sets up the web server and the certificate") }
-            FrontForm {
-                id: front
+            ServerAddresses {
+                id: addresses
+                objectName: "addresses"
                 Layout.fillWidth: true
                 session: root.session
                 client: root.client
-                query: root.query
-                active: true
-                onFrontChanged: {
-                    if (front.front !== null && front.front.applied !== null && !front.pending) {
-                        root.load()
-                    }
-                }
-            }
-            FormField {
-                id: address
-                label: qsTr("Address")
-                placeholder: "https://gateway.example"
-                inputField.inputMethodHints: Qt.ImhUrlCharactersOnly
-            }
-            BotHint {
-                text: qsTr("Base URL for clients. Schemes https and http; the address is a domain, IPv4 or IPv6 (in square brackets)")
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Item { Layout.fillWidth: true }
-                MenuButton {
-                    text: qsTr("Save")
-                    working: root.client.doing("PUT /api/service-settings?" + root.query)
-                    enabled: root.settings !== null && (working || !root.client.acting)
-                    onClicked: root.saveAddress()
+                target: "/api/service-addresses?" + root.query
+                active: addressWindow.opened
+                onShareRequested: function(link) {
+                    shareSheet.link = link
+                    shareSheet.open()
                 }
             }
         }
-    }
-    RowLayout {
-        visible: root.settings !== null && Boolean(root.settings.link)
-        Layout.fillWidth: true
-        Item { Layout.fillWidth: true }
-        MenuButton {
-            iconName: "link"
-            text: qsTr("Share")
-            onClicked: shareSheet.open()
-        }
-    }
-    BotHint {
-        visible: root.settings !== null && Boolean(root.settings.link)
-        text: qsTr("Give the link only to your users")
     }
     BotSectionTitle { text: qsTr("Tunnels") }
     Label { text: qsTr("Privacy"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }

@@ -43,8 +43,32 @@ ApplicationWindow {
         readonly property var botRouter: ({running: true, online: true, readyDestinations: 2, destinations: 3,
             counted: true, inboundTunnels: 4, outboundTunnels: 5, transitTunnels: 0, knownRouters: 900, floodfills: 90,
             connections: {NTCP2: 3}})
-        readonly property var front: ({applied: {name: "gw.example", port: 443, tls: "selfsigned", cover: "stub"},
-            pending: null, error: ""})
+        readonly property var fronts: ({
+            "https://gw.example": {name: "gw.example", port: 443, tls: "letsencrypt", cover: "stub"},
+            "http://[200:1234:5678:9abc:def0:1234:5678:9abc]:8765":
+                {name: "200:1234:5678:9abc:def0:1234:5678:9abc", port: 8765, tls: "none", cover: "notfound"}})
+        property var listed: ({pending: false, error: "", addresses: [
+            {address: "https://gw.example", check: null},
+            {address: "https://192.168.1.5", check: null},
+            {address: "http://[200:1234:5678:9abc:def0:1234:5678:9abc]:8765", check: null}].map(function(row) {
+                return Object.assign({link: "https://bazari.sh/#gateway?v=1&url=" + row.address,
+                    front: fronts[row.address] || null}, row)
+            })})
+        property var checks: [{state: "answers", error: ""}, {state: "stranger", error: "the gateway's card is not sealed for this link"},
+            {state: "silent", error: "connection refused"}]
+        function changeAddresses(body) {
+            const next = Object.assign({}, listed, {addresses: listed.addresses.slice()})
+            if (body.remove !== undefined) {
+                next.addresses = next.addresses.filter(function(row) { return row.address !== body.remove })
+            } else if (body.add !== undefined) {
+                next.addresses.push({address: body.add.address || "https://" + body.add.name, link: "x", front: null, check: null})
+            } else {
+                next.addresses = next.addresses.map(function(row, i) {
+                    return Object.assign({}, row, {check: checks[i % checks.length]})
+                })
+            }
+            listed = next
+        }
         signal serverAnswer(string call, int status, var data, string problem)
         signal botHostUploadProgress(string call, real sent, real total)
 
@@ -102,9 +126,9 @@ ApplicationWindow {
                     fingerprint: kFingerprint, destination: "a.b32.i2p", invite: "https://bazari.sh/#invite?x"},
                 "/ui/accounts/a1/avatar": "",
                 "/ui/accounts/a1/storage": {fileBytes: 4096},
-                "/ui/status": {listen: "127.0.0.1:1", sessions: 1, destinations: 2, streams: 3, router: router,
-                    link: "https://bazari.sh/#gateway?x"},
-                "/ui/front": front,
+                "/ui/status": {listen: "127.0.0.1:1", sessions: 1, destinations: 2, streams: 3, router: router},
+                "/ui/addresses": listed,
+                "/api/service-addresses": listed,
                 "/ui/settings": {i2pPrivacy: "max", poolMax: 8, streamPool: 1, callPool: 2, watchPool: 3, torrentPool: 4,
                     transport: "embedded", samHost: "127.0.0.1", samPort: 7656, privacy: "max", transit: false,
                     listen: "127.0.0.1:2"}
@@ -115,7 +139,7 @@ ApplicationWindow {
                     serverService: target.indexOf("facade") >= 0 ? {host: "127.0.0.1", port: 4} : "http://127.0.0.1:8421",
                     address: "f.b32.i2p", i2pTunnelQuantity: 4, i2pTunnelQuantityMax: 16, fingerprint: kFingerprint,
                     version: "1", poolMax: 8, streamPool: 1, callPool: 1, watchPool: 1, torrentPool: 1,
-                    callPrivacy: "minimal", link: "https://bazari.sh/#gateway?x", publicAddress: "https://gw.example"}
+                    callPrivacy: "minimal"}
             }
             if (path === "/api/service-logs") {
                 if (target.indexOf("after=0") < 0) {
@@ -129,6 +153,9 @@ ApplicationWindow {
             seq += 1
             const call = String(seq)
             asked = asked.concat([method + " " + target])
+            if (method === "PUT" && target.indexOf("addresses") >= 0) {
+                changeAddresses(body)
+            }
             const data = reply(target)
             const failure = problem
             const answer = function() { session.serverAnswer(call, failure.length > 0 ? 0 : 200, data, failure) }

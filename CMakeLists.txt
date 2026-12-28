@@ -402,7 +402,9 @@ if(Qt6_FOUND)
             app/qml/GatewayWindow.qml
             app/qml/AddServerWindow.qml
             app/qml/EndpointField.qml
+            app/qml/FrontFields.qml
             app/qml/FrontForm.qml
+            app/qml/ServerAddresses.qml
             app/qml/MyServersWindow.qml
             app/qml/OwnServers.qml
             app/qml/ServerAccountsPane.qml

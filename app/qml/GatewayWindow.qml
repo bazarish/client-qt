@@ -10,36 +10,13 @@ WindowPopup {
     property string host: ""
     property string name: ""
     property var status: null
-    property var front: null
     property var settings: null
-    property bool editingFront: false
     property bool fresh: false
-    readonly property var kTargets: ["/ui/status", "/ui/front", "/ui/settings"]
+    readonly property var kTargets: ["/ui/status", "/ui/settings"]
     property string errorText: ""
     property string savedText: ""
-    property bool useAsked: false
-    readonly property bool reached: root.status !== null && root.front !== null && root.settings !== null
-    readonly property bool linked: root.status === null || root.status.link.length > 0
-    readonly property bool frontPending: root.front !== null && root.front.pending !== null
-    readonly property bool frontSet: root.front !== null && root.front.applied !== null
-    readonly property bool wizard: root.reached && (root.editingFront || (!root.frontSet && !root.frontPending))
+    readonly property bool reached: root.status !== null && root.settings !== null
     readonly property int kRefreshMs: 30000
-    readonly property int kFrontPollMs: 3000
-    readonly property int kDefaultPort: 443
-    readonly property int kPlainPort: 80
-    readonly property var tlsKinds: [
-        {value: "selfsigned", label: qsTr("Self-signed"),
-            hint: qsTr("Works with an IP address")},
-        {value: "letsencrypt", label: qsTr("Let's Encrypt"),
-            hint: qsTr("Needs a domain pointing to the server and port 80 open")},
-        {value: "none", label: qsTr("No TLS"),
-            hint: qsTr("For private networks and overlays such as Yggdrasil")}
-    ]
-    readonly property var covers: [
-        {value: "stub", label: qsTr("Placeholder page")},
-        {value: "proxy", label: qsTr("Another site")},
-        {value: "notfound", label: qsTr("Not found")}
-    ]
     readonly property var privacies: ["minimal", "middle", "max"]
     readonly property var pools: [
         {key: "streamPool", label: qsTr("Streams")},
@@ -51,21 +28,6 @@ WindowPopup {
     function failed(problem) {
         root.errorText = problem
     }
-    function frontUrl(spec) {
-        const plain = spec.tls === "none"
-        const host = spec.name.indexOf(":") >= 0 ? "[" + spec.name + "]" : spec.name
-        const standard = plain ? root.kPlainPort : root.kDefaultPort
-        return (plain ? "http://" : "https://") + host + (spec.port === standard ? "" : ":" + spec.port)
-    }
-
-    function indexOf(list, value) {
-        for (let i = 0; i < list.length; ++i) {
-            if (list[i].value === value) {
-                return i
-            }
-        }
-        return 0
-    }
     function refresh() {
         if (!root.opened) {
             return
@@ -74,37 +36,10 @@ WindowPopup {
     }
     function show(got, fresh) {
         root.status = got[0]
-        root.front = got[1]
         if (!root.fresh) {
-            root.settings = got[2]
+            root.settings = got[1]
         }
         root.fresh = root.fresh || fresh
-    }
-    function fillWizard() {
-        const shown = root.front.pending || root.front.applied
-            || {name: "", port: root.kDefaultPort, tls: "selfsigned", cover: "stub", proxyTo: ""}
-        frontName.text = shown.name
-        frontPort.text = String(shown.port)
-        frontTls.currentIndex = root.indexOf(root.tlsKinds, shown.tls)
-        frontCover.currentIndex = root.indexOf(root.covers, shown.cover)
-        frontProxy.text = shown.proxyTo || ""
-    }
-    function applyFront() {
-        const asked = {
-            name: frontName.text.trim(),
-            port: parseInt(frontPort.text || "0"),
-            tls: root.tlsKinds[frontTls.currentIndex].value,
-            cover: root.covers[frontCover.currentIndex].value
-        }
-        if (asked.cover === "proxy") {
-            asked.proxyTo = frontProxy.text.trim()
-        }
-        root.errorText = ""
-        client.call("PUT", "/ui/front", asked, function(data) {
-            root.front = data
-            root.editingFront = false
-            root.refresh()
-        }, root.failed)
     }
     function saveSettings() {
         const body = {i2pPrivacy: root.privacies[privacyChoice.currentIndex]}
@@ -132,9 +67,7 @@ WindowPopup {
             return
         }
         root.status = null
-        root.front = null
         root.settings = null
-        root.editingFront = false
         root.fresh = false
         root.errorText = ""
         root.savedText = ""
@@ -142,33 +75,12 @@ WindowPopup {
         client.open(root.kTargets, root.show)
     }
     onOpened: if (root.returning) { root.refresh() }
-    onWizardChanged: {
-        if (root.wizard) {
-            root.fillWizard()
-        }
-    }
 
     Timer {
-        interval: root.frontPending ? root.kFrontPollMs : root.kRefreshMs
+        interval: root.kRefreshMs
         repeat: true
         running: root.opened
         onTriggered: if (!client.busy) { root.refresh() }
-    }
-
-    Connections {
-        target: I2p
-        function onGatewaySaved() {
-            if (root.useAsked) {
-                root.useAsked = false
-                I2p.useGateway(true)
-            }
-        }
-        function onGatewayRefused(reason) {
-            if (root.useAsked) {
-                root.useAsked = false
-                root.errorText = reason
-            }
-        }
     }
 
     ServerClient {
@@ -192,7 +104,6 @@ WindowPopup {
         id: shareSheet
         title: qsTr("Share gateway")
         note: qsTr("The link connects another device to this gateway")
-        link: root.status ? root.status.link : ""
     }
 
     ContextMenu {
@@ -250,107 +161,31 @@ WindowPopup {
             coveredBelow: notice.covered
 
             ColumnLayout {
-                visible: root.wizard
-                Layout.fillWidth: true
-                spacing: 10
-
-                BotSectionTitle { text: qsTr("Address for devices") }
-                BotHint {
-                    text: qsTr("Devices connect to the gateway at this address")
-                }
-                FormField {
-                    id: frontName
-                    Layout.fillWidth: true
-                    label: qsTr("Domain or IP address")
-                }
-                FormField {
-                    id: frontPort
-                    Layout.preferredWidth: 120
-                    label: qsTr("Port")
-                    inputField.inputMethodHints: Qt.ImhDigitsOnly
-                    inputField.validator: IntValidator { bottom: 1; top: 65535 }
-                }
-                Label { text: qsTr("Certificate"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
-                Dropdown {
-                    id: frontTls
-                    Layout.fillWidth: true
-                    model: root.tlsKinds.map(function(entry) { return entry.label })
-                    onActivated: function(index) {
-                        const plain = root.tlsKinds[index].value === "none"
-                        const from = plain ? root.kDefaultPort : root.kPlainPort
-                        if (parseInt(frontPort.text || "0") === from) {
-                            frontPort.text = String(plain ? root.kPlainPort : root.kDefaultPort)
-                        }
-                    }
-                }
-                BotHint { text: root.tlsKinds[frontTls.currentIndex].hint }
-                Label { text: qsTr("For other visitors"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
-                Dropdown {
-                    id: frontCover
-                    Layout.fillWidth: true
-                    model: root.covers.map(function(entry) { return entry.label })
-                }
-                FormField {
-                    id: frontProxy
-                    visible: frontCover.currentIndex === 1
-                    Layout.fillWidth: true
-                    label: qsTr("Site to show")
-                    placeholder: "https://example.com/"
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Item { Layout.fillWidth: true }
-                    MenuButton {
-                        visible: root.editingFront
-                        text: qsTr("Cancel")
-                        onClicked: root.editingFront = false
-                    }
-                    MenuButton {
-                        primary: true
-                        text: qsTr("Apply")
-                        working: client.doing("PUT /ui/front")
-                        enabled: root.fresh && frontName.displayText.trim().length > 0
-                            && parseInt(frontPort.displayText || "0") > 0
-                        onClicked: root.applyFront()
-                    }
-                }
-            }
-
-            ColumnLayout {
-                visible: !root.wizard
                 Layout.fillWidth: true
                 spacing: 8
 
-                RowLayout {
-                    visible: root.frontPending
-                    Layout.fillWidth: true
-                    spacing: 8
-                    BeamSpinner {
-                        Layout.preferredWidth: Theme.iconInline
-                        Layout.preferredHeight: Theme.iconInline
-                        beam: 2
-                        color: Theme.textDim
-                        running: root.frontPending
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: qsTr("Applying...")
-                        color: Theme.textDim
-                        wrapMode: Text.Wrap
-                    }
-                }
-                CopyableError {
-                    visible: root.front !== null && root.front.error.length > 0 && !root.frontPending
+                BotSectionTitle { text: qsTr("Addresses") }
+                ServerAddresses {
+                    id: addresses
+                    objectName: "addresses"
                     Layout.fillWidth: true
                     session: root.session
-                    reason: root.front ? root.front.error : ""
+                    client: client
+                    target: "/ui/addresses"
+                    active: root.opened
+                    onErrorTextChanged: root.errorText = addresses.errorText
+                    onShareRequested: function(link) {
+                        shareSheet.link = link
+                        root.close()
+                        shareSheet.openFrom(root)
+                    }
                 }
 
                 BotSectionTitle { text: qsTr("Gateway") }
                 BotFact {
                     ready: root.reached
-                    label: qsTr("Address for devices")
-                    value: root.frontSet && root.status ? root.frontUrl(root.front.applied) + " (" + root.status.listen + ")" : ""
+                    label: qsTr("Listens on")
+                    value: root.status ? root.status.listen : ""
                 }
                 BotFact {
                     ready: root.reached
@@ -368,41 +203,6 @@ WindowPopup {
                     label: qsTr("Tunnels in / out")
                     value: root.status ? root.status.router.tunnels.inbound + " / " + root.status.router.tunnels.outbound : ""
                 }
-                RowLayout {
-                    visible: root.linked
-                    Layout.fillWidth: true
-                    spacing: 8
-                    Item { Layout.fillWidth: true }
-                    MenuButton {
-                        text: qsTr("Change address")
-                        enabled: root.reached
-                        onClicked: root.editingFront = true
-                    }
-                    MenuButton {
-                        iconName: "link"
-                        text: qsTr("Share")
-                        enabled: root.reached
-                        onClicked: {
-                            root.close()
-                            shareSheet.openFrom(root)
-                        }
-                    }
-                }
-                MenuButton {
-                    readonly property bool inUse: I2p.transport === "gateway" && root.frontSet
-                        && I2p.gatewayOrigin === root.frontUrl(root.front.applied)
-                    visible: root.linked
-                    Layout.fillWidth: true
-                    primary: !inUse
-                    enabled: root.reached && !I2p.gatewayChecking && !inUse
-                    text: I2p.gatewayChecking ? qsTr("Checking...")
-                        : inUse ? qsTr("This device uses it") : qsTr("Use on this device")
-                    onClicked: {
-                        root.useAsked = true
-                        I2p.checkAndSaveGateway(root.status.link)
-                    }
-                }
-
                 BotSectionTitle { text: qsTr("Tunnels") }
                 Label { text: qsTr("Privacy"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
                 Dropdown {

@@ -96,7 +96,7 @@ try {
     QString qmldir = QStringLiteral("module Bazarish\n");
     const QStringList stubs = QDir(stubDir).entryList({QStringLiteral("*.qml")});
     QStringList reals{QStringLiteral("Theme.qml"), QStringLiteral("AddServerWindow.qml"),
-        QStringLiteral("EndpointField.qml"), QStringLiteral("FrontForm.qml"), QStringLiteral("GatewayWindow.qml"),
+        QStringLiteral("EndpointField.qml"), QStringLiteral("FrontFields.qml"), QStringLiteral("FrontForm.qml"), QStringLiteral("GatewayWindow.qml"),
         QStringLiteral("AliasCodeBox.qml"), QStringLiteral("AliasStorageOffer.qml")};
     for (const QString& name :
         QDir(qmlDir).entryList({QStringLiteral("Server*.qml"), QStringLiteral("Bot*.qml")})) {
@@ -218,10 +218,8 @@ try {
             if (!shots.isEmpty()) {
                 CHECK(window->grabWindow().save(shots + QStringLiteral("/server-gw-address.png")));
             }
-            CHECK(QMetaObject::invokeMethod(page, "saveAddress"));
-            QTest::qWait(kSettleMs);
             CHECK(session->property("asked").toStringList().contains(
-                QStringLiteral("PUT /api/service-settings?service=gw")));
+                QStringLiteral("PUT /api/service-addresses?service=gw")));
             CHECK(QMetaObject::invokeMethod(address, "close"));
             QTest::qWait(kSettleMs);
         }
@@ -446,9 +444,52 @@ try {
     QTest::qWait(kLineShownMs);
     shoot(QStringLiteral("gateway-loading"));
     release(kLoads);
+    release(1);
     QTest::qWait(kLineShownMs);
     CHECK(showsText(contentOf(gateway), QStringLiteral("https://gw.example")));
+    CHECK(showsText(contentOf(gateway), QStringLiteral("Available")));
+    CHECK(showsText(contentOf(gateway), QStringLiteral("Does not answer")));
+    CHECK(showsText(contentOf(gateway), QStringLiteral("Another server answers")));
     shoot(QStringLiteral("gateway-loaded"));
+
+    session->setProperty("holding", false);
+    QObject* const adding = window->findChild<QObject*>(QStringLiteral("gateway"))
+                                ->findChild<QObject*>(QStringLiteral("addressAdding"));
+    CHECK(adding != nullptr);
+    CHECK(QMetaObject::invokeMethod(adding, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(adding), QStringLiteral("Domain or IP address")));
+    shoot(QStringLiteral("gateway-address-new"));
+    QQuickItem* const fields = contentOf(adding)->findChild<QQuickItem*>(QStringLiteral("addressFields"));
+    CHECK(fields != nullptr && !fields->property("complete").toBool());
+    CHECK(QMetaObject::invokeMethod(fields, "fill",
+        Q_ARG(QVariant, (QVariantMap{{"name", "https://hand.example"}, {"port", 443}, {"tls", "own"}}))));
+    QTest::qWait(kSettleMs);
+    CHECK(fields->property("complete").toBool() && !showsText(fields, QStringLiteral("For other visitors")));
+    shoot(QStringLiteral("gateway-address-own"));
+    CHECK(QMetaObject::invokeMethod(adding, "close"));
+    QTest::qWait(kSettleMs);
+
+    QObject* const options = gateway->findChild<QObject*>(QStringLiteral("addressOptions"));
+    CHECK(options != nullptr);
+    CHECK(QMetaObject::invokeMethod(options, "show", Q_ARG(QVariant, QStringLiteral("https://192.168.1.5"))));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(options), QStringLiteral("Own web server")));
+    CHECK(showsText(contentOf(options), QStringLiteral("Use on this device")));
+    shoot(QStringLiteral("gateway-address-options"));
+    CHECK(QMetaObject::invokeMethod(options, "close"));
+    QTest::qWait(kSettleMs);
+    window->setWidth(kPhoneWidth);
+    QTest::qWait(kSettleMs);
+    shoot(QStringLiteral("gateway-phone"));
+    CHECK(window->setProperty("rightToLeft", true));
+    QTest::qWait(kSettleMs);
+    shoot(QStringLiteral("gateway-phone-rtl"));
+    CHECK(window->setProperty("rightToLeft", false));
+    window->setWidth(roomyWidth);
+    session->setProperty("holding", true);
+    QTest::qWait(kSettleMs);
+
     CHECK(QMetaObject::invokeMethod(gateway, "saveSettings"));
     QTest::qWait(kLineShownMs);
     shoot(QStringLiteral("gateway-saving"));

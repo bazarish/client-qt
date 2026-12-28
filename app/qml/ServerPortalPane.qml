@@ -118,7 +118,6 @@ ScrollColumn {
                 Layout.fillWidth: true
                 session: root.session
                 client: root.client
-                portal: true
                 query: "kind=server-service"
                 active: true
                 onFrontChanged: {
