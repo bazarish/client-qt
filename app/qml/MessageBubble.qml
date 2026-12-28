@@ -1126,6 +1126,7 @@ Item {
                 enabled: !App.mobile
                 readOnly: true
                 selectByMouse: !delegate.crossingOut
+                persistentSelection: delegate.menuOpen
                 wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
                 textFormat: TextEdit.RichText
                 selectionColor: Theme.accent
@@ -1502,8 +1503,20 @@ Item {
                     id: menu
                     parent: bubble
                     onOpened: menuHost.place()
+                    onClosed: {
+                        if (!bodyText.activeFocus) {
+                            bodyText.deselect()
+                        }
+                    }
                     onWidthChanged: if (visible) { menuHost.place() }
                     onHeightChanged: if (visible) { menuHost.place() }
+                    ContextMenuItem {
+                        text: qsTr("Copy")
+                        iconName: "copy"
+                        visible: !App.mobile && bodyText.selectedText.length > 0
+                        height: visible ? implicitHeight : 0
+                        onTriggered: bodyText.copy()
+                    }
                     ContextMenuItem {
                         readonly property string onDisk: delegate.filePlayed && !delegate.fileStored
                             && model.localPath.length > 0 && delegate.session.fileExists(model.localPath)

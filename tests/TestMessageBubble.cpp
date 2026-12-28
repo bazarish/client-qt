@@ -3,6 +3,7 @@
 #include "TestUtil.hpp"
 
 #include <QPointer>
+#include <QClipboard>
 #include <QDir>
 #include <QMap>
 #include <QFile>
@@ -35,6 +36,7 @@ constexpr double kConvertedShare = 0.4;
 constexpr int kPageRows = 25;
 constexpr int kShortRows = 2;
 constexpr int kSettleMs = 400;
+constexpr double kInsideText = 12;
 constexpr qint64 kSentAt = 1'700'000'000'000;
 constexpr qint64 kDayMs = 86'400'000;
 constexpr qint64 kRowsPerDay = 4;
@@ -679,6 +681,58 @@ try {
         std::printf("  wheel back over %d rows in %d notches: %d jerks, the worst %.1f px\n",
             rows.rowCount(), notches, jerks, worst);
         expect(jerks == 0, "a wheel back through the history never jumps against the wheel");
+    }
+
+    {
+        ConversationModel said;
+        said.setMessages(rowsFrom(kFirstChat, kShortRows), {ViewLanding::eEnd, 0});
+        CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(&said)));
+        QTest::qWait(kSettleMs);
+        std::function<void(QQuickItem*, const std::function<void(QQuickItem*)>&)> walk
+            = [&walk](QQuickItem* item, const std::function<void(QQuickItem*)>& see) {
+                  see(item);
+                  for (QQuickItem* const child : item->childItems()) {
+                      walk(child, see);
+                  }
+              };
+        QQuickItem* text = nullptr;
+        walk(view.contentItem(), [&text](QQuickItem* item) {
+            if (item->inherits("QQuickTextEdit") && item->isVisible() && item->property("length").toInt() > 0) {
+                text = item;
+            }
+        });
+        CHECK(text != nullptr);
+        const QPoint at = text->mapToScene(QPointF(kInsideText, text->height() / 2)).toPoint();
+        QTest::mouseDClick(&view, Qt::LeftButton, {}, at);
+        QTest::qWait(kSettleMs);
+        const QString chosen = text->property("selectedText").toString();
+        expect(!chosen.isEmpty(), "a double click selects a word of the bubble");
+        QTest::mouseClick(&view, Qt::RightButton, {}, at);
+        QTest::qWait(kSettleMs);
+        expect(text->property("selectedText").toString() == chosen, "the menu leaves the selection as it was");
+        QQuickItem* copy = nullptr;
+        walk(view.contentItem(), [&copy](QQuickItem* item) {
+            if (item->isVisible() && item->property("text").toString() == QStringLiteral("Copy")
+                && item->property("iconName").isValid()) {
+                copy = item;
+            }
+        });
+        if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
+            CHECK(view.grabWindow().save(shots + QStringLiteral("/bubble-menu.png")));
+        }
+        expect(copy != nullptr, "the menu offers to copy the selection");
+        if (copy != nullptr) {
+            QGuiApplication::clipboard()->clear();
+            CHECK(QMetaObject::invokeMethod(copy, "triggered"));
+            expect(QGuiApplication::clipboard()->text() == chosen, "it copies the selected text alone");
+        }
+        QTest::keyClick(&view, Qt::Key_Escape);
+        QTest::qWait(kSettleMs);
+        QTest::mouseClick(&view, Qt::LeftButton, {}, at);
+        QTest::qWait(kSettleMs);
+        expect(text->property("selectedText").toString().isEmpty(), "a click takes the selection away");
+        CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(nullptr)));
+        QTest::qWait(kSettleMs);
     }
 
     ConversationModel otherRows;
