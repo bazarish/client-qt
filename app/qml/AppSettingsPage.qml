@@ -242,6 +242,7 @@ WindowPopup {
 
                     TabBar {
                         id: transportTabs
+                        objectName: "transportTabs"
                         Layout.fillWidth: true
                         currentIndex: I2p.transport === "gateway" ? 0
                             : I2p.transport === "sam" ? 2 : 1
@@ -522,7 +523,7 @@ WindowPopup {
                     MenuButton {
                         id: ownServersButton
                         objectName: "ownServers"
-                        visible: root.leadsToOwnServers && transportTabs.currentIndex === 0
+                        visible: root.leadsToOwnServers
                         Layout.fillWidth: true
                         Layout.topMargin: 8
                         iconName: "server"

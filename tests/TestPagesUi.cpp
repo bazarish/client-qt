@@ -299,7 +299,14 @@ try {
     QTest::qWait(kSettleMs);
     auto* const ownServers = qobject_cast<QQuickItem*>(named("ownServers"));
     CHECK(!ownServers->isVisible());
-    CHECK(settings->setProperty("leadsToOwnServers", true) && ownServers->isVisible());
+    CHECK(settings->setProperty("leadsToOwnServers", true));
+    QObject* const transports = named("transportTabs");
+    for (int tab = 0; tab < transports->property("count").toInt(); ++tab) {
+        CHECK(transports->setProperty("currentIndex", tab));
+        QTest::qWait(kSettleMs);
+        CHECK(ownServers->isVisible());
+        shoot(window, QStringLiteral("own-servers-%1").arg(tab));
+    }
     CHECK(QMetaObject::invokeMethod(ownServers, "clicked"));
     CHECK(window->property("listAsked").toBool());
 
