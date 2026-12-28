@@ -28,6 +28,7 @@ ApplicationWindow {
         property string accountId: "me"
         property bool holding: false
         property string problem: ""
+        property int problemStatus: 0
         property var held: []
         property var botLines: []
         function talk(count) {
@@ -70,6 +71,7 @@ ApplicationWindow {
             listed = next
         }
         signal serverAnswer(string call, int status, var data, string problem)
+        signal serverStage(string call, string stage, bool routerStarting)
         signal botHostUploadProgress(string call, real sent, real total)
 
         readonly property var service: ({url: "https://127.0.0.1:8428", up: true, version: "1", uptime: "1h",
@@ -158,7 +160,7 @@ ApplicationWindow {
             }
             const data = reply(target)
             const failure = problem
-            const answer = function() { session.serverAnswer(call, failure.length > 0 ? 0 : 200, data, failure) }
+            const answer = function() { session.serverAnswer(call, failure.length > 0 ? problemStatus : 200, data, failure) }
             if (holding) {
                 held = held.concat([answer])
             } else if (data !== undefined || failure.length > 0) {

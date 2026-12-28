@@ -19,6 +19,7 @@
 namespace {
 
 constexpr int kSettleMs = 300;
+constexpr int kForbidden = 403;
 constexpr int kLineShownMs = 600;
 constexpr int kAllAnswers = 9;
 constexpr int kLoads = 3;
@@ -153,8 +154,34 @@ try {
     if (!shots.isEmpty()) {
         CHECK(window->grabWindow().save(shots + QStringLiteral("/server-add.png")));
     }
+    CHECK(session->setProperty("holding", true));
     CHECK(QMetaObject::invokeMethod(add, "join"));
+    CHECK(session->setProperty("problem", QStringLiteral("the invite is used or has expired")));
+    CHECK(session->setProperty("problemStatus", kForbidden) && session->setProperty("holding", false));
+    CHECK(QMetaObject::invokeMethod(session, "release", Q_ARG(QVariant, 1)));
     QTest::qWait(kSettleMs);
+    CHECK(add->property("errorText").toString() == QStringLiteral("The server did not take the invite. A new link is needed."));
+    CHECK(session->setProperty("problem", QString()) && session->setProperty("problemStatus", 0));
+
+    CHECK(session->setProperty("holding", true));
+    CHECK(QMetaObject::invokeMethod(add, "join"));
+    const QString call = session->property("seq").toString();
+    const QString starting = QStringLiteral("Starting the built-in I2P router");
+    const QString firstStart = QStringLiteral("The first start takes a few minutes. Do not close the app.");
+    CHECK(QMetaObject::invokeMethod(session, "serverStage", Q_ARG(QString, call), Q_ARG(QString, starting), Q_ARG(bool, true)));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(add), starting) && showsText(contentOf(add), firstStart));
+    if (!shots.isEmpty()) {
+        CHECK(window->grabWindow().save(shots + QStringLiteral("/server-router-starting.png")));
+    }
+    const QString reaching = QStringLiteral("Looking up the server's I2P address");
+    CHECK(QMetaObject::invokeMethod(session, "serverStage", Q_ARG(QString, call), Q_ARG(QString, reaching), Q_ARG(bool, false)));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(add), reaching) && !showsText(contentOf(add), firstStart));
+    CHECK(session->setProperty("holding", false));
+    CHECK(QMetaObject::invokeMethod(session, "release", Q_ARG(QVariant, 1)));
+    QTest::qWait(kSettleMs);
+    CHECK(!showsText(contentOf(add), reaching));
     const QStringList joined = session->property("asked").toStringList();
     CHECK(joined.contains(QStringLiteral("GET /hello")) && joined.contains(QStringLiteral("POST /api/admin/join")));
     CHECK(add->property("joinedKind").toString() == QStringLiteral("server"));

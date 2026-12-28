@@ -661,6 +661,7 @@ public:
 
 signals:
     void serversChanged();
+    void serverStage(const QString& call, const QString& stage, bool routerStarting);
     void serverAnswer(const QString& call, int status, const QVariant& data, const QString& problem);
     void catalogStep(const QString& call, const QString& connectingTo, const QString& waitingFor);
     void catalogPart(const QString& call, const QVariantList& hits);

@@ -136,6 +136,8 @@ constexpr int kReactionsToFlash = 64;
 QString loginStageText(const client::FetchStage stage)
 {
     switch (stage) {
+    case client::FetchStage::eStartingRouter:
+        return CoreAccount::tr("Starting the I2P router");
     case client::FetchStage::eTakingDest:
         return CoreAccount::tr("Taking an address to send from...");
     case client::FetchStage::eBuildingDest:

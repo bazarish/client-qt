@@ -12,6 +12,8 @@ Item {
     property var unanswered: ({})
     property double answeredAt: 0
     property string cause: ""
+    property string stage: ""
+    property bool routerStarting: false
     readonly property bool busy: root.any(function(entry) { return !entry.quiet })
     readonly property bool acting: root.any(function(entry) { return !entry.quiet && entry.method !== "GET" })
     readonly property string silence: {
@@ -19,6 +21,10 @@ Item {
         return targets.length > 0 ? root.unanswered[targets[0]].problem : ""
     }
     readonly property int kUnauthorized: 401
+    onBusyChanged: if (!root.busy) {
+        root.stage = ""
+        root.routerStarting = false
+    }
     signal uploadProgress(string call, real sent, real total)
 
     function any(test) {
@@ -145,6 +151,12 @@ Item {
             } finally {
                 root.cause = ""
                 root.pending = root.pending
+            }
+        }
+        function onServerStage(call, stage, routerStarting) {
+            if (root.pending[call] !== undefined && !root.pending[call].quiet) {
+                root.stage = stage
+                root.routerStarting = routerStarting
             }
         }
         function onBotHostUploadProgress(call, sent, total) {

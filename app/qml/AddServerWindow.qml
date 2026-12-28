@@ -14,6 +14,7 @@ WindowPopup {
     readonly property var parsed: root.session ? root.session.readServerLink(linkField.displayText) : ({})
     readonly property bool linkReady: root.parsed.host !== undefined
     readonly property int kUnauthorized: 401
+    readonly property int kForbidden: 403
     readonly property var commandParts: ["curl -fsSL", "https://bazarish.org/" + root.scenarios[scenarioTabs.currentIndex].script,
         "| sudo sh"]
     readonly property var scenarios: [
@@ -55,6 +56,9 @@ WindowPopup {
     function failed(problem, status) {
         root.errorText = status === root.kUnauthorized ? qsTr("This account does not manage this server") : problem
     }
+    function inviteFailed(problem, status) {
+        root.errorText = status === root.kForbidden ? qsTr("The server did not take the invite. A new link is needed.") : problem
+    }
     function joined() {
         root.joinedHost = client.host
         nameField.text = root.joinedKind === "bot" ? qsTr("My bots")
@@ -77,7 +81,7 @@ WindowPopup {
             }
             root.joinedKind = hello.kind
             if (invite.length > 0) {
-                client.call("POST", way.path, {invite: invite}, root.joined, root.failed)
+                client.call("POST", way.path, {invite: invite}, root.joined, root.inviteFailed)
             } else if (way.check.length > 0) {
                 client.call("GET", way.check, undefined, root.joined, root.failed)
             } else {
@@ -174,6 +178,21 @@ WindowPopup {
                         working: client.busy
                         enabled: root.linkReady
                         onClicked: root.join()
+                    }
+                }
+                ColumnLayout {
+                    visible: client.busy && client.stage.length > 0
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Label {
+                        Layout.fillWidth: true
+                        text: client.stage
+                        color: Theme.text
+                        wrapMode: Text.Wrap
+                    }
+                    BotHint {
+                        visible: client.routerStarting
+                        text: qsTr("The first start takes a few minutes. Do not close the app.")
                     }
                 }
 

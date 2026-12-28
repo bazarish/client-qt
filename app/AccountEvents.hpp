@@ -172,6 +172,7 @@ signals:
     void catalogStep(const QString& call, const QString& connectingTo, const QString& waitingFor);
     void catalogPart(const QString& call, const QVariantList& hits);
     void catalogFound(const QString& call, const QVariantList& hits, const QString& problem);
+    void serverStage(const QString& call, const QString& stage, bool routerStarting);
     void serverAnswered(const QString& call, int status, const QString& contentType, const QByteArray& body,
         const QString& problem);
     void loginFetchState(

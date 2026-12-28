@@ -3275,6 +3275,30 @@
       "zh": "请重新启动 Bazarish",
       "ar": "شغّل Bazarish من جديد"
     },
+    "Starting the built-in I2P router": {
+      "ru": "Встроенный роутер I2P запускается",
+      "es": "Arrancando el router I2P integrado",
+      "zh": "正在启动内置 I2P 路由器",
+      "ar": "جارٍ تشغيل موجّه I2P المدمج"
+    },
+    "Waiting for the server's answer": {
+      "ru": "Ожидается ответ сервера",
+      "es": "Esperando la respuesta del servidor",
+      "zh": "正在等待服务器响应",
+      "ar": "في انتظار رد الخادم"
+    },
+    "The first start takes a few minutes. Do not close the app.": {
+      "ru": "Первый запуск занимает несколько минут. Не закрывайте приложение.",
+      "es": "El primer arranque tarda unos minutos. No cierres la aplicación.",
+      "zh": "首次启动需要几分钟。请勿关闭应用。",
+      "ar": "يستغرق التشغيل الأول بضع دقائق. لا تغلق التطبيق."
+    },
+    "The server did not take the invite. A new link is needed.": {
+      "ru": "Сервер не принял приглашение. Нужна новая ссылка.",
+      "es": "El servidor no aceptó la invitación. Hace falta un enlace nuevo.",
+      "zh": "服务器未接受邀请。需要新的链接。",
+      "ar": "لم يقبل الخادم الدعوة. يلزم رابط جديد."
+    },
     "Starting the I2P router": {
       "ru": "Роутер I2P запускается",
       "es": "Arrancando el router I2P",

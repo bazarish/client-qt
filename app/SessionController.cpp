@@ -274,6 +274,7 @@ SessionController::SessionController(const QString& accountId, QObject* parent)
         servers_ = hosts;
         emit serversChanged();
     });
+    connect(&events_, &AccountEvents::serverStage, this, &SessionController::serverStage);
     connect(&events_, &AccountEvents::serverAnswered, this, &SessionController::answerServer);
     connect(&events_, &AccountEvents::catalogStep, this, &SessionController::catalogStep);
     connect(&events_, &AccountEvents::catalogPart, this, &SessionController::catalogPart);

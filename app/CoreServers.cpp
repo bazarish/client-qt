@@ -5,6 +5,7 @@
 #include "LinkFailureText.hpp"
 
 #include "AccountDb.hpp"
+#include "FederationFetch.hpp"
 #include "LoginSigner.hpp"
 
 #pragma push_macro("emit")
@@ -20,6 +21,7 @@
 
 #include <exception>
 #include <optional>
+#include <stdexcept>
 
 namespace bazarish::app {
 
@@ -30,6 +32,23 @@ constexpr char kServersKey[] = "servers";
 QJsonArray storedServers(client::AccountDb& db)
 {
     return QJsonDocument::fromJson(QByteArray::fromStdString(db.text(kServersKey))).array();
+}
+
+QString serverStageText(const client::FetchStage stage)
+{
+    switch (stage) {
+    case client::FetchStage::eStartingRouter:
+        return CoreAccount::tr("Starting the built-in I2P router");
+    case client::FetchStage::eTakingDest:
+    case client::FetchStage::eBuildingDest:
+        return CoreAccount::tr("Building your I2P tunnels");
+    case client::FetchStage::eReaching:
+        return CoreAccount::tr("Looking up the server's I2P address");
+    case client::FetchStage::eSending:
+    case client::FetchStage::eWaiting:
+        return CoreAccount::tr("Waiting for the server's answer");
+    }
+    throw std::logic_error("no words for this stage of a server call");
 }
 
 }  // namespace
@@ -101,6 +120,19 @@ void CoreAccount::callServer(const QString& call, const QString& host, const QSt
     inBackground([account, signer, call, host = host.toStdString(), method = method.toStdString(),
                      target = target.toStdString(), contentType = contentType.toStdString(),
                      body = body.toStdString()]() {
+        client::tellFetchStages([account, call, starting = false](const client::FetchStage stage) mutable {
+            starting = stage == client::FetchStage::eStartingRouter
+                || (starting && stage == client::FetchStage::eBuildingDest);
+            const client::FetchStage shown = starting ? client::FetchStage::eStartingRouter : stage;
+            QMetaObject::invokeMethod(
+                QCoreApplication::instance(),
+                [account, call, shown, starting]() {
+                    if (account) {
+                        emit account->events_.serverStage(call, serverStageText(shown), starting);
+                    }
+                },
+                Qt::QueuedConnection);
+        });
         std::optional<client::SiteReply> reply;
         QString problem;
         try {
@@ -110,8 +142,9 @@ void CoreAccount::callServer(const QString& call, const QString& host, const QSt
             }
         } catch (const std::exception& error) {
             log::info("a bot host call failed: {}", error.what());
-            problem = failureText(error, FarSide::eSite);
+            problem = failureText(error, FarSide::eServer);
         }
+        client::tellFetchStages(nullptr);
         QMetaObject::invokeMethod(
             QCoreApplication::instance(),
             [account, call, reply, problem]() {
