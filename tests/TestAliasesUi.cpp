@@ -261,6 +261,12 @@ void checkBotAliases(QQmlApplicationEngine& engine)
     CHECK(showsText(shown, QStringLiteral("Give away")));
     CHECK(QMetaObject::invokeMethod(itemWith(shown, "text", QStringLiteral("Renew for a year")), "clicked"));
     QTest::qWait(kSettleMs);
+    CHECK(sent().isEmpty() || sent().last() != QStringLiteral("renew"));
+    QObject* const renewQuestion = popupOf(pane, "BotConfirm");
+    CHECK(renewQuestion->property("opened").toBool());
+    shoot(window, QStringLiteral("24a-bot-renew-question"));
+    CHECK(QMetaObject::invokeMethod(renewQuestion, "accept"));
+    QTest::qWait(kSettleMs);
     CHECK(sent().last() == QStringLiteral("renew"));
     CHECK(showsText(shown, QStringLiteral("Renewing name")));
     finish(false, QStringLiteral("refused"));
@@ -614,6 +620,18 @@ try {
         QTest::qWait(kSettleMs);
         CHECK(!showsText(contentOf(one), QStringLiteral("An alias is paid for at most 2 years ahead")));
         CHECK(QMetaObject::invokeMethod(renew, "clicked"));
+        QTest::qWait(kSettleMs);
+        CHECK(session->property("renewed").toString().isEmpty());
+        shoot(window, QStringLiteral("11b-renew-question"));
+        QObject* const question = popupOf(one, "BotConfirm");
+        CHECK(question->property("text").toString()
+            == QStringLiteral("%1 USD will be taken from the wallet").arg(one->property("renewPrice").toInt()));
+        CHECK(QMetaObject::invokeMethod(question, "reject"));
+        QTest::qWait(kSettleMs);
+        CHECK(session->property("renewed").toString().isEmpty());
+        CHECK(QMetaObject::invokeMethod(renew, "clicked"));
+        QTest::qWait(kSettleMs);
+        CHECK(QMetaObject::invokeMethod(question, "accept"));
         QTest::qWait(kSettleMs);
         CHECK(session->property("renewed").toString() == QStringLiteral("name0"));
         CHECK(!renew->isEnabled());

@@ -7427,6 +7427,18 @@
       "zh": "接收码",
       "ar": "رمز الاستلام"
     },
+    "Renew %1?": {
+      "ru": "Продлить %1?",
+      "es": "¿Renovar %1?",
+      "zh": "为 %1 续期？",
+      "ar": "تجديد ⁦%1⁩؟"
+    },
+    "%1 USD will be taken from the wallet": {
+      "ru": "Из кошелька спишется %1 USD",
+      "es": "Se retirarán %1 USD del monedero",
+      "zh": "将从钱包中扣除 %1 USD",
+      "ar": "سيُخصم ⁦%1⁩ دولار من المحفظة"
+    },
     "Renew for a year": {
       "ru": "Продлить на год",
       "es": "Renovar por un año",

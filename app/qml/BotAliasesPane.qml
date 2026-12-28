@@ -294,7 +294,10 @@ ScrollColumn {
                 text: qsTr("Renew for a year")
                 enabled: !root.busy && options.holding !== null && root.wallet.balanceUsd !== undefined
                     && root.wallet.balanceUsd >= options.holding.priceUsd
-                onClicked: root.act({action: "renew", subject: options.alias})
+                onClicked: confirm.ask(qsTr("Renew %1?").arg(App.aliasSigil + root.fullName(options.holding)),
+                    qsTr("%1 USD will be taken from the wallet").arg(options.holding.priceUsd),
+                    qsTr("Renew for a year"), false,
+                    function() { root.act({action: "renew", subject: options.alias}) })
             }
             BotHint {
                 visible: text.length > 0

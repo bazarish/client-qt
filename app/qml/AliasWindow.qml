@@ -22,6 +22,8 @@ WindowPopup {
     readonly property bool canAct: session !== null && session.connected && session.primaryDevice && !busy
     readonly property var wallet: session ? session.aliasWallet : ({})
     readonly property int renewPrice: session && root.alias.length > 0 ? session.aliasPriceUsd(root.alias) : 0
+    readonly property string fullName: root.holding ? "!" + root.holding.alias
+        + (root.holding.word.length > 0 ? "-" + root.holding.word : "") : ""
     property string renewRefusal: ""
     property string offerCode: ""
     hugsContent: true
@@ -47,6 +49,8 @@ WindowPopup {
         }
     }
 
+    BotConfirm { id: confirm }
+
     component Hint: Label {
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
@@ -58,8 +62,7 @@ WindowPopup {
         spacing: 0
 
         WindowHeader {
-            title: root.holding ? "!" + root.holding.alias
-                + (root.holding.word.length > 0 ? "-" + root.holding.word : "") : ""
+            title: root.fullName
             onCloseClicked: root.close()
         }
 
@@ -103,8 +106,12 @@ WindowPopup {
                 onClicked: {
                     root.renewRefusal = root.holding.renewRefusal
                     if (root.renewRefusal.length === 0) {
-                        renewNote.follow("alias-renew-" + root.alias)
-                        root.session.renewAlias(root.alias)
+                        confirm.ask(qsTr("Renew %1?").arg(root.fullName),
+                            qsTr("%1 USD will be taken from the wallet").arg(root.renewPrice),
+                            qsTr("Renew for a year"), false, function() {
+                                renewNote.follow("alias-renew-" + root.alias)
+                                root.session.renewAlias(root.alias)
+                            })
                     }
                 }
             }
