@@ -80,6 +80,7 @@ void SessionController::onPeerForgotten(const QString& peer)
     if (peer == activePeer_) {
         openConversation({});
     }
+    keepDraft(peer, {});
     rebuildChatList();
 }
 

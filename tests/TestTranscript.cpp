@@ -947,6 +947,27 @@ try {
         CHECK(store.botMenu("bot").isEmpty());
     }
 
+    // A draft outlives a closed store and a cleared chat; an empty text and a forgotten chat take it away.
+    {
+        {
+            TranscriptStore store;
+            CHECK(store.open(db, "pw"));
+            CHECK(store.draft("dora").isEmpty());
+            CHECK(store.setDraft("dora", "Привет"));
+            CHECK(store.setDraft("dora", "Привет, Дора\n"));
+            CHECK(store.setDraft("emil", "later"));
+        }
+        TranscriptStore store;
+        CHECK(store.open(db, "pw"));
+        CHECK(store.draft("dora") == QStringLiteral("Привет, Дора\n"));
+        CHECK(store.clearPeer("dora"));
+        CHECK(!store.draft("dora").isEmpty());
+        CHECK(store.setDraft("dora", QString()));
+        CHECK(store.draft("dora").isEmpty());
+        CHECK(store.forgetPeer("emil"));
+        CHECK(store.draft("emil").isEmpty());
+    }
+
     std::fprintf(stderr, "TestTranscript passed\n");
     return 0;
 } catch (...) {

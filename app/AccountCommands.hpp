@@ -79,6 +79,7 @@ signals:
     void pinChat(const QString& peer, bool pinned);
     void clearChat(const QString& peer, bool forEveryone);
     void setChatTimer(const QString& peer, qint64 seconds);
+    void keepDraft(const QString& peer, const QString& text);
     void forgetChat(const QString& peer);
     void clearSavedEverywhere();
     void clearSavedHere();

@@ -271,6 +271,28 @@ try {
     expect(session->property("replyCancels").toInt() == 1 && !session->property("replying").toBool(),
         "Esc drops the reply being written");
 
+    constexpr int kDraftSettleMs = 1500;
+    const auto draftOf = [&session](const char* peer) {
+        QVariant text;
+        CHECK(QMetaObject::invokeMethod(session, "draftFor", Q_RETURN_ARG(QVariant, text),
+            Q_ARG(QVariant, QString::fromLatin1(peer))));
+        return text.toString();
+    };
+    putText(input, QStringLiteral("not sent"));
+    QTest::qWait(kDraftSettleMs);
+    expect(draftOf("club") == QStringLiteral("not sent"), "text left in the field is kept as it is typed");
+    CHECK(session->setProperty("activePeer", QStringLiteral("quiet")));
+    QTest::qWait(kSettleMs);
+    expect(input->property("text").toString() == QStringLiteral("kept before"), "another chat shows its own draft");
+    CHECK(session->setProperty("activePeer", QStringLiteral("club")));
+    QTest::qWait(kDraftSettleMs);
+    expect(input->property("text").toString() == QStringLiteral("not sent")
+            && draftOf("quiet") == QStringLiteral("kept before"),
+        "a chat come back to shows what was not sent");
+    CHECK(QMetaObject::invokeMethod(composer, "send"));
+    QTest::qWait(kDraftSettleMs);
+    expect(draftOf("club").isEmpty(), "a sent text is no draft");
+
     QObject* const sheet = window->findChild<QObject*>(QStringLiteral("members"));
     CHECK(sheet != nullptr);
     CHECK(QMetaObject::invokeMethod(sheet, "open"));

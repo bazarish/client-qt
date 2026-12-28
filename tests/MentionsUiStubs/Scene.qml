@@ -41,8 +41,9 @@ ApplicationWindow {
         function letterFill(name) { return "gray" }
         function letterInk(name) { return "white" }
         function letterOf(name) { return name.charAt(0) }
-        function draftFor(peer) { return "" }
-        function keepDraft(peer, text) {}
+        property var drafts: ({ quiet: "kept before" })
+        function draftFor(peer) { return drafts[peer] || "" }
+        function keepDraft(peer, text) { drafts[peer] = text }
         function typed() {}
         function stoppedTyping() {}
         function sendText(text) { sent = text }

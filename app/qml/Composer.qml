@@ -47,6 +47,7 @@ Rectangle {
     readonly property int kInsertSpread: 8
     readonly property int kSpreadMs: 120
     readonly property int kThumbRowsShown: 3
+    readonly property int kDraftKeepMs: 1000
 
     function holdToRoom() {
         const bytes = App.utf8Bytes(input.text)
@@ -139,6 +140,14 @@ Rectangle {
         }
         root.session.keepDraft(root.session.activePeer, "")
         root.showText("")
+    }
+
+    Timer {
+        id: draftKeeper
+        interval: root.kDraftKeepMs
+        onTriggered: if (root.session && !root.editing) {
+            root.session.keepDraft(root.draftPeer, input.text)
+        }
     }
 
     Component.onCompleted: {
@@ -574,6 +583,9 @@ Rectangle {
                         onTextChanged: {
                             root.holdToRoom()
                             input.noteTyping()
+                            if (!root.restoring) {
+                                draftKeeper.start()
+                            }
                         }
                         onPreeditTextChanged: input.noteTyping()
                         onActiveFocusChanged: {

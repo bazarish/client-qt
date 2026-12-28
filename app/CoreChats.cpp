@@ -149,6 +149,13 @@ void CoreAccount::setChatTimer(const QString& peer, const qint64 seconds)
     }
 }
 
+void CoreAccount::keepDraft(const QString& peer, const QString& text)
+{
+    if (!store_.setDraft(peer, text)) {
+        reportUnsaved();
+    }
+}
+
 void CoreAccount::sweepExpired()
 {
     expiryTimer_.stop();

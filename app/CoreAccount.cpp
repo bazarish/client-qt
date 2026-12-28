@@ -668,6 +668,7 @@ CoreAccount::CoreAccount(const QString& accountId, QObject* const parent)
     connect(&commands_, &AccountCommands::pinChat, this, &CoreAccount::pinChat);
     connect(&commands_, &AccountCommands::clearChat, this, &CoreAccount::clearChat);
     connect(&commands_, &AccountCommands::setChatTimer, this, &CoreAccount::setChatTimer);
+    connect(&commands_, &AccountCommands::keepDraft, this, &CoreAccount::keepDraft);
     connect(&commands_, &AccountCommands::forgetChat, this, &CoreAccount::forgetChat);
     connect(&commands_, &AccountCommands::clearSavedEverywhere, this,
         &CoreAccount::clearSavedEverywhere);

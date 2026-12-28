@@ -237,6 +237,11 @@ qint64 TranscriptReader::chatTimer(const QString& peer) const
     return core_->chatTimer(utf8(peer));
 }
 
+QString TranscriptReader::draft(const QString& peer) const
+{
+    return qt(core_->draft(utf8(peer)));
+}
+
 QVariantList TranscriptReader::botMenu(const QString& peer) const
 {
     return QJsonDocument::fromJson(QByteArray::fromStdString(core_->botMenu(utf8(peer))))
@@ -612,6 +617,11 @@ bool TranscriptStore::setPinned(const QString& peer, const bool pinned)
 bool TranscriptStore::setChatTimer(const QString& peer, const qint64 seconds)
 {
     return store().setChatTimer(utf8(peer), seconds);
+}
+
+bool TranscriptStore::setDraft(const QString& peer, const QString& text)
+{
+    return store().setDraft(utf8(peer), utf8(text));
 }
 
 bool TranscriptStore::setMessagePinned(const QString& peer, const qint64 id, const bool pinned)

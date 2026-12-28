@@ -1398,19 +1398,17 @@ void SessionController::typed()
 
 QString SessionController::draftFor(const QString& peer) const
 {
-    return drafts_.value(peer);
+    const auto held = drafts_.constFind(peer);
+    return held != drafts_.cend() ? *held : store_.draft(peer);
 }
 
 void SessionController::keepDraft(const QString& peer, const QString& text)
 {
-    if (peer.isEmpty()) {
-        return;
-    }
-    if (text.isEmpty()) {
-        drafts_.remove(peer);
+    if (peer.isEmpty() || draftFor(peer) == text) {
         return;
     }
     drafts_.insert(peer, text);
+    emit commands_.keepDraft(peer, text);
 }
 
 void SessionController::stoppedTyping()

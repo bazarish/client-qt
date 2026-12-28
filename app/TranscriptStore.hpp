@@ -142,6 +142,7 @@ public:
     bool hasMessagesBefore(const QString& peer, qint64 id) const;
     // Seconds, 0 when the chat has none.
     qint64 chatTimer(const QString& peer) const;
+    QString draft(const QString& peer) const;
     // {title, command} maps, empty when the peer has none.
     QVariantList botMenu(const QString& peer) const;
     // As (peer, id), oldest first.
@@ -218,6 +219,7 @@ public:
     [[nodiscard]] bool applyReadThrough(const QString& peer, qint64 sentAtMs);
     [[nodiscard]] bool setPinned(const QString& peer, bool pinned);
     [[nodiscard]] bool setChatTimer(const QString& peer, qint64 seconds);
+    [[nodiscard]] bool setDraft(const QString& peer, const QString& text);
     [[nodiscard]] bool setMessagePinned(const QString& peer, qint64 id, bool pinned);
     [[nodiscard]] bool setBotMenu(const QString& peer, const QString& itemsJson);
     [[nodiscard]] bool setReaction(
