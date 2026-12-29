@@ -533,6 +533,19 @@ try {
     CHECK(showsText(contentOf(wallet), QStringLiteral("10 USD paid for the wallet storage")));
     shoot(window, QStringLiteral("5g-deposit-taken"));
 
+    QVariantMap expiredWallet = unpaidWallet;
+    expiredWallet[QStringLiteral("balanceUsd")] = 0;
+    expiredWallet[QStringLiteral("expiredUsd")] = 30;
+    const QString expiredText = QStringLiteral("30 USD expired: the wallet was offline for too long");
+    CHECK(!showsText(contentOf(wallet), expiredText));
+    CHECK(session->setProperty("aliasWallet", expiredWallet));
+    QTest::qWait(kSettleMs);
+    CHECK(showsText(contentOf(wallet), expiredText));
+    shoot(window, QStringLiteral("5j-expired-wallet"));
+    CHECK(QMetaObject::invokeMethod(contentOf(wallet)->findChild<QQuickItem*>(QStringLiteral("forgetExpired")), "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(!showsText(contentOf(wallet), expiredText));
+
     QVariantMap bareWallet = unpaidWallet;
     bareWallet[QStringLiteral("ready")] = false;
     bareWallet[QStringLiteral("balanceUsd")] = 10;

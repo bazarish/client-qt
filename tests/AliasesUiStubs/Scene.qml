@@ -81,6 +81,9 @@ ApplicationWindow {
             aliasWallet = Object.assign({}, aliasWallet, { balanceUsd: 0, ready: true })
             aliasCodeReady("storage-made", "")
         }
+        function forgetExpiredAliasTokens() {
+            aliasWallet = Object.assign({}, aliasWallet, { expiredUsd: 0 })
+        }
         function aliasDepositXmr(rate, leftover, fee, usd) { return "0.028851702" }
         function aliasProblem(name) { return "" }
         function aliasPriceUsd(name) { return 5 }

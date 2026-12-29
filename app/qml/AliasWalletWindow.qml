@@ -219,6 +219,7 @@ WindowPopup {
                     session: root.session
                     Layout.fillWidth: true
                 }
+                AliasExpiredNote { session: root.session }
                 AliasStorageOffer {
                     wallet: root.wallet
                     canAct: root.canAct

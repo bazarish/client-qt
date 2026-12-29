@@ -3178,6 +3178,7 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
     const std::uint64_t balance = work.aliasBalanceUsd();
     aliasBalanceUsd_ = balance;
     wallet[QStringLiteral("balanceUsd")] = static_cast<qint64>(balance);
+    wallet[QStringLiteral("expiredUsd")] = static_cast<qint64>(work.aliasExpiredUsd());
     wallet[QStringLiteral("ready")] = work.aliasWalletReady();
     wallet[QStringLiteral("storageFeeUsd")] = static_cast<qint64>(bazarish::registry::kCellFeeUsd);
     std::vector<bazarish::client::Session::AliasDeposit> listed = work.aliasDeposits();
@@ -3939,6 +3940,19 @@ void SessionWorker::makeAliasStorage()
         FarSide::eRegistry);
 }
 
+void SessionWorker::forgetExpiredAliasTokens()
+{
+    if (!session_) {
+        return;
+    }
+    try {
+        session_->aliasWork().aliasForgetExpired();
+        emitAliasWallet(false);
+    } catch (const std::exception& error) {
+        emit actionFailed(failureText(error, FarSide::eRegistry));
+    }
+}
+
 void SessionWorker::removeAliasDeposit(const QString& id)
 {
     if (!session_) {
@@ -4373,9 +4387,12 @@ void SessionWorker::drainAliasErrands()
         } catch (const std::exception& error) {
             bazarish::log::info("alias wallet operations still unfinished: {}", error.what());
         }
-        bool reread = false;
+        bool walletMoved = false;
         try {
-            reread = work.rereadAliasCellIfDue();
+            walletMoved = work.rereadAliasCellIfDue();
+            if (walletMoved) {
+                bazarish::log::info("alias wallet: cell reread after another device wrote it");
+            }
         } catch (const std::exception& error) {
             bazarish::log::info("alias wallet cell not reread: {}", error.what());
         }
@@ -4387,7 +4404,9 @@ void SessionWorker::drainAliasErrands()
         try {
             if (const std::size_t exchanged = work.refreshAliasTokens(); exchanged != 0) {
                 bazarish::log::info("alias wallet: {} tokens moved to the current keys", exchanged);
+                walletMoved = true;
             }
+            walletMoved = walletMoved || work.aliasHasExpired();
         } catch (const std::exception& error) {
             bazarish::log::info("alias wallet tokens not refreshed: {}", error.what());
         }
@@ -4398,8 +4417,7 @@ void SessionWorker::drainAliasErrands()
         } catch (const std::exception& error) {
             bazarish::log::info("alias wallet cell not written: {}", error.what());
         }
-        if (reread) {
-            bazarish::log::info("alias wallet: cell reread after another device wrote it");
+        if (walletMoved) {
             try {
                 emitAliasWallet(false);
             } catch (const std::exception& error) {

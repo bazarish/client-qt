@@ -10985,6 +10985,12 @@
       "zh": "正在创建钱包存储",
       "ar": "جارٍ إنشاء مخزن المحفظة"
     },
+    "%1 USD expired: the wallet was offline for too long": {
+      "ru": "Сгорело %1 USD: кошелёк слишком долго не был в сети",
+      "es": "Han caducado %1 USD: el monedero estuvo sin conexión demasiado tiempo",
+      "zh": "%1 USD 已过期：钱包离线时间过长",
+      "ar": "انتهت صلاحية ⁨%1 USD⁩: بقيت المحفظة غير متصلة لفترة طويلة جدًا"
+    },
     "Wallet storage created": {
       "ru": "Хранилище кошелька создано",
       "es": "Almacén del monedero creado",

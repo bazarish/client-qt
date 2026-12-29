@@ -454,6 +454,7 @@ if(Qt6_FOUND)
             app/qml/AliasDepositsWindow.qml
             app/qml/AliasWindow.qml
             app/qml/AliasCodeBox.qml
+            app/qml/AliasExpiredNote.qml
             app/qml/AliasStorageOffer.qml
             app/qml/AliasSyncNote.qml
             app/qml/AliasBusyNote.qml

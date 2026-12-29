@@ -2506,6 +2506,11 @@ void SessionController::makeAliasStorage()
     emit commands_.requestMakeAliasStorage();
 }
 
+void SessionController::forgetExpiredAliasTokens()
+{
+    emit commands_.requestForgetExpiredAliasTokens();
+}
+
 void SessionController::retryRoutingTo(const QString& peer)
 {
     emit commands_.requestRetryRoutingTo(peer);

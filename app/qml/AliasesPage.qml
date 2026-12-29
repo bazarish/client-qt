@@ -140,6 +140,7 @@ WindowPopup {
                                 onClicked: walletWindow.open()
                             }
                         }
+                        AliasExpiredNote { session: root.session }
                         Label {
                             visible: root.note.length > 0
                             text: root.note
