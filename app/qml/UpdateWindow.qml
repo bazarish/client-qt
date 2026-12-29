@@ -12,7 +12,7 @@ WindowPopup {
     property string failure: ""
     readonly property string kWebSite: "bazarish.org"
     readonly property string kI2pSite: "bazarish.i2p"
-    readonly property int kQuarterTurn: 90
+    readonly property int kHalfTurn: 180
     readonly property int kBlockPadding: 12
     readonly property string page: (Tr.language === "en" ? "" : Tr.language + "/") + "#download"
 
@@ -39,6 +39,13 @@ WindowPopup {
             Layout.fillWidth: true
             Layout.margins: Theme.contentInset
             spacing: Theme.spacing
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Press to open the downloads page")
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
+            }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.spacing
@@ -126,7 +133,7 @@ WindowPopup {
                                 Icon {
                                     name: "chevron"
                                     color: Theme.textDim
-                                    rotation: block.opened ? 0 : block.mirrored ? root.kQuarterTurn : -root.kQuarterTurn
+                                    rotation: block.opened ? root.kHalfTurn : 0
                                 }
                             }
                             Label {

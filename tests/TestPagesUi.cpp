@@ -224,6 +224,7 @@ try {
     CHECK(appStub->setProperty("updatePackages", latest.packages));
     auto* const strip = qobject_cast<QQuickItem*>(named("updateStrip"));
     CHECK(strip != nullptr && strip->isVisible());
+    CHECK(strip->height() == qobject_cast<QQuickItem*>(named("reserveStrip"))->height());
     bool fits = true;
     for (const QString& language : {QStringLiteral("en"), QStringLiteral("ru"), QStringLiteral("es"),
              QStringLiteral("zh"), QStringLiteral("ar")}) {

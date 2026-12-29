@@ -181,7 +181,11 @@ ApplicationWindow {
         onChosen: function(password) { given = password }
     }
     UpdateWindow { id: updateWindow; objectName: "update" }
-    UpdateStrip { objectName: "updateStrip"; width: parent.width; onTapped: updateWindow.open() }
+    Column {
+        width: parent.width
+        UpdateStrip { objectName: "updateStrip"; width: parent.width; onTapped: updateWindow.open() }
+        EpochReserveStrip { objectName: "reserveStrip"; width: parent.width; session: ({epochReserveLow: App.updateVersion.length > 0}) }
+    }
     NewChatSheet { objectName: "newChat"; session: session }
     AppSettingsPage {
         objectName: "settings"

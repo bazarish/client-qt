@@ -36,6 +36,10 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
+        UpdateStrip {
+            width: strips.width
+            onTapped: updateWindow.open()
+        }
         ConnectionStrip {
             id: connectionStrip
             width: strips.width
@@ -52,10 +56,6 @@ Item {
             width: strips.width
             session: root.session
             onTapped: settings.open()
-        }
-        UpdateStrip {
-            width: strips.width
-            onTapped: updateWindow.open()
         }
         CallBar {
             id: callBar

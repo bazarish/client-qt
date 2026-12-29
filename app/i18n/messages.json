@@ -11117,11 +11117,23 @@
       "zh": "检查更新",
       "ar": "التحقق من التحديثات"
     },
-    "Once a day, over I2P from a one-time address": {
-      "ru": "Раз в сутки, по I2P с одноразового адреса",
-      "es": "Una vez al día, por I2P desde una dirección de un solo uso",
-      "zh": "每天一次，通过 I2P 使用一次性地址",
-      "ar": "مرة في اليوم، عبر I2P من عنوان يُستخدم مرة واحدة"
+    "Anonymously, once a day - over I2P from a one-time address": {
+      "ru": "Анонимно, раз в сутки - через I2P с одноразового адреса",
+      "es": "De forma anónima, una vez al día - por I2P desde una dirección de un solo uso",
+      "zh": "匿名，每天一次 - 通过 I2P 使用一次性地址",
+      "ar": "بشكل مجهول، مرة في اليوم - عبر I2P من عنوان يُستخدم مرة واحدة"
+    },
+    "Update to %1 is available": {
+      "ru": "Доступно обновление на %1",
+      "es": "Actualización a %1 disponible",
+      "zh": "可更新至 %1",
+      "ar": "يتوفر تحديث إلى ⁨%1⁩"
+    },
+    "Press to open the downloads page": {
+      "ru": "Нажмите, чтобы открыть страницу загрузок",
+      "es": "Pulse para abrir la página de descargas",
+      "zh": "点击打开下载页面",
+      "ar": "اضغط لفتح صفحة التنزيلات"
     }
   }
 }

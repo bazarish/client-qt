@@ -26,7 +26,7 @@ One that fails is written to the log and the next one comes in its usual time.
 
 ## The notice
 
-A green line at the top of the window. A press opens the changes of the client and,
+A green line with the new version, above every other line at the top of the window. A press opens the changes of the client and,
 folded, of every server package, with links to the downloads. The cross removes the
 line until the next check that finds a newer version.
 

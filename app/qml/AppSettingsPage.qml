@@ -637,7 +637,7 @@ WindowPopup {
                                 Layout.fillWidth: true
                             }
                             Label {
-                                text: qsTr("Once a day, over I2P from a one-time address")
+                                text: qsTr("Anonymously, once a day - over I2P from a one-time address")
                                 color: Theme.textDim; font.pixelSize: Theme.fontSmall
                                 wrapMode: Text.Wrap; Layout.fillWidth: true
                             }
