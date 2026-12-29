@@ -40,8 +40,7 @@ constexpr qreal kTrimHandle = 14;
 constexpr qreal kFingerMiss = 12;
 constexpr qreal kTrimDrag = 80;
 constexpr int kKeyboard = 300;
-constexpr double kHoverWhite = 0.15;
-constexpr double kColourSlack = 0.01;
+constexpr double kPlateAlpha = 0.5;
 constexpr int kNameFont = 10;
 constexpr qreal kShortPull = 40;
 constexpr qreal kLongPull = 240;
@@ -49,6 +48,8 @@ constexpr int kManyAuthors = 15;
 constexpr int kStripDrag = 200;
 constexpr int kUnread = 12;
 constexpr std::array kNarrowLists{213, 243, 299};
+constexpr qreal kHeaderNameReach = 64;
+constexpr qreal kHeaderEdge = 12;
 constexpr int kWheelNotch = 120;
 
 QList<QQuickItem*> descendants(QQuickItem* root)
@@ -354,11 +355,15 @@ try {
     CHECK(appStub->setProperty("inFront", true) && !viewer->property("paused").toBool());
     QQuickItem* const closeButton = buttonWithIcon(viewed, QStringLiteral("close"));
     CHECK(closeButton != nullptr);
+    const auto plate = [closeButton]() {
+        return closeButton->property("background").value<QQuickItem*>()->property("color").value<QColor>();
+    };
+    const QColor rest = plate();
+    CHECK(rest.lightness() == 0 && rest.alphaF() > kPlateAlpha);
     QTest::mouseMove(window, closeButton->mapToScene(QPointF(closeButton->width() / 2, closeButton->height() / 2)).toPoint());
     QTest::qWait(kSettleMs);
-    const QColor hover = closeButton->property("background").value<QQuickItem*>()->property("color").value<QColor>();
-    CHECK(hover.red() == 255 && hover.green() == 255 && hover.blue() == 255);
-    CHECK(std::abs(hover.alphaF() - kHoverWhite) < kColourSlack);
+    const QColor hover = plate();
+    CHECK(hover.lightness() == 0 && hover.alphaF() > rest.alphaF());
     shoot(window, QStringLiteral("2a-viewer-hover"));
     QObject* const picker = findTyped(window, "ReactionPicker");
     click(window, buttonWithIcon(viewed, QStringLiteral("smile")));
@@ -710,6 +715,19 @@ try {
         shoot(window, QStringLiteral("21-list-%1").arg(width));
     }
     std::printf("TestStoriesUi: the menu button stays in a narrow list\n");
+    CHECK(session->setProperty("displayName", QStringLiteral("weepee")));
+    CHECK(appStub->setProperty("uiLockEnabled", false) && appStub->setProperty("unreadElsewhere", 0));
+    auto* const name = window->findChild<QQuickItem*>(QStringLiteral("accountName"));
+    CHECK(name != nullptr);
+    auto* const downloads = window->findChild<QQuickItem*>(QStringLiteral("downloadsButton"));
+    CHECK(downloads != nullptr);
+    CHECK(window->setProperty("chatsWidth", window->width()));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("22-header-short-name"));
+    CHECK(name->mapToScene({}).x() < kHeaderNameReach);
+    CHECK(downloads->isVisible());
+    CHECK(window->width() - downloads->mapToScene(QPointF(downloads->width(), 0)).x() < kHeaderEdge);
+    std::printf("TestStoriesUi: a short account name stays by the picture and the buttons at the edge\n");
 
     std::fprintf(stderr, "TestStoriesUi passed\n");
     return 0;

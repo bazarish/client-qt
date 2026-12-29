@@ -127,10 +127,12 @@ Item {
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
+                    Layout.maximumWidth: Number.POSITIVE_INFINITY
                     spacing: 0
                     RowLayout {
                         spacing: 4
                         Label {
+                            objectName: "accountName"
                             text: root.session ? root.session.displayName : ""
                             color: Theme.text
                             font.weight: Font.Medium
@@ -145,6 +147,7 @@ Item {
                 }
                 LockButton { }
                 IconButton {
+                    objectName: "downloadsButton"
                     visible: !root.narrow
                     iconName: "save"
                     Accessible.name: qsTr("Downloads")

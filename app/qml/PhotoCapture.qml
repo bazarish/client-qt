@@ -84,21 +84,13 @@ CameraSheet {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: root.kShutter
-                Button {
+                PhotoButton {
                     anchors.centerIn: parent
                     visible: root.canSwitchCamera
-                    focusPolicy: Theme.pressFocus
+                    iconName: "refresh"
                     Accessible.name: qsTr("Switch camera")
                     width: root.kCloseSize
                     height: root.kCloseSize
-                    padding: 0
-                    background: Rectangle {
-                        radius: width / 2
-                        color: Qt.rgba(0, 0, 0, root.kScrim)
-                    }
-                    contentItem: Item {
-                        Icon { anchors.centerIn: parent; name: "refresh"; color: "white" }
-                    }
                     onClicked: root.switchCamera()
                 }
             }

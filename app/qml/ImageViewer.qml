@@ -27,8 +27,6 @@ Popup {
     readonly property int kDismissMs: 110
     readonly property int kButtonSize: 44
     readonly property int kButtonMargin: 12
-    readonly property real kButtonScrim: 0.55
-    readonly property real kPageButtonRest: 0.35
     property real pull: 0
     property real lift: 0
     property var before: ({found: false})
@@ -52,23 +50,14 @@ Popup {
         view.fit()
         root.open()
     }
-    component PageButton: Button {
-        id: pageButton
+    component PageButton: PhotoButton {
         property int step: 0
         visible: !App.mobile && (step > 0 ? root.after : root.before).found
         anchors.verticalCenter: parent.verticalCenter
         width: root.kButtonSize
         height: root.kButtonSize
-        padding: 0
         focusPolicy: Qt.NoFocus
-        opacity: hovered ? 1 : root.kPageButtonRest
-        background: Rectangle {
-            radius: width / 2
-            color: Qt.rgba(0, 0, 0, root.kButtonScrim)
-        }
-        contentItem: Item {
-            Icon { anchors.centerIn: parent; name: pageButton.step > 0 ? "forward" : "back"; color: "white" }
-        }
+        iconName: step > 0 ? "forward" : "back"
         onClicked: root.turn(step)
     }
 
@@ -277,22 +266,14 @@ Popup {
             Accessible.name: qsTr("Next picture")
         }
 
-        Button {
+        PhotoButton {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: root.kButtonMargin
             width: root.kButtonSize
             height: root.kButtonSize
-            padding: 0
-            focusPolicy: Theme.pressFocus
+            iconName: root.saved ? "check" : "save"
             Accessible.name: qsTr("Save to Downloads")
-            background: Rectangle {
-                radius: width / 2
-                color: Qt.rgba(0, 0, 0, root.kButtonScrim)
-            }
-            contentItem: Item {
-                Icon { anchors.centerIn: parent; name: root.saved ? "check" : "save"; color: "white" }
-            }
             onClicked: {
                 if (root.session.savePictureToDownloads(root.e2eId, root.name)) {
                     root.saved = true

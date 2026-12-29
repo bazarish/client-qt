@@ -15,7 +15,6 @@ Popup {
     readonly property int kFrame: 8
     readonly property int kAboveDialogs: 2000
     readonly property int kCloseSize: 44
-    readonly property real kScrim: 0.55
     readonly property int kPickerWidth: 320
 
     // -1: the camera chosen in settings, or the system's default.
@@ -129,43 +128,27 @@ Popup {
             anchors.fill: parent
         }
 
-        Button {
-            focusPolicy: Theme.pressFocus
+        PhotoButton {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: sheet.kFrame
             width: sheet.kCloseSize
             height: sheet.kCloseSize
-            padding: 0
+            iconName: "close"
             Accessible.name: qsTr("Close")
-            background: Rectangle {
-                radius: width / 2
-                color: Qt.rgba(0, 0, 0, sheet.kScrim)
-            }
-            contentItem: Item {
-                Icon { anchors.centerIn: parent; name: "close"; color: "white" }
-            }
             onClicked: sheet.close()
         }
 
-        Button {
+        PhotoButton {
             id: gear
-            focusPolicy: Theme.pressFocus
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.topMargin: sheet.kFrame
             anchors.rightMargin: 2 * sheet.kFrame + sheet.kCloseSize
             width: sheet.kCloseSize
             height: sheet.kCloseSize
-            padding: 0
+            iconName: "gear"
             Accessible.name: qsTr("Camera")
-            background: Rectangle {
-                radius: width / 2
-                color: Qt.rgba(0, 0, 0, sheet.kScrim)
-            }
-            contentItem: Item {
-                Icon { anchors.centerIn: parent; name: "gear"; color: "white" }
-            }
             onClicked: picker.opened ? picker.close() : picker.open()
         }
 

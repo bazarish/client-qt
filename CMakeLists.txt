@@ -537,6 +537,7 @@ if(Qt6_FOUND)
             app/qml/components/Label.qml
             app/qml/components/Icon.qml
             app/qml/components/IconButton.qml
+            app/qml/components/PhotoButton.qml
             app/qml/components/BeamSpinner.qml
             app/qml/components/IconLabel.qml
             app/qml/components/MenuButton.qml

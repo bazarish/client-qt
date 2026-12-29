@@ -51,6 +51,9 @@ QtObject {
     readonly property color dangerInk: light ? "#8a1a14" : "#ffd7d4"
     readonly property color chipOnPhoto: "#ffffff"
     readonly property color chipOnPhotoInk: "#000000"
+    readonly property color photoPlate: Qt.rgba(0, 0, 0, 0.55)
+    readonly property color photoPlateHover: Qt.rgba(0, 0, 0, 0.7)
+    readonly property color photoPlateHeld: Qt.rgba(0, 0, 0, 0.85)
 
     // Dark: bubbles stand as far above it in lightness (CIELAB L*) as they do in the light theme.
     readonly property color chatBg:    light ? bg : "#121518"

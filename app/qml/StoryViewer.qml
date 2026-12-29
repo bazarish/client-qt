@@ -54,9 +54,6 @@ Popup {
     readonly property real kScrim: 0.45
     readonly property int kReactionSize: 24
     readonly property int kViewersHeight: 240
-    readonly property real kHoverWhite: 0.15
-    readonly property real kPressWhite: 0.3
-    readonly property int kButtonRadius: 8
 
     function showStory(id) {
         const groups = Stories.groups(root.session.stories, App.storiesInBackground)
@@ -305,16 +302,14 @@ Popup {
             }
         }
 
-        IconButton {
+        PhotoButton {
             anchors.centerIn: parent
             visible: root.video && !root.whole
             width: root.kDownloadButton
             height: root.kDownloadButton
             iconName: "down"
-            tint: "white"
             enabled: root.story !== null && root.story.phase !== Stories.kFetching
             Accessible.name: qsTr("Download")
-            background: Rectangle { radius: width / 2; color: Qt.rgba(0, 0, 0, root.kScrim) }
             onClicked: root.session.fetchStory(root.story.author, root.story.id)
         }
         BeamSpinner {
@@ -388,7 +383,7 @@ Popup {
                     elide: Text.ElideRight
                     Layout.maximumWidth: parent.width * root.kReasonShare
                 }
-                ViewerButton {
+                PhotoButton {
                     id: moreButton
                     visible: root.story !== null && root.story.mine
                     iconName: "more"
@@ -406,7 +401,7 @@ Popup {
                         }
                     }
                 }
-                ViewerButton {
+                PhotoButton {
                     iconName: "close"
                     Accessible.name: qsTr("Close")
                     onClicked: root.close()
@@ -522,9 +517,10 @@ Popup {
                     renderType: Text.NativeRendering
                     Layout.alignment: Qt.AlignVCenter
                 }
-                ViewerButton {
+                PhotoButton {
                     id: smileButton
                     iconName: "smile"
+                    onPhoto: !root.typing
                     tint: root.typing ? Theme.textDim : "white"
                     focusPolicy: Qt.NoFocus
                     Accessible.name: replyRow.writing ? qsTr("Emoji") : qsTr("Reaction")
@@ -546,9 +542,10 @@ Popup {
                         }
                     }
                 }
-                ViewerButton {
+                PhotoButton {
                     visible: replyField.displayText.trim().length > 0
                     iconName: "send"
+                    onPhoto: !root.typing
                     tint: root.typing ? Theme.accent : "white"
                     focusPolicy: Qt.NoFocus
                     Accessible.name: qsTr("Send")
@@ -564,15 +561,6 @@ Popup {
         onPicked: emoji => root.react(root.story.myReaction === emoji ? "" : emoji)
     }
 
-    component ViewerButton: IconButton {
-        id: viewerButton
-        tint: "white"
-        background: Rectangle {
-            radius: root.kButtonRadius
-            color: viewerButton.down ? Qt.rgba(1, 1, 1, root.kPressWhite)
-                : viewerButton.hovered ? Qt.rgba(1, 1, 1, root.kHoverWhite) : "transparent"
-        }
-    }
     LinkWarningDialog { id: linkWarning }
     BotConfirm { id: confirm }
 }

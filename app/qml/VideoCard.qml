@@ -98,7 +98,7 @@ Rectangle {
         width: root.kPlay
         height: width
         radius: width / 2
-        color: Qt.rgba(0, 0, 0, root.kShade)
+        color: Theme.photoPlate
         BeamSpinner {
             anchors.fill: parent
             visible: root.loading

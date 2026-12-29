@@ -135,13 +135,12 @@ Popup {
                 implicitHeight: root.kBusySize
                 beam: root.kBeam
             }
-            IconButton {
+            PhotoButton {
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: Theme.contentInset
                 visible: root.onDisk || (root.stored && root.stream.whole)
                 iconName: root.onDisk ? "folder" : "save"
-                tint: "white"
                 Accessible.name: root.onDisk ? qsTr("Open") : qsTr("Save as")
                 onClicked: root.onDisk ? root.session.showInFolder(root.path) : root.saveAsRequested()
             }
