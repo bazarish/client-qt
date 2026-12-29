@@ -27,10 +27,11 @@ WindowPopup {
     property string detailId: ""
     readonly property var detail: root.listed.find(row => row.id === root.detailId) || null
     property var detailFiles: null
-    readonly property var rows: root.listed.filter(row =>
+    readonly property var update: App.updateDownload.id !== undefined ? [App.updateDownload] : []
+    readonly property var rows: root.update.concat(root.listed.filter(row =>
             (row.encrypted ? root.showEncrypted : root.showPlain) && (row.own ? root.showOwn : root.showFetched)
             && row.name.toLowerCase().indexOf(search.displayText.trim().toLowerCase()) >= 0)
-        .sort((a, b) => b.addedAt - a.addedAt)
+        .sort((a, b) => b.addedAt - a.addedAt))
 
 
     onOpened: if (root.session) { root.session.watchDownloads(true) }
@@ -48,6 +49,10 @@ WindowPopup {
         if (root.session) {
             root.session.watchDownloads(false)
         }
+    }
+
+    function isUpdate(row) {
+        return root.update.length > 0 && row.id === root.update[0].id
     }
 
     function phaseText(row) {
@@ -363,6 +368,7 @@ WindowPopup {
             ListView {
                 id: list
                 Layout.fillWidth: true
+                Layout.topMargin: root.update.length > 0 ? Theme.spacing : 0
                 Layout.fillHeight: true
                 clip: true
                 model: root.rows
@@ -375,10 +381,12 @@ WindowPopup {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: open.containsMouse ? Theme.surfaceAlt : "transparent"
+                        color: root.isUpdate(row.modelData) ? Theme.bubbleOut
+                            : open.containsMouse ? Theme.surfaceAlt : "transparent"
                     }
                     MouseArea {
                         id: open
+                        enabled: !root.isUpdate(row.modelData)
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
@@ -406,6 +414,13 @@ WindowPopup {
                                         Layout.preferredWidth: 0
                                         Layout.maximumWidth: Number.POSITIVE_INFINITY
                                         spacing: 0
+                                        Label {
+                                            visible: root.isUpdate(row.modelData)
+                                            text: qsTr("Update", "a new version of the application")
+                                            color: Theme.green
+                                            font.pixelSize: Theme.fontSmall
+                                            font.weight: Font.DemiBold
+                                        }
                                         RowLayout {
                                             Layout.fillWidth: true
                                             spacing: root.kArrowGap
@@ -452,21 +467,22 @@ WindowPopup {
                                         implicitHeight: rowToggle.implicitHeight
                                         BeamSpinner {
                                             anchors.fill: parent
-                                            visible: root.settling(row.modelData)
+                                            visible: !root.isUpdate(row.modelData) && root.settling(row.modelData)
                                             beam: root.kBeam
                                         }
                                         IconButton {
                                             id: rowToggle
-                                            readonly property bool running: root.canPause(row.modelData)
+                                            readonly property bool running: root.isUpdate(row.modelData) || root.canPause(row.modelData)
                                             anchors.fill: parent
                                             enabled: rowToggle.running || root.canResume(row.modelData)
                                             opacity: rowToggle.enabled ? 1 : root.kIdleOpacity
                                             iconName: rowToggle.running ? "blocked" : "signal"
                                             Accessible.name: rowToggle.running ? qsTr("Stop") : qsTr("Resume")
-                                            onClicked: root.toggle(row.modelData)
+                                            onClicked: root.isUpdate(row.modelData) ? App.stopUpdate() : root.toggle(row.modelData)
                                         }
                                     }
                                     IconButton {
+                                        visible: !root.isUpdate(row.modelData)
                                         iconName: "trash"
                                         Accessible.name: qsTr("Remove")
                                         onClicked: root.remove(row.modelData)
@@ -483,6 +499,7 @@ WindowPopup {
                                     wrapMode: Text.Wrap
                                     SeedTermButton {
                                         id: term
+                                        visible: !root.isUpdate(row.modelData) && root.hasTerm(row.modelData)
                                         x: Math.min(statusLine.contentWidth, statusLine.width - width)
                                         anchors.bottom: parent.bottom
                                         anchors.bottomMargin: (Theme.fontSmall - height) / 2
@@ -534,7 +551,12 @@ WindowPopup {
                                     }
                                 }
                                 MenuButton {
-                                    visible: row.modelData.lost.length > 0 && Qt.platform.os !== "android"
+                                    visible: row.modelData.ready === true && !(App.mobile && row.modelData.installed)
+                                    text: App.mobile ? qsTr("Install") : qsTr("Show on disk")
+                                    onClicked: App.useUpdate()
+                                }
+                                MenuButton {
+                                    visible: !root.isUpdate(row.modelData) && row.modelData.lost.length > 0 && Qt.platform.os !== "android"
                                     text: qsTr("Specify new location")
                                     onClicked: root.relocate(row.modelData)
                                 }

@@ -11134,6 +11134,42 @@
       "es": "Pulse para abrir la página de descargas",
       "zh": "点击打开下载页面",
       "ar": "اضغط لفتح صفحة التنزيلات"
+    },
+    "Download, %1": {
+      "ru": "Скачать, %1",
+      "es": "Descargar, %1",
+      "zh": "下载，%1",
+      "ar": "تنزيل، ⁨%1⁩"
+    },
+    "Install": {
+      "ru": "Установить",
+      "es": "Instalar",
+      "zh": "安装",
+      "ar": "تثبيت"
+    },
+    "The download failed": {
+      "ru": "Загрузка не удалась",
+      "es": "La descarga ha fallado",
+      "zh": "下载失败",
+      "ar": "فشل التنزيل"
+    },
+    "Looking for peers": {
+      "ru": "Поиск раздающих",
+      "es": "Buscando pares",
+      "zh": "正在寻找节点",
+      "ar": "البحث عن أقران"
+    },
+    "Update|a new version of the application": {
+      "ru": "Обновление",
+      "es": "Actualización",
+      "zh": "更新",
+      "ar": "تحديث"
+    },
+    "The file is not signed by the release key and was deleted": {
+      "ru": "Файл не подписан ключом выпуска и удалён",
+      "es": "El archivo no está firmado con la clave de publicación y se ha eliminado",
+      "zh": "文件未经发布密钥签名，已删除",
+      "ar": "الملف غير موقّع بمفتاح الإصدار وقد حُذف"
     }
   }
 }

@@ -19,11 +19,14 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Log;
 
+import androidx.core.content.FileProvider;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.OutputStream;
 import java.util.List;
 
@@ -31,6 +34,8 @@ public final class Documents {
     private static final String TAG = "bazarish";
     // content://authority/tree/<id>
     private static final int TREE_SEGMENTS = 2;
+    private static final String FILE_PROVIDER = ".qtprovider";
+    private static final String PACKAGE_MIME = "application/vnd.android.package-archive";
 
     private Documents() {}
 
@@ -224,6 +229,21 @@ public final class Documents {
             return true;
         } catch (ActivityNotFoundException e) {
             Log.w(TAG, "nothing shows a document of type " + type + ": " + e);
+            return false;
+        }
+    }
+
+    // The system asks to allow this source and to confirm.
+    public static boolean install(Context context, String path) {
+        Intent install = new Intent(Intent.ACTION_VIEW)
+            .setDataAndType(FileProvider.getUriForFile(context, context.getPackageName() + FILE_PROVIDER, new File(path)),
+                PACKAGE_MIME)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            context.startActivity(install);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Log.w(TAG, "nothing installs a package: " + e);
             return false;
         }
     }

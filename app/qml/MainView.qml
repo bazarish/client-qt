@@ -31,6 +31,15 @@ Item {
         function onActionOk(info) { window.showToast(info) }
     }
 
+    Connections {
+        target: App
+        function onUpdateDownloadChanged() {
+            if (App.updateDownload.phase === "refused") {
+                window.showToast(qsTr("The file is not signed by the release key and was deleted"))
+            }
+        }
+    }
+
     Column {
         id: strips
         anchors.top: parent.top

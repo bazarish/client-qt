@@ -1,6 +1,7 @@
 // Bazarish project (c) 2026
 #include "TestUtil.hpp"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -18,6 +19,7 @@
 
 namespace {
 
+constexpr qint64 kSeedMs = 60 * 60 * 1000;
 constexpr int kSettleMs = 300;
 
 // Delegates have a visual parent only, so the item tree is walked instead of the object tree.
@@ -374,6 +376,31 @@ try {
     CHECK(QMetaObject::invokeMethod(sheet, "close"));
     QTest::qWait(kSettleMs);
     CHECK(session->property("watched").toList() == (QVariantList{true, false}));
+
+    QObject* const appStub = engine.singletonInstance<QObject*>("Bazarish", "App");
+    CHECK(appStub != nullptr);
+    const QString updateName = QStringLiteral("bazarish_1.0.1.bin");
+    QVariantMap update = session->property("downloads").toList().first().toMap();
+    update.insert({{QStringLiteral("id"), QStringLiteral("update")}, {QStringLiteral("name"), updateName},
+        {QStringLiteral("encrypted"), false}, {QStringLiteral("own"), false}, {QStringLiteral("folder"), false},
+        {QStringLiteral("phase"), QStringLiteral("seeding")}, {QStringLiteral("progress"), 1},
+        {QStringLiteral("lost"), QString()}, {QStringLiteral("forever"), false}, {QStringLiteral("addedAt"), 0},
+        {QStringLiteral("seedUntil"), QDateTime::currentMSecsSinceEpoch() + kSeedMs}, {QStringLiteral("ready"), true}});
+    CHECK(appStub->setProperty("updateDownload", update));
+    CHECK(QMetaObject::invokeMethod(sheet, "open"));
+    QTest::qWait(kSettleMs);
+    CHECK(shownNames(content).first() == updateName);
+    CHECK(shows(content, "text", QStringLiteral("Update")));
+    CHECK(shownButtons(content, QStringLiteral("trash")).size() == shownNames(content).size() - 1);
+    shoot(window, QStringLiteral("9-update"));
+    const qsizetype total = session->property("downloads").toList().size();
+    click(window, buttonIn(content, "text", QStringLiteral("Show on disk")));
+    CHECK(appStub->property("updateUses").toInt() == 1);
+    click(window, buttonInRowOf(content, updateName, QStringLiteral("blocked")));
+    CHECK(appStub->property("updateStops").toInt() == 1);
+    CHECK(!shownNames(content).contains(updateName) && shownNames(content).size() == total);
+    CHECK(QMetaObject::invokeMethod(sheet, "close"));
+    QTest::qWait(kSettleMs);
 
     CHECK(QMetaObject::invokeMethod(sheet, "open"));
     QTest::qWait(kSettleMs);

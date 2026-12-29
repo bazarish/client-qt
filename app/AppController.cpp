@@ -6,6 +6,7 @@
 #include "AudioRoute.hpp"
 #include "AvatarStore.hpp"
 #include "Documents.hpp"
+#include "ShowInFolder.hpp"
 #include "EmojiText.hpp"
 #include "GatewayAddress.hpp"
 #include "Identicon.hpp"
@@ -230,12 +231,18 @@ AppController::AppController(Translations& translations, Relay& relay, QObject* 
         emit updateCheckChanged();
     });
     connect(&events_, &AppEvents::update, this,
-        [this](const QString& version, const QVariantMap& changelog, const QVariantList& packages) {
+        [this](const QString& version, const QVariantMap& changelog, const QVariantList& packages,
+            const QVariantMap& file) {
             updateVersion_ = version;
             updateChangelog_ = changelog;
             updatePackages_ = packages;
+            updateFile_ = file;
             emit updateChanged();
         });
+    connect(&events_, &AppEvents::updateDownload, this, [this](const QVariantMap& row) {
+        updateDownload_ = row;
+        emit updateDownloadChanged();
+    });
     connect(&events_, &AppEvents::ringing, this,
         [this](const QString& account, const QString& peer, const QString& fingerprint,
             const QString& accountName) {
@@ -437,6 +444,31 @@ void AppController::setUpdateCheck(const bool on)
 void AppController::dismissUpdate()
 {
     emit commands_.dismissUpdate();
+}
+
+void AppController::fetchUpdate(const QString& fileUrl)
+{
+    emit commands_.fetchUpdate(dialogTarget(fileUrl));
+}
+
+void AppController::stopUpdate()
+{
+    emit commands_.stopUpdate();
+}
+
+void AppController::useUpdate() const
+{
+    if (!updateDownload_.value(QStringLiteral("ready")).toBool()) {
+        return;
+    }
+    const QString path = updateDownload_.value(QStringLiteral("path")).toString();
+#ifdef Q_OS_ANDROID
+    if (!installPackage(path)) {
+        bazarish::log::warn("update: nothing on the phone took the package");
+    }
+#else
+    showInFolder(path);
+#endif
 }
 
 void AppController::setBackgroundTasksVisible(const bool on)

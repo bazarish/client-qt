@@ -73,6 +73,8 @@ class AppController : public QObject {
     Q_PROPERTY(QString updateVersion READ updateVersion NOTIFY updateChanged)
     Q_PROPERTY(QVariantMap updateChangelog READ updateChangelog NOTIFY updateChanged)
     Q_PROPERTY(QVariantList updatePackages READ updatePackages NOTIFY updateChanged)
+    Q_PROPERTY(QVariantMap updateFile READ updateFile NOTIFY updateChanged)
+    Q_PROPERTY(QVariantMap updateDownload READ updateDownload NOTIFY updateDownloadChanged)
     Q_PROPERTY(QString camera READ camera WRITE setCamera NOTIFY cameraChanged)
     Q_PROPERTY(bool cameraSupported READ cameraSupported CONSTANT)
     Q_PROPERTY(bool screenCapture READ screenCapture WRITE setScreenCapture
@@ -191,6 +193,12 @@ public:
     QVariantMap updateChangelog() const { return updateChangelog_; }
     QVariantList updatePackages() const { return updatePackages_; }
     Q_INVOKABLE void dismissUpdate();
+    QVariantMap updateFile() const { return updateFile_; }
+    QVariantMap updateDownload() const { return updateDownload_; }
+    Q_INVOKABLE void fetchUpdate(const QString& fileUrl);
+    Q_INVOKABLE void stopUpdate();
+    // Android: the system's installer; elsewhere the folder the file is in.
+    Q_INVOKABLE void useUpdate() const;
     bool storiesWifiOnly() const { return storiesWifiOnly_; }
     void setStoriesWifiOnly(bool on);
 
@@ -351,6 +359,7 @@ signals:
     void storyFetchingChanged();
     void updateCheckChanged();
     void updateChanged();
+    void updateDownloadChanged();
     void lightThemeChanged();
     void cameraChanged();
     void screenCaptureChanged();
@@ -429,6 +438,8 @@ private:
     QString updateVersion_;
     QVariantMap updateChangelog_;
     QVariantList updatePackages_;
+    QVariantMap updateFile_;
+    QVariantMap updateDownload_;
     bool lightTheme_ = true;
     QString camera_;
     bool screenCapture_ = false;

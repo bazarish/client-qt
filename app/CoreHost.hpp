@@ -11,6 +11,7 @@
 #include "CoreSocket.hpp"
 #include "UiLock.hpp"
 #include "UpdateCheck.hpp"
+#include "UpdateDownload.hpp"
 #include "Wire.hpp"
 
 #include <bazarish/DeviceSleep.hpp>
@@ -22,6 +23,7 @@
 #include <QObject>
 #include <QSet>
 #include <QString>
+#include <QThread>
 #include <QTimer>
 #include <QVector>
 
@@ -129,6 +131,8 @@ private:
     void setStoryFetching(bool inBackground, bool wifiOnly);
     void applyStoryFetching();
     void setUpdateCheck(bool on);
+    void offerUpdate(const LatestRelease& latest);
+    void followUpdate(const QVariantMap& row);
     void createAccount(const QString& name, const QString& passphrase);
     void openAccount(const QString& id, const QString& passphrase);
     void switchTo(const QString& id);
@@ -231,6 +235,10 @@ private:
     std::shared_ptr<bazarish::i2p::Endpoint> pairEndpoint_;
     OperationLog log_;
     UpdateCheck updates_;
+    std::optional<ReleaseFile> offered_;
+    bool fetchingUpdate_ = false;
+    const std::unique_ptr<UpdateDownload> updateDownload_;
+    QThread updateThread_;
     std::unique_ptr<NetworkWatch> networkWatch_;
     std::unique_ptr<bazarish::i2p::TransportWatch> transportWatch_;
 };

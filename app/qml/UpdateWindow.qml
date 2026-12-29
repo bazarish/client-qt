@@ -1,6 +1,8 @@
 // Bazarish project (c) 2026
+import QtCore
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import Bazarish
 
@@ -9,6 +11,14 @@ WindowPopup {
     property string version: ""
     property var changelog: ({})
     property var packages: []
+    property var file: ({})
+    readonly property bool offered: (root.file.name || "").length > 0
+    readonly property var download: App.updateDownload.name === root.file.name ? App.updateDownload : ({})
+    readonly property bool refused: root.download.phase === "refused"
+    readonly property bool failed: root.refused || root.download.phase === "failed"
+    readonly property bool fetching: root.offered && root.download.phase !== undefined && !root.failed
+        && !root.download.ready
+    readonly property int kPercent: 100
     property string failure: ""
     readonly property string kWebSite: "bazarish.org"
     readonly property string kI2pSite: "bazarish.i2p"
@@ -21,11 +31,26 @@ WindowPopup {
         root.version = App.updateVersion
         root.changelog = App.updateChangelog
         root.packages = App.updatePackages
+        root.file = App.updateFile
         root.failure = ""
     }
     function visit(site) {
         root.failure = Qt.openUrlExternally(site + root.page) ? ""
             : qsTr("Nothing on this system opened it. Copy the address instead.")
+    }
+    function fetch() {
+        if (App.mobile) {
+            App.fetchUpdate("")
+            return
+        }
+        placeDialog.currentFolder = StandardPaths.writableLocation(StandardPaths.DownloadLocation)
+        placeDialog.selectedFile = placeDialog.currentFolder + "/" + root.file.name
+        placeDialog.open()
+    }
+    FileDialog {
+        id: placeDialog
+        fileMode: FileDialog.SaveFile
+        onAccepted: App.fetchUpdate(String(selectedFile))
     }
 
     contentItem: ColumnLayout {
@@ -39,6 +64,61 @@ WindowPopup {
             Layout.fillWidth: true
             Layout.margins: Theme.contentInset
             spacing: Theme.spacing
+            MenuButton {
+                visible: root.offered && !root.fetching
+                Layout.fillWidth: true
+                green: true
+                iconName: root.download.ready ? (App.mobile ? "check" : "folder") : "save"
+                text: !root.download.ready ? qsTr("Download, %1").arg(App.humanBytes(root.file.size || 0))
+                    : App.mobile ? qsTr("Install") : qsTr("Show on disk")
+                onClicked: root.download.ready ? App.useUpdate() : root.fetch()
+            }
+            RowLayout {
+                visible: root.fetching
+                Layout.fillWidth: true
+                spacing: Theme.spacing
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.spacing
+                        FillBar {
+                            Layout.fillWidth: true
+                            share: root.download.progress || 0
+                        }
+                        Label {
+                            text: Math.floor((root.download.progress || 0) * root.kPercent) + "%"
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: root.download.phase === "checking" ? qsTr("Checking integrity")
+                            : root.download.phase === "downloading"
+                                ? qsTr("%1/s").arg(App.humanBytes(root.download.downloadRate))
+                            : qsTr("Looking for peers")
+                        color: Theme.textDim
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.Wrap
+                    }
+                }
+                IconButton {
+                    iconName: "blocked"
+                    Accessible.name: qsTr("Stop")
+                    onClicked: App.stopUpdate()
+                }
+            }
+            Label {
+                visible: root.failed
+                Layout.fillWidth: true
+                text: root.refused ? qsTr("The file is not signed by the release key and was deleted")
+                    : qsTr("The download failed")
+                color: Theme.danger
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.Wrap
+            }
             Label {
                 Layout.fillWidth: true
                 text: qsTr("Press to open the downloads page")
@@ -58,7 +138,7 @@ WindowPopup {
                 MenuButton {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
-                    green: true
+                    green: !root.offered
                     text: root.kI2pSite
                     onClicked: root.visit("http://" + root.kI2pSite + "/")
                 }

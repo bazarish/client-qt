@@ -46,6 +46,8 @@ signals:
     void setStoryFetching(bool inBackground, bool wifiOnly);
     void setUpdateCheck(bool on);
     void dismissUpdate();
+    void fetchUpdate(const QString& destination);
+    void stopUpdate();
     void setSpeakerOn(bool on);
     void setPortable(bool on);
     void closeAllSessions();

@@ -1,11 +1,11 @@
 // Bazarish project (c) 2026
-#include "LatestRelease.hpp"
 #include "TestUtil.hpp"
 
 #include <QDir>
 #include <QFile>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlApplicationEngine>
@@ -20,9 +20,6 @@
 #include <cmath>
 #include <cstdio>
 
-using bazarish::app::LatestRelease;
-using bazarish::app::parseLatestRelease;
-
 namespace {
 
 constexpr int kSettleMs = 300;
@@ -32,6 +29,8 @@ constexpr int kNameLines = 2;
 constexpr qreal kSlack = 1;
 constexpr qreal kFillShare = 0.1;
 constexpr int kVoiceMs = 10000;
+constexpr int kPackageBytes = 52000000;
+constexpr int kPackageRate = 90000;
 constexpr std::array kPopups{"contact", "call", "invite", "devices", "storage", "video", "password", "newChat", "settings",
     "aliasOptions", "update"};
 
@@ -218,10 +217,12 @@ try {
     CHECK(QMetaObject::invokeMethod(itemWithin(aliasPane, "text", QStringLiteral("My aliases")), "clicked"));
     QFile latestFile(QStringLiteral(BAZARISH_LATEST_SAMPLE));
     CHECK(latestFile.open(QIODevice::ReadOnly));
-    const LatestRelease latest = parseLatestRelease(latestFile.readAll().toStdString());
+    const QJsonObject latest = QJsonDocument::fromJson(latestFile.readAll()).object();
+    const QVariantMap changelog = latest.value(QStringLiteral("app")).toObject().value(QStringLiteral("changelog")).toObject().toVariantMap();
+    const QVariantList packages = latest.value(QStringLiteral("packages")).toArray().toVariantList();
     CHECK(appStub->setProperty("updateVersion", QStringLiteral("1.0.1")));
-    CHECK(appStub->setProperty("updateChangelog", latest.changelog));
-    CHECK(appStub->setProperty("updatePackages", latest.packages));
+    CHECK(appStub->setProperty("updateChangelog", changelog));
+    CHECK(appStub->setProperty("updatePackages", packages));
     auto* const strip = qobject_cast<QQuickItem*>(named("updateStrip"));
     CHECK(strip != nullptr && strip->isVisible());
     CHECK(strip->height() == qobject_cast<QQuickItem*>(named("reserveStrip"))->height());
@@ -262,8 +263,8 @@ try {
     CHECK(window->setProperty("rightToLeft", false));
     QTest::mouseClick(window, Qt::LeftButton, {}, sceneRect(strip).center().toPoint());
     CHECK(QTest::qWaitFor([&]() { return updateWindow->property("opened").toBool(); }, kPlayerMs));
-    CHECK(itemWith(contentOf(updateWindow), "text", latest.changelog.value(QStringLiteral("ru")).toString()) != nullptr);
-    const QVariantMap package = latest.packages.first().toMap();
+    CHECK(itemWith(contentOf(updateWindow), "text", changelog.value(QStringLiteral("ru")).toString()) != nullptr);
+    const QVariantMap package = packages.first().toMap();
     const QString packageNews = package.value(QStringLiteral("changelog")).toMap().value(QStringLiteral("ru")).toString();
     CHECK(itemWith(contentOf(updateWindow), "text", packageNews) == nullptr);
     CHECK(QMetaObject::invokeMethod(
@@ -272,6 +273,43 @@ try {
     CHECK(itemWith(contentOf(updateWindow), "text", packageNews) != nullptr);
     CHECK(holdsItsText(contentOf(updateWindow)));
     shoot(window, QStringLiteral("update-opened"));
+    CHECK(QMetaObject::invokeMethod(updateWindow, "close"));
+    QTest::qWait(kSettleMs);
+    const QString fileName = QStringLiteral("bazarish_1.0.1_arm64.apk");
+    CHECK(appStub->setProperty("updateFile", QVariantMap{{QStringLiteral("name"), fileName}, {QStringLiteral("size"), kPackageBytes}}));
+    CHECK(QMetaObject::invokeMethod(updateWindow, "open"));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("update-offered"));
+    const auto row = [&fileName](const char* phase, const double progress, const bool ready) {
+        return QVariantMap{{QStringLiteral("id"), QStringLiteral("update")}, {QStringLiteral("name"), fileName},
+            {QStringLiteral("phase"), QString::fromLatin1(phase)}, {QStringLiteral("progress"), progress},
+            {QStringLiteral("downloadRate"), kPackageRate}, {QStringLiteral("ready"), ready}};
+    };
+    CHECK(appStub->setProperty("mobile", true));
+    CHECK(QMetaObject::invokeMethod(updateWindow, "fetch"));
+    CHECK(appStub->property("updateFetched").toStringList() == QStringList{QString()});
+    CHECK(appStub->setProperty("updateDownload", row("downloading", 0.4, false)));
+    QTest::qWait(kSettleMs);
+    CHECK(holdsItsText(contentOf(updateWindow)));
+    CHECK(updateWindow->property("fetching").toBool());
+    shoot(window, QStringLiteral("update-downloading"));
+    CHECK(appStub->setProperty("updateDownload", row("checking", 1, false)));
+    CHECK(updateWindow->property("fetching").toBool());
+    CHECK(appStub->setProperty("updateDownload", row("seeding", 1, true)));
+    QTest::qWait(kSettleMs);
+    CHECK(!updateWindow->property("fetching").toBool());
+    shoot(window, QStringLiteral("update-ready"));
+    CHECK(appStub->setProperty("updateDownload", row("failed", 0.2, false)));
+    QTest::qWait(kSettleMs);
+    CHECK(updateWindow->property("failed").toBool() && !updateWindow->property("fetching").toBool());
+    shoot(window, QStringLiteral("update-failed"));
+    CHECK(appStub->setProperty("updateDownload", row("refused", 0, false)));
+    QTest::qWait(kSettleMs);
+    CHECK(itemWith(contentOf(updateWindow), "text", catalog.translate(nullptr,
+              "The file is not signed by the release key and was deleted", nullptr, 0)) != nullptr);
+    CHECK(holdsItsText(contentOf(updateWindow)));
+    shoot(window, QStringLiteral("update-refused"));
+    CHECK(appStub->setProperty("mobile", false));
     CHECK(QMetaObject::invokeMethod(updateWindow, "close"));
     QTest::qWait(kSettleMs);
     shoot(window, QStringLiteral("update-strip"));

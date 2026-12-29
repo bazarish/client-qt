@@ -50,6 +50,7 @@ namespace bazarish::app {
 namespace {
 
 constexpr qint64 kClockGrainMs = 1;
+constexpr char kUpdatesFolder[] = "updates";
 
 const QString kAppScope = QStringLiteral("app");
 const QString kRestoreOperation = QStringLiteral("restore");
@@ -151,7 +152,10 @@ CoreHost::CoreHost(QObject* const parent)
     , manager_(std::make_unique<client::AccountManager>(accountsRoot()))
     , uiLock_(AppSettings::instance().uiLockPin())
     , intruder_(appRoot())
+    , updateDownload_(std::make_unique<UpdateDownload>(appRoot() / kUpdatesFolder))
 {
+    updateDownload_->moveToThread(&updateThread_);
+    updateThread_.start();
     autoLock_.setSingleShot(true);
     connect(&autoLock_, &QTimer::timeout, this, [this]() {
         bazarish::log::info("app lock: the window stayed inactive, locking");
@@ -204,8 +208,16 @@ CoreHost::CoreHost(QObject* const parent)
         &CoreHost::setBackgroundTasksVisible);
     connect(&commands_, &AppCommands::setStoryFetching, this, &CoreHost::setStoryFetching);
     connect(&commands_, &AppCommands::setUpdateCheck, this, &CoreHost::setUpdateCheck);
-    connect(&commands_, &AppCommands::dismissUpdate, this, [this]() { emit events_.update({}, {}, {}); });
-    connect(&updates_, &UpdateCheck::found, &events_, &AppEvents::update);
+    connect(&commands_, &AppCommands::dismissUpdate, this, [this]() { emit events_.update({}, {}, {}, {}); });
+    connect(&updates_, &UpdateCheck::found, this, &CoreHost::offerUpdate);
+    connect(&commands_, &AppCommands::fetchUpdate, this, [this](const QString& destination) {
+        if (offered_.has_value()) {
+            QMetaObject::invokeMethod(updateDownload_.get(),
+                [&download = *updateDownload_, file = *offered_, destination]() { download.fetch(file, destination); });
+        }
+    });
+    connect(&commands_, &AppCommands::stopUpdate, updateDownload_.get(), &UpdateDownload::stop);
+    connect(updateDownload_.get(), &UpdateDownload::changed, this, &CoreHost::followUpdate);
     connect(&commands_, &AppCommands::setSpeakerOn, this, &CoreHost::setSpeakerOn);
     connect(&commands_, &AppCommands::setPortable, this, &CoreHost::setPortable);
     connect(&commands_, &AppCommands::closeAllSessions, this, &CoreHost::closeAllSessions);
@@ -226,7 +238,12 @@ CoreHost::CoreHost(QObject* const parent)
     i2p_.attach(relay_);
 }
 
-CoreHost::~CoreHost() = default;
+CoreHost::~CoreHost()
+{
+    QMetaObject::invokeMethod(updateDownload_.get(), &UpdateDownload::close, Qt::BlockingQueuedConnection);
+    updateThread_.quit();
+    updateThread_.wait();
+}
 
 void CoreHost::attachWindow(ChannelEnd& channel)
 {
@@ -514,7 +531,7 @@ void CoreHost::deviceWoke()
 bool CoreHost::needsAwake() const
 {
     const bool tunnelsHere = anyOnline_ && !client::usingGatewayTransport() && !i2p::networkDown();
-    return tunnelsHere || callLive_ || pairing_ || log_.working()
+    return tunnelsHere || callLive_ || pairing_ || fetchingUpdate_ || log_.working()
         || std::any_of(sessions_.begin(), sessions_.end(),
             [](const CoreAccount* const account) { return account->working(); });
 }
@@ -564,6 +581,7 @@ void CoreHost::start()
     }
     emit events_.updateCheck(AppSettings::instance().updateCheck());
     updates_.start();
+    QMetaObject::invokeMethod(updateDownload_.get(), &UpdateDownload::start);
     refreshAccountList();
     loadOfflineSet();
     openAllAccounts();
@@ -652,7 +670,29 @@ void CoreHost::setUpdateCheck(const bool on)
     updates_.setEnabled(on);
     emit events_.updateCheck(on);
     if (!on) {
-        emit events_.update({}, {}, {});
+        emit events_.update({}, {}, {}, {});
+    }
+}
+
+void CoreHost::offerUpdate(const LatestRelease& latest)
+{
+    offered_ = latest.file;
+    QVariantMap file;
+    if (offered_.has_value()) {
+        file = {{QStringLiteral("name"), QString::fromStdString(offered_->name)},
+            {QStringLiteral("size"), static_cast<qint64>(offered_->size)}};
+    }
+    emit events_.update(QString::fromStdString(latest.version), latest.changelog, latest.packages, file);
+}
+
+void CoreHost::followUpdate(const QVariantMap& row)
+{
+    emit events_.updateDownload(row);
+    const QString phase = row.value(QStringLiteral("phase")).toString();
+    const bool fetching = phase == QStringLiteral("info") || phase == QStringLiteral("downloading");
+    if (fetchingUpdate_ != fetching) {
+        fetchingUpdate_ = fetching;
+        followWork();
     }
 }
 
@@ -1689,6 +1729,7 @@ void CoreHost::setPortable(const bool on)
 void CoreHost::movePortable(const bool on)
 {
     updates_.stop();
+    QMetaObject::invokeMethod(updateDownload_.get(), &UpdateDownload::close, Qt::BlockingQueuedConnection);
     const std::filesystem::path from = on ? client::AccountManager::globalRoot()
                                           : client::AccountManager::portableRoot();
     const std::filesystem::path to = on ? client::AccountManager::portableRoot()

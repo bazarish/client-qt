@@ -120,6 +120,11 @@ if(Qt6_FOUND)
         app/LatestRelease.hpp
         app/UpdateCheck.cpp
         app/UpdateCheck.hpp
+        app/ReleaseKey.hpp
+        app/UpdateDownload.cpp
+        app/UpdateDownload.hpp
+        app/DownloadRow.cpp
+        app/DownloadRow.hpp
         app/NetworkWatch.cpp
         app/NetworkWatch.hpp
         app/DataMove.cpp
@@ -165,6 +170,8 @@ if(Qt6_FOUND)
 
     add_library(bazarish_app_ui STATIC
         app/AppController.cpp
+        app/ShowInFolder.cpp
+        app/ShowInFolder.hpp
         app/Licenses.cpp
         app/Licenses.hpp
         app/SelectionHold.cpp
@@ -813,15 +820,14 @@ if(Qt6_FOUND)
         set_tests_properties(TestServerUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
-        add_executable(TestPagesUi tests/TestPagesUi.cpp app/LatestRelease.cpp)
-        target_include_directories(TestPagesUi PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+        add_executable(TestPagesUi tests/TestPagesUi.cpp)
         target_compile_definitions(TestPagesUi PRIVATE
             BAZARISH_LATEST_SAMPLE="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/latest.json"
             BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
             BAZARISH_PAGES_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/PagesUiStubs"
             BAZARISH_CATALOG="${CMAKE_CURRENT_SOURCE_DIR}/app/i18n/messages.json"
             BAZARISH_FONT="${CMAKE_CURRENT_SOURCE_DIR}/app/fonts/RobotoMono-Regular.ttf")
-        target_link_libraries(TestPagesUi PRIVATE bazarish_test_util bazarish_client
+        target_link_libraries(TestPagesUi PRIVATE bazarish_test_util
             Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
         target_compile_options(TestPagesUi PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestPagesUi COMMAND TestPagesUi)

@@ -157,15 +157,18 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.margins: root.kActivityArrowInset
                         name: "up"
-                        shown: root.session !== null && root.session.uploading
+                        shown: root.session !== null && root.session.uploading || (App.updateDownload.uploadRate || 0) > 0
                     }
                     ActivityArrow {
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.margins: root.kActivityArrowInset
                         name: "down"
-                        color: root.session !== null && root.session.downloading ? Theme.green : Theme.searching
+                        readonly property string update: App.updateDownload.phase || ""
+                        color: root.session !== null && root.session.downloading || update === "downloading"
+                            ? Theme.green : Theme.searching
                         shown: root.session !== null && (root.session.downloading || root.session.searching)
+                            || update === "downloading" || update === "info"
                     }
                 }
                 IconButton {

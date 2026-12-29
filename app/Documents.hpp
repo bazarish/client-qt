@@ -39,6 +39,7 @@ QString freePathIn(const QDir& folder, const QString& name);
 #ifdef Q_OS_ANDROID
 bool showDownloads();
 bool showDocument(const QString& uri);
+bool installPackage(const QString& path);
 #endif
 
 std::shared_ptr<const client::FileSource> deviceFiles();

@@ -10,6 +10,7 @@
 
 #include "AppSettings.hpp"
 #include "Background.hpp"
+#include "ReleaseKey.hpp"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -92,7 +93,7 @@ std::optional<LatestRelease> fetchLatest(const std::stop_token& stop)
     if (response.status != kI2pHttpOk) {
         throw std::runtime_error("the site answered " + std::to_string(response.status));
     }
-    return parseLatestRelease(response.body);
+    return parseLatestRelease(response.body, releaseSystem(), releaseKeys());
 }
 
 }  // namespace
@@ -189,7 +190,7 @@ void UpdateCheck::finish(const std::optional<LatestRelease>& latest)
     AppSettings::instance().setUpdateCheckAt(
         QDateTime::currentMSecsSinceEpoch() + randomIn(kPeriod, kPeriodSpread));
     if (latest.has_value() && newerRelease(latest->version, kBuildVersion)) {
-        emit found(QString::fromStdString(latest->version), latest->changelog, latest->packages);
+        emit found(*latest);
     }
     arm();
 }

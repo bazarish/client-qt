@@ -471,4 +471,12 @@ void saveIntoDownloads(
 #endif
 }
 
+#ifdef Q_OS_ANDROID
+bool installPackage(const QString& path)
+{
+    return QJniObject::callStaticMethod<jboolean>(kDocuments, "install", "(Landroid/content/Context;Ljava/lang/String;)Z",
+        QNativeInterface::QAndroidApplication::context().object(), jniString(path).object<jstring>());
+}
+#endif
+
 }  // namespace bazarish::app

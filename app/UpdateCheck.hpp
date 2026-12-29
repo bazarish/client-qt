@@ -4,10 +4,7 @@
 #include "LatestRelease.hpp"
 
 #include <QObject>
-#include <QString>
 #include <QTimer>
-#include <QVariantList>
-#include <QVariantMap>
 
 #include <optional>
 #include <stop_token>
@@ -27,7 +24,7 @@ public:
     void stop();
 
 signals:
-    void found(const QString& version, const QVariantMap& changelog, const QVariantList& packages);
+    void found(const bazarish::app::LatestRelease& latest);
 
 private:
     void arm();

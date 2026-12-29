@@ -2,6 +2,14 @@
 pragma Singleton
 import QtQuick
 QtObject {
+    property var updateFile: ({})
+    property var updateDownload: ({})
+    property int updateStops: 0
+    function stopUpdate() { updateStops += 1; updateDownload = ({}) }
+    property var updateFetched: []
+    function fetchUpdate(place) { updateFetched = updateFetched.concat([String(place)]) }
+    property int updateUses: 0
+    function useUpdate() { updateUses += 1 }
     property bool lightTheme: true
     property bool mobile: true
     property int keyboardInset: 0
