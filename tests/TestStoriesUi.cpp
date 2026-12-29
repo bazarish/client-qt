@@ -601,8 +601,11 @@ try {
     click(window, pageButton("previousPicture"));
     CHECK(pictures->property("e2eId").toString() == QStringLiteral("p1"));
     CHECK(!pageButton("previousPicture")->isVisible());
-
-    CHECK(QMetaObject::invokeMethod(pictures, "close"));
+    click(window, pageButton("savePicture"));
+    CHECK(pictures->property("saved").toBool() && pictures->property("opened").toBool());
+    shoot(window, QStringLiteral("16a-picture-saved"));
+    click(window, pageButton("closePicture"));
+    CHECK(QTest::qWaitFor([pictures]() { return !pictures->property("opened").toBool(); }, kLoadMs));
     QTest::qWait(kSettleMs);
     QVariantList crowd;
     for (int at = 0; at < kManyAuthors; ++at) {

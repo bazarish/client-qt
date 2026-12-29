@@ -267,9 +267,22 @@ Popup {
         }
 
         PhotoButton {
+            objectName: "closePicture"
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: root.kButtonMargin
+            width: root.kButtonSize
+            height: root.kButtonSize
+            iconName: "close"
+            Accessible.name: qsTr("Close")
+            onClicked: root.close()
+        }
+        PhotoButton {
+            objectName: "savePicture"
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: root.kButtonMargin
+            anchors.rightMargin: 2 * root.kButtonMargin + root.kButtonSize
             width: root.kButtonSize
             height: root.kButtonSize
             iconName: root.saved ? "check" : "save"

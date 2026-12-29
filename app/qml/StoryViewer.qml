@@ -51,7 +51,9 @@ Popup {
     readonly property int kSwipeTurn: 60
     readonly property int kPullMs: 180
     readonly property real kTapShare: 0.33
-    readonly property real kScrim: 0.45
+    readonly property real kFaintWhite: 0.45
+    readonly property real kHintWhite: 0.85
+    readonly property int kShadeFade: 32
     readonly property int kReactionSize: 24
     readonly property int kViewersHeight: 240
 
@@ -323,9 +325,15 @@ Popup {
             anchors.right: parent.right
             anchors.top: parent.top
             height: header.implicitHeight + 2 * root.kEdge
-            gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, root.kScrim) }
-                GradientStop { position: 1; color: "transparent" }
+            color: Theme.photoPlate
+            Rectangle {
+                anchors.top: parent.bottom
+                width: parent.width
+                height: root.kShadeFade
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Theme.photoPlate }
+                    GradientStop { position: 1; color: "transparent" }
+                }
             }
         }
         ColumnLayout {
@@ -345,7 +353,7 @@ Popup {
                         width: (header.width - root.kSegmentGap * (root.group.stories.length - 1))
                             / root.group.stories.length
                         height: root.kSegmentHeight
-                        color: Qt.rgba(1, 1, 1, root.kScrim)
+                        color: Qt.rgba(1, 1, 1, root.kFaintWhite)
                         fill: "white"
                         share: index < root.storyIndex ? 1 : index > root.storyIndex ? 0
                             : root.video ? (player.duration > 0 ? player.position / player.duration : 0)
@@ -415,9 +423,15 @@ Popup {
             anchors.bottom: parent.bottom
             visible: footer.visible
             height: footer.implicitHeight + 2 * root.kEdge + footer.keyboard
-            gradient: Gradient {
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, root.kScrim) }
+            color: Theme.photoPlate
+            Rectangle {
+                anchors.bottom: parent.top
+                width: parent.width
+                height: root.kShadeFade
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "transparent" }
+                    GradientStop { position: 1; color: Theme.photoPlate }
+                }
             }
         }
         Rectangle {
@@ -501,11 +515,11 @@ Popup {
                     Layout.fillWidth: true
                     placeholderText: qsTr("Reply...")
                     color: !root.typing ? "white" : Theme.text
-                    placeholderTextColor: root.typing ? Theme.textDim : Qt.rgba(1, 1, 1, root.kScrim)
+                    placeholderTextColor: root.typing ? Theme.textDim : Qt.rgba(1, 1, 1, root.kHintWhite)
                     background: Rectangle {
                         radius: height / 2
                         color: "transparent"
-                        border.color: root.typing ? Theme.border : Qt.rgba(1, 1, 1, root.kScrim)
+                        border.color: root.typing ? Theme.border : Qt.rgba(1, 1, 1, root.kFaintWhite)
                     }
                     onActiveFocusChanged: root.typing = activeFocus
                     onAccepted: root.sendReply()

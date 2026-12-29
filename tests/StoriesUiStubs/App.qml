@@ -13,6 +13,7 @@ QtObject {
     property bool storiesInBackground: false
     property int picks: 0
     signal storyMediaPicked(string uri, string preview)
+    signal storyPickFailed(string reason)
     property int storyDrops: 0
     function pickStoryMedia() { picks += 1 }
     function dropStoryPick() { storyDrops += 1 }
