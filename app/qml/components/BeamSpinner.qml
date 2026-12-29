@@ -16,6 +16,7 @@ Shape {
     readonly property real outer: Math.min(root.width, root.height) / 2
     readonly property real inner: Math.max(0, root.outer - root.beam)
     property real sweep: root.kShortest
+    onSweepChanged: tail.position = 1 - root.sweep / root.kTurn
     readonly property real start: Math.random() * root.kTurn
     rotation: root.start
     implicitWidth: 32
@@ -44,7 +45,8 @@ Shape {
             centerX: root.outer
             centerY: root.outer
             angle: 0
-            GradientStop { position: 1 - root.sweep / root.kTurn; color: root.color }
+            // A literal: Qt 6.8 leaves the position uninitialised until a binding runs, and may draw before that.
+            GradientStop { id: tail; position: 0; color: root.color }
             GradientStop { position: 1; color: Qt.rgba(root.color.r, root.color.g, root.color.b, 0) }
         }
         PathAngleArc {

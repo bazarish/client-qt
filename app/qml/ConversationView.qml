@@ -746,7 +746,9 @@ Item {
                 topMargin: 10
                 readonly property int kEndGapInSpacings: 2
                 bottomMargin: spacing * kEndGapInSpacings
-                model: root.session ? root.session.conversation : null
+                // Qt cancels the bubble being built against the rows after a reset, too late to find it.
+                property bool resetting: false
+                model: root.session && !resetting ? root.session.conversation : null
                 reuseItems: true
                 delegate: MessageBubble {
                     session: root.session
@@ -958,7 +960,7 @@ Item {
 
                 onContentYChanged: {
                     root.markVisibleRead()
-                    if (autoScrolling || !root.session) {
+                    if (autoScrolling || resetting || !root.session) {
                         return
                     }
                     if (moving || dragging || flicking || wheel.wheeling) {
@@ -1008,8 +1010,17 @@ Item {
                             messages.landAt(-1, false, false)
                         }
                     }
-                    // Qt sends this before the view takes the reset.
-                    function onModelReset() { Qt.callLater(messages.land, true) }
+                }
+                Connections {
+                    target: root.session ? root.session.conversation : null
+                    function onModelAboutToBeReset() {
+                        messages.cancelFlick()
+                        messages.resetting = true
+                    }
+                    function onModelReset() {
+                        messages.resetting = false
+                        Qt.callLater(messages.land, true)
+                    }
                 }
 
                 Component.onCompleted: land(false)

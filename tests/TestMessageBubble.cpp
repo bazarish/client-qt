@@ -36,6 +36,7 @@ constexpr double kConvertedShare = 0.4;
 constexpr int kPageRows = 25;
 constexpr int kShortRows = 2;
 constexpr int kSettleMs = 400;
+constexpr int kQuickSwitchMs = 30;
 constexpr double kInsideText = 12;
 constexpr qint64 kSentAt = 1'700'000'000'000;
 constexpr qint64 kDayMs = 86'400'000;
@@ -556,6 +557,16 @@ try {
     rows.setMessages(rowsFrom(kThirdChat, kShortRows), {ViewLanding::eEnd, 0});
     QTest::qWait(kSettleMs);
     expect(takeWarnings() == 0, "a switch from the middle of a chat to a shorter one warns of nothing");
+
+    for (int wait = kQuickSwitchMs; wait < kSettleMs; wait += kQuickSwitchMs) {
+        rows.setMessages(rowsFrom(kThirdChat, kPageRows), {ViewLanding::eUnread, kThirdChat + kLandingRow});
+        QTest::qWait(wait);
+        rows.setMessages(rowsFrom(kFirstChat, kPageRows), {ViewLanding::eMessage, kFirstChat + kLandingRow});
+        QTest::qWait(wait);
+        rows.setMessages(rowsFrom(kThirdChat, kShortRows), {ViewLanding::eEnd, 0});
+        QTest::qWait(wait);
+    }
+    expect(takeWarnings() == 0, "chats switched while their bubbles are being built warn of nothing");
 
     {
         constexpr int kOlderPages = 4;

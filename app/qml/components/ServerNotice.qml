@@ -34,7 +34,7 @@ Rectangle {
             .toLocaleTimeString(Qt.locale(Tr.language), Locale.ShortFormat)) : "")
     }
 
-    parent: root.window.contentItem.parent
+    onWindowChanged: root.parent = root.window.contentItem.parent
     z: 2
     anchors.left: parent.left
     anchors.right: parent.right
