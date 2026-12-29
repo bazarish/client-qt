@@ -225,6 +225,17 @@ AppController::AppController(Translations& translations, Relay& relay, QObject* 
         storiesWifiOnly_ = wifiOnly;
         emit storyFetchingChanged();
     });
+    connect(&events_, &AppEvents::updateCheck, this, [this](const bool on) {
+        updateCheck_ = on;
+        emit updateCheckChanged();
+    });
+    connect(&events_, &AppEvents::update, this,
+        [this](const QString& version, const QVariantMap& changelog, const QVariantList& packages) {
+            updateVersion_ = version;
+            updateChangelog_ = changelog;
+            updatePackages_ = packages;
+            emit updateChanged();
+        });
     connect(&events_, &AppEvents::ringing, this,
         [this](const QString& account, const QString& peer, const QString& fingerprint,
             const QString& accountName) {
@@ -414,6 +425,18 @@ void AppController::setStoriesWifiOnly(const bool on)
     if (storiesWifiOnly_ != on) {
         emit commands_.setStoryFetching(storiesInBackground_, on);
     }
+}
+
+void AppController::setUpdateCheck(const bool on)
+{
+    if (updateCheck_ != on) {
+        emit commands_.setUpdateCheck(on);
+    }
+}
+
+void AppController::dismissUpdate()
+{
+    emit commands_.dismissUpdate();
 }
 
 void AppController::setBackgroundTasksVisible(const bool on)

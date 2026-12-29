@@ -626,6 +626,27 @@ WindowPopup {
                             }
                         }
                     }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Label {
+                                text: qsTr("Check for updates")
+                                color: Theme.text
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: qsTr("Once a day, over I2P from a one-time address")
+                                color: Theme.textDim; font.pixelSize: Theme.fontSmall
+                                wrapMode: Text.Wrap; Layout.fillWidth: true
+                            }
+                        }
+                        Toggle {
+                            checked: App.updateCheck
+                            onToggled: App.updateCheck = checked
+                        }
+                    }
                     Label {
                         text: qsTr("Version %1").arg(App.appVersion)
                         color: Theme.textFaint

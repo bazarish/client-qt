@@ -44,6 +44,8 @@ signals:
     void setSystemNotifications(bool on);
     void setBackgroundTasksVisible(bool on);
     void setStoryFetching(bool inBackground, bool wifiOnly);
+    void setUpdateCheck(bool on);
+    void dismissUpdate();
     void setSpeakerOn(bool on);
     void setPortable(bool on);
     void closeAllSessions();

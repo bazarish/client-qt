@@ -3,6 +3,7 @@
 
 #include "UiLock.hpp"
 
+#include <cstdint>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -55,6 +56,12 @@ public:
     bool storiesInBackground() const { return storiesInBackground_; }
     bool storiesWifiOnly() const { return storiesWifiOnly_; }
     void setStoryFetching(bool inBackground, bool wifiOnly);
+
+    bool updateCheck() const { return updateCheck_; }
+    void setUpdateCheck(bool on);
+    // UTC milliseconds; zero before the first check is planned.
+    std::int64_t updateCheckAt() const { return updateCheckAt_; }
+    void setUpdateCheckAt(std::int64_t at);
 
     std::string audioInput() const;
     void setAudioInput(const std::string& id);
@@ -112,6 +119,8 @@ private:
     bool backgroundTasks_ = false;
     bool storiesInBackground_ = true;
     bool storiesWifiOnly_ = true;
+    bool updateCheck_ = true;
+    std::int64_t updateCheckAt_ = 0;
     std::string audioInput_;
     std::string audioOutput_;
     bool i2pLogging_ = false;

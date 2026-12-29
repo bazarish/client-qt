@@ -180,6 +180,8 @@ ApplicationWindow {
         property string given: ""
         onChosen: function(password) { given = password }
     }
+    UpdateWindow { id: updateWindow; objectName: "update" }
+    UpdateStrip { objectName: "updateStrip"; width: parent.width; onTapped: updateWindow.open() }
     NewChatSheet { objectName: "newChat"; session: session }
     AppSettingsPage {
         objectName: "settings"

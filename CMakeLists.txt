@@ -116,6 +116,10 @@ if(Qt6_FOUND)
         app/I2pService.hpp
         app/CoreHost.cpp
         app/CoreHost.hpp
+        app/LatestRelease.cpp
+        app/LatestRelease.hpp
+        app/UpdateCheck.cpp
+        app/UpdateCheck.hpp
         app/NetworkWatch.cpp
         app/NetworkWatch.hpp
         app/DataMove.cpp
@@ -211,6 +215,7 @@ if(Qt6_FOUND)
         Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Gui Qt6::Widgets)
     target_compile_options(bazarish_app_ui PRIVATE -Wall -Wextra)
     bazarish_stamp_version(bazarish_app_ui)
+    bazarish_stamp_version(bazarish_app_core)
 
     qt_add_executable(bazarish
         app/main.cpp
@@ -479,6 +484,8 @@ if(Qt6_FOUND)
             app/qml/OperationRow.qml
             app/qml/ConnectionStrip.qml
             app/qml/EpochReserveStrip.qml
+            app/qml/UpdateStrip.qml
+            app/qml/UpdateWindow.qml
             app/qml/StorageStrip.qml
             app/qml/components/Avatar.qml
             app/qml/components/AvatarViewer.qml
@@ -710,6 +717,12 @@ if(Qt6_FOUND)
         set_tests_properties(TestEmojiSet PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endif()
 
+    add_executable(TestLatestRelease tests/TestLatestRelease.cpp app/LatestRelease.cpp)
+    target_include_directories(TestLatestRelease PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
+    target_link_libraries(TestLatestRelease PRIVATE bazarish_test_util bazarish_client Qt6::Core)
+    target_compile_options(TestLatestRelease PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestLatestRelease COMMAND TestLatestRelease)
+
     add_executable(TestConversationModel tests/TestConversationModel.cpp app/Models.cpp
         app/Models.hpp)
     target_link_libraries(TestConversationModel PRIVATE bazarish_test_util bazarish_app_shared Qt6::Gui Qt6::Qml)
@@ -800,13 +813,15 @@ if(Qt6_FOUND)
         set_tests_properties(TestServerUi PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_CONTROLS_STYLE=Basic")
 
-        add_executable(TestPagesUi tests/TestPagesUi.cpp)
+        add_executable(TestPagesUi tests/TestPagesUi.cpp app/LatestRelease.cpp)
+        target_include_directories(TestPagesUi PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)
         target_compile_definitions(TestPagesUi PRIVATE
+            BAZARISH_LATEST_SAMPLE="${CMAKE_CURRENT_SOURCE_DIR}/tests/data/latest.json"
             BAZARISH_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app/qml"
             BAZARISH_PAGES_STUBS="${CMAKE_CURRENT_SOURCE_DIR}/tests/PagesUiStubs"
             BAZARISH_CATALOG="${CMAKE_CURRENT_SOURCE_DIR}/app/i18n/messages.json"
             BAZARISH_FONT="${CMAKE_CURRENT_SOURCE_DIR}/app/fonts/RobotoMono-Regular.ttf")
-        target_link_libraries(TestPagesUi PRIVATE bazarish_test_util
+        target_link_libraries(TestPagesUi PRIVATE bazarish_test_util bazarish_client
             Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Test)
         target_compile_options(TestPagesUi PRIVATE -Wall -Wextra -Werror)
         add_test(NAME TestPagesUi COMMAND TestPagesUi)

@@ -72,6 +72,8 @@ inline constexpr Latch kAppLatches[] = {
     {"intruder"},
     {"settings"},
     {"storyFetching"},
+    {"updateCheck"},
+    {"update"},
     {"accountList"},
     {"accounts"},
     {"activeChanged"},
@@ -110,6 +112,9 @@ signals:
     void settings(bool notifications, bool notificationText, bool systemNotifications,
         bool backgroundTasks);
     void storyFetching(bool inBackground, bool wifiOnly);
+    void updateCheck(bool on);
+    // An empty version takes the notice away.
+    void update(const QString& version, const QVariantMap& changelog, const QVariantList& packages);
     void uiLock(bool enabled, bool locked, qint64 waitUntilMs, int autoLockSeconds,
         bool fingerprint, bool hidesAll, bool photo);
     void uiUnlockAnswer(bool unlocked);

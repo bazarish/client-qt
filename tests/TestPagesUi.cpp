@@ -1,4 +1,5 @@
 // Bazarish project (c) 2026
+#include "LatestRelease.hpp"
 #include "TestUtil.hpp"
 
 #include <QDir>
@@ -19,6 +20,9 @@
 #include <cmath>
 #include <cstdio>
 
+using bazarish::app::LatestRelease;
+using bazarish::app::parseLatestRelease;
+
 namespace {
 
 constexpr int kSettleMs = 300;
@@ -29,7 +33,7 @@ constexpr qreal kSlack = 1;
 constexpr qreal kFillShare = 0.1;
 constexpr int kVoiceMs = 10000;
 constexpr std::array kPopups{"contact", "call", "invite", "devices", "storage", "video", "password", "newChat", "settings",
-    "aliasOptions"};
+    "aliasOptions", "update"};
 
 class Catalog : public QTranslator {
 public:
@@ -212,6 +216,14 @@ try {
     auto* const aliasPane = qobject_cast<QQuickItem*>(named("aliasPane"));
     CHECK(aliasPane != nullptr);
     CHECK(QMetaObject::invokeMethod(itemWithin(aliasPane, "text", QStringLiteral("My aliases")), "clicked"));
+    QFile latestFile(QStringLiteral(BAZARISH_LATEST_SAMPLE));
+    CHECK(latestFile.open(QIODevice::ReadOnly));
+    const LatestRelease latest = parseLatestRelease(latestFile.readAll().toStdString());
+    CHECK(appStub->setProperty("updateVersion", QStringLiteral("1.0.1")));
+    CHECK(appStub->setProperty("updateChangelog", latest.changelog));
+    CHECK(appStub->setProperty("updatePackages", latest.packages));
+    auto* const strip = qobject_cast<QQuickItem*>(named("updateStrip"));
+    CHECK(strip != nullptr && strip->isVisible());
     bool fits = true;
     for (const QString& language : {QStringLiteral("en"), QStringLiteral("ru"), QStringLiteral("es"),
              QStringLiteral("zh"), QStringLiteral("ar")}) {
@@ -243,6 +255,29 @@ try {
         aliasPane->setVisible(false);
     }
     CHECK(fits);
+    QObject* const updateWindow = named("update");
+    CHECK(tr->setProperty("language", QStringLiteral("ru")));
+    shoot(window, QStringLiteral("update-strip-ar"));
+    CHECK(window->setProperty("rightToLeft", false));
+    QTest::mouseClick(window, Qt::LeftButton, {}, sceneRect(strip).center().toPoint());
+    CHECK(QTest::qWaitFor([&]() { return updateWindow->property("opened").toBool(); }, kPlayerMs));
+    CHECK(itemWith(contentOf(updateWindow), "text", latest.changelog.value(QStringLiteral("ru")).toString()) != nullptr);
+    const QVariantMap package = latest.packages.first().toMap();
+    const QString packageNews = package.value(QStringLiteral("changelog")).toMap().value(QStringLiteral("ru")).toString();
+    CHECK(itemWith(contentOf(updateWindow), "text", packageNews) == nullptr);
+    CHECK(QMetaObject::invokeMethod(
+        itemWithin(contentOf(updateWindow), "text", package.value(QStringLiteral("name")).toString()), "clicked"));
+    QTest::qWait(kSettleMs);
+    CHECK(itemWith(contentOf(updateWindow), "text", packageNews) != nullptr);
+    CHECK(holdsItsText(contentOf(updateWindow)));
+    shoot(window, QStringLiteral("update-opened"));
+    CHECK(QMetaObject::invokeMethod(updateWindow, "close"));
+    QTest::qWait(kSettleMs);
+    shoot(window, QStringLiteral("update-strip"));
+    const auto* const dismiss = qobject_cast<QQuickItem*>(named("dismissUpdate"));
+    QTest::mouseClick(window, Qt::LeftButton, {}, sceneRect(dismiss).center().toPoint());
+    QTest::qWait(kSettleMs);
+    CHECK(!strip->isVisible() && !updateWindow->property("opened").toBool());
     std::printf("TestPagesUi: a phone's width holds every page in five languages\n");
 
     CHECK(appStub->setProperty("ringingPeer", window->property("kLongName")));

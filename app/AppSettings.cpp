@@ -90,6 +90,9 @@ void AppSettings::load()
         const nlohmann::json stories = document.value("stories", nlohmann::json::object());
         storiesInBackground_ = stories.value("inBackground", true);
         storiesWifiOnly_ = stories.value("wifiOnly", true);
+        const nlohmann::json updates = document.value("updates", nlohmann::json::object());
+        updateCheck_ = updates.value("check", true);
+        updateCheckAt_ = updates.value("nextAt", std::int64_t{0});
         const nlohmann::json audio = document.value("audio", nlohmann::json::object());
         audioInput_ = audio.value("input", std::string());
         audioOutput_ = audio.value("output", std::string());
@@ -183,6 +186,7 @@ void AppSettings::save() const
         {"systemNotifications", systemNotifications_},
         {"backgroundTasks", backgroundTasks_},
         {"stories", {{"inBackground", storiesInBackground_}, {"wifiOnly", storiesWifiOnly_}}},
+        {"updates", {{"check", updateCheck_}, {"nextAt", updateCheckAt_}}},
         {"audio", {{"input", audioInput_}, {"output", audioOutput_}}},
         {"i2p", i2p},
         {"lock", lock},
@@ -311,6 +315,24 @@ void AppSettings::setBackgroundTasks(const bool on)
         return;
     }
     backgroundTasks_ = on;
+    save();
+}
+
+void AppSettings::setUpdateCheck(const bool on)
+{
+    if (updateCheck_ == on) {
+        return;
+    }
+    updateCheck_ = on;
+    save();
+}
+
+void AppSettings::setUpdateCheckAt(const std::int64_t at)
+{
+    if (updateCheckAt_ == at) {
+        return;
+    }
+    updateCheckAt_ = at;
     save();
 }
 

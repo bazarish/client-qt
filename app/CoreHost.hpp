@@ -10,6 +10,7 @@
 #include "Ringtone.hpp"
 #include "CoreSocket.hpp"
 #include "UiLock.hpp"
+#include "UpdateCheck.hpp"
 #include "Wire.hpp"
 
 #include <bazarish/DeviceSleep.hpp>
@@ -127,6 +128,7 @@ private:
     void setBackgroundTasksVisible(bool on);
     void setStoryFetching(bool inBackground, bool wifiOnly);
     void applyStoryFetching();
+    void setUpdateCheck(bool on);
     void createAccount(const QString& name, const QString& passphrase);
     void openAccount(const QString& id, const QString& passphrase);
     void switchTo(const QString& id);
@@ -228,6 +230,7 @@ private:
     std::shared_ptr<std::atomic<bool>> pairCancel_;
     std::shared_ptr<bazarish::i2p::Endpoint> pairEndpoint_;
     OperationLog log_;
+    UpdateCheck updates_;
     std::unique_ptr<NetworkWatch> networkWatch_;
     std::unique_ptr<bazarish::i2p::TransportWatch> transportWatch_;
 };

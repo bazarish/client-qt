@@ -20,6 +20,11 @@ QtObject {
     property string dataLocation: "/data"
     property bool storiesInBackground: false
     property bool storiesWifiOnly: false
+    property bool updateCheck: true
+    property string updateVersion: ""
+    property var updateChangelog: ({})
+    property var updatePackages: []
+    function dismissUpdate() { updateVersion = "" }
     property bool notificationsEnabled: true
     property bool notificationText: true
     property bool systemNotifications: true

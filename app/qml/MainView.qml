@@ -53,6 +53,10 @@ Item {
             session: root.session
             onTapped: settings.open()
         }
+        UpdateStrip {
+            width: strips.width
+            onTapped: updateWindow.open()
+        }
         CallBar {
             id: callBar
             width: strips.width
@@ -73,6 +77,7 @@ Item {
             noteInSight: !!root.conversation && root.conversation.voiceInSight
         }
     }
+    UpdateWindow { id: updateWindow }
     Loader {
         id: pageLoader
         anchors.top: strips.bottom

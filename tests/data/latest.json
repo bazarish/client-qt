@@ -1,0 +1,91 @@
+{
+  "app": {
+    "version": "1.0.0-rc",
+    "changelog": {
+      "en": "- Fixed: an account holding a video story did not open\n- Your own server is set up from the connect page\n- A gateway has several addresses, each checked on its own\n- A draft outlives a restart of the app\n- The message menu copies the selected text\n- Lower battery use on Android",
+      "ru": "- Исправлено: аккаунт с видео-историей не открывался\n- Свой сервер разворачивается со страницы подключения\n- У шлюза несколько адресов, каждый проверяется отдельно\n- Черновик сохраняется после перезапуска приложения\n- Меню сообщения копирует выделенный текст\n- Меньше расход батареи на Android",
+      "es": "- Corregido: una cuenta con una historia en vídeo no se abría\n- El servidor propio se despliega desde la página de conexión\n- Una pasarela tiene varias direcciones, cada una se comprueba por separado\n- El borrador se conserva tras reiniciar la aplicación\n- El menú del mensaje copia el texto seleccionado\n- Menor consumo de batería en Android",
+      "zh": "- 修复：含有视频动态的账户无法打开\n- 可在连接页面部署自己的服务器\n- 网关可有多个地址，每个地址单独检查\n- 重启应用后草稿仍会保留\n- 消息菜单可复制所选文本\n- 降低 Android 上的耗电",
+      "ar": "- إصلاح: تعذّر فتح حساب يحتوي على قصة فيديو\n- يُنشر خادمك الخاص من صفحة الاتصال\n- للبوابة عدة عناوين، ويُفحص كل منها على حدة\n- تبقى المسودة بعد إعادة تشغيل التطبيق\n- تنسخ قائمة الرسالة النص المحدد\n- استهلاك أقل للبطارية على Android"
+    }
+  },
+  "packages": [
+    {
+      "name": "bazarish-server-core",
+      "version": "1.0.0-rc",
+      "changelog": {
+        "en": "- Large letters arrive over slow connections\n- One unreadable record no longer stops the cleanup of other mailboxes\n- A start waits for the network database to load",
+        "ru": "- Большие письма доходят по медленным соединениям\n- Одна нечитаемая запись больше не останавливает очистку остальных ящиков\n- Запуск ждёт загрузки сетевой базы",
+        "es": "- Las cartas grandes llegan por conexiones lentas\n- Un registro ilegible ya no detiene la limpieza de los demás buzones\n- El arranque espera a que se cargue la base de la red",
+        "zh": "- 大邮件可通过慢速连接送达\n- 一条无法读取的记录不再中断其他邮箱的清理\n- 启动时会等待网络数据库加载",
+        "ar": "- تصل الرسائل الكبيرة عبر الاتصالات البطيئة\n- لم يعد سجل واحد غير مقروء يوقف تنظيف بقية الصناديق\n- ينتظر بدء التشغيل تحميل قاعدة بيانات الشبكة"
+      }
+    },
+    {
+      "name": "bazarish-server-service",
+      "version": "1.0.0-rc",
+      "changelog": {
+        "en": "- Files left unfinished by an interrupted write are removed at start\n- Request limits recover after the clock is set back",
+        "ru": "- Файлы, недописанные из-за прерванной записи, удаляются при запуске\n- Ограничения частоты запросов восстанавливаются после перевода часов назад",
+        "es": "- Los archivos incompletos de una escritura interrumpida se eliminan al arrancar\n- Los límites de solicitudes se recuperan tras atrasar el reloj",
+        "zh": "- 启动时会清除因写入中断而未完成的文件\n- 时钟回拨后，请求限制会恢复正常",
+        "ar": "- تُحذف عند بدء التشغيل الملفات غير المكتملة بسبب كتابة متوقفة\n- تعود حدود الطلبات إلى العمل بعد إرجاع الساعة"
+      }
+    },
+    {
+      "name": "bazarish-facade",
+      "version": "1.0.0-rc",
+      "changelog": {
+        "en": "- The number of connections it holds is a setting",
+        "ru": "- Число удерживаемых соединений задаётся в настройках",
+        "es": "- El número de conexiones que mantiene es un ajuste",
+        "zh": "- 可在设置中指定保持的连接数",
+        "ar": "- عدد الاتصالات التي يحتفظ بها أصبح إعدادًا"
+      }
+    },
+    {
+      "name": "bazarish-gateway",
+      "version": "1.0.0-rc",
+      "changelog": {
+        "en": "- A list of public addresses, each checked to lead back to the gateway\n- A lost connection to the server is noticed at once\n- Stops faster",
+        "ru": "- Список публичных адресов, каждый проверяется, что ведёт к этому шлюзу\n- Потеря связи с сервером замечается сразу\n- Остановка стала быстрее",
+        "es": "- Una lista de direcciones públicas; de cada una se comprueba que lleva a esta pasarela\n- La pérdida de conexión con el servidor se detecta al instante\n- Se detiene más rápido",
+        "zh": "- 支持多个公共地址，逐一检查是否指向本网关\n- 与服务器的连接断开时立即察觉\n- 停止更快",
+        "ar": "- قائمة عناوين عامة، ويُتحقق من أن كلًا منها يؤدي إلى هذه البوابة\n- يُلاحظ انقطاع الاتصال بالخادم فورًا\n- إيقاف أسرع"
+      }
+    },
+    {
+      "name": "bazarish-admin-panel",
+      "version": "1.0.0-rc",
+      "changelog": {
+        "en": "- The gateway's public addresses and an administrator's invite are set in the web interface\n- Pages load whole, with the loading shown",
+        "ru": "- Публичные адреса шлюза и приглашение администратора задаются в веб-интерфейсе\n- Страницы загружаются целиком, загрузка видна",
+        "es": "- Las direcciones públicas de la pasarela y la invitación de un administrador se gestionan en la interfaz web\n- Las páginas se cargan completas y la carga es visible",
+        "zh": "- 可在网页界面中设置网关的公共地址和管理员邀请\n- 页面整体加载，并显示加载状态",
+        "ar": "- تُضبط العناوين العامة للبوابة ودعوة المدير من واجهة الويب\n- تُحمَّل الصفحات كاملة مع إظهار التحميل"
+      }
+    },
+    {
+      "name": "bazarish-setup",
+      "version": "1.0.0-rc",
+      "changelog": {
+        "en": "- An interrupted setup is finished by the next run\n- Removed services start again after a new install",
+        "ru": "- Прерванную настройку завершает следующий запуск\n- Удалённая служба снова включается после новой установки",
+        "es": "- Una configuración interrumpida se completa en la siguiente ejecución\n- Un servicio eliminado vuelve a activarse tras una nueva instalación",
+        "zh": "- 中断的设置会在下次运行时完成\n- 已删除的服务重新安装后会再次启用",
+        "ar": "- يُكمل التشغيل التالي الإعداد المتوقف\n- تُفعَّل الخدمة المحذوفة من جديد بعد إعادة تثبيتها"
+      }
+    },
+    {
+      "name": "bazarish-bot",
+      "version": "1.0.0-rc",
+      "changelog": {
+        "en": "- The panel asks before it excludes a member, revokes a token or deletes a message\n- A seeder watches the free disk space\n- An account with a damaged database stops and shows the reason\n- A backup leaves seeded files out",
+        "ru": "- Панель спрашивает перед исключением участника, отзывом токена и удалением сообщения\n- Сидер следит за свободным местом на диске\n- Аккаунт с повреждённой базой останавливается и показывает причину\n- Раздаваемые файлы не попадают в резервную копию",
+        "es": "- El panel pregunta antes de excluir a un miembro, revocar un token o eliminar un mensaje\n- El seeder vigila el espacio libre en disco\n- Una cuenta con la base dañada se detiene y muestra el motivo\n- La copia de seguridad no incluye los archivos compartidos",
+        "zh": "- 面板在移除成员、撤销令牌或删除消息前会先询问\n- 做种服务会关注剩余磁盘空间\n- 数据库损坏的账户会停止并显示原因\n- 备份不包含做种文件",
+        "ar": "- تسأل اللوحة قبل استبعاد عضو أو إلغاء رمز أو حذف رسالة\n- يراقب الباذر المساحة الحرة على القرص\n- يتوقف الحساب ذو القاعدة التالفة ويعرض السبب\n- لا تشمل النسخة الاحتياطية الملفات المشتركة"
+      }
+    }
+  ]
+}

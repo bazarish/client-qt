@@ -203,6 +203,9 @@ CoreHost::CoreHost(QObject* const parent)
     connect(&commands_, &AppCommands::setBackgroundTasksVisible, this,
         &CoreHost::setBackgroundTasksVisible);
     connect(&commands_, &AppCommands::setStoryFetching, this, &CoreHost::setStoryFetching);
+    connect(&commands_, &AppCommands::setUpdateCheck, this, &CoreHost::setUpdateCheck);
+    connect(&commands_, &AppCommands::dismissUpdate, this, [this]() { emit events_.update({}, {}, {}); });
+    connect(&updates_, &UpdateCheck::found, &events_, &AppEvents::update);
     connect(&commands_, &AppCommands::setSpeakerOn, this, &CoreHost::setSpeakerOn);
     connect(&commands_, &AppCommands::setPortable, this, &CoreHost::setPortable);
     connect(&commands_, &AppCommands::closeAllSessions, this, &CoreHost::closeAllSessions);
@@ -496,6 +499,7 @@ void CoreHost::screenChanged(const bool on)
 void CoreHost::deviceWoke()
 {
     device::woke();
+    updates_.deviceWoke();
     if (autoLock_.isActive()) {
         const auto left = std::chrono::ceil<std::chrono::milliseconds>(
             autoLockAt_ - device::SleepProofClock::now());
@@ -558,6 +562,8 @@ void CoreHost::start()
     } else {
         bazarish::log::warn("no network information backend: stories wait for Wi-Fi until it is set off");
     }
+    emit events_.updateCheck(AppSettings::instance().updateCheck());
+    updates_.start();
     refreshAccountList();
     loadOfflineSet();
     openAllAccounts();
@@ -639,6 +645,15 @@ void CoreHost::setStoryFetching(const bool inBackground, const bool wifiOnly)
     AppSettings::instance().setStoryFetching(inBackground, wifiOnly);
     emit events_.storyFetching(inBackground, wifiOnly);
     applyStoryFetching();
+}
+
+void CoreHost::setUpdateCheck(const bool on)
+{
+    updates_.setEnabled(on);
+    emit events_.updateCheck(on);
+    if (!on) {
+        emit events_.update({}, {}, {});
+    }
 }
 
 void CoreHost::applyStoryFetching()
@@ -1673,6 +1688,7 @@ void CoreHost::setPortable(const bool on)
 
 void CoreHost::movePortable(const bool on)
 {
+    updates_.stop();
     const std::filesystem::path from = on ? client::AccountManager::globalRoot()
                                           : client::AccountManager::portableRoot();
     const std::filesystem::path to = on ? client::AccountManager::portableRoot()
@@ -1776,6 +1792,7 @@ void CoreHost::prepareForExit()
         return;
     }
     exiting_ = true;
+    updates_.stop();
     for (CoreAccount* const account : sessions_) {
         account->leavePresenceNow();
     }

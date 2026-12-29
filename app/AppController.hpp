@@ -69,6 +69,10 @@ class AppController : public QObject {
     Q_PROPERTY(bool storiesInBackground READ storiesInBackground WRITE setStoriesInBackground
             NOTIFY storyFetchingChanged)
     Q_PROPERTY(bool storiesWifiOnly READ storiesWifiOnly WRITE setStoriesWifiOnly NOTIFY storyFetchingChanged)
+    Q_PROPERTY(bool updateCheck READ updateCheck WRITE setUpdateCheck NOTIFY updateCheckChanged)
+    Q_PROPERTY(QString updateVersion READ updateVersion NOTIFY updateChanged)
+    Q_PROPERTY(QVariantMap updateChangelog READ updateChangelog NOTIFY updateChanged)
+    Q_PROPERTY(QVariantList updatePackages READ updatePackages NOTIFY updateChanged)
     Q_PROPERTY(QString camera READ camera WRITE setCamera NOTIFY cameraChanged)
     Q_PROPERTY(bool cameraSupported READ cameraSupported CONSTANT)
     Q_PROPERTY(bool screenCapture READ screenCapture WRITE setScreenCapture
@@ -181,6 +185,12 @@ public:
     void setBackgroundTasksVisible(bool on);
     bool storiesInBackground() const { return storiesInBackground_; }
     void setStoriesInBackground(bool on);
+    bool updateCheck() const { return updateCheck_; }
+    void setUpdateCheck(bool on);
+    QString updateVersion() const { return updateVersion_; }
+    QVariantMap updateChangelog() const { return updateChangelog_; }
+    QVariantList updatePackages() const { return updatePackages_; }
+    Q_INVOKABLE void dismissUpdate();
     bool storiesWifiOnly() const { return storiesWifiOnly_; }
     void setStoriesWifiOnly(bool on);
 
@@ -339,6 +349,8 @@ signals:
     void systemNotificationsChanged();
     void backgroundTasksVisibleChanged();
     void storyFetchingChanged();
+    void updateCheckChanged();
+    void updateChanged();
     void lightThemeChanged();
     void cameraChanged();
     void screenCaptureChanged();
@@ -413,6 +425,10 @@ private:
     bool pickingStory_ = false;
     bool storiesInBackground_ = true;
     bool storiesWifiOnly_ = true;
+    bool updateCheck_ = true;
+    QString updateVersion_;
+    QVariantMap updateChangelog_;
+    QVariantList updatePackages_;
     bool lightTheme_ = true;
     QString camera_;
     bool screenCapture_ = false;
