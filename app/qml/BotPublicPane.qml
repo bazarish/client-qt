@@ -59,11 +59,19 @@ ScrollColumn {
         if (root.card.removed) {
             return qsTr("Removed from search")
         }
-        if (root.card.takenBy > 0) {
-            return qsTr("Published on %1 catalog nodes").arg(root.card.takenBy)
-        }
         if (!root.state.listed) {
             return ""
+        }
+        if (root.cardLive) {
+            if (root.card.expired) {
+                return qsTr("Not shown in search now")
+            }
+            if (!root.card.changed) {
+                return qsTr("Published on %1 catalog nodes").arg(root.card.takenBy)
+            }
+            return root.card.note.length > 0 || root.nowMs < root.nextTryMs || root.nowMs >= root.refreshMs
+                ? qsTr("The changes are not in search yet")
+                : qsTr("The changes go to search after %1").arg(root.moment(root.card.refreshAt))
         }
         if (root.card.note.length > 0 || root.card.miningBytes > 0) {
             return qsTr("Not published yet")
@@ -134,18 +142,19 @@ ScrollColumn {
     BotFact {
         visible: root.cardLive
         label: qsTr("Name")
-        value: root.cardLive ? root.card.name : ""
+        value: root.cardLive ? root.state.name : ""
     }
     BotFact {
-        visible: root.cardLive && root.card.about.length > 0
+        visible: root.cardLive && root.state.about.length > 0
         label: qsTr("Description")
-        value: root.cardLive ? root.card.about : ""
+        value: root.cardLive ? root.state.about : ""
     }
     BotFact {
         visible: root.cardLive
         label: qsTr("Aliases")
-        value: !root.cardLive ? "" : root.card.aliases.length === 0 ? qsTr("No alias")
-            : root.card.aliases.map(function(alias) { return App.aliasSigil + alias }).join(" ")
+        readonly property var shown: root.state ? root.state.aliases.filter(alias => alias.shown) : []
+        value: shown.length === 0 ? qsTr("No alias")
+            : shown.map(function(alias) { return App.aliasSigil + alias.alias }).join(" ")
     }
     BotHint {
         visible: text.length > 0
@@ -153,7 +162,8 @@ ScrollColumn {
     }
     BotHint {
         visible: text.length > 0
-        text: !root.card ? "" : root.card.noNodeAnswered ? qsTr("No catalog node answered") : root.card.note
+        text: !root.card || root.card.note.length === 0 ? ""
+            : root.card.noNodeAnswered ? qsTr("No catalog node answered") : qsTr("The catalog did not take the card")
     }
     BotHint {
         visible: root.card !== null && root.card.note.length > 0 && root.nowMs < root.nextTryMs
@@ -163,8 +173,9 @@ ScrollColumn {
         Layout.fillWidth: true
         visible: root.state !== null && root.state.listed && root.cardLive
         Label {
+            id: nextUpdate
             Layout.fillWidth: true
-            visible: root.nowMs < root.refreshMs
+            visible: root.nowMs < root.refreshMs && root.card !== null && !root.card.changed
             text: qsTr("Next update after %1").arg(root.cardLive ? root.moment(root.card.refreshAt) : "")
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
@@ -172,7 +183,7 @@ ScrollColumn {
         }
         Item {
             Layout.fillWidth: true
-            visible: root.nowMs >= root.refreshMs
+            visible: !nextUpdate.visible
         }
         MenuButton {
             text: qsTr("Update")

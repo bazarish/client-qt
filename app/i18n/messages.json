@@ -9239,6 +9239,30 @@
       "zh": "没有目录节点响应",
       "ar": "لم تستجب أي عقدة من الكتالوج"
     },
+    "Not shown in search now": {
+      "ru": "Сейчас не показывается в поиске",
+      "es": "Ahora no aparece en la búsqueda",
+      "zh": "目前不在搜索中显示",
+      "ar": "لا يظهر في البحث الآن"
+    },
+    "The changes are not in search yet": {
+      "ru": "Изменения ещё не попали в поиск",
+      "es": "Los cambios aún no están en la búsqueda",
+      "zh": "更改尚未进入搜索",
+      "ar": "لم تصل التغييرات إلى البحث بعد"
+    },
+    "The changes go to search after %1": {
+      "ru": "Изменения попадут в поиск после %1",
+      "es": "Los cambios llegarán a la búsqueda después de %1",
+      "zh": "更改将在 %1 之后进入搜索",
+      "ar": "ستصل التغييرات إلى البحث بعد ⁦%1⁩"
+    },
+    "The catalog did not take the card": {
+      "ru": "Каталог не принял карточку",
+      "es": "El catálogo no aceptó la tarjeta",
+      "zh": "目录未接受该卡片",
+      "ar": "لم يقبل الكتالوج البطاقة"
+    },
     "Next attempt after %1": {
       "ru": "Следующая попытка после %1",
       "es": "Próximo intento después de %1",
