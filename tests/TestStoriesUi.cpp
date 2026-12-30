@@ -425,6 +425,7 @@ try {
     QQuickItem* const deleteItem = shownWithText(window->contentItem(), QStringLiteral("Delete"));
     CHECK(deleteItem != nullptr);
     CHECK(deleteItem->mapToScene({}).x() > window->width() / 2.0);
+    CHECK(findTyped(viewer, "ContextMenu")->property("fill").value<QColor>() == QColor(Qt::white));
     click(window, deleteItem);
     CHECK(list(session, "deleted").isEmpty());
     QObject* const confirm = findTyped(window, "BotConfirm");
@@ -683,8 +684,32 @@ try {
     CHECK(QTest::qWaitFor([viewer]() { return !viewer->property("opened").toBool(); }, kLoadMs));
     std::printf("TestStoriesUi: the viewer walks every author though one turns seen or goes away\n");
 
+    const auto evenlySpaced = [&](const bool rightToLeft) {
+        QVariantMap reacted = made(QStringLiteral("b1"), QStringLiteral("fp-bob"), 5, false).toMap();
+        reacted[QStringLiteral("myReaction")] = QStringLiteral("nice");
+        CHECK(session->setProperty("stories", QVariantList{reacted}));
+        CHECK(QMetaObject::invokeMethod(viewer, "showStory", Q_RETURN_ARG(QVariant, found), Q_ARG(QVariant, QStringLiteral("b1"))));
+        QTest::qWait(kSettleMs);
+        shoot(window, rightToLeft ? QStringLiteral("18b-reaction-rtl") : QStringLiteral("18a-reaction"));
+        const auto span = [](QQuickItem* const item) {
+            return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+        };
+        const QRectF reply = span(field);
+        const QRectF reaction = span(shownWithText(viewed, QStringLiteral("nice")));
+        const QRectF smile = span(findItemTyped(buttonWithIcon(viewed, QStringLiteral("smile")), "Icon"));
+        const qreal before = rightToLeft ? reply.left() - reaction.right() : reaction.left() - reply.right();
+        const qreal after = rightToLeft ? reaction.left() - smile.right() : smile.left() - reaction.right();
+        const qreal edge = rightToLeft ? smile.left() : window->width() - smile.right();
+        std::printf("TestStoriesUi: around the reaction %.1f and %.1f, to the edge %.1f\n", before, after, edge);
+        CHECK(qAbs(before - after) <= 1 && qAbs(after - edge) <= 1);
+        CHECK(QMetaObject::invokeMethod(viewer, "close"));
+        QTest::qWait(kSettleMs);
+    };
+    evenlySpaced(false);
+
     CHECK(window->setProperty("rightToLeft", true));
     QTest::qWait(kSettleMs);
+    evenlySpaced(true);
     CHECK(session->setProperty("stories", QVariantList{made(QStringLiteral("b1"), QStringLiteral("fp-bob"), 5, false),
         made(QStringLiteral("b2"), QStringLiteral("fp-bob"), 1, false)}));
     CHECK(QMetaObject::invokeMethod(viewer, "showStory", Q_RETURN_ARG(QVariant, found), Q_ARG(QVariant, QStringLiteral("b1"))));

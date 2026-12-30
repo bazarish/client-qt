@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QMap>
 #include <QFile>
+#include <QColor>
 #include <QGuiApplication>
 #include <QImage>
 #include <QQmlContext>
@@ -32,6 +33,7 @@ using bazarish::app::ViewLanding;
 
 namespace {
 
+constexpr float kHalf = 0.5F;
 constexpr double kConvertedShare = 0.4;
 constexpr int kPageRows = 25;
 constexpr int kShortRows = 2;
@@ -733,6 +735,9 @@ try {
         }
         expect(copy != nullptr, "the menu offers to copy the selection");
         if (copy != nullptr) {
+            const QPoint inMenu = copy->mapToScene(QPointF(copy->width() / 2, 1)).toPoint();
+            const QColor menu = view.grabWindow().pixelColor(inMenu);
+            expect(menu.lightnessF() < kHalf, "over a light chat the menu is dark");
             QGuiApplication::clipboard()->clear();
             CHECK(QMetaObject::invokeMethod(copy, "triggered"));
             expect(QGuiApplication::clipboard()->text() == chosen, "it copies the selected text alone");

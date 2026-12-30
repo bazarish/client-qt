@@ -399,6 +399,7 @@ Popup {
                     onClicked: storyMenu.popup(moreButton, moreButton.width - storyMenu.width, moreButton.height)
                     ContextMenu {
                         id: storyMenu
+                        overDark: true
                         ContextMenuItem {
                             text: qsTr("Delete")
                             onTriggered: {
@@ -499,6 +500,7 @@ Popup {
                     }
                     Label {
                         text: root.story.reactions[modelData] || ""
+                        color: "white"
                         font.pixelSize: root.kReactionSize
                         renderType: Text.NativeRendering
                     }
@@ -525,11 +527,13 @@ Popup {
                     onAccepted: root.sendReply()
                 }
                 Label {
-                    visible: !replyRow.writing
-                    text: root.story && root.story.myReaction.length > 0 ? root.story.myReaction : ""
+                    visible: !replyRow.writing && text.length > 0
+                    text: root.story ? root.story.myReaction : ""
+                    color: "white"
                     font.pixelSize: root.kReactionSize
                     renderType: Text.NativeRendering
                     Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: (smileButton.width - smileButton.iconSize) / 2
                 }
                 PhotoButton {
                     id: smileButton

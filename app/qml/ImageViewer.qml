@@ -335,6 +335,7 @@ Popup {
 
         ContextMenu {
             id: pictureMenu
+            overDark: true
             ContextMenuItem {
                 text: qsTr("Copy")
                 onTriggered: root.session.copyPicture(root.e2eId)

@@ -44,7 +44,8 @@ MenuItem {
         Label {
             id: label
             text: root.text
-            color: !root.enabled ? Theme.textDim : (root.danger ? Theme.danger : Theme.text)
+            color: root.menu === null ? "transparent"
+                : !root.enabled ? root.menu.inkDim : (root.danger ? root.menu.inkDanger : root.menu.ink)
             verticalAlignment: Text.AlignVCenter
             anchors.left: root.iconName.length > 0 ? glyph.right : parent.left
             anchors.leftMargin: root.iconName.length > 0 ? root.kIconGap : 12
@@ -54,7 +55,7 @@ MenuItem {
         }
     }
     background: Rectangle {
-        color: root.highlighted ? Theme.surfaceAlt : "transparent"
+        color: root.highlighted && root.menu !== null ? root.menu.fillHover : "transparent"
         radius: Theme.radiusSmall
     }
 }

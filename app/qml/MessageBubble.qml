@@ -1694,7 +1694,7 @@ Item {
                                 id: deviceMark
                                 name: "devices"
                                 size: Theme.iconInline
-                                color: Theme.textFaint
+                                color: menu.inkDim
                                 anchors.left: parent.left
                                 anchors.leftMargin: 12
                                 anchors.verticalCenter: deviceId.verticalCenter
@@ -1705,7 +1705,7 @@ Item {
                                 whole: true
                                 wrapMode: Text.NoWrap
                                 maximumLineCount: 1
-                                color: Theme.textFaint
+                                color: menu.inkDim
                                 font.pixelSize: Theme.fontTiny
                                 anchors.left: deviceMark.right
                                 anchors.leftMargin: deviceEntry.kIconGap
