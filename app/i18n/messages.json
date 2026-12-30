@@ -11027,11 +11027,11 @@
       "zh": "过去，大规模监控受限于人力：人们无法手工处理收集到的全部数据。人工智能却能快速而廉价地完成这项工作。它能发现人与人之间的联系，并预测人们的行为。审查也正变得越来越自动化、越来越高效。不受约束的监控已不再是危言耸听。抵御它的应当是网络的基础设计，而不是对开发者的信任。",
       "ar": "في الماضي كان ما يحدّ من المراقبة الجماعية أن البشر لا يستطيعون فرز كل البيانات المجمَّعة يدويًا. أما الذكاء الاصطناعي فيفعل ذلك بسرعة وبتكلفة زهيدة. فهو يكشف الروابط بين الناس ويتنبأ بسلوكهم. وتصبح الرقابة كذلك أكثر أتمتةً وفعالية. ولم تعد المراقبة التي لا تخضع لأي ضوابط تبدو مبالغة. ويجب أن تأتي الحماية منها من التصميم الأساسي للشبكة، لا من الثقة بالمطوِّر."
     },
-    "Bazarish has no weak points through which users can be controlled. An account is a key on the device, with no phone number or email. Messages are protected by end-to-end encryption. Servers cannot build a global social graph. Aliases (the only paid feature) rule out censorship at the level of the consensus protocol and are paid for anonymously in Monero. This is deliberate - a tool that can be controlled will sooner or later be used against its users.": {
-      "ru": "В Bazarish нет слабых мест, через которые можно контролировать пользователей. Аккаунт - это ключ на устройстве, без номера телефона и почты. Переписка защищена сквозным шифрованием. Серверы не могут построить глобальный социальный граф. Алиасы (единственная платная функция) исключают цензуру на уровне протокола консенсуса и оплачиваются анонимным образом в Monero. Это сделано намеренно - инструмент, который можно контролировать, рано или поздно будет использован против пользователей.",
-      "es": "En Bazarish no hay puntos débiles a través de los cuales se pueda controlar a los usuarios. Una cuenta es una clave en el dispositivo, sin número de teléfono ni correo electrónico. La correspondencia está protegida con cifrado de extremo a extremo. Los servidores no pueden construir un grafo social global. Los alias (la única función de pago) excluyen la censura a nivel del protocolo de consenso y se pagan de forma anónima en Monero. Está hecho a propósito - una herramienta que se puede controlar tarde o temprano se usará contra los usuarios.",
-      "zh": "Bazarish 中没有可以用来控制用户的薄弱环节。账户就是设备上的一把密钥，无需手机号或邮箱。通信内容受端到端加密保护。服务器无法构建全局社交图谱。别名（唯一的付费功能）在共识协议层面杜绝审查，并以匿名方式用 Monero 支付。这是有意为之--可以被控制的工具，迟早会被用来对付它的用户。",
-      "ar": "لا توجد في Bazarish نقاط ضعف يمكن من خلالها التحكم في المستخدمين. الحساب مفتاح على الجهاز، من دون رقم هاتف أو بريد إلكتروني. والمراسلات محمية بالتشفير من طرف إلى طرف. ولا تستطيع الخوادم بناء مخطط اجتماعي شامل. أما الأسماء المستعارة (الميزة المدفوعة الوحيدة) فتمنع الرقابة على مستوى بروتوكول الإجماع، ويُدفع ثمنها بشكل مجهول الهوية بعملة Monero. وهذا مقصود - فالأداة التي يمكن التحكم فيها ستُستخدم عاجلًا أم آجلًا ضد مستخدميها."
+    "Bazarish has no weak points through which users can be controlled. Servers cannot build a global social graph. Aliases rule out censorship at the level of the consensus protocol and are paid for anonymously. This is deliberate - a tool that can be controlled would sooner or later be turned against its users.": {
+      "ru": "В Bazarish нет слабых мест, через которые можно контролировать пользователей. Серверы не могут построить глобальный социальный граф. Алиасы исключают цензуру на уровне протокола консенсуса и оплачиваются анонимным образом. Это сделано намеренно - инструмент, который можно контролировать, рано или поздно был бы направлен против пользователей.",
+      "es": "En Bazarish no hay puntos débiles a través de los cuales se pueda controlar a los usuarios. Los servidores no pueden construir un grafo social global. Los alias excluyen la censura a nivel del protocolo de consenso y se pagan de forma anónima. Está hecho a propósito - una herramienta que se puede controlar tarde o temprano se dirigiría contra los usuarios.",
+      "zh": "Bazarish 中没有可以用来控制用户的薄弱环节。服务器无法构建全局社交图谱。别名在共识协议层面杜绝审查，并以匿名方式支付。这是有意为之--可以被控制的工具，迟早会被转而针对它的用户。",
+      "ar": "لا توجد في Bazarish نقاط ضعف يمكن من خلالها التحكم في المستخدمين. ولا تستطيع الخوادم بناء مخطط اجتماعي شامل. أما الأسماء المستعارة فتمنع الرقابة على مستوى بروتوكول الإجماع، ويُدفع ثمنها بشكل مجهول الهوية. وهذا مقصود - فالأداة التي يمكن التحكم فيها كانت ستُوجَّه عاجلًا أم آجلًا ضد مستخدميها."
     },
     "The platform does not decide who talks to whom. Using Bazarish is a personal decision for everyone. Complying with the laws of one's own country is the user's responsibility.": {
       "ru": "Платформа не решает, кому с кем общаться. Использование Bazarish - личное решение каждого. Соблюдение законов своей страны - ответственность пользователя.",
@@ -11039,11 +11039,11 @@
       "zh": "平台不决定谁与谁交流。是否使用 Bazarish 是每个人的个人决定。遵守本国法律是用户自己的责任。",
       "ar": "لا تقرر المنصة من يتواصل مع من. واستخدام Bazarish قرار شخصي لكل فرد. ويتحمّل المستخدم مسؤولية الالتزام بقوانين بلده."
     },
-    "Version of 22 December 2026": {
-      "ru": "Версия от 22 декабря 2026",
-      "es": "Versión del 22 de diciembre de 2026",
-      "zh": "2026年12月22日版",
-      "ar": "نسخة بتاريخ 22 ديسمبر 2026"
+    "Version of 30 December 2026": {
+      "ru": "Версия от 30 декабря 2026",
+      "es": "Versión del 30 de diciembre de 2026",
+      "zh": "2026年12月30日版",
+      "ar": "نسخة بتاريخ 30 ديسمبر 2026"
     },
     "Exit": {
       "ru": "Выход",

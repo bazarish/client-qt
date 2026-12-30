@@ -142,12 +142,10 @@ Item {
                     + "becoming ever more automated and effective. Uncontrolled surveillance no longer looks "
                     + "like an exaggeration. Protection from it must come from the basic design of the "
                     + "network, not from trust in the developer."),
-                qsTr("Bazarish has no weak points through which users can be controlled. An account is a key "
-                    + "on the device, with no phone number or email. Messages are protected by end-to-end "
-                    + "encryption. Servers cannot build a global social graph. Aliases (the only paid feature) "
-                    + "rule out censorship at the level of the consensus protocol and are paid for anonymously "
-                    + "in Monero. This is deliberate - a tool that can be controlled will sooner or later be "
-                    + "used against its users."),
+                qsTr("Bazarish has no weak points through which users can be controlled. Servers cannot build "
+                    + "a global social graph. Aliases rule out censorship at the level of the consensus "
+                    + "protocol and are paid for anonymously. This is deliberate - a tool that can be "
+                    + "controlled would sooner or later be turned against its users."),
                 qsTr("The platform does not decide who talks to whom. Using Bazarish is a personal decision "
                     + "for everyone. Complying with the laws of one's own country is the user's "
                     + "responsibility.")
@@ -161,7 +159,7 @@ Item {
             }
         }
         Label {
-            text: qsTr("Version of 22 December 2026")
+            text: qsTr("Version of 30 December 2026")
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
             wrapMode: Text.Wrap
