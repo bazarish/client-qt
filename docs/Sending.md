@@ -39,6 +39,13 @@ account's server.
 | The contact announced a new address | its letters go to the new address at once |
 | The account was opened or switched on | every letter is tried |
 | This account's server answered a request | its own-mailbox letters go, and so does every recipient held since the link came back |
+| This account's server answered a request after an unanswered attempt that nothing showed the device's own link could carry | the recipient is tried once more; if the server answered while that attempt was under way, at once |
+
+Silence blames the recipient only when the attempt was let go by an answer of
+this account's server or by a newer lease set, since both show that the device's
+own link works. A network that is up and carries nothing, such as a Wi-Fi sign-in
+page, gives no signal of its own. A recipient silent on such an attempt is not
+tried again on every answer of the server.
 
 The lookup drops what the outbound destination holds of the recipient's lease
 set and asks the netDb again. It runs on the router that carries the
