@@ -1,11 +1,13 @@
 // Bazarish project (c) 2026
 #include "TestUtil.hpp"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlComponent>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QTemporaryDir>
@@ -14,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <tuple>
 
 namespace {
@@ -27,6 +30,7 @@ constexpr int kPhoneWidth = 360;
 constexpr int kLines = 30;
 constexpr int kReadLine = 10;
 constexpr qreal kEndSlack = 24;
+constexpr double kHourSeconds = 3600;
 
 int warnings = 0;
 
@@ -522,6 +526,39 @@ try {
     shoot(QStringLiteral("gateway-saving"));
     release(1);
     shoot(QStringLiteral("gateway-saved"));
+
+    CHECK(QMetaObject::invokeMethod(gateway, "close"));
+    QTest::qWait(kSettleMs);
+    QQmlComponent publicPane(&engine);
+    publicPane.setData("import QtQuick\nimport Bazarish\n"
+                       "Rectangle { anchors.fill: parent; color: Theme.bg\n"
+                       "property alias state_: pane.state\n"
+                       "BotPublicPane { id: pane; anchors.fill: parent } }", QUrl());
+    const std::unique_ptr<QObject> made(publicPane.create());
+    auto* const publicity = qobject_cast<QQuickItem*>(made.get());
+    CHECK(publicity != nullptr);
+    publicity->setParentItem(window->contentItem());
+    const double now = static_cast<double>(QDateTime::currentSecsSinceEpoch());
+    const auto showCard = [&](const bool listed, const bool removed, const bool leaving, const double refreshAt) {
+        const QVariantMap card{{"issuedAt", now}, {"removed", removed}, {"leaving", leaving}, {"takenBy", 1},
+            {"note", ""}, {"expired", false}, {"changed", false}, {"powBytes", 3}, {"miningBytes", 0},
+            {"miningSince", 0}, {"nextTryAt", 0}, {"noNodeAnswered", false}, {"refreshAt", refreshAt}};
+        CHECK(publicity->setProperty("state_", QVariantMap{{"listed", listed}, {"aliases", QVariantList()},
+            {"aliasLimit", 5}, {"name", "Tea"}, {"about", "Leaves"}, {"card", card}}));
+        QTest::qWait(kSettleMs);
+    };
+    showCard(true, false, false, now + kHourSeconds);
+    CHECK(showsText(publicity, QStringLiteral("Published on 1 catalog nodes")) && showsText(publicity, QStringLiteral("Tea")));
+    shoot(QStringLiteral("public-shown"));
+    showCard(true, false, true, now + kHourSeconds);
+    CHECK(showsText(publicity, QStringLiteral("Being removed from search")) && !showsText(publicity, QStringLiteral("Tea")));
+    showCard(true, true, false, now + kHourSeconds);
+    CHECK(showsText(publicity, QStringLiteral("Will be published after")));
+    shoot(QStringLiteral("public-waits"));
+    showCard(true, true, false, now - 1);
+    CHECK(showsText(publicity, QStringLiteral("Being published...")));
+    showCard(false, true, false, now + kHourSeconds);
+    CHECK(showsText(publicity, QStringLiteral("Removed from search")));
 
     CHECK(warnings == 0);
     std::printf("TestServerUi: all checks passed\n");

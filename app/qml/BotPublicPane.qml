@@ -56,7 +56,7 @@ ScrollColumn {
         if (root.card.leaving) {
             return qsTr("Being removed from search")
         }
-        if (root.card.removed) {
+        if (root.card.removed && !root.state.listed) {
             return qsTr("Removed from search")
         }
         if (!root.state.listed) {
@@ -76,7 +76,8 @@ ScrollColumn {
         if (root.card.note.length > 0 || root.card.miningBytes > 0) {
             return qsTr("Not published yet")
         }
-        return root.nowMs < root.nextTryMs ? qsTr("Will be published after %1").arg(root.moment(root.card.nextTryAt))
+        const dueAt = Math.max(root.card.nextTryAt, root.card.refreshAt)
+        return root.nowMs < dueAt * root.kMsPerSecond ? qsTr("Will be published after %1").arg(root.moment(dueAt))
             : qsTr("Being published...")
     }
     function workText() {
