@@ -3311,6 +3311,12 @@
       "zh": "正在使用内置 reseed 源启动",
       "ar": "البدء بعناوين reseed المدمجة"
     },
+    "Paused: no account is switched on": {
+      "ru": "На паузе: нет включённых аккаунтов",
+      "es": "En pausa: no hay cuentas activadas",
+      "zh": "已暂停：没有已开启的账户",
+      "ar": "متوقف مؤقتًا: لا يوجد حساب مفعّل"
+    },
     "Starting": {
       "ru": "Запускается",
       "es": "Arrancando",

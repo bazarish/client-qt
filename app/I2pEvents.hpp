@@ -23,6 +23,7 @@ struct I2pState {
     int privacyLevel = 0;
     bool running = false;
     bool ready = false;
+    bool paused = false;
     int knownRouters = 0;
     int minKnownRouters = 0;
     int floodfills = 0;
@@ -66,7 +67,7 @@ inline int boundedPrivacyLevel(const int level)
 inline QDataStream& operator<<(QDataStream& out, const I2pState& state)
 {
     return out << state.loggingEnabled << qint32(state.privacyLevel) << state.running
-               << state.ready << qint32(state.knownRouters) << qint32(state.minKnownRouters)
+               << state.ready << state.paused << qint32(state.knownRouters) << qint32(state.minKnownRouters)
                << qint32(state.floodfills) << qint32(state.inboundTunnels)
                << qint32(state.outboundTunnels) << state.transports << state.transportsUnread
                << state.destinations
@@ -88,7 +89,7 @@ inline QDataStream& operator>>(QDataStream& in, I2pState& state)
     qint32 outboundTunnels = 0;
     qint32 proxyPort = 0;
     qint32 samPort = 0;
-    in >> state.loggingEnabled >> privacyLevel >> state.running >> state.ready >> knownRouters
+    in >> state.loggingEnabled >> privacyLevel >> state.running >> state.ready >> state.paused >> knownRouters
         >> minKnownRouters >> floodfills >> inboundTunnels >> outboundTunnels >> state.transports
         >> state.transportsUnread >> state.destinations >> state.proxyHost >> proxyPort
         >> state.proxyChecking >> state.proxyUnreachable

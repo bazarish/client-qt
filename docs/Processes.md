@@ -69,6 +69,12 @@ The core lets the processor sleep unless one of these holds:
 - the device does work of its own: a queued command, an account being saved,
   restored, re-encrypted or received from another device, a video being converted.
 
+The router inside the app pauses 120 s after the last I2P address of the app is
+closed, which is what switching every account off does: it builds no tunnels and
+its connections run out. A new address - an account switched on, a pairing, the
+update check - starts it again at once. It does not pause while it carries others'
+traffic, is a floodfill, or serves SAM, BOB, I2CP or a proxy set in `i2pd.conf`.
+
 Behind a gateway the tunnels stand on the gateway, so only its socket has to
 live. A packet from the gateway wakes the device, and each record sent or
 received keeps it awake 5 s longer. An alarm wakes it for the probe due after

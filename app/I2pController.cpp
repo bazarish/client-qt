@@ -18,7 +18,7 @@ const QString kI2pScope = QStringLiteral("i2p");
 
 auto statusOf(const I2pState& state)
 {
-    return std::tie(state.running, state.ready, state.knownRouters, state.minKnownRouters,
+    return std::tie(state.running, state.ready, state.paused, state.knownRouters, state.minKnownRouters,
         state.floodfills, state.inboundTunnels, state.outboundTunnels, state.transports,
         state.transportsUnread, state.destinations, state.proxyUnreachable);
 }

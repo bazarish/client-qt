@@ -447,6 +447,7 @@ void I2pService::refresh()
     const auto router = client::sharedI2pRouterIfRunning();
     const bool running = router.has_value();
     bool ready = false;
+    bool paused = false;
     const bool ownEngine = !state_.samEnabled && !state_.gatewayEnabled;
     int knownRouters = ownEngine ? static_cast<int>(client::knownRouterCount(i2pRoot())) : 0;
     int floodfills = 0;
@@ -457,6 +458,7 @@ void I2pService::refresh()
     QVariantList destinations;
     if (running) {
         ready = router->get().ready();
+        paused = router->get().paused();
     }
     if (running && router->get().capabilities().routerCounters) {
         knownRouters = router->get().knownRouters();
@@ -501,6 +503,7 @@ void I2pService::refresh()
     I2pState now = state_;
     now.running = running;
     now.ready = ready;
+    now.paused = paused;
     now.knownRouters = knownRouters;
     now.floodfills = floodfills;
     now.inboundTunnels = inboundTunnels;

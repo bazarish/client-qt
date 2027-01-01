@@ -19,6 +19,7 @@ class I2pController : public QObject {
     Q_PROPERTY(int privacyLevel READ privacyLevel WRITE setPrivacyLevel NOTIFY privacyLevelChanged)
     Q_PROPERTY(bool running READ running NOTIFY statusChanged)
     Q_PROPERTY(bool ready READ ready NOTIFY statusChanged)
+    Q_PROPERTY(bool paused READ paused NOTIFY statusChanged)
     Q_PROPERTY(bool tunnelsBuilding READ tunnelsBuilding NOTIFY statusChanged)
     Q_PROPERTY(int knownRouters READ knownRouters NOTIFY statusChanged)
     Q_PROPERTY(int minKnownRouters READ minKnownRouters NOTIFY statusChanged)
@@ -55,6 +56,7 @@ public:
     void setLoggingEnabled(bool on);
     bool running() const { return state_.running; }
     bool ready() const { return state_.ready; }
+    bool paused() const { return state_.paused; }
     // No destination can carry anything yet, and one is being raised.
     bool tunnelsBuilding() const;
     int knownRouters() const { return state_.knownRouters; }

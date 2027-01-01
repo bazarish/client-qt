@@ -34,7 +34,7 @@ account's server.
 
 | Cause | Effect |
 |---|---|
-| The recipient's lease set, looked up right after the unanswered attempt, every 30 s after it and when anything arrives from that contact, was published later than the one held at the failure | the next attempt starts at once |
+| The recipient's lease set, looked up right after the unanswered attempt, at growing intervals after it and when anything arrives from that contact, was published later than the one held at the failure | the next attempt starts at once |
 | The link came back, or the device moved to another network | every recipient that waits is held until this account's server answers a request, then tried again |
 | The contact announced a new address | its letters go to the new address at once |
 | The account was opened or switched on | every letter is tried |
@@ -47,11 +47,13 @@ own link works. A network that is up and carries nothing, such as a Wi-Fi sign-i
 page, gives no signal of its own. A recipient silent on such an attempt is not
 tried again on every answer of the server.
 
-The lookup drops what the outbound destination holds of the recipient's lease
-set and asks the netDb again. It runs on the router that carries the
-destination: the embedded one, or the gateway's over `lease-set-refresh`. An
-external router over SAM offers no such lookup, so there the next attempt
-starts every 30 s.
+The first lookup drops what the recipient's own outbound destination holds of its
+lease set, asks the netDb again and closes that destination: a recipient that does
+not answer keeps no tunnels. Later lookups, for every such recipient of the
+account, leave from one destination they share, which carries no delivery. A lookup
+runs on the router that carries the destination: the embedded one, or the
+gateway's over `lease-set-refresh`. An external router over SAM offers no such
+lookup, so there the next attempt starts at the same intervals.
 
 ## Parameters
 
@@ -59,7 +61,7 @@ starts every 30 s.
 |---|---|
 | Dial timeout per attempt | 15 s |
 | Reply grace after the envelope is written | 30 s, plus one second per 8 KiB carried |
-| Lease set lookup while a recipient does not answer | every 30 s |
+| Lease set lookup while a recipient does not answer | after 30 s, then after a tenth of the time it has been silent, at most 3600 s; a new letter to it brings the next lookup within 30 s of the last one |
 | Upper bound on preparing the outbound destination | 180 s |
 | Outbound destination, per correspondent: longest life | 3600 s |
 | Outbound destination, per correspondent: closed after no delivery for | 600 s |

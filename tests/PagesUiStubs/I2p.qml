@@ -14,6 +14,7 @@ QtObject {
     property bool proxyChecking: false
     property bool running: true
     property bool ready: true
+    property bool paused: false
     property bool gatewayEnabled: false
     property bool samEnabled: false
     property bool loggingEnabled: false

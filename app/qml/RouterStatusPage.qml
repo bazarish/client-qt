@@ -102,10 +102,11 @@ WindowPopup {
                         Rectangle {
                             Layout.alignment: Qt.AlignVCenter
                             implicitWidth: 8; implicitHeight: 8; radius: 4
-                            color: I2p.ready ? Theme.greenFill : Theme.warn
+                            color: I2p.paused ? Theme.textDim : I2p.ready ? Theme.greenFill : Theme.warn
                         }
                         Label {
-                            text: I2p.ready ? qsTr("Running") : qsTr("Starting")
+                            text: I2p.paused ? qsTr("Paused: no account is switched on")
+                                : I2p.ready ? qsTr("Running") : qsTr("Starting")
                             color: Theme.text; Layout.fillWidth: true
                             wrapMode: Text.Wrap
                         }
@@ -117,8 +118,8 @@ WindowPopup {
                         spacing: 6
                         StatRow { label: qsTr("Routers known"); value: I2p.knownRouters }
                         StatRow { label: qsTr("Floodfills"); value: I2p.floodfills }
-                        StatRow { label: qsTr("Inbound tunnels"); value: I2p.inboundTunnels }
-                        StatRow { label: qsTr("Outbound tunnels"); value: I2p.outboundTunnels }
+                        StatRow { visible: !I2p.paused; label: qsTr("Inbound tunnels"); value: I2p.inboundTunnels }
+                        StatRow { visible: !I2p.paused; label: qsTr("Outbound tunnels"); value: I2p.outboundTunnels }
                     }
                 }
                 Hairline { visible: I2p.running }
