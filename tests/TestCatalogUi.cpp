@@ -198,7 +198,12 @@ try {
     CHECK(showsText(tea, QStringLiteral("!tea")));
     CHECK(showsText(tea, QStringLiteral("!greentea-leaf")));
     CHECK(showsText(tea, QStringLiteral("Green and black")));
-    CHECK(showsText(tea, QStringLiteral("abcd efgh ... mnop qrst")));
+    const QList<QQuickItem*> inTea = descendants(tea);
+    CHECK(std::any_of(inTea.begin(), inTea.end(), [](QQuickItem* const item) {
+        return item->property("value").toString() == QLatin1StringView(kFingerprint)
+            && item->property("text").toString().startsWith(QStringLiteral("abcd efgh "))
+            && item->property("implicitWidth").toReal() <= item->width() + 1;
+    }));
     CHECK(QMetaObject::invokeMethod(tea, "clicked"));
     CHECK(pane->property("picked").toString() == QString::fromLatin1(kInvite));
 

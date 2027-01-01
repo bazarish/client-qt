@@ -14,8 +14,6 @@ ColumnLayout {
     property string connectingTo: ""
     property string waitingFor: ""
     readonly property bool busy: root.call.length > 0
-    readonly property int kHeadGroups: 2
-    readonly property int kGroupChars: 4
     signal chosen(string invite)
 
     spacing: 8
@@ -41,15 +39,6 @@ ColumnLayout {
         root.problem = ""
         root.searched = false
         field.text = ""
-    }
-
-    function shortFingerprint(value) {
-        const groups = value.match(new RegExp(".{1," + root.kGroupChars + "}", "g")) || []
-        if (groups.length <= 2 * root.kHeadGroups) {
-            return groups.join(" ")
-        }
-        return groups.slice(0, root.kHeadGroups).join(" ") + " ... "
-            + groups.slice(groups.length - root.kHeadGroups).join(" ")
     }
 
     function prefill(query) {
@@ -223,9 +212,9 @@ ColumnLayout {
                     maximumLineCount: 3
                     elide: Text.ElideRight
                 }
-                Label {
+                Fingerprint {
                     Layout.fillWidth: true
-                    text: root.shortFingerprint(row.modelData.fingerprint)
+                    value: row.modelData.fingerprint
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSmall
                 }

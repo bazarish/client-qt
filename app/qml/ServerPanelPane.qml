@@ -183,6 +183,7 @@ ScrollColumn {
             required property string fingerprint
             RowLayout {
                 Layout.fillWidth: true
+                Layout.minimumHeight: admins.count > 1 ? removeAdminButton.implicitHeight : 0
                 spacing: 8
                 MiddleElided {
                     Layout.fillWidth: true
@@ -192,8 +193,8 @@ ScrollColumn {
                     font.pixelSize: Theme.fontSmall
                 }
                 IconButton {
-                    opacity: adminRow.fingerprint !== root.you ? 1 : 0
-                    enabled: adminRow.fingerprint !== root.you
+                    id: removeAdminButton
+                    visible: adminRow.fingerprint !== root.you
                     iconName: "trash"
                     Accessible.name: qsTr("Remove")
                     onClicked: admins.remove(adminRow.index)

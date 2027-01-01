@@ -16,7 +16,6 @@ ScrollColumn {
     readonly property var targets: [root.base + "/group", root.base + "/group/requests"]
     property bool openJoining: false
     property string errorText: ""
-    readonly property int kShortFingerprint: 12
 
     inset: Theme.contentInset
     spacing: 8
@@ -62,13 +61,13 @@ ScrollColumn {
                 color: Theme.text
                 elide: Text.ElideRight
             }
-            Label {
+            MiddleElided {
                 Layout.fillWidth: true
-                text: requestRow.modelData.fingerprint.slice(0, root.kShortFingerprint) + "... · "
+                full: requestRow.modelData.fingerprint
+                pattern: "%1 · "
                     + new Date(requestRow.modelData.at).toLocaleString(Qt.locale(Tr.language), Locale.ShortFormat)
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
-                elide: Text.ElideRight
             }
             Label {
                 visible: text.length > 0

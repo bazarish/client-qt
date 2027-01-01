@@ -15,7 +15,6 @@ ScrollColumn {
     property string changing: ""
     property string filter: "all"
     property string errorText: ""
-    readonly property int kShortFingerprint: 12
     readonly property int kMsPerMinute: 60000
     readonly property int kMsPerHour: 3600000
     readonly property int kMsPerDay: 86400000
@@ -139,9 +138,9 @@ ScrollColumn {
                         color: Theme.text
                         elide: Text.ElideRight
                     }
-                    Label {
+                    MiddleElided {
                         Layout.fillWidth: true
-                        text: memberRow.modelData.fingerprint.slice(0, root.kShortFingerprint) + "..."
+                        full: memberRow.modelData.fingerprint
                         color: Theme.textDim
                         font.pixelSize: Theme.fontSmall
                     }

@@ -279,6 +279,8 @@ WindowPopup {
                     readonly property bool other: adminRow.admin.length > 0 && adminRow.admin !== root.you
                     RowLayout {
                         Layout.fillWidth: true
+                        Layout.minimumHeight: root.admins !== null && root.admins.length > 1
+                            ? removeAdminButton.implicitHeight : 0
                         spacing: 8
                         MiddleElided {
                             Layout.fillWidth: true
@@ -293,8 +295,8 @@ WindowPopup {
                             }
                         }
                         IconButton {
-                            opacity: adminRow.other ? 1 : 0
-                            enabled: adminRow.other
+                            id: removeAdminButton
+                            visible: adminRow.other
                             iconName: "trash"
                             working: client.doing("DELETE /ui/admins/" + encodeURIComponent(adminRow.admin))
                             Accessible.name: qsTr("Remove")
