@@ -488,6 +488,7 @@ private:
     void queueErrand(Errand errand);
     void queueAck(const std::string& pendingId);
 
+    void noteAcknowledged(const std::vector<std::string>& ids);
     void settleDrain();
     void noteReceiving();
     bool receivingStopped_ = false;
@@ -496,6 +497,7 @@ private:
     bool drainSettled_ = true;
     std::deque<bazarish::client::Session::MailboxItem> streamed_;
     std::vector<std::string> owedAcks_;
+    bazarish::client::TakenMail takenMail_;
     bool streamEnded_ = true;
     std::uint64_t streamNetwork_ = 0;
     bool catchingUp_ = false;

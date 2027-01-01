@@ -1004,6 +1004,13 @@ if(Qt6_FOUND)
         add_test(NAME TestFullDisk COMMAND TestFullDisk)
     endif()
 
+    add_executable(TestMailAfterLostAck tests/TestMailAfterLostAck.cpp)
+    target_include_directories(TestMailAfterLostAck PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app
+        ${CMAKE_CURRENT_SOURCE_DIR}/common/client/tests)
+    target_link_libraries(TestMailAfterLostAck PRIVATE bazarish_test_util bazarish_app_core)
+    target_compile_options(TestMailAfterLostAck PRIVATE -Wall -Wextra -Werror)
+    add_test(NAME TestMailAfterLostAck COMMAND TestMailAfterLostAck)
+
     add_executable(TestSocketChannel tests/TestSocketChannel.cpp app/CoreSocket.cpp app/Wire.cpp
         app/AppSettings.cpp app/UiLock.cpp)
     target_include_directories(TestSocketChannel PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app)

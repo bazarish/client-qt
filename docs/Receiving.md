@@ -37,12 +37,13 @@ puts it back.
    the mailbox's used bytes, stops receiving the same way. Receiving resumes when the account
    is switched off and on, or the application is started again. An ack the server did not take stays owed and is sent before the next
    wait.
-4. The loop asks again once that pass has given back everything it took. A
-   mailbox answers the next wait at once while it still holds what this device is
-   carrying, and a pass that left items behind is exactly the case where
-   answering at once is what continues it. Entries the account keeps waiting for
-   a key or for a contact's device list (`docs-main/Messages.md`, Encoding) are
-   named in the wait, so they alone do not answer it.
+4. The loop asks again once that pass has read everything it fetched, without
+   waiting for the server to answer its acks: an ack whose answer is lost does not
+   hold new mail back. Entries read and not yet confirmed as acked are named in the
+   wait, and so are those the account keeps waiting for a key or for a contact's
+   device list (`docs-main/Messages.md`, Encoding), so they alone do not answer it.
+   A wait names at most 32 entries (`kMaxDeferredMailItems`); with more than that
+   unconfirmed the loop asks once enough acks are confirmed.
 5. A wait that fails, other than as in step 6, pauses 5 s, looks the facade's
    lease set up past the cache, pauses 5 s more and is asked again. A newer lease
    set asks at once after the lookup. A lookup that finds no lease set of the

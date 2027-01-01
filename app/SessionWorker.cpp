@@ -615,8 +615,10 @@ void SessionWorker::startErrands()
                 }
                 continue;
             }
+            bool confirmed = false;
             try {
                 errands->ack(acks);
+                confirmed = true;
             } catch (const std::exception& error) {
                 bazarish::log::warn(
                     "pending items not given back, owed to the next mail wait: {}", error.what());
@@ -625,7 +627,10 @@ void SessionWorker::startErrands()
             }
             QMetaObject::invokeMethod(
                 this,
-                [this, released = std::move(acks)]() {
+                [this, released = std::move(acks), confirmed]() {
+                    if (confirmed) {
+                        noteAcknowledged(released);
+                    }
                     if (session_) {
                         for (const std::string& pendingId : released) {
                             session_->forgetPending(pendingId);
@@ -676,10 +681,15 @@ void SessionWorker::startEventWaiter()
         bool askedAfterRegistering = false;
         while (running->load()) {
             {
-                // A list taken before the last pass is acked would name what it already took in.
+                // A held wait may name only so many unacknowledged items; past that it waits for the acks.
                 std::unique_lock<std::mutex> lock(drainMutex_);
-                drainDone_.wait(
-                    lock, [this, &running]() { return drainSettled_ || !running->load(); });
+                drainDone_.wait(lock, [this, &running, &context]() {
+                    return !running->load()
+                        || (drainSettled_
+                            && (!owedAcks_.empty()
+                                || bazarish::client::Session::heldBack(*context.keptMail, takenMail_).size()
+                                    <= bazarish::kMaxDeferredMailItems));
+                });
             }
             if (answered && !mailGate_.pausedAfterAnswer()) {
                 return;
@@ -706,6 +716,7 @@ void SessionWorker::startEventWaiter()
                 }
                 if (!owed.empty()) {
                     waiter->ack(owed);
+                    noteAcknowledged(owed);
                     const std::lock_guard<std::mutex> lock(drainMutex_);
                     owedAcks_.erase(owedAcks_.begin(),
                         owedAcks_.begin() + static_cast<std::ptrdiff_t>(owed.size()));
@@ -714,7 +725,7 @@ void SessionWorker::startEventWaiter()
                     = bazarish::client::Session::waitForMail(*waiter,
                         answered ? bazarish::client::Client::MailWait::eHeld
                                  : bazarish::client::Client::MailWait::eAtOnce,
-                        *context.keptMail, *context.devices);
+                        *context.keptMail, *context.devices, takenMail_);
                 if (!running->load()) {
                     return;
                 }
@@ -875,6 +886,7 @@ void SessionWorker::streamMailbox(bazarish::client::Client& waiter,
                     return;
                 }
                 for (bazarish::client::Session::MailboxItem& item : batch) {
+                    takenMail_.take(item.entry.id);
                     streamed_.push_back(std::move(item));
                 }
             }
@@ -966,6 +978,7 @@ void SessionWorker::stopEventWaiter()
     }
     const std::lock_guard<std::mutex> lock(drainMutex_);
     streamed_.clear();
+    takenMail_.clear();
     streamEnded_ = true;
     drainSettled_ = true;
 }
@@ -996,12 +1009,20 @@ void SessionWorker::returnPending(const QString& pendingId)
     }
 }
 
+void SessionWorker::noteAcknowledged(const std::vector<std::string>& ids)
+{
+    {
+        const std::lock_guard<std::mutex> lock(drainMutex_);
+        takenMail_.acknowledged(ids);
+    }
+    drainDone_.notify_all();
+}
+
 void SessionWorker::settleDrain()
 {
     {
         const std::lock_guard<std::mutex> lock(drainMutex_);
-        if (!streamed_.empty() || !streamEnded_
-            || (session_ != nullptr && session_->awaitingAcks() > 0)) {
+        if (!streamed_.empty() || !streamEnded_) {
             return;
         }
         drainSettled_ = true;
@@ -1694,7 +1715,7 @@ void SessionWorker::followIfSettled()
     }
     {
         const std::lock_guard<std::mutex> lock(drainMutex_);
-        if (!drainSettled_ || !streamed_.empty()) {
+        if (!drainSettled_ || !streamed_.empty() || session_->awaitingAcks() > 0) {
             return;
         }
     }
