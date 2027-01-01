@@ -7,7 +7,6 @@ import Bazarish
 Item {
     id: root
     property var session: null
-    signal ownServersRequested(var from)
     signal ownServerAsked()
 
     function takeLink(uri) {
@@ -44,9 +43,7 @@ Item {
     function offerGateway(link) { appSettings.offerGateway(link) }
     AppSettingsPage {
         id: appSettings
-        leadsToOwnServers: true
         onShowRouterStatus: routerStatus.openFrom(appSettings)
-        onShowOwnServers: root.ownServersRequested(appSettings)
     }
 
     ScrollColumn {

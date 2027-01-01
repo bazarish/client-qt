@@ -381,25 +381,46 @@ try {
     QObject* const settings = named("settings");
     CHECK(QMetaObject::invokeMethod(settings, "open"));
     QTest::qWait(kSettleMs);
-    auto* const ownServers = qobject_cast<QQuickItem*>(named("ownServers"));
-    CHECK(!ownServers->isVisible());
-    CHECK(settings->setProperty("leadsToOwnServers", true));
-    QObject* const transports = named("transportTabs");
-    for (int tab = 0; tab < transports->property("count").toInt(); ++tab) {
-        CHECK(transports->setProperty("currentIndex", tab));
-        QTest::qWait(kSettleMs);
-        CHECK(ownServers->isVisible());
-        shoot(window, QStringLiteral("own-servers-%1").arg(tab));
-    }
-    CHECK(QMetaObject::invokeMethod(ownServers, "clicked"));
-    CHECK(window->property("listAsked").toBool());
+    CHECK(itemWith(contentOf(settings), "text", QStringLiteral("My servers")) == nullptr);
 
     QObject* const newChat = named("newChat");
     CHECK(QMetaObject::invokeMethod(newChat, "open"));
     QTest::qWait(kSettleMs);
+    {
+        const auto part = [&](const char* const name) {
+            auto* const item = contentOf(newChat)->findChild<QQuickItem*>(QString::fromLatin1(name));
+            CHECK(item != nullptr);
+            return item;
+        };
+        const QQuickItem* const target = part("targetField");
+        CHECK(target->height() == part("introduction")->height());
+        CHECK(target->parentItem()->height() == target->height());
+        CHECK(part("scanTarget")->height() == target->height());
+        shoot(window, QStringLiteral("new-chat"));
+    }
     CHECK(QMetaObject::invokeMethod(newChat, "openInvite", Q_ARG(QVariant, QStringLiteral("https://bazari.sh/#invite?y"))));
     CHECK(itemWith(contentOf(newChat), "text", QStringLiteral("https://bazari.sh/#invite?y")) != nullptr);
     CHECK(QMetaObject::invokeMethod(newChat, "close"));
+
+    QObject* const router = named("router");
+    CHECK(QMetaObject::invokeMethod(router, "open"));
+    QTest::qWait(kSettleMs);
+    {
+        const auto* const list = contentOf(router)->findChild<QQuickItem*>(QStringLiteral("transports"));
+        const auto* const copy = contentOf(router)->findChild<QQuickItem*>(QStringLiteral("copyTransports"));
+        CHECK(list != nullptr && copy != nullptr && copy->isVisible());
+        CHECK(list->property("rightPadding").toReal() < copy->width());
+        for (const QQuickItem* up = copy; up != nullptr; up = up->parentItem()) {
+            if (up->inherits("QQuickFlickable")) {
+                CHECK(const_cast<QQuickItem*>(up)->setProperty("contentY",
+                    up->property("contentHeight").toReal() - up->height()));
+                break;
+            }
+        }
+        QTest::qWait(kSettleMs);
+        shoot(window, QStringLiteral("router"));
+    }
+    CHECK(QMetaObject::invokeMethod(router, "close"));
 
     QObject* const password = named("password");
     CHECK(QMetaObject::invokeMethod(password, "open"));

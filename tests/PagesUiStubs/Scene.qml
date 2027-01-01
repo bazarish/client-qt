@@ -16,7 +16,6 @@ ApplicationWindow {
     // The longest name an account may carry: 64 bytes, in a script of one byte a letter.
     readonly property string kLongName: "Bartholomew Montgomery-Featherstonehaugh of Greater Nottingham"
     property var voiceAt: -1
-    property bool listAsked: false
     property bool ownServerAsked: false
 
     function startOperation() {
@@ -189,8 +188,8 @@ ApplicationWindow {
     NewChatSheet { objectName: "newChat"; session: session }
     AppSettingsPage {
         objectName: "settings"
-        onShowOwnServers: window.listAsked = true
     }
     IncomingCallWindow { objectName: "ringing" }
+    RouterStatusPage { objectName: "router" }
     Component.onCompleted: App.session = session
 }

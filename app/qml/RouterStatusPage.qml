@@ -332,13 +332,13 @@ WindowPopup {
                         ScrollView {
                             anchors.fill: parent
                             TextArea {
+                                objectName: "transports"
                                 readOnly: true
                                 selectByMouse: true
                                 wrapMode: TextArea.NoWrap
                                 text: transportList.listed
                                 color: Theme.text
                                 font.pixelSize: Theme.fontSmall
-                                rightPadding: copyTransports.width + 4
                                 background: Rectangle {
                                     color: Theme.surface; radius: Theme.radiusSmall; border.color: Theme.border
                                 }
@@ -346,13 +346,18 @@ WindowPopup {
                         }
                         IconButton {
                             id: copyTransports
+                            objectName: "copyTransports"
                             Accessible.name: qsTr("Copy")
                             anchors.top: parent.top
                             anchors.right: parent.right
                             anchors.margins: 2
-                            opacity: transportList.copied ? 1 : 0.6
                             iconName: transportList.copied ? "check" : "copy"
-                            tint: transportList.copied ? Theme.green : Theme.text
+                            tint: transportList.copied ? Theme.green : Theme.textDim
+                            background: Rectangle {
+                                radius: Theme.radiusSmall
+                                color: copyTransports.down ? Theme.pressed
+                                    : (copyTransports.hovered ? Theme.surfaceAlt : Theme.surface)
+                            }
                             onClicked: {
                                 App.copyText(transportList.listed)
                                 transportList.copied = true

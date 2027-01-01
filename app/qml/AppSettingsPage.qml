@@ -6,9 +6,7 @@ import Bazarish
 
 WindowPopup {
     id: root
-    property bool leadsToOwnServers: false
     signal showRouterStatus()
-    signal showOwnServers()
 
     contentItem: ColumnLayout {
         spacing: 0
@@ -521,23 +519,8 @@ WindowPopup {
                     }
 
                     MenuButton {
-                        id: ownServersButton
-                        objectName: "ownServers"
-                        visible: root.leadsToOwnServers
                         Layout.fillWidth: true
                         Layout.topMargin: 8
-                        iconName: "server"
-                        text: qsTr("My servers")
-                        enabled: App.session !== null
-                        onClicked: {
-                            root.close()
-                            root.showOwnServers()
-                        }
-                    }
-
-                    MenuButton {
-                        Layout.fillWidth: true
-                        Layout.topMargin: ownServersButton.visible ? 0 : 8
                         iconName: "info"
                         text: qsTr("I2P status")
                         onClicked: { root.close(); root.showRouterStatus() }

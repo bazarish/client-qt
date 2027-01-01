@@ -229,6 +229,7 @@ Item {
             QrScanButton {
                 enabled: !root.busy
                 Layout.alignment: Qt.AlignBottom
+                Layout.preferredHeight: addressField.inputField.height
                 onDecoded: function(text) { addressField.text = text }
             }
         }

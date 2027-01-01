@@ -25,7 +25,7 @@ WindowPopup {
         },
         {
             title: qsTr("Gateway only"),
-            hint: qsTr("Lets devices reach I2P where it is blocked"),
+            hint: qsTr("Serves an external I2P router and connects its own users directly"),
             script: "install-gateway.sh"
         },
         {
@@ -151,6 +151,7 @@ WindowPopup {
                     }
                     QrScanButton {
                         Layout.alignment: Qt.AlignBottom
+                        Layout.preferredHeight: linkField.inputField.height
                         enabled: !client.busy
                         onDecoded: function(text) { linkField.text = text }
                     }

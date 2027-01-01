@@ -12,6 +12,24 @@ QtObject {
     property string proxyHost: ""
     property int proxyPort: 0
     property bool proxyChecking: false
+    property bool running: true
+    property bool ready: true
+    property bool gatewayEnabled: false
+    property bool samEnabled: false
+    property bool loggingEnabled: false
+    property bool proxyUnreachable: false
+    property string gatewayHost: ""
+    property int privacyLevel: 0
+    property int knownRouters: 5000
+    property int minKnownRouters: 90
+    property int floodfills: 900
+    property int inboundTunnels: 12
+    property int outboundTunnels: 12
+    property var destinations: []
+    property bool transportsUnread: false
+    property var transports: Array.from({length: 38}, (_, at) => "NTCP2 · 192.0.2." + (100 + at) + ":27545 · oLzReuYfGqBn")
+    signal destinationGone()
+    function refresh() {}
     signal gatewaySaved()
     signal gatewayRefused(string reason)
     signal samSaved()

@@ -15,12 +15,13 @@ WindowPopup {
     property string errorText: ""
     property string prefillTarget: ""
     readonly property string kGreeting: qsTr("Hi, add me?")
-    readonly property int kInputLine: 38
     readonly property int kInputLimit: 120
     readonly property int kInputPadding: 18
-    readonly property int inputHeight: Math.min(kInputLimit,
-        Math.max(kInputLine, Math.ceil(Math.max(targetText.contentHeight,
-            targetHint.visible ? targetHint.contentHeight : 0)) + kInputPadding))
+    readonly property real lineHeight: intro.inputField.implicitHeight
+    readonly property bool oneLine: targetText.lineCount < 2 && (!targetHint.visible || targetHint.lineCount < 2)
+    readonly property real inputHeight: oneLine ? lineHeight : Math.min(kInputLimit,
+        Math.ceil(Math.max(targetText.contentHeight, targetHint.visible ? targetHint.contentHeight : 0))
+            + kInputPadding)
 
     readonly property string typed: (targetText.text + targetText.preeditText).trim()
     readonly property bool byAlias: root.session ? root.session.typedAlias(root.typed)
@@ -188,12 +189,17 @@ WindowPopup {
                 Layout.fillWidth: true
                 spacing: 8
                 ScrollView {
+                    objectName: "targetField"
                     Layout.fillWidth: true
                     Layout.preferredHeight: root.inputHeight
                     TextArea {
                         id: targetText
                         wrapMode: TextArea.WrapAnywhere
                         verticalAlignment: TextEdit.AlignVCenter
+                        leftPadding: intro.inputField.leftPadding
+                        rightPadding: intro.inputField.rightPadding
+                        topPadding: root.oneLine ? 0 : root.kInputPadding / 2
+                        bottomPadding: topPadding
                         color: Theme.text
                         background: Rectangle { radius: 8; color: Theme.control; border.color: Theme.controlEdge }
                         Label {
@@ -215,7 +221,9 @@ WindowPopup {
                     }
                 }
                 QrScanButton {
+                    objectName: "scanTarget"
                     Layout.alignment: Qt.AlignTop
+                    Layout.preferredHeight: root.lineHeight
                     onDecoded: function(text) { targetText.text = text }
                 }
             }
@@ -231,6 +239,7 @@ WindowPopup {
 
             FormField {
                 id: intro
+                inputField.objectName: "introduction"
                 label: qsTr("Introduction")
                 text: root.kGreeting
                 validator: Utf8Limit { maxBytes: App.maxGreetingBytes }

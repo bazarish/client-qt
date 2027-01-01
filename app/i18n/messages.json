@@ -10416,7 +10416,7 @@
       "ar": "سجل موجّه I2P"
     },
     "Installing on your Linux server": {
-      "ru": "Установка на свой сервер Linux",
+      "ru": "Установка на свой Linux-сервер",
       "es": "Instalación en tu servidor Linux",
       "zh": "在你的 Linux 服务器上安装",
       "ar": "التثبيت على خادم Linux الخاص بك"
@@ -10439,11 +10439,11 @@
       "zh": "它将在几秒钟内无法访问",
       "ar": "سيتعذر الوصول إليها لبضع ثوانٍ"
     },
-    "Lets devices reach I2P where it is blocked": {
-      "ru": "Даёт устройствам доступ к I2P там, где она заблокирована",
-      "es": "Permite a los dispositivos llegar a I2P donde está bloqueada",
-      "zh": "让设备在 I2P 被封锁的地方也能接入",
-      "ar": "تتيح للأجهزة الوصول إلى I2P حيث تكون محجوبة"
+    "Serves an external I2P router and connects its own users directly": {
+      "ru": "Обслуживает внешний I2P-роутер и соединяет своих пользователей напрямую",
+      "es": "Da servicio a un router I2P externo y conecta a sus usuarios directamente",
+      "zh": "为外部 I2P 路由器提供服务，并让自己的用户直接互联",
+      "ar": "تخدم موجّه I2P خارجيًا وتصل مستخدميها ببعضهم مباشرة"
     },
     "Link the server printed": {
       "ru": "Ссылка, которую вывел сервер",
