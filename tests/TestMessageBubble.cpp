@@ -747,6 +747,31 @@ try {
         QTest::mouseClick(&view, Qt::LeftButton, {}, at);
         QTest::qWait(kSettleMs);
         expect(text->property("selectedText").toString().isEmpty(), "a click takes the selection away");
+
+        QObject* const platform = view.engine()->singletonInstance<QObject*>("Bazarish", "App");
+        CHECK(platform != nullptr);
+        CHECK(platform->setProperty("mobile", true));
+        QTest::mouseClick(&view, Qt::RightButton, {}, at);
+        QTest::qWait(kSettleMs);
+        QQuickItem* select = nullptr;
+        walk(view.contentItem(), [&select](QQuickItem* item) {
+            if (item->isVisible() && item->property("text").toString() == QStringLiteral("Select text")
+                && item->property("iconName").isValid()) {
+                select = item;
+            }
+        });
+        expect(select != nullptr, "on a phone the menu offers to select the text");
+        if (select != nullptr) {
+            QTest::mouseClick(&view, Qt::LeftButton, {},
+                select->mapToScene(QPointF(select->width() / 2, select->height() / 2)).toPoint());
+            QTest::qWait(kSettleMs);
+            expect(!text->property("selectedText").toString().isEmpty(),
+                "the text stays selected once the menu is gone");
+            if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
+                CHECK(view.grabWindow().save(shots + QStringLiteral("/bubble-selected.png")));
+            }
+        }
+        CHECK(platform->setProperty("mobile", false));
         CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(nullptr)));
         QTest::qWait(kSettleMs);
     }

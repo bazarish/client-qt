@@ -1504,7 +1504,7 @@ Item {
                     parent: bubble
                     onOpened: menuHost.place()
                     onClosed: {
-                        if (!bodyText.activeFocus) {
+                        if (!App.mobile && !bodyText.activeFocus) {
                             bodyText.deselect()
                         }
                     }
