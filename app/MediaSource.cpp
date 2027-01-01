@@ -21,6 +21,9 @@ constexpr std::chrono::minutes kGiveUpAfter{5};
 constexpr qint64 kStreamAheadBytes = 1024 * 1024;
 // Tags and the last Ogg page sit this close to the end; a reader looks them up there before it plays.
 constexpr qint64 kTailBytes = 128 * 1024;
+constexpr std::size_t kMagicBytes = 4;
+constexpr std::string_view kOggMagic = "OggS";
+constexpr std::string_view kFlacMagic = "fLaC";
 
 std::filesystem::path partOf(const std::filesystem::path& file)
 {
@@ -40,6 +43,7 @@ MediaSource::MediaSource(std::shared_ptr<const client::FileVault> vault, std::fi
     , size_(size)
     , cipher_(std::in_place, key)
 {
+    arriving_ = arrivingNow();
     if (!QIODevice::open(QIODevice::ReadOnly)) {
         throw std::runtime_error("a media source could not be opened");
     }
@@ -53,6 +57,7 @@ MediaSource::MediaSource(std::filesystem::path file, std::shared_ptr<const clien
     , note_(std::move(note))
     , size_(size)
 {
+    arriving_ = arrivingNow();
     if (!QIODevice::open(QIODevice::ReadOnly)) {
         throw std::runtime_error("a media source could not be opened");
     }
@@ -77,10 +82,34 @@ qint64 MediaSource::have() const
     return std::min<qint64>(size_, static_cast<qint64>(client::storedMediaHave(*vault_, note_)));
 }
 
+// FFmpeg looks for a FLAC timestamp by reading on to the size: past what has come the reads would wait for the fetch.
+qint64 MediaSource::size() const
+{
+    return arriving_ == Arriving::eFlac ? have() : size_;
+}
+
+// A sequential device has no position of its own.
+qint64 MediaSource::at() const
+{
+    return isSequential() ? readTo_ : pos();
+}
+
+MediaSource::Arriving MediaSource::arrivingNow()
+{
+    std::array<char, kMagicBytes> head{};
+    const qint64 wanted = static_cast<qint64>(head.size());
+    const qint64 ready = have();
+    if (ready < wanted || ready >= size_ || fetch(0, head.data(), wanted) != wanted) {
+        return Arriving::eOther;
+    }
+    const std::string_view magic(head.data(), head.size());
+    return magic == kOggMagic ? Arriving::eOgg : magic == kFlacMagic ? Arriving::eFlac : Arriving::eOther;
+}
+
 // Never 0 before the end: Qt's FFmpeg reader takes nothing available for the end of the file, so reads wait instead.
 qint64 MediaSource::bytesAvailable() const
 {
-    return std::max<qint64>(0, have() - pos()) + QIODevice::bytesAvailable();
+    return std::max<qint64>(0, have() - at()) + QIODevice::bytesAvailable();
 }
 
 bool MediaSource::endsAt(const qint64 at, const qint64 ready) const
@@ -94,7 +123,7 @@ bool MediaSource::endsAt(const qint64 at, const qint64 ready) const
 // Qt's FFmpeg reader learns of an end only here: a read that gives 0 is asked again without a pause.
 bool MediaSource::atEnd() const
 {
-    return endsAt(pos(), have());
+    return endsAt(at(), have());
 }
 
 void MediaSource::abandon()
@@ -128,10 +157,10 @@ qint64 MediaSource::readData(char* data, const qint64 maxSize)
         }
         headChecked_ = true;
     }
-    const qint64 at = pos();
-    const qint64 got = fetch(at, data, maxSize);
+    const qint64 from = at();
+    const qint64 got = fetch(from, data, maxSize);
     if (got > 0) {
-        readTo_ = at + got;
+        readTo_ = from + got;
     }
     return got;
 }

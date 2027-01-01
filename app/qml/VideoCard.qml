@@ -137,6 +137,13 @@ Rectangle {
         }
     }
 
+    // The chat hands this card another message with the row it reuses.
+    onE2eIdChanged: {
+        root.asked = false
+        root.stream = {path: "", have: 0, whole: false}
+        root.refresh()
+    }
+    onStoredChanged: root.refresh()
     Component.onCompleted: root.refresh()
     onFetchingChanged: {
         if (root.fetching) {

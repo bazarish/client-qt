@@ -82,7 +82,23 @@ ColumnLayout {
         window.showToast(qsTr("The audio format does not suit streaming"))
     }
 
+    readonly property string e2eId: root.entry.e2eId || ""
+    // The chat hands this player another message with the row it reuses.
+    onE2eIdChanged: {
+        root.waiting = false
+        root.asked = false
+        root.refusalShown = false
+        root.refresh()
+    }
+    onStoredChanged: root.refresh()
     Component.onCompleted: root.refresh()
+    readonly property bool arrived: root.stream.whole
+    onArrivedChanged: {
+        if (root.arrived && root.session) {
+            root.session.trackArrived(root.entry.e2eId, root.size, root.entry.attName, root.stored,
+                root.entry.localPath || "")
+        }
+    }
     onFetchingChanged: {
         root.asked = false
         root.refresh()
@@ -94,7 +110,7 @@ ColumnLayout {
     Timer {
         interval: root.kPollMs
         repeat: true
-        running: !root.stream.whole && (root.asked || root.fetching || root.waiting)
+        running: root.waiting || (!root.stream.whole && (root.asked || root.fetching))
         onTriggered: {
             root.refresh()
             if (root.waiting && root.ready()) {

@@ -104,7 +104,15 @@ ApplicationWindow {
         function aliasProblem(text) { return "" }
         function typedAlias(text) { return "" }
         function playVoice(id, at) { window.voiceAt = at }
-        function fileStream(id, size, path) { return {path: "part", have: size / 2, whole: false} }
+        function fileStream(id, size, path) {
+            return id === "come" ? {path: "file", have: size, whole: true} : {path: "part", have: size / 2, whole: false}
+        }
+        property var track: null
+        property string trackPlaying: ""
+        property string started: ""
+        signal trackRefused(string e2eId)
+        function trackArrived(id, size, name, stored, path) {}
+        function playTrack(id, size, name, stored, path, peer) { started = id; return true }
         function resumeDownload(id) {}
         function attachFile(player, id, size, name, path) {
             player.source = Qt.resolvedUrl("broken.mp4")
@@ -112,6 +120,13 @@ ApplicationWindow {
         }
         function releaseMedia(player) {}
         function fileExists(path) { return false }
+    }
+
+    FilePlayer {
+        objectName: "filePlayer"
+        visible: false
+        session: session
+        entry: ({e2eId: "come", attSize: 4000, attName: "a.mp3", outgoing: false, downloading: false})
     }
 
     QtObject {

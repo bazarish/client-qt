@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QJSValue>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -212,6 +213,31 @@ try {
     };
 
     CHECK(named("aliasOptions")->setProperty("alias", QStringLiteral("sixteencharacter")));
+    QObject* const filePlayer = named("filePlayer");
+    CHECK(filePlayer != nullptr);
+    const auto whole = [filePlayer]() {
+        return filePlayer->property("stream").value<QJSValue>().property(QStringLiteral("whole")).toBool();
+    };
+    const auto shown = [filePlayer](const QString& id, const bool downloading) {
+        filePlayer->setProperty("entry", QVariantMap{{QStringLiteral("e2eId"), id}, {QStringLiteral("attSize"), 4000},
+            {QStringLiteral("attName"), QStringLiteral("a.mp3")}, {QStringLiteral("outgoing"), false},
+            {QStringLiteral("downloading"), downloading}});
+    };
+    CHECK(whole());
+    shown(QStringLiteral("coming"), true);
+    CHECK(!whole());
+    filePlayer->setProperty("waiting", true);
+    shown(QStringLiteral("come"), false);
+    CHECK(whole());
+    CHECK(!filePlayer->property("waiting").toBool());
+    filePlayer->setProperty("waiting", true);
+    QObject* const stubSession = named("session");
+    CHECK(testutil::waitFor([&]() {
+        QTest::qWait(kSettleMs);
+        return stubSession->property("started").toString() == QStringLiteral("come");
+    }));
+    CHECK(!filePlayer->property("waiting").toBool());
+
     auto* const aliasPane = qobject_cast<QQuickItem*>(named("aliasPane"));
     CHECK(aliasPane != nullptr);
     CHECK(QMetaObject::invokeMethod(itemWithin(aliasPane, "text", QStringLiteral("My aliases")), "clicked"));

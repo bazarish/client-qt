@@ -25,8 +25,9 @@ public:
         std::filesystem::path note, qint64 size, QObject* parent = nullptr);
     MediaSource(QByteArray carried, QObject* parent = nullptr);
 
-    bool isSequential() const override { return false; }
-    qint64 size() const override { return size_; }
+    // FFmpeg reads an Ogg file it can seek in to its very end before the first sound.
+    bool isSequential() const override { return arriving_ == Arriving::eOgg; }
+    qint64 size() const override;
     qint64 bytesAvailable() const override;
     bool atEnd() const override;
     // Any thread: a read waiting for data ends, and every later one fails.
@@ -38,6 +39,9 @@ protected:
 
 private:
     qint64 have() const;
+    qint64 at() const;
+    enum class Arriving { eOther, eOgg, eFlac };
+    Arriving arrivingNow();
     bool endsAt(qint64 at, qint64 ready) const;
     qint64 fetch(qint64 at, char* data, qint64 maxSize);
     bool headKnown();
@@ -52,6 +56,7 @@ private:
     std::ifstream in_;
     std::atomic<bool> abandoned_{false};
     bool headChecked_ = false;
+    Arriving arriving_ = Arriving::eOther;
     qint64 readTo_ = 0;
 };
 

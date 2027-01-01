@@ -1621,25 +1621,27 @@ bool SessionController::startTrack(const QString& peer, const QString& e2eId, co
         // ownership: allowed - the player is the output's Qt parent
         track_->setAudioOutput(new QAudioOutput(track_));
         connect(track_, &QMediaPlayer::errorOccurred, this, [this]() {
+            // Qt reports the seek it tries at a resume as an error and plays on.
+            if (trackFlows() && track_->mediaStatus() != QMediaPlayer::InvalidMedia) {
+                return;
+            }
             const QString refused = trackPlaying_;
             stopTrack();
             emit trackRefused(refused);
         });
         connect(track_, &QMediaPlayer::mediaStatusChanged, this, [this](const QMediaPlayer::MediaStatus status) {
+            if (status == QMediaPlayer::LoadedMedia && trackResumesAt_ > 0) {
+                track_->setPosition(std::exchange(trackResumesAt_, 0));
+            }
             if (status == QMediaPlayer::EndOfMedia) {
                 playNextTrack();
             }
         });
     }
     if (trackPlaying_ != e2eId) {
-        const QList<MediaSource*> previous = track_->findChildren<MediaSource*>(Qt::FindDirectChildrenOnly);
-        const bool attached
-            = stored ? attachMedia(track_, e2eId, size, name) : attachFile(track_, e2eId, size, name, localPath);
-        if (!attached) {
+        trackResumesAt_ = 0;
+        if (!attachTrack(e2eId, size, name, stored, localPath)) {
             return false;
-        }
-        for (MediaSource* const source : previous) {
-            source->deleteLater();
         }
         trackPlaying_ = e2eId;
         trackPlayingPeer_ = peer;
@@ -1649,12 +1651,50 @@ bool SessionController::startTrack(const QString& peer, const QString& e2eId, co
     return true;
 }
 
+bool SessionController::attachTrack(
+    const QString& e2eId, const qint64 size, const QString& name, const bool stored, const QString& localPath)
+{
+    const QList<MediaSource*> previous = track_->findChildren<MediaSource*>(Qt::FindDirectChildrenOnly);
+    if (!(stored ? attachMedia(track_, e2eId, size, name) : attachFile(track_, e2eId, size, name, localPath))) {
+        return false;
+    }
+    for (MediaSource* const source : previous) {
+        source->deleteLater();
+    }
+    return true;
+}
+
+bool SessionController::trackFlows() const
+{
+    return track_ != nullptr && track_->sourceDevice() != nullptr && track_->sourceDevice()->isSequential();
+}
+
+void SessionController::trackArrived(
+    const QString& e2eId, const qint64 size, const QString& name, const bool stored, const QString& localPath)
+{
+    if (trackPlaying_ != e2eId || !trackFlows()) {
+        return;
+    }
+    const bool playing = track_->playbackState() == QMediaPlayer::PlayingState;
+    const qint64 position = track_->position();
+    if (!attachTrack(e2eId, size, name, stored, localPath)) {
+        return;
+    }
+    // Set only now: letting the old source go also passes through LoadedMedia.
+    trackResumesAt_ = position;
+    if (playing) {
+        track_->play();
+    } else {
+        track_->pause();
+    }
+}
+
 void SessionController::resumeTrack()
 {
     if (trackPlaying_.isEmpty()) {
         return;
     }
-    if (track_->playbackState() == QMediaPlayer::PausedState) {
+    if (track_->playbackState() == QMediaPlayer::PausedState && track_->isSeekable()) {
         // Qt 6.8's FFmpeg player resumes a long pause silent while its clock runs on; a seek restarts the sound.
         track_->setPosition(track_->position());
     }

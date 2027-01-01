@@ -74,7 +74,7 @@ RowLayout {
             implicitHeight: root.title.length > 0 ? root.kHandle : root.kHeight
             from: 0
             to: root.player !== null && root.player.duration > 0 ? root.player.duration : 1
-            value: root.player !== null ? root.player.position : 0
+            value: root.player !== null && root.player.duration > 0 ? root.player.position : 0
             enabled: root.player !== null && root.player.seekable
             onMoved: root.player.position = Math.min(value, root.buffered * to)
             background: Rectangle {
@@ -110,8 +110,9 @@ RowLayout {
     }
     Label {
         text: root.player === null ? ""
-            : Format.minutesSeconds(Math.floor(root.player.position / root.kMsPerSecond)) + " / "
-                + Format.minutesSeconds(Math.floor(Math.max(0, root.player.duration) / root.kMsPerSecond))
+            : Format.minutesSeconds(Math.floor(root.player.position / root.kMsPerSecond))
+                + (root.player.duration > 0
+                    ? " / " + Format.minutesSeconds(Math.floor(root.player.duration / root.kMsPerSecond)) : "")
         color: Theme.text
         font.pixelSize: Theme.fontSmall
     }

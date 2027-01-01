@@ -11,6 +11,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <thread>
 
@@ -113,6 +114,25 @@ try {
     CHECK(looked.elapsed() < kAnswerMs);
     CHECK(tagged.seek(kHave));
     CHECK(!tagged.atEnd());
+
+    const auto arriving = [&](const std::string& name, const std::string& magic) {
+        const std::filesystem::path at = root / name;
+        std::filesystem::path partly = at;
+        partly += bazarish::i2p::kTorrentPartSuffix;
+        std::ofstream(partly, std::ios::binary) << magic << std::string(kHave - magic.size(), 'f');
+        return std::make_unique<bazarish::app::MediaSource>(at, vault, note, kFileBytes);
+    };
+    const std::unique_ptr<bazarish::app::MediaSource> flac = arriving("song.flac", "fLaC");
+    CHECK(!flac->isSequential());
+    CHECK(flac->size() == kHave);
+    bazarish::client::noteStoredMediaHave(*vault, note, kHave - 1);
+    CHECK(flac->size() == kHave - 1);
+    bazarish::client::noteStoredMediaHave(*vault, note, kHave);
+    const std::unique_ptr<bazarish::app::MediaSource> ogg = arriving("song.ogg", "OggS");
+    CHECK(ogg->isSequential());
+    CHECK(ogg->read(kRead).startsWith("OggSf"));
+    CHECK(ogg->read(kRead) == QByteArray(kRead, 'f'));
+    CHECK(!ogg->atEnd());
 
     std::filesystem::rename(part, file);
     bazarish::app::MediaSource whole(file, vault, std::filesystem::path(), kHave);
