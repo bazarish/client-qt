@@ -592,6 +592,25 @@ try {
     };
     CHECK(pageButton("previousPicture")->isVisible() && pageButton("nextPicture")->isVisible());
     shoot(window, QStringLiteral("16-pictures"));
+    {
+        auto* const view = shown->findChild<QQuickItem*>(QStringLiteral("pictureView"));
+        CHECK(view != nullptr);
+        const QPointF spot = view->mapToScene(QPointF(view->width() * 0.75, view->height() / 2));
+        clickAt(window, spot);
+        clickAt(window, view->mapToScene(QPointF(view->width() / 2, view->height() - 1)));
+        CHECK(pictures->property("opened").toBool());
+        CHECK(!view->property("zoomed").toBool());
+        QTest::mouseDClick(window, Qt::LeftButton, {}, spot.toPoint());
+        QTest::qWait(kSettleMs);
+        CHECK(view->property("zoomed").toBool());
+        CHECK(view->property("contentX").toReal() > view->width() / 2);
+        shoot(window, QStringLiteral("16b-picture-zoomed"));
+        QTest::mouseDClick(window, Qt::LeftButton, {}, spot.toPoint());
+        QTest::qWait(kSettleMs);
+        CHECK(!view->property("zoomed").toBool());
+        CHECK(view->property("contentX").toReal() == 0 && view->property("contentY").toReal() == 0);
+        CHECK(pictures->property("opened").toBool());
+    }
     QTest::keyClick(window, Qt::Key_Right, Qt::ControlModifier);
     QTest::qWait(kSettleMs);
     CHECK(pictures->property("e2eId").toString() == QStringLiteral("p3"));

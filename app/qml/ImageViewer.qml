@@ -14,6 +14,7 @@ Popup {
     property var session: null
 
     readonly property real kMaxZoom: 4
+    readonly property real kTapZoom: 2.5
     readonly property real kWheelStep: 1.25
     // One wheel notch in angleDelta, in eighths of a degree.
     readonly property int kWheelNotch: 120
@@ -47,6 +48,7 @@ Popup {
         root.afterSource = root.after.found ? root.pictureUrl(root.after.e2eId) : ""
         root.pull = 0
         root.lift = 0
+        zoomChange.stop()
         view.fit()
         root.open()
     }
@@ -106,16 +108,12 @@ Popup {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             hoverEnabled: true
-            onClicked: function(mouse) {
-                if (mouse.button === Qt.LeftButton) {
-                    root.close()
-                }
-            }
             onWheel: function(wheel) { wheel.accepted = true }
         }
 
         Flickable {
             id: view
+            objectName: "pictureView"
             anchors.fill: parent
             anchors.margins: 16
             contentWidth: width
@@ -131,6 +129,43 @@ Popup {
             }
             onWidthChanged: fit()
             onHeightChanged: fit()
+            // at is a point of the content: it stays under the finger.
+            function toggleZoom(at) {
+                zoomChange.stop()
+                zoomChange.spotX = at.x - contentX
+                zoomChange.spotY = at.y - contentY
+                zoomChange.shareX = at.x / contentWidth
+                zoomChange.shareY = at.y / contentHeight
+                zoomChange.from = contentWidth / width
+                zoomChange.to = zoomed ? 1 : root.kTapZoom
+                zoomChange.start()
+            }
+            property real tapZoom: 1
+            onTapZoomChanged: {
+                if (!zoomChange.running) {
+                    return
+                }
+                contentWidth = width * tapZoom
+                contentHeight = height * tapZoom
+                contentX = Math.max(0, Math.min(contentWidth - width, zoomChange.shareX * contentWidth - zoomChange.spotX))
+                contentY = Math.max(0, Math.min(contentHeight - height, zoomChange.shareY * contentHeight - zoomChange.spotY))
+            }
+            NumberAnimation {
+                id: zoomChange
+                property real spotX: 0
+                property real spotY: 0
+                property real shareX: 0
+                property real shareY: 0
+                target: view
+                property: "tapZoom"
+                duration: root.kSettleMs
+                easing.type: Easing.OutCubic
+                onFinished: {
+                    if (to === 1) {
+                        view.fit()
+                    }
+                }
+            }
             function zoomTo(zoom, at) {
                 const bounded = Math.max(1, Math.min(root.kMaxZoom, zoom))
                 resizeContent(width * bounded, height * bounded, at)
@@ -157,8 +192,11 @@ Popup {
                     onClicked: function(mouse) {
                         if (mouse.button === Qt.RightButton) {
                             pictureMenu.popup()
-                        } else {
-                            root.close()
+                        }
+                    }
+                    onDoubleClicked: function(mouse) {
+                        if (mouse.button === Qt.LeftButton) {
+                            view.toggleZoom(Qt.point(mouse.x, mouse.y))
                         }
                     }
                     onPressAndHold: pictureMenu.popup()
