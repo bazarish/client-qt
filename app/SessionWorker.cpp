@@ -255,6 +255,39 @@ private:
     QString status_ = SessionWorker::tr("Failed");
 };
 
+bazarish::client::Task<> toldAsDone(
+    bazarish::client::Task<QString> work, const std::shared_ptr<WorkerOp> op)
+{
+    const QString done = co_await work;
+    op->succeed(done);
+}
+
+bool wasDropped(const std::exception_ptr& failure)
+{
+    try {
+        if (failure) {
+            std::rethrow_exception(failure);
+        }
+    } catch (const bazarish::client::TaskDropped&) {
+        return true;
+    } catch (const std::exception&) {
+        // error-hiding: allowed - the caller tells every other failure
+        return false;
+    }
+    return false;
+}
+
+void withFailure(
+    const std::exception_ptr& failure, const std::function<void(const std::exception&)>& tell)
+{
+    try {
+        std::rethrow_exception(failure);
+    } catch (const std::exception& error) {
+        // error-hiding: allowed - handed to the caller, who reports it
+        tell(error);
+    }
+}
+
 constexpr std::chrono::milliseconds kSlowPass{400};
 
 constexpr std::chrono::milliseconds kSlowStretch{200};
@@ -484,6 +517,7 @@ SessionWorker::~SessionWorker()
     stopApprovalWaiter();
     stopFormerServerWaiter();
     stopErrands();
+    stopAliasWork();
 }
 
 bool SessionWorker::event(QEvent* event)
@@ -921,33 +955,44 @@ void SessionWorker::beginStream(const bool catchUp, const std::uint64_t totalByt
 
 void SessionWorker::registerThisDevice()
 {
-    if (!session_ || !session_->isConnected()) {
+    if (!session_ || !session_->isConnected() || registering_) {
         return;
     }
     bazarish::log::info("this device is not registered with the server: registering it");
-    registerAgain();
+    registerAgain({});
 }
 
-void SessionWorker::registerAgain()
+void SessionWorker::registerAgain(std::function<void()> then)
 {
-    try {
-        session_->registerAccount();
-    } catch (const std::exception& error) {
-        bazarish::log::warn("this device could not register again: {}", error.what());
-        return;
-    }
-    emitI2pKeyState();
-    mailGate_.registered();
-    serviceAliasesIfDue();
+    registering_ = true;
+    session_->begin(session_->registerAccount(),
+        [this, then = std::move(then)](const std::exception_ptr& failure) {
+            registering_ = false;
+            if (wasDropped(failure)) {
+                return;
+            }
+            if (failure) {
+                withFailure(failure, [](const std::exception& error) {
+                    bazarish::log::warn("this device could not register again: {}", error.what());
+                });
+            } else {
+                emitI2pKeyState();
+                mailGate_.registered();
+                serviceAliasesIfDue();
+            }
+            if (then) {
+                then();
+            }
+        });
 }
 
 void SessionWorker::finishRegistration()
 {
-    if (!session_ || !session_->isConnected() || !session_->registrationUnfinished()) {
+    if (!session_ || !session_->isConnected() || !session_->registrationUnfinished() || registering_) {
         return;
     }
     bazarish::log::info("this account's registration did not finish: registering it");
-    registerAgain();
+    registerAgain({});
 }
 
 void SessionWorker::stopEventWaiter()
@@ -1177,18 +1222,23 @@ void SessionWorker::openAccount(
     session_->onDeviceRevoked([this]() {
         QMetaObject::invokeMethod(this, "deviceRevoked", Qt::QueuedConnection);
     });
+    session_->neverBlock();
     session_->setSwitchedOff(!startOnline);
     const bool online = !session_->switchedOff();
     if (online) {
         startMaintenance();
     }
     if (connected && online) {
-        if (!session_->listedByServer()) {
+        const auto receive = [this]() {
+            startReceiving();
+            sync();
+        };
+        if (session_->listedByServer()) {
+            receive();
+        } else {
             bazarish::log::info("this device is not listed by its server yet: registering it");
-            registerAgain();
+            registerAgain(receive);
         }
-        startReceiving();
-        sync();
     }
 }
 
@@ -1604,44 +1654,72 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         emit connectProgress(overI2p ? 8 : 20,
             overI2p ? tr("Connecting over I2P — the first connection takes minutes")
                     : tr("Connecting to the server"));
-        session_->registerAccount();
-    } catch (const std::exception& e) {
-        const std::optional<bazarish::client::FailureCause> cause = bazarish::client::carriedCause(e);
-        if (cause.has_value() && cause->link == bazarish::client::LinkFailure::eAddressNotFound) {
-            const auto now = std::chrono::steady_clock::now();
-            if (!lookupGiveUpAt_.has_value()) {
-                lookupGiveUpAt_ = now + kAddressLookupPatience;
-            }
-            if (now < *lookupGiveUpAt_) {
-                bazarish::client::setConnectProgressSink(progressAccount, {});
-                emit connectProgress(
-                    bazarish::client::connectPercent(bazarish::client::ConnectMilestone::eServerLookup),
-                    milestoneText(bazarish::client::ConnectMilestone::eServerLookup));
-                retryConnect_ = [this, facades, serverFp, reseedUrls]() {
-                    connectAndRegister(facades, serverFp, reseedUrls);
-                };
-                if (connectRetry_ == nullptr) {
-                    connectRetry_ = new QTimer(this);
-                    connectRetry_->setSingleShot(true);
-                    connect(connectRetry_, &QTimer::timeout, this, [this]() { retryConnect_(); });
-                }
-                connectRetry_->start(kAddressLookupRetry);
-                return;
-            }
-        }
-        lookupGiveUpAt_.reset();
-        if (cause.has_value() && cause->link == bazarish::client::LinkFailure::eServerMismatch) {
-            session_->connectServer(
-                former.serverFingerprint == serverFp.toStdString() ? ServerEndpoint{} : former);
-            emitFacadeInfo();
-        }
-        startReceiving();
-        bazarish::client::setConnectProgressSink(progressAccount, {});
-        bazarish::log::warn("connecting failed: {}", e.what());
-        const QString reason = failureText(e, FarSide::eServer);
-        emit connectionChanged(false, reason);
+    } catch (const std::exception& error) {
+        connectFailed(facades, serverFp, reseedUrls, former, error);
         return;
     }
+    registering_ = true;
+    session_->begin(session_->registerAccount(),
+        [this, facades, serverFp, reseedUrls, former, refacaded](const std::exception_ptr& failure) {
+            registering_ = false;
+            if (wasDropped(failure)) {
+                bazarish::client::setConnectProgressSink(session_->fingerprint(), {});
+                withFailure(failure, [this](const std::exception& error) {
+                    emit connectionChanged(false, failureText(error, FarSide::eServer));
+                });
+                return;
+            }
+            if (failure) {
+                withFailure(failure, [&](const std::exception& error) {
+                    connectFailed(facades, serverFp, reseedUrls, former, error);
+                });
+                return;
+            }
+            connectDone(refacaded);
+        });
+}
+
+void SessionWorker::connectFailed(const QStringList& facades, const QString& serverFp,
+    const QStringList& reseedUrls, const ServerEndpoint& former, const std::exception& e)
+{
+    const std::string progressAccount = session_->fingerprint();
+    const std::optional<bazarish::client::FailureCause> cause = bazarish::client::carriedCause(e);
+    if (cause.has_value() && cause->link == bazarish::client::LinkFailure::eAddressNotFound) {
+        const auto now = std::chrono::steady_clock::now();
+        if (!lookupGiveUpAt_.has_value()) {
+            lookupGiveUpAt_ = now + kAddressLookupPatience;
+        }
+        if (now < *lookupGiveUpAt_) {
+            bazarish::client::setConnectProgressSink(progressAccount, {});
+            emit connectProgress(
+                bazarish::client::connectPercent(bazarish::client::ConnectMilestone::eServerLookup),
+                milestoneText(bazarish::client::ConnectMilestone::eServerLookup));
+            retryConnect_ = [this, facades, serverFp, reseedUrls]() {
+                connectAndRegister(facades, serverFp, reseedUrls);
+            };
+            if (connectRetry_ == nullptr) {
+                connectRetry_ = new QTimer(this);
+                connectRetry_->setSingleShot(true);
+                connect(connectRetry_, &QTimer::timeout, this, [this]() { retryConnect_(); });
+            }
+            connectRetry_->start(kAddressLookupRetry);
+            return;
+        }
+    }
+    lookupGiveUpAt_.reset();
+    if (cause.has_value() && cause->link == bazarish::client::LinkFailure::eServerMismatch) {
+        session_->connectServer(
+            former.serverFingerprint == serverFp.toStdString() ? ServerEndpoint{} : former);
+        emitFacadeInfo();
+    }
+    startReceiving();
+    bazarish::client::setConnectProgressSink(progressAccount, {});
+    bazarish::log::warn("connecting failed: {}", e.what());
+    emit connectionChanged(false, failureText(e, FarSide::eServer));
+}
+
+void SessionWorker::connectDone(const bool refacaded)
+{
     lookupGiveUpAt_.reset();
     if (refacaded && session_->isPrimary()) {
         try {
@@ -1651,7 +1729,7 @@ void SessionWorker::connectAndRegister(const QStringList& facades, const QString
         }
     }
     emit connectProgress(100, tr("Connected"));
-    bazarish::client::setConnectProgressSink(progressAccount, {});
+    bazarish::client::setConnectProgressSink(session_->fingerprint(), {});
     emit connectionChanged(true, "active");
     emitI2pKeyState();
     emitContacts();
@@ -1733,20 +1811,33 @@ void SessionWorker::followServer()
     stopOverview();
     stopApprovalWaiter();
     stopErrands();
-    bool moved = false;
-    try {
-        moved = session_->followServer();
-    } catch (const std::exception& error) {
-        bazarish::log::warn("joining the account's new server failed: {}", error.what());
-        emit actionFailed(
-            tr("Joining the account's new server failed: %1").arg(QString::fromUtf8(error.what())));
+    const auto followed = [this](const bool moved) {
+        emitFacadeInfo();
+        emitDeviceState();
+        startReceiving();
+        if (moved) {
+            emit actionOk(tr("The account moved to another server"));
+        }
+    };
+    if (!session_->followServer()) {
+        followed(false);
+        return;
     }
-    emitFacadeInfo();
-    emitDeviceState();
-    startReceiving();
-    if (moved) {
-        emit actionOk(tr("The account moved to another server"));
-    }
+    registering_ = true;
+    session_->begin(session_->registerAccount(), [this, followed](const std::exception_ptr& failure) {
+        registering_ = false;
+        if (wasDropped(failure)) {
+            return;
+        }
+        if (failure) {
+            withFailure(failure, [this](const std::exception& error) {
+                bazarish::log::warn("joining the account's new server failed: {}", error.what());
+                emit actionFailed(tr("Joining the account's new server failed: %1")
+                                      .arg(QString::fromUtf8(error.what())));
+            });
+        }
+        followed(!failure);
+    });
 }
 
 void SessionWorker::startFormerServerWaiter()
@@ -1998,6 +2089,9 @@ void SessionWorker::takeCourierNews()
     } catch (const std::exception& error) {
         bazarish::log::warn("self-sync of our own sends failed: {}", error.what());
     }
+    if (session_->keptMailReady()) {
+        sync();
+    }
     emitContacts();
 }
 
@@ -2025,16 +2119,16 @@ void SessionWorker::maintain()
     const std::optional<qint64> transientAt = transientCheckAtMs(nowMillis());
     if (transientAt.has_value() && nowMillis() >= *transientAt) {
         lastTransientCheckMs_ = nowMillis();
-        try {
-            const double jitterShare = bazarish::randomBytes(1)[0] / kLargestByte;
-            if (session_->refreshI2pTransientIfDue(QDateTime::currentSecsSinceEpoch(),
-                    delegationRenewLead(session_->delegationDays(), jitterShare))) {
-                bazarish::log::info("delegation re-issued for this account");
-                refreshI2pStatus();
-            }
-        } catch (const std::exception& error) {
-            bazarish::log::warn("delegation renewal check failed: {}", error.what());
-        }
+        const double jitterShare = bazarish::randomBytes(1)[0] / kLargestByte;
+        session_->begin(renewDelegation(QDateTime::currentSecsSinceEpoch(),
+                            delegationRenewLead(session_->delegationDays(), jitterShare)),
+            [](const std::exception_ptr& failure) {
+                if (failure) {
+                    withFailure(failure, [](const std::exception& error) {
+                        bazarish::log::warn("delegation renewal check failed: {}", error.what());
+                    });
+                }
+            });
     }
     const std::optional<qint64> aliasAt = aliasAttemptAtMs();
     if (aliasAt.has_value() && nowMillis() >= *aliasAt) {
@@ -2968,6 +3062,7 @@ void SessionWorker::shutdown()
     stopApprovalWaiter();
     stopFormerServerWaiter();
     stopErrands();
+    stopAliasWork();
     stopMaintenance();
     if (callTimer_ != nullptr) {
         callTimer_->stop();
@@ -3161,11 +3256,6 @@ void SessionWorker::runOp(const QString& id, const QString& kind, const QString&
     const QString& status, const std::function<QString()>& work, const FarSide side)
 {
     WorkerOp op(*this, id, kind, title, status);
-    if (side == FarSide::eRegistry) {
-        bazarish::client::tellFetchStages([this, id](const bazarish::client::FetchStage stage) {
-            emit opStage(id, registryStageText(stage));
-        });
-    }
     try {
         op.succeed(work());
     } catch (const std::exception& error) {
@@ -3174,7 +3264,142 @@ void SessionWorker::runOp(const QString& id, const QString& kind, const QString&
         op.fail(reason);
         emit actionFailed(reason);
     }
-    bazarish::client::tellFetchStages(nullptr);
+}
+
+void SessionWorker::runServerOp(const QString& id, const QString& kind, const QString& title,
+    const QString& status, bazarish::client::Task<QString> work, std::function<void()> after)
+{
+    auto op = std::make_shared<WorkerOp>(*this, id, kind, title, status);
+    session_->begin(toldAsDone(std::move(work), op),
+        [this, op, kind, after = std::move(after)](const std::exception_ptr& failure) mutable {
+            if (failure) {
+                withFailure(failure, [this, &op, &kind](const std::exception& error) {
+                    bazarish::log::warn("{} operation failed: {}", kind.toStdString(), error.what());
+                    const QString reason = failureText(error, FarSide::eServer);
+                    op->fail(reason);
+                    emit actionFailed(reason);
+                });
+            }
+            op.reset();
+            if (after) {
+                after();
+            }
+        });
+}
+
+Session::AliasHold SessionWorker::aliasHold()
+{
+    return [this, turns = aliasTurns_](const std::function<void(Session&)>& step) {
+        struct Turn {
+            bool taken = false;
+            bool left = false;
+            std::exception_ptr failure;
+        };
+        const auto turn = std::make_shared<Turn>();
+        QMetaObject::invokeMethod(
+            this,
+            [this, turns, turn, &step]() {
+                const std::lock_guard<std::mutex> lock(turns->mutex);
+                if (turn->left) {
+                    return;
+                }
+                try {
+                    step(openSession());
+                } catch (const std::exception&) {
+                    // error-hiding: allowed - rethrown on the thread that asked for the step
+                    turn->failure = std::current_exception();
+                }
+                turn->taken = true;
+                turns->changed.notify_all();
+            },
+            Qt::QueuedConnection);
+        std::unique_lock<std::mutex> lock(turns->mutex);
+        turns->changed.wait(lock, [&turns, &turn]() { return turn->taken || turns->over; });
+        if (!turn->taken) {
+            turn->left = true;
+            throw std::runtime_error("the account is being closed");
+        }
+        if (turn->failure) {
+            std::rethrow_exception(turn->failure);
+        }
+    };
+}
+
+void SessionWorker::runAliasWork(
+    std::function<std::function<void()>(Session::AliasWork&)> work, std::function<void(const std::exception&)> failed)
+{
+    if (!aliasLane_) {
+        aliasLane_ = std::make_unique<bazarish::client::Errands>([this]() {
+            QMetaObject::invokeMethod(this, [this]() { settleAliasWork(); }, Qt::QueuedConnection);
+        });
+    }
+    aliasLane_->run(
+        [hold = aliasHold(), work = std::move(work)](const std::stop_token&) {
+            Session::AliasWork registry(hold);
+            return work(registry);
+        },
+        [](const std::function<void()>& tell) { tell(); }, std::move(failed));
+}
+
+void SessionWorker::setRegistryLinkMaker(bazarish::client::RegistryLinkMaker maker)
+{
+    openSession().setRegistryLinkMaker(std::move(maker));
+}
+
+void SessionWorker::settleAliasWork()
+{
+    if (session_ && aliasLane_) {
+        aliasLane_->settle();
+    }
+}
+
+void SessionWorker::stopAliasWork()
+{
+    if (!aliasLane_) {
+        return;
+    }
+    {
+        const std::lock_guard<std::mutex> lock(aliasTurns_->mutex);
+        aliasTurns_->over = true;
+    }
+    aliasTurns_->changed.notify_all();
+    aliasLane_->stop([this]() {
+        if (session_) {
+            session_->stopRegistryWork();
+        }
+    });
+    aliasLane_.reset();
+}
+
+void SessionWorker::runAliasOp(const QString& id, const QString& title,
+    std::function<std::function<QString()>(Session::AliasWork&)> work, std::function<void()> after)
+{
+    const auto op = std::make_shared<std::unique_ptr<WorkerOp>>(std::make_unique<WorkerOp>(
+        *this, id, kAliasOpKind, title, tr("Asking the alias registry...")));
+    runAliasWork(
+        [this, id, op, work = std::move(work), after](Session::AliasWork& registry) -> std::function<void()> {
+            bazarish::client::tellFetchStages([this, id](const bazarish::client::FetchStage stage) {
+                emit opStage(id, registryStageText(stage));
+            });
+            const std::shared_ptr<void> untold(nullptr, [](void*) { bazarish::client::tellFetchStages(nullptr); });
+            return [op, after, tell = work(registry)]() {
+                (*op)->succeed(tell());
+                op->reset();
+                if (after) {
+                    after();
+                }
+            };
+        },
+        [this, op, after](const std::exception& error) {
+            bazarish::log::warn("alias operation failed: {}", error.what());
+            const QString reason = failureText(error, FarSide::eRegistry);
+            (*op)->fail(reason);
+            op->reset();
+            emit actionFailed(reason);
+            if (after) {
+                after();
+            }
+        });
 }
 
 QString SessionWorker::loggedFailureText(const std::exception& error)
@@ -3189,26 +3414,42 @@ void SessionWorker::emitAliasHoldings()
         aliasHoldingRows(session_->aliasNames()), aliasHoldingsNote(session_->aliasNames(), aliasBalanceUsd_));
 }
 
-void SessionWorker::emitAliasWallet(const bool withNewest)
+SessionWorker::AliasWalletRead SessionWorker::readAliasWallet(
+    Session::AliasWork& work, const bool withNewest)
 {
-    if (!session_->isPrimary()) {
+    AliasWalletRead read;
+    if (!work.primary()) {
+        return read;
+    }
+    read.primary = true;
+    read.balanceUsd = work.aliasBalanceUsd();
+    read.expiredUsd = work.aliasExpiredUsd();
+    read.ready = work.aliasWalletReady();
+    read.deposits = work.aliasDeposits();
+    std::reverse(read.deposits.begin(), read.deposits.end());
+    if (withNewest && !read.deposits.empty()) {
+        read.newest = work.aliasDepositState(read.deposits.front().id);
+    }
+    read.gifts = work.aliasGifts();
+    return read;
+}
+
+void SessionWorker::showAliasWallet(const AliasWalletRead& read)
+{
+    if (!read.primary) {
         return;
     }
-    bazarish::client::Session::AliasWork work = session_->aliasWork();
     QVariantMap wallet;
-    const std::uint64_t balance = work.aliasBalanceUsd();
-    aliasBalanceUsd_ = balance;
-    wallet[QStringLiteral("balanceUsd")] = static_cast<qint64>(balance);
-    wallet[QStringLiteral("expiredUsd")] = static_cast<qint64>(work.aliasExpiredUsd());
-    wallet[QStringLiteral("ready")] = work.aliasWalletReady();
+    aliasBalanceUsd_ = read.balanceUsd;
+    wallet[QStringLiteral("balanceUsd")] = static_cast<qint64>(read.balanceUsd);
+    wallet[QStringLiteral("expiredUsd")] = static_cast<qint64>(read.expiredUsd);
+    wallet[QStringLiteral("ready")] = read.ready;
     wallet[QStringLiteral("storageFeeUsd")] = static_cast<qint64>(bazarish::registry::kCellFeeUsd);
-    std::vector<bazarish::client::Session::AliasDeposit> listed = work.aliasDeposits();
-    std::reverse(listed.begin(), listed.end());
-    if (withNewest && !listed.empty()) {
-        aliasDepositStates_[listed.front().id] = work.aliasDepositState(listed.front().id);
+    if (read.newest.has_value()) {
+        aliasDepositStates_[read.newest->id] = *read.newest;
     }
     QVariantList deposits;
-    for (const bazarish::client::Session::AliasDeposit& plain : listed) {
+    for (const bazarish::client::Session::AliasDeposit& plain : read.deposits) {
         const auto stated = aliasDepositStates_.find(plain.id);
         const bool known = stated != aliasDepositStates_.end();
         const bazarish::client::Session::AliasDeposit& deposit = known ? stated->second : plain;
@@ -3241,7 +3482,7 @@ void SessionWorker::emitAliasWallet(const bool withNewest)
     }
     wallet[QStringLiteral("deposits")] = deposits;
     QVariantList gifts;
-    for (const bazarish::client::Session::AliasGift& gift : work.aliasGifts()) {
+    for (const bazarish::client::Session::AliasGift& gift : read.gifts) {
         gifts << QVariantMap{{QStringLiteral("id"), QString::fromStdString(gift.id)},
             {QStringLiteral("usd"), static_cast<qint64>(gift.usd)},
             {QStringLiteral("at"), static_cast<qint64>(gift.at)},
@@ -3258,12 +3499,10 @@ void SessionWorker::publishThisDeviceAddress()
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("i2p-address"), QStringLiteral("status"), tr("Publishing your address"),
-        tr("Telling your server..."), [this]() {
-            session_->publishThisDeviceAddress();
-            return tr("Your server serves this address now");
-        });
-    refreshI2pStatus();
+    runServerOp(QStringLiteral("i2p-address"), QStringLiteral("status"), tr("Publishing your address"),
+        tr("Telling your server..."),
+        saying(session_->publishThisDeviceAddress(), tr("Your server serves this address now")),
+        [this]() { refreshI2pStatus(); });
 }
 
 void SessionWorker::publishFreshAddress()
@@ -3271,12 +3510,9 @@ void SessionWorker::publishFreshAddress()
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("i2p-address"), QStringLiteral("status"), tr("Making a new address"),
-        tr("Building it..."), [this]() {
-            session_->publishFreshAddress();
-            return tr("A new address is published");
-        });
-    refreshI2pStatus();
+    runServerOp(QStringLiteral("i2p-address"), QStringLiteral("status"), tr("Making a new address"),
+        tr("Building it..."), saying(session_->publishFreshAddress(), tr("A new address is published")),
+        [this]() { refreshI2pStatus(); });
 }
 
 void SessionWorker::refreshContacts()
@@ -3301,32 +3537,57 @@ void SessionWorker::refreshI2pStatus()
     emitInvite();
     emitI2pKeyState();
     emitDeviceState();
-    const bool hasKey = session_->hasI2pDestination();
-    WorkerOp op(*this, QStringLiteral("i2p-status"), QStringLiteral("status"),
-        tr("Checking your destination"), tr("Asking your server..."));
-    QString summary;
-    try {
-        const bazarish::client::I2pDestStatus s = session_->i2pDestStatus();
-        if (s.approved() && s.transientExpires != 0) {
-            summary = tr("Published — your destination is live");
-        } else if (s.approval == "pending") {
-            summary = s.registrationMessage.empty()
-                ? tr("Awaiting operator approval — no destination until then")
-                : QString::fromStdString(s.registrationMessage);
-        } else if (hasKey) {
-            summary = tr("Not published — nobody can reach you yet");
-        } else {
-            summary = tr("No destination key yet");
-        }
-    } catch (const std::exception& error) {
-        bazarish::log::warn("destination status poll failed: {}", error.what());
-        summary = hasKey ? tr("Destination key ready; connect to publish it")
-                         : tr("No destination key yet");
+    if (session_->switchedOff() || !session_->isConnected()) {
+        return;
     }
-    op.succeed(summary);
-    const Session::ApprovalState approval = session_->approvalState();
-    emit approvalState(
-        approval.pending, approval.held, approval.refused, QString::fromStdString(approval.message));
+    const bool hasKey = session_->hasI2pDestination();
+    const QString op = QStringLiteral("i2p-status");
+    emit opBegin(op, QStringLiteral("status"), tr("Checking your destination"), tr("Asking your server..."));
+    const auto summary = std::make_shared<QString>();
+    session_->begin(summarizeI2pStatus(hasKey, summary),
+        [this, op, hasKey, summary](const std::exception_ptr& failure) {
+            if (failure) {
+                withFailure(failure, [](const std::exception& error) {
+                    bazarish::log::warn("destination status poll failed: {}", error.what());
+                });
+                *summary = hasKey ? tr("Destination key ready; connect to publish it")
+                                  : tr("No destination key yet");
+            }
+            emit opDone(op, true, *summary);
+            const Session::ApprovalState approval = session_->approvalState();
+            emit approvalState(
+                approval.pending, approval.held, approval.refused, QString::fromStdString(approval.message));
+        });
+}
+
+bazarish::client::Task<> SessionWorker::summarizeI2pStatus(
+    const bool hasKey, const std::shared_ptr<QString> summary)
+{
+    const bazarish::client::I2pDestStatus status = co_await session_->i2pDestStatus();
+    if (status.approved() && status.transientExpires != 0) {
+        *summary = tr("Published — your destination is live");
+    } else if (status.approval == "pending") {
+        *summary = status.registrationMessage.empty()
+            ? tr("Awaiting operator approval — no destination until then")
+            : QString::fromStdString(status.registrationMessage);
+    } else {
+        *summary = hasKey ? tr("Not published — nobody can reach you yet") : tr("No destination key yet");
+    }
+}
+
+bazarish::client::Task<> SessionWorker::renewDelegation(const qint64 nowSecs, const qint64 leadSeconds)
+{
+    const bool renewed = co_await session_->renewDelegationIfDue(nowSecs, leadSeconds);
+    if (renewed) {
+        bazarish::log::info("delegation re-issued for this account");
+        refreshI2pStatus();
+    }
+}
+
+bazarish::client::Task<QString> SessionWorker::saying(bazarish::client::Task<> work, const QString done)
+{
+    co_await work;
+    co_return done;
 }
 
 void SessionWorker::watchOverview(const bool open)
@@ -3531,14 +3792,10 @@ void SessionWorker::approvalAnswered(const bazarish::client::I2pDestStatus& stat
             approvalWaiter_.join();
         }
         approvalWaiter_ = std::thread();
-        try {
-            session_->registerAccount();
-        } catch (const std::exception& error) {
-            bazarish::log::warn("registering after approval failed: {}", error.what());
-        }
-        startEventWaiter();
-        refreshI2pStatus();
-        serviceAliasesIfDue();
+        registerAgain([this]() {
+            startEventWaiter();
+            refreshI2pStatus();
+        });
     } else {
         approvalRefused({});
         return;
@@ -3585,13 +3842,10 @@ void SessionWorker::revokeDevice(const QString& deviceId)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("device-revoke"), QStringLiteral("status"), tr("Revoking a device"),
-        tr("Telling your server..."), [this, &deviceId]() {
-            session_->revokeDevice(deviceId.toStdString());
-            emit actionOk(tr("Device revoked"));
-            return tr("Revoked");
-        });
-    emitDeviceState();
+    runServerOp(QStringLiteral("device-revoke"), QStringLiteral("status"), tr("Revoking a device"),
+        tr("Telling your server..."),
+        confirming(session_->revokeDevice(deviceId.toStdString()), tr("Device revoked"), tr("Revoked")),
+        [this]() { emitDeviceState(); });
 }
 
 void SessionWorker::clearDeviceQueue(const QString& deviceId)
@@ -3599,13 +3853,19 @@ void SessionWorker::clearDeviceQueue(const QString& deviceId)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("device-clear"), QStringLiteral("status"), tr("Clearing a device's queue"),
-        tr("Telling your server..."), [this, &deviceId]() {
-            session_->clearDeviceQueue(deviceId.toStdString());
-            emit actionOk(tr("The device's queue is cleared"));
-            return tr("Cleared");
-        });
-    emitDeviceState();
+    runServerOp(QStringLiteral("device-clear"), QStringLiteral("status"), tr("Clearing a device's queue"),
+        tr("Telling your server..."),
+        confirming(session_->clearDeviceQueue(deviceId.toStdString()),
+            tr("The device's queue is cleared"), tr("Cleared")),
+        [this]() { emitDeviceState(); });
+}
+
+bazarish::client::Task<QString> SessionWorker::confirming(
+    bazarish::client::Task<> work, const QString notice, const QString done)
+{
+    co_await work;
+    emit actionOk(notice);
+    co_return done;
 }
 
 void SessionWorker::reviewDevices(const QStringList& revoke)
@@ -3613,16 +3873,14 @@ void SessionWorker::reviewDevices(const QStringList& revoke)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("device-review"), QStringLiteral("status"), tr("Revoking a device"),
-        tr("Telling your server..."), [this, &revoke]() {
-            std::vector<std::string> ids;
-            for (const QString& id : revoke) {
-                ids.push_back(id.toStdString());
-            }
-            session_->reviewDevices(ids);
-            return revoke.isEmpty() ? tr("Done") : tr("Revoked");
-        });
-    emitDeviceState();
+    std::vector<std::string> ids;
+    for (const QString& id : revoke) {
+        ids.push_back(id.toStdString());
+    }
+    runServerOp(QStringLiteral("device-review"), QStringLiteral("status"), tr("Revoking a device"),
+        tr("Telling your server..."),
+        saying(session_->reviewDevices(ids), revoke.isEmpty() ? tr("Done") : tr("Revoked")),
+        [this]() { emitDeviceState(); });
 }
 
 void SessionWorker::leaveAccount()
@@ -3635,32 +3893,40 @@ void SessionWorker::leaveAccount()
         emit accountLeft(true, {});
         return;
     }
-    WorkerOp op(*this, QStringLiteral("account-leave"), QStringLiteral("status"),
-        tr("Removing from this device"), tr("Telling your server..."));
-    try {
-        session_->leaveAccount();
-        op.succeed(tr("Removed from the server"));
-        emit accountLeft(true, {});
-    } catch (const bazarish::client::ApiError& error) {
-        constexpr int kFirstServerErrorStatus = 500;
-        if (error.httpStatus > 0 && error.httpStatus < kFirstServerErrorStatus) {
-            bazarish::log::info("the server holds nothing for this device ({}); only this "
-                                "device's copy goes",
-                error.what());
-            op.succeed(tr("Already gone from the server"));
-            emit accountLeft(true, {});
-            return;
-        }
-        bazarish::log::warn("this device did not leave the account on the server: {}", error.what());
-        const QString reason = failureText(error, FarSide::eServer);
-        op.fail(reason);
-        emit accountLeft(false, reason);
-    } catch (const std::exception& error) {
-        bazarish::log::warn("this device did not leave the account on the server: {}", error.what());
-        const QString reason = failureText(error, FarSide::eServer);
-        op.fail(reason);
-        emit accountLeft(false, reason);
-    }
+    endOnServer(session_->leaveAccount(), QStringLiteral("account-leave"), tr("Removing from this device"),
+        tr("Removed from the server"), [this](const bool gone, const QString& reason) { emit accountLeft(gone, reason); });
+}
+
+void SessionWorker::endOnServer(bazarish::client::Task<> work, const QString& id, const QString& title,
+    const QString& done, std::function<void(bool gone, const QString& reason)> ended)
+{
+    auto op = std::make_shared<WorkerOp>(
+        *this, id, QStringLiteral("status"), title, tr("Telling your server..."));
+    session_->begin(std::move(work),
+        [op, done, ended = std::move(ended)](const std::exception_ptr& failure) mutable {
+            if (!failure) {
+                op->succeed(done);
+                op.reset();
+                ended(true, {});
+                return;
+            }
+            withFailure(failure, [&op, &ended](const std::exception& error) {
+                const auto* const refusal = dynamic_cast<const bazarish::client::ApiError*>(&error);
+                if (refusal != nullptr && refusal->httpStatus > 0 && refusal->httpStatus < kFirstServerError) {
+                    bazarish::log::info("the server holds nothing of ours to end ({}); only this "
+                                        "device's copy goes", error.what());
+                    op->succeed(tr("Already gone from the server"));
+                    op.reset();
+                    ended(true, {});
+                    return;
+                }
+                bazarish::log::warn("the account was not ended on the server: {}", error.what());
+                const QString reason = failureText(error, FarSide::eServer);
+                op->fail(reason);
+                op.reset();
+                ended(false, reason);
+            });
+        });
 }
 
 void SessionWorker::closeAccountOnServer()
@@ -3673,32 +3939,8 @@ void SessionWorker::closeAccountOnServer()
         emit accountClosed(true, {});
         return;
     }
-    WorkerOp op(*this, QStringLiteral("account-close"), QStringLiteral("status"),
-        tr("Deleting the account"), tr("Telling your server..."));
-    try {
-        session_->closeAccountOnServer();
-        op.succeed(tr("Deleted on the server"));
-        emit accountClosed(true, {});
-    } catch (const bazarish::client::ApiError& error) {
-        constexpr int kFirstServerErrorStatus = 500;
-        if (error.httpStatus > 0 && error.httpStatus < kFirstServerErrorStatus) {
-            bazarish::log::info("the server has no account of ours to end ({}); only this "
-                                "device's copy goes",
-                error.what());
-            op.succeed(tr("Already gone from the server"));
-            emit accountClosed(true, {});
-            return;
-        }
-        bazarish::log::warn("the account was not deleted on the server: {}", error.what());
-        const QString reason = failureText(error, FarSide::eServer);
-        op.fail(reason);
-        emit accountClosed(false, reason);
-    } catch (const std::exception& error) {
-        bazarish::log::warn("the account was not deleted on the server: {}", error.what());
-        const QString reason = failureText(error, FarSide::eServer);
-        op.fail(reason);
-        emit accountClosed(false, reason);
-    }
+    endOnServer(session_->closeAccountOnServer(), QStringLiteral("account-close"), tr("Deleting the account"),
+        tr("Deleted on the server"), [this](const bool gone, const QString& reason) { emit accountClosed(gone, reason); });
 }
 
 void SessionWorker::generatePersonalKey()
@@ -3735,15 +3977,14 @@ void SessionWorker::replacePersonalKey()
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("new-dest-key"), QStringLiteral("dest"), tr("Raising a new address"),
-        tr("Delegating it to your server..."), [this]() {
-            session_->replaceOwnAddress();
-            emit i2pKeyState(true, QString::fromStdString(session_->i2pAddress()));
-            emit actionOk(tr("New address published; your contacts are being told"));
-            return tr("Raised");
+    runServerOp(QStringLiteral("new-dest-key"), QStringLiteral("dest"), tr("Raising a new address"),
+        tr("Delegating it to your server..."),
+        confirming(session_->replaceOwnAddress(), tr("New address published; your contacts are being told"),
+            tr("Raised")),
+        [this]() {
+            refreshI2pStatus();
+            serviceAliasesIfDue();
         });
-    refreshI2pStatus();
-    serviceAliasesIfDue();
 }
 
 void SessionWorker::setAliasBinding(const QString& alias, const bool on)
@@ -3751,14 +3992,14 @@ void SessionWorker::setAliasBinding(const QString& alias, const bool on)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-binding-") + alias, kAliasOpKind,
-        on ? tr("Pointing %1 here").arg(alias) : tr("Unpointing %1").arg(alias),
-        tr("Asking the alias registry..."), [this, &alias, on]() {
-            session_->aliasWork().setAliasBinding(alias.toStdString(), on);
-            return on ? tr("Points here") : tr("Points nowhere");
-        },
-        FarSide::eRegistry);
-    emitAliasHoldings();
+    runAliasOp(QStringLiteral("alias-binding-") + alias, on ? tr("Pointing %1 here").arg(alias) : tr("Unpointing %1").arg(alias),
+        [this, alias = alias.toStdString(), on](Session::AliasWork& registry) -> std::function<QString()> {
+            registry.setAliasBinding(alias, on);
+            return [this, on]() {
+                emitAliasHoldings();
+                return on ? tr("Points here") : tr("Points nowhere");
+            };
+        }, [this]() { emitAliasHoldings(); });
 }
 
 void SessionWorker::refreshAliasWallet()
@@ -3767,17 +4008,17 @@ void SessionWorker::refreshAliasWallet()
         emit aliasWalletSettled();
         return;
     }
-    runOp(QStringLiteral("alias-wallet"), kAliasOpKind, tr("Checking the alias wallet"),
-        tr("Asking the alias registry..."), [this]() {
-            if (session_->isPrimary()) {
-                (void)session_->aliasWork().aliasRereadNow();
-                (void)session_->aliasWork().settleOfferedAliases();
+    runAliasOp(QStringLiteral("alias-wallet"), tr("Checking the alias wallet"),
+        [this](Session::AliasWork& registry) -> std::function<QString()> {
+            if (registry.primary()) {
+                (void)registry.aliasRereadNow();
+                (void)registry.settleOfferedAliases();
             }
-            emitAliasWallet(true);
-            return tr("Checked");
-        },
-        FarSide::eRegistry);
-    emit aliasWalletSettled();
+            return [this, wallet = readAliasWallet(registry, true)]() {
+                showAliasWallet(wallet);
+                return tr("Checked");
+            };
+        }, [this]() { emit aliasWalletSettled(); });
 }
 
 void SessionWorker::openAliasDeposit()
@@ -3785,13 +4026,14 @@ void SessionWorker::openAliasDeposit()
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-deposit"), kAliasOpKind, tr("Opening a deposit"),
-        tr("Asking the alias registry..."), [this]() {
-            (void)session_->aliasWork().aliasOpenDeposit();
-            emitAliasWallet(true);
-            return tr("Opened");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-deposit"), tr("Opening a deposit"),
+        [this](Session::AliasWork& registry) -> std::function<QString()> {
+            (void)registry.aliasOpenDeposit();
+            return [this, wallet = readAliasWallet(registry, true)]() {
+                showAliasWallet(wallet);
+                return tr("Opened");
+            };
+        });
 }
 
 void SessionWorker::quoteAliasDeposit(const QString& id)
@@ -3799,16 +4041,16 @@ void SessionWorker::quoteAliasDeposit(const QString& id)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-quote-") + id, kAliasOpKind, tr("Fixing the XMR rate"),
-        tr("Asking the alias registry..."), [this, id]() {
+    runAliasOp(QStringLiteral("alias-quote-") + id, tr("Fixing the XMR rate"),
+        [this, id = id.toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
             const qint64 askedAt = QDateTime::currentSecsSinceEpoch();
-            const bazarish::client::Session::AliasQuote quoted = session_->aliasWork().aliasDepositQuote(id.toStdString());
-            aliasQuotes_[id.toStdString()]
-                = HeldQuote{quoted.microUsdPerXmr, askedAt + static_cast<qint64>(quoted.seconds)};
-            emitAliasWallet(true);
-            return tr("Fixed");
-        },
-        FarSide::eRegistry);
+            const Session::AliasQuote quoted = registry.aliasDepositQuote(id);
+            return [this, id, quoted, askedAt, wallet = readAliasWallet(registry, true)]() {
+                aliasQuotes_[id] = HeldQuote{quoted.microUsdPerXmr, askedAt + static_cast<qint64>(quoted.seconds)};
+                showAliasWallet(wallet);
+                return tr("Fixed");
+            };
+        });
 }
 
 void SessionWorker::checkAliasDeposit(const QString& id)
@@ -3817,17 +4059,28 @@ void SessionWorker::checkAliasDeposit(const QString& id)
         return;
     }
     const std::string key = id.toStdString();
-    if (aliasDepositFailures_.erase(key) > 0) {
-        emitAliasWallet(false);
-    }
-    try {
-        aliasDepositStates_[key] = session_->aliasWork().aliasDepositState(key);
-    } catch (const std::exception& error) {
-        bazarish::log::info("alias deposit not checked: {}", error.what());
-        aliasDepositFailures_[key] = failureText(error, FarSide::eRegistry);
-    }
-    ++aliasDepositChecks_[key];
-    emitAliasWallet(false);
+    runAliasWork(
+        [this, key](Session::AliasWork& registry) -> std::function<void()> {
+            std::optional<Session::AliasDeposit> state;
+            QString failure;
+            try {
+                state = registry.aliasDepositState(key);
+            } catch (const std::exception& error) {
+                bazarish::log::info("alias deposit not checked: {}", error.what());
+                failure = failureText(error, FarSide::eRegistry);
+            }
+            return [this, key, state, failure, wallet = readAliasWallet(registry, false)]() {
+                aliasDepositFailures_.erase(key);
+                if (state.has_value()) {
+                    aliasDepositStates_[key] = *state;
+                } else {
+                    aliasDepositFailures_[key] = failure;
+                }
+                ++aliasDepositChecks_[key];
+                showAliasWallet(wallet);
+            };
+        },
+        [this](const std::exception& error) { emit actionFailed(failureText(error, FarSide::eRegistry)); });
 }
 
 void SessionWorker::redeemAliasDeposit(const QString& id)
@@ -3835,15 +4088,17 @@ void SessionWorker::redeemAliasDeposit(const QString& id)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-redeem-") + id, kAliasOpKind, tr("Taking the deposit into the wallet"),
-        tr("Asking the alias registry..."), [this, &id]() {
-            const std::uint64_t taken = session_->aliasWork().aliasRedeem(id.toStdString());
-            aliasDepositStates_.clear();
-            aliasDepositStates_[id.toStdString()] = session_->aliasWork().aliasDepositState(id.toStdString());
-            emitAliasWallet(false);
-            return tr("%1 USD taken").arg(static_cast<qint64>(taken));
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-redeem-") + id, tr("Taking the deposit into the wallet"),
+        [this, id = id.toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            const std::uint64_t taken = registry.aliasRedeem(id);
+            const Session::AliasDeposit state = registry.aliasDepositState(id);
+            return [this, id, taken, state, wallet = readAliasWallet(registry, false)]() {
+                aliasDepositStates_.clear();
+                aliasDepositStates_[id] = state;
+                showAliasWallet(wallet);
+                return tr("%1 USD taken").arg(static_cast<qint64>(taken));
+            };
+        });
 }
 
 void SessionWorker::buyAlias(const QString& nameWithWord, const int years)
@@ -3851,13 +4106,14 @@ void SessionWorker::buyAlias(const QString& nameWithWord, const int years)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-buy-") + nameWithWord, kAliasOpKind, tr("Buying %1").arg(nameWithWord),
-        tr("Asking the alias registry..."), [this, &nameWithWord, years]() {
-            session_->aliasWork().aliasBuy(nameWithWord.toStdString(), static_cast<std::uint64_t>(years));
-            emitAliasWallet(false);
-            return tr("Bought");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-buy-") + nameWithWord, tr("Buying %1").arg(nameWithWord),
+        [this, name = nameWithWord.toStdString(), years](Session::AliasWork& registry) -> std::function<QString()> {
+            registry.aliasBuy(name, static_cast<std::uint64_t>(years));
+            return [this, wallet = readAliasWallet(registry, false)]() {
+                showAliasWallet(wallet);
+                return tr("Bought");
+            };
+        });
 }
 
 void SessionWorker::renewAlias(const QString& alias)
@@ -3865,13 +4121,14 @@ void SessionWorker::renewAlias(const QString& alias)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-renew-") + alias, kAliasOpKind, tr("Renewing %1").arg(alias),
-        tr("Asking the alias registry..."), [this, &alias]() {
-            session_->aliasWork().aliasRenew(alias.toStdString(), kAliasRenewYears);
-            emitAliasWallet(false);
-            return tr("Renewed");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-renew-") + alias, tr("Renewing %1").arg(alias),
+        [this, alias = alias.toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            registry.aliasRenew(alias, kAliasRenewYears);
+            return [this, wallet = readAliasWallet(registry, false)]() {
+                showAliasWallet(wallet);
+                return tr("Renewed");
+            };
+        });
 }
 
 void SessionWorker::aliasReceivingCode(const QString& nameWithWord)
@@ -3879,14 +4136,14 @@ void SessionWorker::aliasReceivingCode(const QString& nameWithWord)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-receive-") + nameWithWord, kAliasOpKind,
-        tr("Making a receiving code for %1").arg(nameWithWord), tr("Asking the alias registry..."),
-        [this, &nameWithWord]() {
-            emit aliasCode(QStringLiteral("receive"),
-                QString::fromStdString(session_->aliasWork().aliasReceivingCode(nameWithWord.toStdString())));
-            return tr("Ready");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-receive-") + nameWithWord, tr("Making a receiving code for %1").arg(nameWithWord),
+        [this, name = nameWithWord.toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            const QString made = QString::fromStdString(registry.aliasReceivingCode(name));
+            return [this, made]() {
+                emit aliasCode(QStringLiteral("receive"), made);
+                return tr("Ready");
+            };
+        });
 }
 
 void SessionWorker::offerAlias(const QString& alias, const QString& receivingCode)
@@ -3898,14 +4155,14 @@ void SessionWorker::offerAlias(const QString& alias, const QString& receivingCod
         emit actionFailed(tr("The code is damaged or incomplete"));
         return;
     }
-    runOp(QStringLiteral("alias-offer-") + alias, kAliasOpKind, tr("Giving %1 away").arg(alias),
-        tr("Asking the alias registry..."), [this, &alias, &receivingCode]() {
-            emit aliasCode(QStringLiteral("offer"),
-                QString::fromStdString(
-                    session_->aliasWork().aliasOffer(alias.toStdString(), receivingCode.trimmed().toStdString())));
-            return tr("Offered");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-offer-") + alias, tr("Giving %1 away").arg(alias),
+        [this, alias = alias.toStdString(), code = receivingCode.trimmed().toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            const QString made = QString::fromStdString(registry.aliasOffer(alias, code));
+            return [this, made]() {
+                emit aliasCode(QStringLiteral("offer"), made);
+                return tr("Offered");
+            };
+        });
 }
 
 void SessionWorker::giveAliasTokens(const int usd)
@@ -3913,14 +4170,15 @@ void SessionWorker::giveAliasTokens(const int usd)
     if (!session_ || usd <= 0) {
         return;
     }
-    runOp(QStringLiteral("alias-give-tokens"), kAliasOpKind, tr("Sending %1 USD").arg(usd),
-        tr("Asking the alias registry..."), [this, usd]() {
-            emit aliasCode(QStringLiteral("tokens"),
-                QString::fromStdString(session_->aliasWork().aliasGiveTokens(static_cast<std::uint64_t>(usd))));
-            emitAliasWallet(false);
-            return tr("Code ready");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-give-tokens"), tr("Sending %1 USD").arg(usd),
+        [this, usd](Session::AliasWork& registry) -> std::function<QString()> {
+            const QString made = QString::fromStdString(registry.aliasGiveTokens(static_cast<std::uint64_t>(usd)));
+            return [this, made, wallet = readAliasWallet(registry, false)]() {
+                emit aliasCode(QStringLiteral("tokens"), made);
+                showAliasWallet(wallet);
+                return tr("Code ready");
+            };
+        });
 }
 
 void SessionWorker::takeAliasTokens(const QString& code)
@@ -3932,18 +4190,18 @@ void SessionWorker::takeAliasTokens(const QString& code)
         emit actionFailed(tr("The code is damaged or incomplete"));
         return;
     }
-    runOp(QStringLiteral("alias-take-tokens"), kAliasOpKind, tr("Receiving into the wallet"),
-        tr("Asking the alias registry..."), [this, &code]() {
-            const bazarish::client::Session::AliasTaken taken
-                = session_->aliasWork().aliasTakeTokens(code.trimmed().toStdString());
-            emitAliasWallet(false);
-            if (taken.cellFeeUsd != 0) {
-                emit aliasCode(QStringLiteral("storage"), QString::number(taken.cellFeeUsd));
-            }
-            emit aliasCode(QStringLiteral("taken"), QString::number(taken.usd));
-            return tr("%1 USD received").arg(static_cast<qint64>(taken.usd));
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-take-tokens"), tr("Receiving into the wallet"),
+        [this, code = code.trimmed().toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            const Session::AliasTaken taken = registry.aliasTakeTokens(code);
+            return [this, taken, wallet = readAliasWallet(registry, false)]() {
+                showAliasWallet(wallet);
+                if (taken.cellFeeUsd != 0) {
+                    emit aliasCode(QStringLiteral("storage"), QString::number(taken.cellFeeUsd));
+                }
+                emit aliasCode(QStringLiteral("taken"), QString::number(taken.usd));
+                return tr("%1 USD received").arg(static_cast<qint64>(taken.usd));
+            };
+        });
 }
 
 void SessionWorker::makeAliasStorage()
@@ -3951,14 +4209,15 @@ void SessionWorker::makeAliasStorage()
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-storage"), kAliasOpKind, tr("Creating the wallet storage"),
-        tr("Asking the alias registry..."), [this]() {
-            (void)session_->aliasWork().aliasMakeCell();
-            emitAliasWallet(false);
-            emit aliasCode(QStringLiteral("storage-made"), QString());
-            return tr("Wallet storage created");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-storage"), tr("Creating the wallet storage"),
+        [this](Session::AliasWork& registry) -> std::function<QString()> {
+            (void)registry.aliasMakeCell();
+            return [this, wallet = readAliasWallet(registry, false)]() {
+                showAliasWallet(wallet);
+                emit aliasCode(QStringLiteral("storage-made"), QString());
+                return tr("Wallet storage created");
+            };
+        });
 }
 
 void SessionWorker::forgetExpiredAliasTokens()
@@ -3966,12 +4225,12 @@ void SessionWorker::forgetExpiredAliasTokens()
     if (!session_) {
         return;
     }
-    try {
-        session_->aliasWork().aliasForgetExpired();
-        emitAliasWallet(false);
-    } catch (const std::exception& error) {
-        emit actionFailed(failureText(error, FarSide::eRegistry));
-    }
+    runAliasWork(
+        [this](Session::AliasWork& registry) -> std::function<void()> {
+            registry.aliasForgetExpired();
+            return [this, wallet = readAliasWallet(registry, false)]() { showAliasWallet(wallet); };
+        },
+        [this](const std::exception& error) { emit actionFailed(failureText(error, FarSide::eRegistry)); });
 }
 
 void SessionWorker::removeAliasDeposit(const QString& id)
@@ -3979,14 +4238,15 @@ void SessionWorker::removeAliasDeposit(const QString& id)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-deposit-remove-") + id, kAliasOpKind, tr("Deleting the deposit"),
-        tr("Asking the alias registry..."), [this, &id]() {
-            session_->aliasWork().aliasRemoveDeposit(id.toStdString());
-            aliasDepositStates_.erase(id.toStdString());
-            emitAliasWallet(false);
-            return tr("Deleted");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-deposit-remove-") + id, tr("Deleting the deposit"),
+        [this, id = id.toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            registry.aliasRemoveDeposit(id);
+            return [this, id, wallet = readAliasWallet(registry, false)]() {
+                aliasDepositStates_.erase(id);
+                showAliasWallet(wallet);
+                return tr("Deleted");
+            };
+        });
 }
 
 void SessionWorker::showAliasGift(const QString& id)
@@ -3994,12 +4254,25 @@ void SessionWorker::showAliasGift(const QString& id)
     if (!session_) {
         return;
     }
-    try {
-        emit aliasCode(QStringLiteral("tokens"), QString::fromStdString(session_->aliasWork().aliasGiftCode(id.toStdString())));
-    } catch (const std::exception& error) {
-        emit actionFailed(QString::fromStdString(error.what()));
-        emitAliasWallet(false);
-    }
+    runAliasWork(
+        [this, id = id.toStdString()](Session::AliasWork& registry) -> std::function<void()> {
+            QString code;
+            QString failure;
+            try {
+                code = QString::fromStdString(registry.aliasGiftCode(id));
+            } catch (const std::exception& error) {
+                failure = QString::fromStdString(error.what());
+            }
+            return [this, code, failure, wallet = readAliasWallet(registry, false)]() {
+                if (failure.isEmpty()) {
+                    emit aliasCode(QStringLiteral("tokens"), code);
+                    return;
+                }
+                emit actionFailed(failure);
+                showAliasWallet(wallet);
+            };
+        },
+        [this](const std::exception& error) { emit actionFailed(QString::fromStdString(error.what())); });
 }
 
 void SessionWorker::returnAliasGift(const QString& id, const int usd)
@@ -4007,14 +4280,15 @@ void SessionWorker::returnAliasGift(const QString& id, const int usd)
     if (!session_) {
         return;
     }
-    runOp(QStringLiteral("alias-return-") + id, kAliasOpKind, tr("Returning %1 USD").arg(usd),
-        tr("Asking the alias registry..."), [this, &id]() {
-            const std::uint64_t returned = session_->aliasWork().aliasTakeBack(id.toStdString());
-            emitAliasWallet(false);
-            return returned == 0 ? tr("The code was already used")
-                                 : tr("%1 USD returned").arg(static_cast<qint64>(returned));
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-return-") + id, tr("Returning %1 USD").arg(usd),
+        [this, id = id.toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            const std::uint64_t returned = registry.aliasTakeBack(id);
+            return [this, returned, wallet = readAliasWallet(registry, false)]() {
+                showAliasWallet(wallet);
+                return returned == 0 ? tr("The code was already used")
+                                     : tr("%1 USD returned").arg(static_cast<qint64>(returned));
+            };
+        });
 }
 
 void SessionWorker::acceptAlias(const QString& nameWithWord, const QString& offerCode)
@@ -4026,13 +4300,14 @@ void SessionWorker::acceptAlias(const QString& nameWithWord, const QString& offe
         emit actionFailed(tr("The code is damaged or incomplete"));
         return;
     }
-    runOp(QStringLiteral("alias-accept-") + nameWithWord, kAliasOpKind,
-        tr("Taking %1").arg(nameWithWord), tr("Asking the alias registry..."), [this, &nameWithWord, &offerCode]() {
-            session_->aliasWork().aliasAccept(nameWithWord.toStdString(), offerCode.trimmed().toStdString());
-            emitAliasWallet(false);
-            return tr("Taken");
-        },
-        FarSide::eRegistry);
+    runAliasOp(QStringLiteral("alias-accept-") + nameWithWord, tr("Taking %1").arg(nameWithWord),
+        [this, name = nameWithWord.toStdString(), code = offerCode.trimmed().toStdString()](Session::AliasWork& registry) -> std::function<QString()> {
+            registry.aliasAccept(name, code);
+            return [this, wallet = readAliasWallet(registry, false)]() {
+                showAliasWallet(wallet);
+                return tr("Taken");
+            };
+        });
 }
 
 void SessionWorker::retryRoutingTo(const QString& peer)
@@ -4045,8 +4320,13 @@ void SessionWorker::retryRoutingTo(const QString& peer)
 
 void SessionWorker::setDelegationDays(const int days)
 {
-    withSession([&] {
-        session_->setDelegationDays(days);
+    if (!session_) {
+        return;
+    }
+    session_->begin(session_->setDelegationDays(days), [this](const std::exception_ptr& failure) {
+        if (failure) {
+            withFailure(failure, [this](const std::exception& error) { emit actionFailed(loggedFailureText(error)); });
+        }
     });
 }
 
@@ -4209,25 +4489,17 @@ void SessionWorker::publishPersonalDest(const bool renew)
         emit destChangeSettled();
         return;
     }
-    {
-        WorkerOp op(*this, QStringLiteral("publish-dest"), QStringLiteral("dest"),
-            renew ? tr("Renewing your destination") : tr("Publishing your destination"),
-            tr("Delegating it to your server..."));
-        try {
-            session_->publishRouting();
-            op.succeed(renew ? tr("Renewed") : tr("Published"));
-            emit actionOk(renew ? tr("Destination renewed")
-                                : tr("Routing published: your card now carries this destination"));
-        } catch (const std::exception& e) {
-            bazarish::log::warn("routing not published: {}", e.what());
-            const QString reason = failureText(e, FarSide::eServer);
-            op.fail(reason);
-            emit actionFailed(reason);
-        }
-    }
-    refreshI2pStatus();
-    serviceAliasesIfDue();
-    emit destChangeSettled();
+    runServerOp(QStringLiteral("publish-dest"), QStringLiteral("dest"),
+        renew ? tr("Renewing your destination") : tr("Publishing your destination"),
+        tr("Delegating it to your server..."),
+        confirming(session_->publishRouting(),
+            renew ? tr("Destination renewed") : tr("Routing published: your card now carries this destination"),
+            renew ? tr("Renewed") : tr("Published")),
+        [this]() {
+            refreshI2pStatus();
+            serviceAliasesIfDue();
+            emit destChangeSettled();
+        });
 }
 
 void SessionWorker::disablePersonalDest()
@@ -4236,15 +4508,18 @@ void SessionWorker::disablePersonalDest()
         emit destChangeSettled();
         return;
     }
-    try {
-        session_->disableI2pDest();
-        emit actionOk(tr("I2P destination revoked"));
-    } catch (const std::exception& e) {
-        bazarish::log::warn("the I2P destination was not revoked: {}", e.what());
-        emit actionFailed(failureText(e, FarSide::eServer));
-    }
-    refreshI2pStatus();
-    emit destChangeSettled();
+    session_->begin(session_->disableI2pDest(), [this](const std::exception_ptr& failure) {
+        if (failure) {
+            withFailure(failure, [this](const std::exception& error) {
+                bazarish::log::warn("the I2P destination was not revoked: {}", error.what());
+                emit actionFailed(failureText(error, FarSide::eServer));
+            });
+        } else {
+            emit actionOk(tr("I2P destination revoked"));
+        }
+        refreshI2pStatus();
+        emit destChangeSettled();
+    });
 }
 
 void SessionWorker::saveAttachment(const QString& peer, const QString& e2eId,
@@ -4400,54 +4675,62 @@ void SessionWorker::drainAliasErrands()
             continue;
         }
         storing([this, &result]() { session_->applyAliasErrand(result); });
-        bazarish::client::Session::AliasWork work = session_->aliasWork();
-        try {
-            if (work.aliasFinishOpen()) {
-                bazarish::log::info("alias wallet: unfinished operations settled");
-            }
-        } catch (const std::exception& error) {
-            bazarish::log::info("alias wallet operations still unfinished: {}", error.what());
-        }
-        bool walletMoved = false;
-        try {
-            walletMoved = work.rereadAliasCellIfDue();
-            if (walletMoved) {
-                bazarish::log::info("alias wallet: cell reread after another device wrote it");
-            }
-        } catch (const std::exception& error) {
-            bazarish::log::info("alias wallet cell not reread: {}", error.what());
-        }
-        try {
-            (void)work.pushAliasDescriptor();
-        } catch (const std::exception& error) {
-            bazarish::log::info("aliases not updated: {}", error.what());
-        }
-        try {
-            if (const std::size_t exchanged = work.refreshAliasTokens(); exchanged != 0) {
-                bazarish::log::info("alias wallet: {} tokens moved to the current keys", exchanged);
-                walletMoved = true;
-            }
-            walletMoved = walletMoved || work.aliasHasExpired();
-        } catch (const std::exception& error) {
-            bazarish::log::info("alias wallet tokens not refreshed: {}", error.what());
-        }
-        try {
-            if (work.writeAliasCellIfDue()) {
-                bazarish::log::info("alias wallet: cell written");
-            }
-        } catch (const std::exception& error) {
-            bazarish::log::info("alias wallet cell not written: {}", error.what());
-        }
-        if (walletMoved) {
-            try {
-                emitAliasWallet(false);
-            } catch (const std::exception& error) {
-                bazarish::log::info("alias wallet not shown: {}", error.what());
-            }
-        } else {
-            emitAliasHoldings();
-        }
+        serviceAliasWallet();
     }
+}
+
+void SessionWorker::serviceAliasWallet()
+{
+    runAliasWork(
+        [this](Session::AliasWork& registry) -> std::function<void()> {
+            const auto attempted = [](const char* const unfinished, const std::function<void()>& step) {
+                try {
+                    step();
+                } catch (const std::exception& error) {
+                    bazarish::log::info("{}: {}", unfinished, error.what());
+                }
+            };
+            attempted("alias wallet operations still unfinished", [&registry]() {
+                if (registry.aliasFinishOpen()) {
+                    bazarish::log::info("alias wallet: unfinished operations settled");
+                }
+            });
+            bool walletMoved = false;
+            attempted("alias wallet cell not reread", [&registry, &walletMoved]() {
+                walletMoved = registry.rereadAliasCellIfDue();
+                if (walletMoved) {
+                    bazarish::log::info("alias wallet: cell reread after another device wrote it");
+                }
+            });
+            attempted("aliases not updated", [&registry]() { (void)registry.pushAliasDescriptor(); });
+            attempted("alias wallet tokens not refreshed", [&registry, &walletMoved]() {
+                if (const std::size_t exchanged = registry.refreshAliasTokens(); exchanged != 0) {
+                    bazarish::log::info("alias wallet: {} tokens moved to the current keys", exchanged);
+                    walletMoved = true;
+                }
+                walletMoved = walletMoved || registry.aliasHasExpired();
+            });
+            attempted("alias wallet cell not written", [&registry]() {
+                if (registry.writeAliasCellIfDue()) {
+                    bazarish::log::info("alias wallet: cell written");
+                }
+            });
+            std::optional<AliasWalletRead> wallet;
+            if (walletMoved) {
+                attempted("alias wallet not shown",
+                    [&registry, &wallet]() { wallet = readAliasWallet(registry, false); });
+            }
+            return [this, wallet]() {
+                if (wallet.has_value()) {
+                    showAliasWallet(*wallet);
+                } else {
+                    emitAliasHoldings();
+                }
+            };
+        },
+        [](const std::exception& error) {
+            bazarish::log::info("the alias wallet was not serviced: {}", error.what());
+        });
 }
 
 bazarish::client::Session& SessionWorker::openSession()

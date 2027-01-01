@@ -4,6 +4,7 @@
 #include "AccountEvents.hpp"
 #include "Session.hpp"
 #include "AccountDb.hpp"
+#include "Errands.hpp"
 #include "I2pRouter.hpp"
 #include "LinkFailure.hpp"
 #include "LinkFailureText.hpp"
@@ -20,6 +21,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -230,7 +232,7 @@ public slots:
         const QString& status, const std::function<QString()>& work,
         FarSide side = FarSide::eServer);
     void emitAliasHoldings();
-    void emitAliasWallet(bool withNewest);
+    void setRegistryLinkMaker(bazarish::client::RegistryLinkMaker maker);
     void refreshContacts();
     void publishThisDeviceAddress();
     void publishFreshAddress();
@@ -443,7 +445,47 @@ private:
         bool catchUp, std::uint64_t totalBytes, std::size_t items, std::uint64_t network);
     void registerThisDevice();
     void finishRegistration();
-    void registerAgain();
+    bool registering_ = false;
+    void registerAgain(std::function<void()> then);
+    void connectFailed(const QStringList& facades, const QString& serverFp, const QStringList& reseedUrls,
+        const bazarish::client::ServerEndpoint& former, const std::exception& error);
+    void connectDone(bool refacaded);
+    void runServerOp(const QString& id, const QString& kind, const QString& title, const QString& status,
+        bazarish::client::Task<QString> work, std::function<void()> after = {});
+    void endOnServer(bazarish::client::Task<> work, const QString& id, const QString& title,
+        const QString& done, std::function<void(bool gone, const QString& reason)> ended);
+    bazarish::client::Task<QString> saying(bazarish::client::Task<> work, QString done);
+    bazarish::client::Task<QString> confirming(bazarish::client::Task<> work, QString notice, QString done);
+    bazarish::client::Task<> summarizeI2pStatus(bool hasKey, std::shared_ptr<QString> summary);
+    bazarish::client::Task<> renewDelegation(qint64 nowSecs, qint64 leadSeconds);
+
+    struct AliasWalletRead {
+        bool primary = false;
+        std::uint64_t balanceUsd = 0;
+        std::uint64_t expiredUsd = 0;
+        bool ready = false;
+        std::vector<bazarish::client::Session::AliasDeposit> deposits;
+        std::optional<bazarish::client::Session::AliasDeposit> newest;
+        std::vector<bazarish::client::Session::AliasGift> gifts;
+    };
+    struct AliasTurns {
+        std::mutex mutex;
+        std::condition_variable changed;
+        bool over = false;
+    };
+    const std::shared_ptr<AliasTurns> aliasTurns_ = std::make_shared<AliasTurns>();
+    std::unique_ptr<bazarish::client::Errands> aliasLane_;
+    bazarish::client::Session::AliasHold aliasHold();
+    void runAliasWork(std::function<std::function<void()>(bazarish::client::Session::AliasWork&)> work,
+        std::function<void(const std::exception&)> failed);
+    void runAliasOp(const QString& id, const QString& title,
+        std::function<std::function<QString()>(bazarish::client::Session::AliasWork&)> work,
+        std::function<void()> after = {});
+    void settleAliasWork();
+    void stopAliasWork();
+    void serviceAliasWallet();
+    static AliasWalletRead readAliasWallet(bazarish::client::Session::AliasWork& work, bool withNewest);
+    void showAliasWallet(const AliasWalletRead& read);
     void stopEventWaiter();
     std::unique_ptr<bazarish::client::OverviewWatch> overview_;
     std::shared_ptr<bazarish::client::Client> overviewClient_;

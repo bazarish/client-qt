@@ -24,6 +24,25 @@ new loop that cannot answer until fresh tunnels are up; the state is set to
 unreachable at the moment the links go, and the first answer from the new loop
 puts it back.
 
+## Nothing else holds mail back
+
+The thread that owns an account reads its mail, keeps its state and never waits
+for the network. Whatever it has to ask goes out on a line of its own, and the
+answer comes back to it as one more thing to take in:
+
+| Line | Carries |
+|---|---|
+| Duties | Requests to this account's server: delivery passes, the device list, the card, the delegation, registration, the commands of the account windows |
+| Contacts | The cards of contacts, from their servers |
+| Alias registry | The wallet and everything asked of the registry |
+| Outbox | Letters (`Sending.md`) |
+
+A line left without an answer delays what waits behind it on that line and
+nothing else. What the server has not confirmed is kept with the account and
+asked again after 10 s, or as soon as the server answers anything. A contact
+request and an agreement to one leave after the server has admitted the pass they
+give away, so an answer to them is never refused.
+
 ## Procedure
 
 1. A loop of its own, on its own outbound destination, holds the wait. The

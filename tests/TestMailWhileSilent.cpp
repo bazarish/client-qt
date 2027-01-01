@@ -17,12 +17,16 @@
 #include <QTemporaryDir>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <functional>
 #include <mutex>
 #include <optional>
 #include <set>
+#include <stdexcept>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -33,6 +37,7 @@ namespace {
 
 constexpr int kSettleMs = 20000;
 constexpr int kQuietMs = 2000;
+constexpr int kLateMs = 300;
 constexpr int kServerThreads = 4;
 constexpr std::uint64_t kQuota = 1000000;
 constexpr std::uint64_t kDevicesVersion = 1;
@@ -62,6 +67,7 @@ public:
     Mailbox()
         : server_(options())
         , tunnel_(server_, identity_, sealing_, ServerCard::Service::eMessaging)
+        , nodeTunnel_(server_, identity_, nodeSealing_, ServerCard::Service::eServerService)
     {
         server_.getAsync(client::kEventsPath, [this](const http::Request& request, http::Responder respond) {
             return asked(request, std::move(respond));
@@ -70,8 +76,17 @@ public:
         server_.routeAsync("POST", "/v1/messaging/ack",
             [this](const http::Request& request, http::Responder respond) -> std::optional<http::Response> {
                 const std::lock_guard<std::mutex> lock(mutex_);
+                if (!holds_) {
+                    return jsonAnswer({{"ok", true}});
+                }
                 acks_.emplace_back(nlohmann::json::parse(request.body).at("ids").get<std::vector<std::string>>(),
                     std::move(respond));
+                return std::nullopt;
+            });
+        server_.getAsync("/v1/account/i2p-status",
+            [this](const http::Request&, http::Responder respond) -> std::optional<http::Response> {
+                const std::lock_guard<std::mutex> lock(mutex_);
+                unanswered_.push_back(std::move(respond));
                 return std::nullopt;
             });
         port_ = server_.start();
@@ -114,9 +129,22 @@ public:
     {
         const std::lock_guard<std::mutex> lock(mutex_);
         holds_ = false;
+        for (const http::Responder& respond : std::exchange(unanswered_, {})) {
+            respond(jsonAnswer({{"approval", "approved"}, {"held", false}, {"registrationMessage", ""},
+                {"transientExpires", 0}}));
+        }
         if (waiter_) {
             std::exchange(waiter_, nullptr)(listedLocked());
         }
+        for (const auto& [ids, respond] : std::exchange(acks_, {})) {
+            respond(jsonAnswer({{"ok", true}}));
+        }
+    }
+
+    std::size_t unanswered() const
+    {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return unanswered_.size();
     }
 
     std::size_t acksHeld() const
@@ -220,17 +248,20 @@ private:
 
     const Identity identity_ = Identity::generate();
     const Key sealing_ = Key::generateSealing();
+    const Key nodeSealing_ = Key::generateSealing();
     mutable std::mutex mutex_;
     std::vector<std::string> pending_;
     std::vector<std::string> fetched_;
     std::set<std::string> deferred_;
     std::vector<std::pair<std::vector<std::string>, http::Responder>> acks_;
+    std::vector<http::Responder> unanswered_;
     http::Responder waiter_;
     bool holds_ = true;
     std::size_t mostDeferred_ = 0;
     int asks_ = 0;
     http::Server server_;
     teststub::Tunnel tunnel_;
+    teststub::Tunnel nodeTunnel_;
     int port_ = 0;
 };
 
@@ -250,6 +281,8 @@ public:
         mailbox_.holdNoLonger();
         worker_.shutdown();
     }
+
+    SessionWorker& operator*() { return worker_; }
 
 private:
     Mailbox& mailbox_;
@@ -305,6 +338,56 @@ void aRefusedAckIsSentAgain()
     CHECK(mailbox.timesFetched("first") == 1 && mailbox.timesFetched("second") == 1);
 }
 
+void mailComesWhileACommandIsUnanswered()
+{
+    Mailbox mailbox;
+    OnlineWorker worker(mailbox);
+    int ended = 0;
+    QObject::connect(&*worker, &SessionWorker::opDone, [&ended](const QString& id) {
+        ended += id == QStringLiteral("i2p-status") ? 1 : 0;
+    });
+    (*worker).refreshI2pStatus();
+    CHECK(settleUntil([&]() { return mailbox.unanswered() == 1; }));
+    mailbox.deliver("first");
+    CHECK(settleUntil([&]() { return mailbox.timesFetched("first") == 1; }));
+    CHECK(ended == 0);
+    const std::jthread late([&mailbox]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(kLateMs));
+        mailbox.holdNoLonger();
+    });
+    (*worker).setSyncEnabled(false);
+    CHECK(ended == 1);
+}
+
+void mailComesWhileTheAliasRegistryIsSilent()
+{
+    Mailbox mailbox;
+    std::atomic<bool> asked{false};
+    std::atomic<bool> speaks{false};
+    int settled = 0;
+    {
+        OnlineWorker worker(mailbox);
+        QObject::connect(&*worker, &SessionWorker::aliasWalletSettled, [&settled]() { ++settled; });
+        (*worker).setRegistryLinkMaker([&asked, &speaks]() -> registry::RegistryLink {
+            asked = true;
+            asked.notify_all();
+            speaks.wait(false);
+            throw std::runtime_error("the registry did not answer");
+        });
+        (*worker).refreshAliasWallet();
+        CHECK(settleUntil([&]() { return asked.load(); }));
+        mailbox.deliver("first");
+        CHECK(settleUntil([&]() { return mailbox.timesFetched("first") == 1; }));
+        CHECK(settled == 0);
+        speaks = true;
+        speaks.notify_all();
+        CHECK(settleUntil([&]() { return settled == 1; }));
+        // Closed while the alias thread asks this one for the session: neither waits for the other.
+        (*worker).refreshAliasWallet();
+    }
+    CHECK(settled == 1);
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
@@ -314,7 +397,9 @@ try {
     mailComesWhileAnAckIsUnanswered();
     aWaitNamesNoMoreThanItMay();
     aRefusedAckIsSentAgain();
-    std::fprintf(stderr, "TestMailAfterLostAck passed\n");
+    mailComesWhileACommandIsUnanswered();
+    mailComesWhileTheAliasRegistryIsSilent();
+    std::fprintf(stderr, "TestMailWhileSilent passed\n");
     return 0;
 } catch (...) {
     return testutil::failed();
