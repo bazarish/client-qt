@@ -261,6 +261,30 @@ try {
     server->setProperty("section", QStringLiteral("portal"));
     QTest::qWait(kSettleMs);
     CHECK(showsText(content, QStringLiteral("https://p.example")));
+    {
+        QObject* const front = server->findChild<QObject*>(QStringLiteral("frontWindow"));
+        CHECK(front != nullptr);
+        CHECK(QMetaObject::invokeMethod(front, "open"));
+        QTest::qWait(kSettleMs);
+        QObject* const remove = front->findChild<QObject*>(QStringLiteral("frontRemove"));
+        CHECK(remove != nullptr && remove->property("visible").toBool());
+        if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
+            CHECK(window->grabWindow().save(shots + QStringLiteral("/server-portal-address.png")));
+        }
+        CHECK(QMetaObject::invokeMethod(remove, "clicked"));
+        QTest::qWait(kSettleMs);
+        if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
+            CHECK(window->grabWindow().save(shots + QStringLiteral("/server-portal-remove.png")));
+        }
+        CHECK(!session->property("front").toMap().value(QStringLiteral("applied")).isNull());
+        QObject* const confirm = front->findChild<QObject*>(QStringLiteral("frontConfirm"));
+        CHECK(confirm != nullptr && QMetaObject::invokeMethod(confirm, "accept"));
+        QTest::qWait(kSettleMs);
+        CHECK(session->property("front").toMap().value(QStringLiteral("applied")).isNull());
+        CHECK(!remove->property("visible").toBool());
+        CHECK(QMetaObject::invokeMethod(front, "close"));
+        QTest::qWait(kSettleMs);
+    }
 
     QObject* const paneClient = server->findChild<QObject*>(QStringLiteral("paneClient"));
     CHECK(paneClient != nullptr);

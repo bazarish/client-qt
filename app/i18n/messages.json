@@ -9419,6 +9419,12 @@
       "zh": "自己的 Web 服务器",
       "ar": "خادم ويب خاص"
     },
+    "%1: the portal and the reseed no longer open at this address": {
+      "ru": "%1: портал и ресид перестанут открываться по этому адресу",
+      "es": "%1: el portal y el reseed dejarán de abrirse en esta dirección",
+      "zh": "%1：门户和 reseed 将不再通过此地址打开",
+      "ar": "⁨%1⁩: لن تُفتح البوابة والـ reseed على هذا العنوان بعد الآن"
+    },
     "Remove the address?": {
       "ru": "Убрать адрес?",
       "es": "¿Eliminar la dirección?",

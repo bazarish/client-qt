@@ -70,6 +70,7 @@ ApplicationWindow {
             }
             listed = next
         }
+        property var front: ({applied: {name: "p.example", port: 443, tls: "selfsigned"}, pending: null, error: ""})
         signal serverAnswer(string call, int status, var data, string problem)
         signal serverStage(string call, string stage, bool routerStarting)
         signal botHostUploadProgress(string call, real sent, real total)
@@ -107,7 +108,7 @@ ApplicationWindow {
                     Object.assign({name: "gw", kind: "gateway"}, service),
                     {name: "service", kind: "server-service", up: false, error: "refused", latencyMs: 1}]},
                 "/api/settings": settings,
-                "/api/service-front": {applied: {name: "p.example", port: 443, tls: "selfsigned"}, pending: null, error: ""},
+                "/api/service-front": front,
                 "/api/users": {total: 1, users: [{user: kFingerprint, dest: "u.b32.i2p", approval: "approved",
                     quotaBytes: 104857600, registeredAt: 1700000000, banned: false, registered: true}]},
                 "/api/account": {usedBytes: 1, quotaBytes: 2, devices: 1},
@@ -157,6 +158,9 @@ ApplicationWindow {
             asked = asked.concat([method + " " + target])
             if (method === "PUT" && target.indexOf("addresses") >= 0) {
                 changeAddresses(body)
+            }
+            if (method === "PUT" && target.indexOf("service-front") >= 0 && body.remove) {
+                front = {applied: null, pending: null, error: ""}
             }
             const data = reply(target)
             const failure = problem

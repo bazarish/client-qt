@@ -101,6 +101,7 @@ ScrollColumn {
     }
     KeyboardDialog {
         id: frontWindow
+        objectName: "frontWindow"
         padding: 0
         height: Math.min(implicitHeight, (parent ? parent.height : implicitHeight) - 2 * Theme.spacing)
         header: WindowHeader {
@@ -121,7 +122,7 @@ ScrollColumn {
                 query: "kind=server-service"
                 active: true
                 onFrontChanged: {
-                    if (front.front !== null && front.front.applied !== null && !front.pending) {
+                    if (front.front !== null && !front.pending) {
                         root.load()
                     }
                 }

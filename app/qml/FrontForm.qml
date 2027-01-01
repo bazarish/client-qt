@@ -36,13 +36,15 @@ ColumnLayout {
             }
         })
     }
-    function apply() {
+    function put(asked) {
         root.errorText = ""
-        root.client.call("PUT", "/api/service-front?" + root.query, fields.asked(), function(data) {
+        root.client.call("PUT", "/api/service-front?" + root.query, asked, function(data) {
             root.front = data
             root.editing = false
         }, function(problem) { root.errorText = problem })
     }
+
+    BotConfirm { id: confirm; objectName: "frontConfirm" }
 
     Component.onCompleted: root.refresh()
     onActiveChanged: {
@@ -114,6 +116,17 @@ ColumnLayout {
                 enabled: !root.pending
                 onClicked: root.editing = true
             }
+            IconButton {
+                objectName: "frontRemove"
+                visible: root.set
+                enabled: !root.pending
+                iconName: "trash"
+                Accessible.name: qsTr("Remove")
+                onClicked: confirm.ask(qsTr("Remove the address?"),
+                    qsTr("%1: the portal and the reseed no longer open at this address")
+                        .arg(root.urlOf(root.front.applied)),
+                    qsTr("Remove"), true, function() { root.put({remove: true}) })
+            }
         }
     }
 
@@ -135,7 +148,7 @@ ColumnLayout {
                 text: qsTr("Apply")
                 working: root.client.doing("PUT /api/service-front?" + root.query)
                 enabled: fields.complete
-                onClicked: root.apply()
+                onClicked: root.put(fields.asked())
             }
         }
     }
