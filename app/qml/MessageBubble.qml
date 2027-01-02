@@ -1035,25 +1035,31 @@ Item {
                     readonly property int kCopiedMs: 1500
                     readonly property int kCheckGrowMs: 120
                     readonly property real kCheckGrowth: 1.25
+                    readonly property int kPadding: 8
+                    readonly property bool stacked: Math.ceil(plateName.implicitWidth) + plateRow.columnSpacing
+                        + plateButtons.implicitWidth + 2 * plate.kPadding > delegate.contentRoom
                     Layout.fillWidth: true
-                    implicitWidth: plateRow.implicitWidth + 16
-                    implicitHeight: plateRow.implicitHeight + 16
+                    implicitWidth: plateRow.implicitWidth + 2 * plate.kPadding
+                    implicitHeight: plateRow.implicitHeight + 2 * plate.kPadding
                     radius: Theme.radiusSmall
                     color: Theme.surfaceAlt
                     border.color: Theme.border2
-                    RowLayout {
+                    GridLayout {
                         id: plateRow
                         anchors.fill: parent
-                        anchors.margins: 8
-                        spacing: 8
+                        anchors.margins: plate.kPadding
+                        columns: plate.stacked ? 1 : 2
+                        columnSpacing: 8
+                        rowSpacing: 8
                         ColumnLayout {
                             spacing: 0
                             Layout.fillWidth: true
                             Label {
+                                id: plateName
                                 text: delegate.plateTitle(modelData)
                                 color: Theme.text
                                 font.weight: Font.DemiBold
-                                elide: Text.ElideRight
+                                wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
                             Fingerprint {
@@ -1071,41 +1077,46 @@ Item {
                                 Layout.fillWidth: true
                             }
                         }
-                        IconButton {
-                            id: plateCopy
-                            iconName: plate.copied ? "check" : "copy"
-                            tint: plate.copied ? Theme.green : Theme.textDim
-                            Accessible.name: plate.copied ? qsTr("Copied") : qsTr("Copy link")
-                            onClicked: {
-                                App.copyText(modelData.uri)
-                                plate.copied = true
-                                copiedFor.restart()
-                                checkPop.restart()
-                            }
-                            SequentialAnimation {
-                                id: checkPop
-                                NumberAnimation {
-                                    target: plateCopy; property: "scale"
-                                    to: plate.kCheckGrowth; duration: plate.kCheckGrowMs
-                                    easing.type: Easing.OutQuad
+                        RowLayout {
+                            id: plateButtons
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            spacing: 8
+                            IconButton {
+                                id: plateCopy
+                                iconName: plate.copied ? "check" : "copy"
+                                tint: plate.copied ? Theme.green : Theme.textDim
+                                Accessible.name: plate.copied ? qsTr("Copied") : qsTr("Copy link")
+                                onClicked: {
+                                    App.copyText(modelData.uri)
+                                    plate.copied = true
+                                    copiedFor.restart()
+                                    checkPop.restart()
                                 }
-                                NumberAnimation {
-                                    target: plateCopy; property: "scale"
-                                    to: 1; duration: plate.kCheckGrowMs
-                                    easing.type: Easing.InQuad
+                                SequentialAnimation {
+                                    id: checkPop
+                                    NumberAnimation {
+                                        target: plateCopy; property: "scale"
+                                        to: plate.kCheckGrowth; duration: plate.kCheckGrowMs
+                                        easing.type: Easing.OutQuad
+                                    }
+                                    NumberAnimation {
+                                        target: plateCopy; property: "scale"
+                                        to: 1; duration: plate.kCheckGrowMs
+                                        easing.type: Easing.InQuad
+                                    }
                                 }
                             }
+                            MenuButton {
+                                iconName: delegate.plateIcons[modelData.kind]
+                                text: delegate.plateAction(modelData)
+                                onClicked: App.openLink(modelData.uri)
+                            }
                         }
-                        Timer {
-                            id: copiedFor
-                            interval: plate.kCopiedMs
-                            onTriggered: plate.copied = false
-                        }
-                        MenuButton {
-                            iconName: delegate.plateIcons[modelData.kind]
-                            text: delegate.plateAction(modelData)
-                            onClicked: App.openLink(modelData.uri)
-                        }
+                    }
+                    Timer {
+                        id: copiedFor
+                        interval: plate.kCopiedMs
+                        onTriggered: plate.copied = false
                     }
                 }
             }

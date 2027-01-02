@@ -60,8 +60,11 @@ QtObject {
     function letterFill(name) { return "transparent" }
     function letterInk(name) { return "black" }
     function letterOf(name) { return "" }
-    function linkPlatesIn(text) { return [] }
-    function withoutLinkPlates(text) { return text }
+    function linkPlatesIn(text) {
+        return (text.match(/\[[^\]]*\]/g) || []).map(found => ({kind: "invite", name: found.slice(1, -1), uri: found,
+            fingerprint: "cjpmabcdefghijklmnopqrstuvwxyz234567abcdefghijkled5q"}))
+    }
+    function withoutLinkPlates(text) { return text.replace(/\[[^\]]*\]/g, "").trim() }
     function replyPreview(id) { return null }
     function fileExists(path) { return false }
     function defaultSaveUrl(name) { return "" }

@@ -776,6 +776,51 @@ try {
         QTest::qWait(kSettleMs);
     }
 
+    {
+        const QStringList names = {QStringLiteral("Bob"), QStringLiteral("The Bathtub"),
+            QStringLiteral("The Bathtub Gin Appreciation Society"),
+            QStringLiteral("Bartholomew Montgomery-Featherstonehaugh of Greater Nottingham")};
+        QVector<StoredMessage> invites = rowsFrom(kFirstChat, static_cast<int>(names.size()));
+        for (qsizetype at = 0; at < names.size(); ++at) {
+            invites[at].text = QStringLiteral("[%1] a public group").arg(names[at]);
+            invites[at].outgoing = false;
+        }
+        ConversationModel plates;
+        plates.setMessages(invites, {ViewLanding::eEnd, 0});
+        CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(&plates)));
+        QTest::qWait(kSettleMs);
+        if (const QString shots = qEnvironmentVariable("BAZARISH_SHOT_DIR"); !shots.isEmpty()) {
+            CHECK(view.grabWindow().save(shots + QStringLiteral("/invite-plates.png")));
+        }
+        QMap<QString, QQuickItem*> shownNames;
+        QList<qreal> buttonTops;
+        std::function<void(QQuickItem*)> look = [&](QQuickItem* const item) {
+            const QString text = item->property("text").toString();
+            if (item->isVisible() && names.contains(text) && item->property("truncated").isValid()) {
+                shownNames.insert(text, item);
+            }
+            if (item->isVisible() && text == QStringLiteral("Write") && item->inherits("QQuickButton")) {
+                buttonTops << item->mapToScene({}).y();
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                look(child);
+            }
+        };
+        look(view.contentItem());
+        CHECK(shownNames.size() == names.size() && buttonTops.size() == names.size());
+        std::sort(buttonTops.begin(), buttonTops.end());
+        for (qsizetype at = 0; at < names.size(); ++at) {
+            QQuickItem* const name = shownNames.value(names[at]);
+            expect(!name->property("truncated").toBool()
+                    && name->property("contentWidth").toReal() <= name->width() + 1,
+                "an invite shows its whole name");
+            const qreal bottom = name->mapToScene(QPointF(0, name->height())).y();
+            expect((buttonTops[at] >= bottom) == (at >= 2), "the buttons go below a name only when it needs the line");
+        }
+        CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(nullptr)));
+        QTest::qWait(kSettleMs);
+    }
+
     ConversationModel otherRows;
     otherRows.setMessages(rowsFrom(kSecondChat, kPageRows), {ViewLanding::eEnd, 0});
     CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(&otherRows)));
