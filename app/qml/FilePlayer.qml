@@ -18,6 +18,7 @@ ColumnLayout {
     property bool waiting: false
     property bool asked: false
     property bool refusalShown: false
+    property bool needsWhole: false
     readonly property real buffered: root.size > 0 ? root.stream.have / root.size : 0
     readonly property bool fetching: !root.entry.outgoing
         && (root.entry.downloading === true || (root.entry.transferStage || "").length > 0)
@@ -41,7 +42,7 @@ ColumnLayout {
         }
     }
     function ready() {
-        return root.stream.whole || ((root.stored || root.stream.path.length > 0)
+        return root.stream.whole || (!root.needsWhole && (root.stored || root.stream.path.length > 0)
             && root.stream.have >= Math.min(root.size, root.kStartBytes))
     }
     function fetch() {
@@ -79,6 +80,8 @@ ColumnLayout {
             return
         }
         root.refusalShown = true
+        root.needsWhole = true
+        root.waiting = true
         window.showToast(qsTr("The audio format does not suit streaming"))
     }
 
@@ -88,6 +91,7 @@ ColumnLayout {
         root.waiting = false
         root.asked = false
         root.refusalShown = false
+        root.needsWhole = false
         root.refresh()
     }
     onStoredChanged: root.refresh()

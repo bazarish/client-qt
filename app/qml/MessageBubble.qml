@@ -431,6 +431,7 @@ Item {
         font.pixelSize: Theme.fontSmall
         text: headerRate.rateText(delegate.kRoomPeers, delegate.kRoomRate)
     }
+    readonly property real fileRoom: Math.min(delegate.contentRoom, delegate.fileWidth - delegate.kBubbleInset)
     readonly property real contentRoom: delegate.width * kBubbleShare - kBubbleInset
     readonly property int kKeyHeight: 34
     readonly property int kKeyGap: 4
@@ -882,7 +883,7 @@ Item {
                     progress: model.uploadProgress
                     stage: model.outgoing ? (model.transferStage || "") : ""
                     poster: delegate.posterUrl
-                    room: delegate.contentRoom
+                    room: delegate.fileVideo ? delegate.fileRoom : delegate.contentRoom
                     onSaveRequested: delegate.saveAttachment(delegate.ownEntry)
                     onSaveAsRequested: delegate.saveStoredAs(delegate.ownEntry)
                     onRefused: window.showToast(qsTr("The video format does not suit streaming"))

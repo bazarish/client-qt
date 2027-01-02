@@ -23,6 +23,8 @@ Popup {
     readonly property int kBeam: 4
     property var stream: ({path: "", have: 0, whole: false})
     property bool attached: false
+    property bool needsWhole: false
+    property real resumeAt: 0
     property bool asked: false
     readonly property bool coming: root.stream.whole || root.fetching || root.asked
     readonly property real buffered: root.stream.whole ? 1 : root.size > 0 ? root.stream.have / root.size : 0
@@ -55,7 +57,7 @@ Popup {
         }
     }
     function ready() {
-        return root.stream.whole || ((root.stored || root.stream.path.length > 0)
+        return root.stream.whole || (!root.needsWhole && (root.stored || root.stream.path.length > 0)
             && root.stream.have >= Math.min(root.size, root.kStartBytes))
     }
     function fetch() {
@@ -72,19 +74,48 @@ Popup {
             root.saveRequested()
         }
     }
+    function attach() {
+        return root.stored ? root.session.attachMedia(player, root.e2eId, root.size, root.name)
+            : root.session.attachFile(player, root.e2eId, root.size, root.name, root.path)
+    }
+    function resume() {
+        if (player.playbackState === MediaPlayer.PausedState && player.seekable) {
+            // Qt 6.8's FFmpeg player resumes a long pause silent while its clock runs on; a seek restarts the sound.
+            player.position = player.position
+        }
+        player.play()
+    }
     function tryPlay() {
         if (root.attached || !root.ready()) {
             return
         }
-        root.attached = root.stored
-            ? root.session.attachMedia(player, root.e2eId, root.size, root.name)
-            : root.session.attachFile(player, root.e2eId, root.size, root.name, root.path)
+        root.attached = root.attach()
         if (root.attached) {
             root.session.playingMedia = root.e2eId
             player.play()
         }
     }
 
+    readonly property bool arrived: root.stream.whole
+    onArrivedChanged: {
+        if (!root.arrived || !root.opened) {
+            return
+        }
+        if (root.attached && root.session.flowsIn(player)) {
+            const playing = player.playbackState === MediaPlayer.PlayingState
+            const at = player.position
+            root.attach()
+            // Set only now: letting the old source go also passes through LoadedMedia.
+            root.resumeAt = at
+            if (playing) {
+                player.play()
+            } else {
+                player.pause()
+            }
+        } else {
+            root.tryPlay()
+        }
+    }
     onFetchingChanged: root.asked = false
     onOpened: {
         root.refresh()
@@ -110,8 +141,17 @@ Popup {
         id: player
         videoOutput: video
         audioOutput: AudioOutput {}
-        onErrorOccurred: if (!root.stored && root.buffered < 1) {
-            root.refused()
+        onMediaStatusChanged: {
+            if (mediaStatus === MediaPlayer.LoadedMedia && root.resumeAt > 0) {
+                const at = root.resumeAt
+                root.resumeAt = 0
+                player.position = at
+            }
+            if (mediaStatus === MediaPlayer.InvalidMedia && !root.stream.whole) {
+                root.needsWhole = true
+                root.attached = false
+                root.refused()
+            }
         }
     }
 
@@ -126,11 +166,11 @@ Popup {
             }
             TapHandler {
                 enabled: root.attached
-                onTapped: player.playbackState === MediaPlayer.PlayingState ? player.pause() : player.play()
+                onTapped: player.playbackState === MediaPlayer.PlayingState ? player.pause() : root.resume()
             }
             BeamSpinner {
                 anchors.centerIn: parent
-                visible: root.waiting && player.error === MediaPlayer.NoError
+                visible: root.waiting && player.mediaStatus !== MediaPlayer.InvalidMedia
                 implicitWidth: root.kBusySize
                 implicitHeight: root.kBusySize
                 beam: root.kBeam
@@ -151,8 +191,8 @@ Popup {
                 anchors.margins: Theme.contentInset
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                visible: player.error !== MediaPlayer.NoError
-                text: !root.stored && root.buffered < 1 ? qsTr("The video format does not suit streaming")
+                visible: player.mediaStatus === MediaPlayer.InvalidMedia
+                text: root.buffered < 1 ? qsTr("The video format does not suit streaming")
                     : qsTr("This video cannot be played here")
                 color: "white"
             }
@@ -176,7 +216,11 @@ Popup {
                     stoppable: root.downloading
                     onPlayRequested: {
                         root.fetch()
-                        root.tryPlay()
+                        if (root.attached) {
+                            root.resume()
+                        } else {
+                            root.tryPlay()
+                        }
                     }
                     onStopRequested: root.session.cancelTransfer(root.e2eId)
                 }

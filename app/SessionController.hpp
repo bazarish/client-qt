@@ -424,6 +424,7 @@ public:
     Q_INVOKABLE void stopVoice();
     Q_INVOKABLE void toggleVoicePause();
     Q_INVOKABLE void openPlayingVoice();
+    Q_INVOKABLE bool flowsIn(QObject* player) const;
     // A track that flowed in without seeking is opened anew as the whole file, at the same place.
     Q_INVOKABLE void trackArrived(
         const QString& e2eId, qint64 size, const QString& name, bool stored, const QString& localPath);
@@ -806,8 +807,8 @@ private:
     void deliverText(const QString& text, const QString& replyTo);
     bool startTrack(const QString& peer, const QString& e2eId, qint64 size, const QString& name, bool stored,
         const QString& localPath);
+    void refuseTrack();
     bool attachTrack(const QString& e2eId, qint64 size, const QString& name, bool stored, const QString& localPath);
-    bool trackFlows() const;
     void playNextTrack();
     void unblockBeforeWriting(const QString& peer);
 

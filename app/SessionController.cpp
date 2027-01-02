@@ -1622,16 +1622,17 @@ bool SessionController::startTrack(const QString& peer, const QString& e2eId, co
         track_->setAudioOutput(new QAudioOutput(track_));
         connect(track_, &QMediaPlayer::errorOccurred, this, [this]() {
             // Qt reports the seek it tries at a resume as an error and plays on.
-            if (trackFlows() && track_->mediaStatus() != QMediaPlayer::InvalidMedia) {
+            if (flowsIn(track_) && track_->mediaStatus() != QMediaPlayer::InvalidMedia) {
                 return;
             }
-            const QString refused = trackPlaying_;
-            stopTrack();
-            emit trackRefused(refused);
+            refuseTrack();
         });
         connect(track_, &QMediaPlayer::mediaStatusChanged, this, [this](const QMediaPlayer::MediaStatus status) {
             if (status == QMediaPlayer::LoadedMedia && trackResumesAt_ > 0) {
                 track_->setPosition(std::exchange(trackResumesAt_, 0));
+            }
+            if (status == QMediaPlayer::InvalidMedia) {
+                refuseTrack();
             }
             if (status == QMediaPlayer::EndOfMedia) {
                 playNextTrack();
@@ -1664,15 +1665,16 @@ bool SessionController::attachTrack(
     return true;
 }
 
-bool SessionController::trackFlows() const
+bool SessionController::flowsIn(QObject* player) const
 {
-    return track_ != nullptr && track_->sourceDevice() != nullptr && track_->sourceDevice()->isSequential();
+    const auto* const media = qobject_cast<const QMediaPlayer*>(player);
+    return media != nullptr && media->sourceDevice() != nullptr && media->sourceDevice()->isSequential();
 }
 
 void SessionController::trackArrived(
     const QString& e2eId, const qint64 size, const QString& name, const bool stored, const QString& localPath)
 {
-    if (trackPlaying_ != e2eId || !trackFlows()) {
+    if (trackPlaying_ != e2eId || !flowsIn(track_)) {
         return;
     }
     const bool playing = track_->playbackState() == QMediaPlayer::PlayingState;
@@ -1725,6 +1727,16 @@ void SessionController::playNextTrack()
         }
         return;
     }
+}
+
+void SessionController::refuseTrack()
+{
+    if (trackPlaying_.isEmpty()) {
+        return;
+    }
+    const QString refused = trackPlaying_;
+    stopTrack();
+    emit trackRefused(refused);
 }
 
 void SessionController::stopTrack()
