@@ -8,6 +8,11 @@ QtObject {
     function fileKeyed(id) { return false }
     function fileInStore(id, outgoing, device, localPath) { return false }
     property string picture: ""
+    property string filePicture: ""
+    function filePictureUrl(id, name, size, stored, path) {
+        return name.endsWith(".jpg") && path.length > 0 ? filePicture : ""
+    }
+    function mediaState(id, size) { return ({ whole: true, have: size }) }
     function posterUrl(id) { return picture }
     function storyThumbUrl(id) { return picture }
     property string deviceId: "device"

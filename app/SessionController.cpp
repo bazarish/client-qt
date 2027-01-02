@@ -1768,6 +1768,52 @@ bool SessionController::fileInStore(
     return fileKeyed(e2eId) && (!outgoing || device != deviceId_ || isDocumentUri(localPath));
 }
 
+QString SessionController::filePictureUrl(const QString& e2eId, const QString& name, const qint64 size,
+    const bool stored, const QString& localPath)
+{
+    if (e2eId.isEmpty() || size <= 0
+        || !bazarish::client::drawnAsPicture(name.toStdString(), static_cast<std::uint64_t>(size))) {
+        return {};
+    }
+    PictureStore& pictures = PictureStore::instance();
+    if (!pictures.has(accountId_, e2eId)) {
+        if (mediaState(e2eId, size).value(QStringLiteral("whole")).toBool() && (stored || !fileKeyed(e2eId))) {
+            const QByteArray carried = store_.media(QString::fromLatin1(bazarish::client::kFileKeyPrefix) + e2eId);
+            pictures.offer(accountId_, e2eId,
+                carried.isEmpty() ? storedFileReader(e2eId, size) : [carried]() { return carried; });
+        } else if (!stored && !localPath.isEmpty() && QFileInfo(localPath).isFile()) {
+            pictures.offer(accountId_, e2eId, [localPath]() {
+                QFile file(localPath);
+                if (!file.open(QIODevice::ReadOnly)) {
+                    bazarish::log::warn("a photo's file could not be read: {}", file.errorString().toStdString());
+                    return QByteArray();
+                }
+                return file.read(static_cast<qint64>(bazarish::client::kMaxDrawnFileBytes));
+            });
+        } else {
+            return {};
+        }
+    }
+    return PictureStore::url(accountId_, e2eId);
+}
+
+std::function<QByteArray()> SessionController::storedFileReader(const QString& e2eId, const qint64 size) const
+{
+    return [vault = store_.fileVault(), path = store_.mediaPath(e2eId), key = store_.mediaKey(e2eId), size]() {
+        QByteArray plain;
+        try {
+            bazarish::client::readStoredMedia(*vault, path, SecretBytes(fromHex(key.toStdString())),
+                static_cast<std::uint64_t>(size), [&plain](const bazarish::ByteView chunk) {
+                    plain.append(reinterpret_cast<const char*>(chunk.data()), static_cast<qsizetype>(chunk.size()));
+                });
+        } catch (const std::exception& error) {
+            bazarish::log::warn("a photo's file could not be read: {}", error.what());
+            return QByteArray();
+        }
+        return plain;
+    };
+}
+
 QString SessionController::playableKind(const QString& name) const
 {
     switch (bazarish::client::playableKind(name.toStdString())) {
@@ -2030,7 +2076,13 @@ QVariantMap SessionController::pictureBeside(const QString& e2eId, const int ste
     }
     for (StoredMessage next = store_.pictureBeside(activePeer_, from.id, step > 0); next.id > 0;
          next = store_.pictureBeside(activePeer_, next.id, step > 0)) {
-        requestPicturesFor({next});
+        if (next.type == QString::fromLatin1(bazarish::client::kTypeFile)) {
+            const QString localPath = next.outgoing ? next.attSrcPath : next.savedPath;
+            (void)filePictureUrl(next.e2eId, next.attName, next.attSize,
+                fileInStore(next.e2eId, next.outgoing, next.device, localPath), localPath);
+        } else {
+            requestPicturesFor({next});
+        }
         if (PictureStore::instance().has(accountId_, next.e2eId)) {
             beside[QStringLiteral("found")] = true;
             beside[QStringLiteral("e2eId")] = next.e2eId;

@@ -10,6 +10,8 @@
 #include <QReadWriteLock>
 #include <QString>
 
+#include <functional>
+
 namespace bazarish::app {
 
 inline const QString kAppPictures = QStringLiteral("app");
@@ -22,6 +24,9 @@ public:
 
     bool cache(const QString& account, const QString& key, const QByteArray& bytes);
     bool hold(const QString& account, const QString& key, const QByteArray& bytes);
+
+    // A picture too big to keep: load brings its bytes, on any thread, each time they are needed.
+    void offer(const QString& account, const QString& key, std::function<QByteArray()> load);
 
     bool has(const QString& account, const QString& key) const;
 
@@ -49,6 +54,7 @@ private:
     struct Entry {
         bool held = false;
         QByteArray bytes;
+        std::function<QByteArray()> load;
         QImage decoded;
         quint64 usedAt = 0;
     };

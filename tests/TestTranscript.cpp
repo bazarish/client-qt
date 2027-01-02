@@ -2,6 +2,8 @@
 #include "TranscriptStore.hpp"
 #include "TestUtil.hpp"
 
+#include <MediaStore.hpp>
+
 #include "AccountDb.hpp"
 #include "AccountKey.hpp"
 #include "SystemNotes.hpp"
@@ -177,6 +179,23 @@ try {
         CHECK(store.pictureBeside("carol", pictures[2], true).id == 0);
         CHECK(store.pictureBeside("carol", pictures[0], false).id == 0);
         CHECK(store.pictureBeside("dave", pictures[0], true).id == 0);
+        const auto shared = [&store](const char* type, const QString& name, const qint64 size) {
+            StoredMessage m;
+            m.peer = "frank";
+            m.type = type;
+            m.e2eId = name;
+            m.attName = name;
+            m.attSize = size;
+            m.ts = 300;
+            return store.append(m);
+        };
+        constexpr qint64 kMostBytes = bazarish::client::kMaxDrawnFileBytes;
+        const qint64 drawn = shared("image", "drawn", 1);
+        CHECK(shared("file", "notes.txt", 10) > 0 && shared("file", "huge.jpg", kMostBytes + 1) > 0);
+        const qint64 photo = shared("file", "IMG_1.JPG", kMostBytes);
+        CHECK(store.pictureBeside("frank", drawn, true).id == photo);
+        CHECK(store.pictureBeside("frank", photo, false).id == drawn);
+        CHECK(bazarish::client::drawnAsPicture("a.b.PNG", 1) && !bazarish::client::drawnAsPicture("png", 1));
 
         const QVector<SearchHit> alpha = allHits(store, "carol", "ALPHA");
         CHECK(alpha.size() == 2);

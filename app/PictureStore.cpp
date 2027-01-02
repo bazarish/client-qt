@@ -23,6 +23,8 @@ namespace {
 constexpr qint64 kDecodedBudgetBytes = 64 * 1024 * 1024;
 constexpr qint64 kCachedBudgetBytes = 32 * 1024 * 1024;
 constexpr int kBytesPerPixel = 4;
+constexpr qint64 kMostPixels = 120 * 1000 * 1000;
+constexpr int kShrunkEdge = 2048;
 const QString kProviderRoot = QStringLiteral("image://picture/");
 constexpr QLatin1Char kAccountEnd('/');
 
@@ -84,6 +86,17 @@ bool PictureStore::hold(const QString& account, const QString& key, const QByteA
     return keep(Key(account, key), data, true);
 }
 
+void PictureStore::offer(const QString& account, const QString& key, std::function<QByteArray()> load)
+{
+    const QWriteLocker locker(&lock_);
+    Entry entry;
+    entry.load = std::move(load);
+    entry.usedAt = ++clock_;
+    if (!entries_.contains(Key(account, key))) {
+        entries_.insert(Key(account, key), entry);
+    }
+}
+
 bool PictureStore::has(const QString& account, const QString& key) const
 {
     const QReadLocker locker(&lock_);
@@ -104,15 +117,7 @@ QImage PictureStore::image(const QString& account, const QString& key)
         }
     }
 
-    QByteArray data;
-    {
-        const QReadLocker locker(&lock_);
-        const auto found = entries_.constFind(wanted);
-        if (found == entries_.constEnd()) {
-            return {};
-        }
-        data = found->bytes;
-    }
+    QByteArray data = bytes(account, key);
     QBuffer buffer(&data);
     if (!buffer.open(QIODevice::ReadOnly)) {
         throw std::runtime_error("a stored picture could not be opened for reading");
@@ -120,11 +125,12 @@ QImage PictureStore::image(const QString& account, const QString& key)
     QImageReader reader(&buffer, pictureFormat(data));
     reader.setAutoTransform(true);
     const QSize size = reader.size();
-    if (!size.isValid()
-        || static_cast<qint64>(size.width()) * size.height() * kBytesPerPixel
-            > kDecodedBudgetBytes) {
+    if (!size.isValid() || static_cast<qint64>(size.width()) * size.height() > kMostPixels) {
         bazarish::log::warn("a picture of {}x{} was not decoded", size.width(), size.height());
         return {};
+    }
+    if (static_cast<qint64>(size.width()) * size.height() * kBytesPerPixel > kDecodedBudgetBytes) {
+        reader.setScaledSize(size.scaled(kShrunkEdge, kShrunkEdge, Qt::KeepAspectRatio));
     }
     const QImage decoded = reader.read();
     if (decoded.isNull()) {
@@ -147,9 +153,17 @@ QImage PictureStore::image(const QString& account, const QString& key)
 
 QByteArray PictureStore::bytes(const QString& account, const QString& key) const
 {
-    const QReadLocker locker(&lock_);
-    const auto found = entries_.constFind(Key(account, key));
-    return found == entries_.constEnd() ? QByteArray() : found->bytes;
+    std::function<QByteArray()> load;
+    {
+        const QReadLocker locker(&lock_);
+        const auto found = entries_.constFind(Key(account, key));
+        if (found == entries_.constEnd() || !found->load) {
+            return found == entries_.constEnd() ? QByteArray() : found->bytes;
+        }
+        load = found->load;
+    }
+    const QByteArray data = load();
+    return pictureFormat(data).isEmpty() ? QByteArray() : data;
 }
 
 QHash<PictureStore::Key, PictureStore::Entry>::iterator PictureStore::eraseLocked(

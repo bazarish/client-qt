@@ -388,6 +388,7 @@ if(Qt6_FOUND)
             app/qml/MediaControls.qml
             app/qml/VideoWindow.qml
             app/qml/AlbumMosaic.qml
+            app/qml/PicturePreview.qml
             app/qml/SearchPopup.qml
             app/qml/ReactionPicker.qml
             app/qml/EmojiPicker.qml

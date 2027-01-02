@@ -387,6 +387,8 @@ public:
     Q_INVOKABLE bool attachMedia(QObject* player, const QString& e2eId, qint64 size, const QString& name);
     // Before the player drops its source: Qt waits for a read that waits for data.
     Q_INVOKABLE void releaseMedia(QObject* player);
+    Q_INVOKABLE QString filePictureUrl(const QString& e2eId, const QString& name, qint64 size, bool stored,
+        const QString& localPath);
     Q_INVOKABLE QString playableKind(const QString& name) const;
     Q_INVOKABLE bool fileKeyed(const QString& e2eId) const;
     // Fetched, or sent from a document, which is read into the store once.
@@ -809,6 +811,7 @@ private:
         const QString& localPath);
     void refuseTrack();
     bool attachTrack(const QString& e2eId, qint64 size, const QString& name, bool stored, const QString& localPath);
+    std::function<QByteArray()> storedFileReader(const QString& e2eId, qint64 size) const;
     void playNextTrack();
     void unblockBeforeWriting(const QString& peer);
 

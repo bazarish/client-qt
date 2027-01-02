@@ -114,6 +114,13 @@ Item {
         downloading: model.downloading, downloadReceived: model.downloadReceived,
         downloadTotal: model.downloadTotal, downloadError: model.downloadError,
         transferStage: model.transferStage, seedState: model.seedState })
+    function filePictureOf(entry) {
+        return delegate.session ? delegate.session.filePictureUrl(entry.e2eId, entry.attName, entry.attSize,
+            delegate.session.fileInStore(entry.e2eId, entry.outgoing, entry.device, entry.localPath),
+            entry.localPath || "") : ""
+    }
+    readonly property string filePictureUrl: delegate.fileShown && !delegate.isSeed
+        ? delegate.filePictureOf(delegate.ownEntry) : ""
     function saveStoredAs(entry) {
         mediaSaveDialog.currentFile = delegate.session.defaultSaveUrl(entry.attName)
         mediaSaveDialog.e2eId = entry.e2eId
@@ -532,7 +539,7 @@ Item {
         return item.visible && item.contains(item.mapFromItem(null, scene.x, scene.y))
     }
     function onTappablePart(scene) {
-        const parts = [replyQuote, preview, voiceTrack, resendLink, videoBlock, playerBlock]
+        const parts = [replyQuote, preview, filePreview, albumBlock, voiceTrack, resendLink, videoBlock, playerBlock]
         if (albumMedia.item !== null) {
             parts.push(albumMedia.item.pictures, albumMedia.item.videos)
         }
@@ -915,37 +922,24 @@ Item {
                 Rectangle {
                     visible: model.hasPicture && preview.status !== Image.Ready
                         && preview.status !== Image.Error
-                    Layout.preferredWidth: Math.min(preview.maxEdge, delegate.contentRoom)
+                    Layout.preferredWidth: Math.min(preview.kMaxEdge, delegate.contentRoom)
                     Layout.preferredHeight: Math.round(Layout.preferredWidth * 0.6)
                     radius: Theme.radiusSmall
                     color: Theme.deep
                     border.color: Theme.border
                 }
 
-                Image {
+                PicturePreview {
                     id: preview
                     visible: model.hasPicture && status === Image.Ready
                     source: delegate.pictureUrl
-                    asynchronous: true
+                    room: delegate.contentRoom
                     onStatusChanged: {
                         if (status === Image.Error) {
                             delegate.session.refillPicture(model.e2eId)
                         }
                     }
-                    fillMode: Image.PreserveAspectFit
-                    readonly property int maxEdge: 320
-                    readonly property real fit: implicitWidth > 0 && implicitHeight > 0
-                        ? Math.min(1, maxEdge / implicitWidth, maxEdge / implicitHeight,
-                            delegate.contentRoom / implicitWidth)
-                        : 0
-                    Layout.preferredWidth: implicitWidth * fit
-                    Layout.preferredHeight: implicitHeight * fit
-                    sourceSize.width: maxEdge * 2
-                    TapHandler {
-                        onTapped: delegate.imageRequested(delegate.pictureUrl,
-                            model.e2eId, model.attName)
-                    }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    onOpened: delegate.imageRequested(delegate.pictureUrl, model.e2eId, model.attName)
                 }
 
                 CopyableError {
@@ -954,6 +948,14 @@ Item {
                     session: delegate.session
                 }
 
+            }
+
+            PicturePreview {
+                id: filePreview
+                visible: delegate.filePictureUrl.length > 0 && status === Image.Ready
+                source: delegate.filePictureUrl
+                room: delegate.fileRoom
+                onOpened: delegate.imageRequested(delegate.filePictureUrl, model.e2eId, model.attName)
             }
 
             Loader {
@@ -1222,12 +1224,25 @@ Item {
                     spacing: delegate.kAlbumGap
                     Repeater {
                         model: albumColumn.files
-                        AttachmentRow {
+                        ColumnLayout {
+                            id: albumFile
                             required property var modelData
+                            readonly property string pictureUrl: delegate.filePictureOf(albumFile.modelData)
                             Layout.fillWidth: true
-                            session: delegate.session
-                            entry: modelData
-                            onSaveRequested: delegate.saveAttachment(modelData)
+                            spacing: 2
+                            PicturePreview {
+                                visible: albumFile.pictureUrl.length > 0 && status === Image.Ready
+                                source: albumFile.pictureUrl
+                                room: delegate.contentRoom
+                                onOpened: delegate.imageRequested(albumFile.pictureUrl, albumFile.modelData.e2eId,
+                                    albumFile.modelData.attName)
+                            }
+                            AttachmentRow {
+                                Layout.fillWidth: true
+                                session: delegate.session
+                                entry: albumFile.modelData
+                                onSaveRequested: delegate.saveAttachment(albumFile.modelData)
+                            }
                         }
                     }
                 }
@@ -1578,7 +1593,7 @@ Item {
                     ContextMenuItem {
                         text: qsTr("Copy picture")
                         iconName: "copy"
-                        visible: delegate.pictureUrl.length > 0
+                        visible: delegate.pictureUrl.length > 0 || filePreview.visible
                         height: visible ? implicitHeight : 0
                         onTriggered: delegate.session.copyPicture(model.e2eId)
                     }

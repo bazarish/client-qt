@@ -37,6 +37,7 @@ constexpr float kHalf = 0.5F;
 constexpr double kConvertedShare = 0.4;
 constexpr int kPageRows = 25;
 constexpr int kShortRows = 2;
+constexpr int kPhotoRows = 3;
 constexpr int kSettleMs = 400;
 constexpr int kQuickSwitchMs = 30;
 constexpr double kInsideText = 12;
@@ -53,7 +54,7 @@ constexpr qint64 kClipBytes = 4200000;
 
 const QStringList kRealFiles = {QStringLiteral("ConversationView.qml"),
     QStringLiteral("MessageBubble.qml"), QStringLiteral("AttachmentRow.qml"), QStringLiteral("SeedRate.qml"),
-    QStringLiteral("AlbumMosaic.qml"), QStringLiteral("VoiceTrack.qml"), QStringLiteral("Format.js"),
+    QStringLiteral("AlbumMosaic.qml"), QStringLiteral("PicturePreview.qml"), QStringLiteral("VoiceTrack.qml"), QStringLiteral("Format.js"),
     QStringLiteral("Placement.js"), QStringLiteral("Theme.qml")};
 const QStringList kRealComponents = {QStringLiteral("Label"), QStringLiteral("BeamSpinner"), QStringLiteral("Icon"),
     QStringLiteral("IconButton"), QStringLiteral("MenuButton"), QStringLiteral("IconLabel"),
@@ -817,6 +818,59 @@ try {
             const qreal bottom = name->mapToScene(QPointF(0, name->height())).y();
             expect((buttonTops[at] >= bottom) == (at >= 2), "the buttons go below a name only when it needs the line");
         }
+        CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(nullptr)));
+        QTest::qWait(kSettleMs);
+    }
+
+    {
+        constexpr int kPhotoWidth = 1200;
+        constexpr int kPhotoHeight = 800;
+        QImage photo(kPhotoWidth, kPhotoHeight, QImage::Format_RGB32);
+        for (int y = 0; y < kPhotoHeight; ++y) {
+            for (int x = 0; x < kPhotoWidth; ++x) {
+                photo.setPixel(x, y, qRgb(x * 255 / kPhotoWidth, y * 255 / kPhotoHeight, 140));
+            }
+        }
+        const QString photoPath = dir.filePath(QStringLiteral("photo.png"));
+        CHECK(photo.save(photoPath));
+        CHECK(session->setProperty("filePicture", QUrl::fromLocalFile(photoPath).toString()));
+        QVector<StoredMessage> files = rowsFrom(kFirstChat, kPhotoRows);
+        for (StoredMessage& file : files) {
+            file.type = QStringLiteral("file");
+            file.text.clear();
+            file.attName = QStringLiteral("IMG_20270102.jpg");
+            file.attSize = kClipBytes;
+            file.outgoing = false;
+        }
+        files[1].savedPath = photoPath;
+        files[2].attName = QStringLiteral("notes.txt");
+        files[2].savedPath = photoPath;
+        ConversationModel photos;
+        photos.setMessages(files, {ViewLanding::eEnd, 0});
+        CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(&photos)));
+        QTest::qWait(kSettleMs);
+        QList<QQuickItem*> drawn;
+        std::function<void(QQuickItem*)> find = [&](QQuickItem* const item) {
+            if (item->isVisible() && item->property("room").isValid() && item->inherits("QQuickImage")) {
+                drawn << item;
+            }
+            for (QQuickItem* const child : item->childItems()) {
+                find(child);
+            }
+        };
+        find(view.contentItem());
+        expect(drawn.size() == 1, "only a photo's file that is here is drawn");
+        if (drawn.size() == 1) {
+            QQuickItem* const shownPhoto = drawn.first();
+            expect(shownPhoto->width() > 0 && shownPhoto->width() <= shownPhoto->property("room").toReal() + 1,
+                "the photo keeps inside its bubble");
+            QSignalSpy opened(shownPhoto, SIGNAL(opened()));
+            QTest::mouseClick(&view, Qt::LeftButton, {},
+                shownPhoto->mapToScene(QPointF(shownPhoto->width() / 2, shownPhoto->height() / 2)).toPoint());
+            QTest::qWait(kSettleMs);
+            expect(opened.count() == 1, "a click opens the photo");
+        }
+        expect(takeWarnings() == 0, "a photo's file draws without a warning");
         CHECK(session->setProperty("conversation", QVariant::fromValue<QObject*>(nullptr)));
         QTest::qWait(kSettleMs);
     }

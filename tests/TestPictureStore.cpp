@@ -10,6 +10,7 @@
 #include <QRandomGenerator>
 #include <QStringList>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 
@@ -207,6 +208,29 @@ void whatTheDatabaseLacksOutlivesTheCache()
     CHECK(store.has(kAccount, held));
 }
 
+void anOfferedPictureIsReadWhenDrawn()
+{
+    PictureStore& store = PictureStore::instance();
+    const QString key = QStringLiteral("offered");
+    const QByteArray large = png(QImage(kLargeEdge * 2, kLargeEdge * 2 + 2, QImage::Format_RGB32));
+    int reads = 0;
+    store.offer(kAccount, key, [&reads, large]() {
+        ++reads;
+        return large;
+    });
+    CHECK(store.has(kAccount, key) && reads == 0);
+    const QImage drawn = store.image(kAccount, key);
+    CHECK(reads == 1 && std::max(drawn.width(), drawn.height()) == kLargeEdge);
+    CHECK(store.image(kAccount, key) == drawn && reads == 1);
+    CHECK(store.bytes(kAccount, key) == large && reads == 2);
+
+    store.offer(kAccount, QStringLiteral("text"), []() { return QByteArrayLiteral("not a picture"); });
+    CHECK(store.image(kAccount, QStringLiteral("text")).isNull());
+    CHECK(store.bytes(kAccount, QStringLiteral("text")).isEmpty());
+    store.dropCached(kAccount);
+    CHECK(!store.has(kAccount, key));
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
@@ -218,6 +242,7 @@ try {
     hugeHeaderIsNotDecoded();
     accountsKeepTheirPicturesApart();
     whatTheDatabaseLacksOutlivesTheCache();
+    anOfferedPictureIsReadWhenDrawn();
     std::printf("TestPictureStore: ok\n");
     return 0;
 } catch (...) {
